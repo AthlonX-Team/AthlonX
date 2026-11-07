@@ -356,6 +356,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Pendiente (Edwin)**: activar Google Calendar API; agregar el permiso `calendar.app.created` en Data Access; agregar `https://athlonx.world/api/google/callback` al cliente; guardar ID y secreto en el Vault; `SUPABASE_SERVICE_ROLE_KEY` en Cloudflare; desplegar; probar con una cuenta Pro. Después: verificación de Google (video y Search Console).
 - **Riesgos a vigilar en la primera prueba**: que Google acepte `events.watch` con el permiso `calendar.app.created` (si no, la tarea de 15 minutos sigue trayendo los cambios); tiempo de CPU de Cloudflare en la primera carga de una cuenta con muchos eventos.
 
+## 2026-11-07 · `claude/great-ritchie-2n8uq9` · nube → Corrección: crear usuarios sin nombre y recuperar acceso
+
+- **Qué pasó**: crear un usuario desde Authentication de Supabase daba "Database error creating new user". El disparador `handle_new_oauth_user` (cuentas de Google) dejaba `profiles.full_name` en nulo cuando la cuenta no traía nombre, y esa columna no admite nulos. Además, "Recupera tu acceso" mostraba el campo de contraseña y no dejaba enviar el enlace.
+- **Qué se hizo**: si no hay nombre, `full_name` usa la parte del correo antes de la arroba (`supabase/register-without-role-google-migration.sql`, función reaplicada). En `Components/auth-panel.tsx`, la contraseña solo aparece en Iniciar sesión.
+- **Verificación**: alta de usuario sin nombre y alta de Google simuladas en bloques que se revierten: ambas funcionan. Captura de "Recupera tu acceso" sin campo de contraseña.
+- **Contexto**: la cuenta `athlonx784@gmail.com` ya no existe (se borró en la limpieza) y con ella el propietario del panel. Edwin crea `athlonxteam@gmail.com` y le da el rol de propietario con SQL.
+
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel
 
 **Qué se hizo**: `Components/context-switcher.tsx` usaba colores fijos (`#b4ff45`, `#0b1d2c`) y no los tokens `var(--ax-*)` del resto del panel. Se reescribió con tokens, radios de 14 px en paneles y 10 px en opciones, como en `Components/mi-equipo/ui.tsx`. Cada vista personal ahora dice "Cuenta personal" como subtítulo, en vez de repetir "Vista personal". La vista actual lleva una marca circular con check.

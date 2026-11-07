@@ -123,7 +123,7 @@ begin
   end if;
 
   update public.profiles p set
-    full_name = coalesce(nullif(p.full_name, ''), v_name),
+    full_name = coalesce(nullif(p.full_name, ''), v_name, nullif(split_part(coalesce(new.email, ''), '@', 1), ''), p.full_name),
     first_name = coalesce(p.first_name, nullif(split_part(coalesce(v_name, ''), ' ', 1), '')),
     last_name = coalesce(p.last_name, nullif(trim(substr(coalesce(v_name, ''), length(split_part(coalesce(v_name, ''), ' ', 1)) + 1)), '')),
     avatar_url = coalesce(p.avatar_url, v_avatar),
