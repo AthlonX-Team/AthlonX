@@ -22,11 +22,10 @@ export async function POST(request: Request) {
       response_type: 'code',
       scope: GOOGLE_SCOPES.join(' '),
       access_type: 'offline',
-      prompt: 'consent',
-      include_granted_scopes: 'true',
+      // Siempre deja elegir la cuenta de Google (puede ser distinta del correo de AthlonX) y pide el permiso permanente.
+      prompt: 'select_account consent',
       state,
     })
-    if (user.email) params.set('login_hint', user.email)
     return NextResponse.json({ url: `https://accounts.google.com/o/oauth2/v2/auth?${params}` })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'No se pudo iniciar la conexión.' }, { status: 500 })
