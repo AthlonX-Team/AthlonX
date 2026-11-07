@@ -345,9 +345,9 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
               <PasswordField name="password" placeholder="Nueva contraseña" visible={showPassword} onToggle={() => setShowPassword((current) => !current)} />
               <PasswordField name="confirmation" placeholder="Confirmar nueva contraseña" visible={showConfirmation} onToggle={() => setShowConfirmation((current) => !current)} />
             </>
-          ) : (
+          ) : view === 'login' ? (
             <PasswordField name="password" placeholder="Contraseña" visible={showPassword} onToggle={() => setShowPassword((current) => !current)} />
-          )}
+          ) : null}
           {view === 'login' && (
             <div className="-mt-1 text-right">
               <button type="button" disabled={loading} onClick={() => { setView('forgot'); setMessage('') }} className="cursor-pointer text-[13px] font-semibold text-[var(--ax-accent-text)] underline-offset-4 transition hover:underline">¿Olvidaste tu contraseña?</button>
