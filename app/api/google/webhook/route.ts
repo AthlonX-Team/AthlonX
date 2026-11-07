@@ -1,0 +1,20 @@
+import { NextResponse } from 'next/server'
+import { adminClient, connectionByChannel, loadConfig, syncFromGoogle } from '../../../../lib/server/google-calendar'
+
+export const dynamic = 'force-dynamic'
+
+// Google avisa aquí cuando cambia el calendario "AthlonX" de una persona. Se leen los cambios y se aplican en AthlonX.
+export async function POST(request: Request) {
+  const channelId = request.headers.get('x-goog-channel-id')
+  const channelToken = request.headers.get('x-goog-channel-token')
+  const resourceState = request.headers.get('x-goog-resource-state')
+  if (!channelId) return new NextResponse(null, { status: 400 })
+  if (resourceState === 'sync') return new NextResponse(null, { status: 200 })
+  try {
+    const admin = adminClient()
+    const userId = await connectionByChannel(admin, channelId, channelToken)
+    if (!userId) return new NextResponse(null, { status: 200 })
+    await syncFromGoogle(admin, await loadConfig(admin), userId)
+  } catch { /* La tarea programada recupera lo que no se pudo leer ahora. */ }
+  return new NextResponse(null, { status: 200 })
+}

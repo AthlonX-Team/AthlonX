@@ -1,0 +1,16 @@
+import { NextResponse } from 'next/server'
+import { adminClient, isInternalCall, loadConfig, runMaintenance } from '../../../../lib/server/google-calendar'
+
+export const dynamic = 'force-dynamic'
+
+// Tarea programada (cada 15 minutos, desde la base): renueva los avisos de Google, procesa la cola y recupera cambios.
+export async function POST(request: Request) {
+  try {
+    const admin = adminClient()
+    const config = await loadConfig(admin)
+    if (!isInternalCall(request, config)) return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
+    return NextResponse.json(await runMaintenance(admin, config))
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'error' }, { status: 500 })
+  }
+}
