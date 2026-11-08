@@ -292,10 +292,10 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     const { from, to } = rangeFor(view, anchor)
     const { data, error } = await feed(from, to)
     if (error) return setMessage({ tone: 'danger', text: error.message })
-    // Feriados: los trae Google cada día a public_holidays; sin respaldo calculado.
+    // Feriados del país de la cuenta (equipo, organización o persona); los trae Google cada día.
     const pad = (n: number) => String(n).padStart(2, '0')
     const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-    const { data: holidayRows } = await supabase.from('public_holidays').select('holiday_date, name').gte('holiday_date', day(from)).lt('holiday_date', day(to))
+    const { data: holidayRows } = await supabase.rpc('calendar_holidays', { p_from: day(from), p_to: day(to), p_team: team?.id ?? null, p_org: organization?.id ?? null })
     setItems([...((data ?? []) as FeedItem[]), ...holidayItems(from, to, holidayRows as Array<{ holiday_date: string; name: string }> | null)])
   }
 

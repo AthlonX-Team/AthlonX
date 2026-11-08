@@ -399,7 +399,19 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Qué se hizo**: a pedido de Edwin se eliminó el respaldo calculado (`lib/panama-holidays.ts`), porque solo servía para Panamá y mostraría fechas equivocadas a usuarios de otros países. Los feriados salen únicamente de `public_holidays` (Google); si la tabla está vacía, no se muestra ninguno. La conversión a eventos del calendario quedó en `lib/holidays.ts`.
 - **Archivos**: `lib/holidays.ts` (nuevo), `lib/panama-holidays.ts` (borrado), `Components/calendario/athlete-calendar.tsx`, `lib/athlete-calendar.ts`.
 - **Verificación**: `tsc` sin errores nuevos (solo los viejos de `.next/types`).
-- **Pendiente**: feriados según el país de cada usuario (Google tiene un calendario por país, no uno global). Edwin decide.
+- **Pendiente**: feriados según el país de cada usuario (Google tiene un calendario por país, no uno global). Hecho en la entrada siguiente.
+
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Feriados según el país de cada cuenta
+
+- **Qué se hizo**: Google no tiene un calendario global de feriados, sino uno por país. Ahora cada cuenta ve los de su país: persona (`profiles.country`), equipo (`teams.country`) u organización (`organizations.country`).
+  - Tabla `holiday_countries` con 23 países (Latinoamérica, España, EE. UU., Canadá, Brasil), su código ISO, nombres alternativos y el calendario de Google en español (`es.<iso>#holiday@group.v.calendar.google.com`).
+  - `holiday_country_code(nombre)`: 'Panamá' y 'Panama' dan 'PA' (hay 64 equipos guardados sin tilde).
+  - `public_holidays` tiene `country_code` (clave: país, fecha, nombre).
+  - `holiday_countries_in_use()` (solo service_role): países que alguien usa. La tarea diaria `holidays-refresh` (reemplaza a `panama-holidays-refresh`, 4:23 UTC) trae solo esos países y responde el resultado por país.
+  - `calendar_holidays(p_from, p_to, p_team, p_org)`: feriados del país de la cuenta que se ve en el calendario. Sin país reconocido, ninguno.
+- **Archivos**: `supabase/holidays-by-country-migration.sql` (aplicada, HTTP 201), `app/api/holidays/refresh/route.ts`, `Components/calendario/athlete-calendar.tsx`.
+- **Verificación**: PK, 23 países, alias de Panamá y tarea diaria comprobados con consulta de solo lectura. Prueba revertida: un equipo de Panamá ve solo el feriado PA, no el CR. `tsc` sin errores nuevos.
+- **Pendiente**: los códigos de calendario de Google de cada país no se pudieron probar desde aquí (falta la clave de API). La respuesta de la tarea diaria dice qué país falló; si alguno no existe, se corrige su `calendar_id` en `holiday_countries`. El selector de país del perfil hoy solo ofrece Panamá (`lib/location-options.ts`).
 - **Sobre el calendario por defecto en Google**: Google web siempre crea en el calendario principal; hay que elegir "AthlonX" en el formulario. Leer el calendario principal exigiría el permiso amplio, que no se usa.
 
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel
