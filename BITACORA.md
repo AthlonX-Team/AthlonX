@@ -429,7 +429,7 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 
 ## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Textos del botón de Google en el acceso
 
-- **Qué se hizo**: en Iniciar sesión, el botón de Google dice «Continuar» (con `aria-label` «Continuar con Google») y el aviso «Al continuar aceptas los Términos… y la Política…» pasó debajo de «¿Olvidaste tu contraseña?», válido para Google y correo. En el registro se quitó el aviso: lo cubre la casilla de aceptación.
+- **Qué se hizo**: en Iniciar sesión, el botón de Google sigue diciendo «Continuar con Google» (se probó «Continuar» y Edwin pidió volver) y el aviso «Al continuar aceptas los Términos… y la Política…» pasó debajo de «¿Olvidaste tu contraseña?», válido para Google y correo. En el registro se quitó el aviso: lo cubre la casilla de aceptación.
 - **Archivos**: `Components/auth-panel.tsx`.
 - **Verificación**: capturas en móvil (iPhone 13) de inicio de sesión y registro con `next dev`.
 - **Pendiente**: «Registrarme con Google» no exige marcar la casilla (Edwin decide si se bloquea hasta marcarla).
