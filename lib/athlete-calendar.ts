@@ -1,6 +1,7 @@
 // Reglas de fechas, vistas y filtros del calendario del atleta. Sin dependencias de React.
 
-export type FeedSource = 'team' | 'organization' | 'personal'
+// holiday: feriado nacional de Panamá (solo lectura, calculado en lib/panama-holidays.ts).
+export type FeedSource = 'team' | 'organization' | 'personal' | 'holiday'
 
 export type FeedItem = {
   source: FeedSource
@@ -31,7 +32,7 @@ export type FeedItem = {
 
 export type CalendarView = 'mes' | 'semana' | 'dia' | 'agenda' | 'linea'
 export type CalendarFilter = 'todos' | 'partidos' | 'entrenamientos' | 'torneos' | 'convocatorias' | 'personales' | 'organizacion' | 'equipos'
-export type ItemKind = 'partido' | 'entrenamiento' | 'torneo' | 'convocatoria' | 'personal' | 'organizacion' | 'otro'
+export type ItemKind = 'partido' | 'entrenamiento' | 'torneo' | 'convocatoria' | 'personal' | 'organizacion' | 'otro' | 'feriado'
 
 export function startOfDay(date: Date) {
   const copy = new Date(date)
@@ -86,6 +87,7 @@ export function dayKey(date: Date) {
 }
 
 export function itemKind(item: FeedItem): ItemKind {
+  if (item.source === 'holiday') return 'feriado'
   if (item.source === 'personal') return 'personal'
   if (item.source === 'organization') return 'organizacion'
   if (item.event_type === 'match') return 'partido'

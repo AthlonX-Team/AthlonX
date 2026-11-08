@@ -377,6 +377,16 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Archivos**: `Components/calendario/athlete-calendar.tsx`.
 - **Verificación**: `tsc` sin errores; consulta de solo lectura del estado de la conexión.
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Feriados de Panamá y eventos de Google en cuentas de equipo
+
+- **Qué pasó**: los eventos que Edwin creó en Google no llegaron a AthlonX porque estaban en su calendario personal ("Edwin Jiménez", punto azul), no en el calendario "AthlonX"; uno era una tarea. Además, la cuenta conectada es de equipo: lo creado en Google entraba como actividad personal, que el calendario del equipo no muestra.
+- **Qué se hizo**
+  - `supabase/google-import-by-account-migration.sql` (aplicada, HTTP 201): `google_import_event` según el tipo de cuenta. Persona: actividad personal "Otro" (límite mensual). Equipo: evento del equipo "Otro" para todo el equipo (límite del plan del equipo por su disparador). Organización: evento de la organización "Otro". Si no cabe, queda ignorado.
+  - Feriados nacionales de Panamá calculados en el código (`lib/panama-holidays.ts`), sin API: fechas fijas (1 y 9 ene, 1 may, 3, 4, 5, 10 y 28 nov, 8, 20 y 25 dic) más Carnaval (lunes y martes) y Viernes Santo a partir de la Pascua. Aparecen en el calendario de todas las cuentas como eventos de todo el día, solo lectura, con color propio y el filtro "Feriados". No cuentan para límites ni se sincronizan con Google.
+- **Archivos**: `lib/panama-holidays.ts`, `lib/athlete-calendar.ts` (fuente `holiday`, tipo `feriado`), `Components/calendario/athlete-calendar.tsx`.
+- **Verificación**: importación simulada en la cuenta de equipo (bloque que se revierte): entra como evento del equipo. Fechas de Carnaval y Viernes Santo de 2025, 2026 y 2027 correctas. `tsc` y `npm run build` correctos.
+- **Pendiente**: días puente cuando un feriado cae domingo (no incluido; Edwin decide).
+
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel
 
 **Qué se hizo**: `Components/context-switcher.tsx` usaba colores fijos (`#b4ff45`, `#0b1d2c`) y no los tokens `var(--ax-*)` del resto del panel. Se reescribió con tokens, radios de 14 px en paneles y 10 px en opciones, como en `Components/mi-equipo/ui.tsx`. Cada vista personal ahora dice "Cuenta personal" como subtítulo, en vez de repetir "Vista personal". La vista actual lleva una marca circular con check.

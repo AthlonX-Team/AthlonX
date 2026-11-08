@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, Info, Pencil, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useLiveRefresh } from '../../lib/live-refresh'
+import { holidayItems } from '../../lib/panama-holidays'
 import { loadAccountPlan, type AccountPlan } from '../../lib/account-plans'
 import {
   addDays, dayKey, findClashes, formatDayLabel, formatTime, groupByDay, itemKind, monthGridDays, rangeFor, reminderLabels, startOfDay, startOfWeek,
@@ -85,6 +86,7 @@ const kindColor: Record<string, string> = {
   personal: '#91a8ba',
   organizacion: '#e8eef3',
   otro: '#91a8ba',
+  feriado: '#f59e9e',
 }
 
 
@@ -290,7 +292,8 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     const { from, to } = rangeFor(view, anchor)
     const { data, error } = await feed(from, to)
     if (error) return setMessage({ tone: 'danger', text: error.message })
-    setItems((data ?? []) as FeedItem[])
+    // Feriados nacionales de Panamá: se calculan en el código para el rango visible.
+    setItems([...((data ?? []) as FeedItem[]), ...holidayItems(from, to)])
   }
 
   useEffect(() => {
@@ -325,11 +328,11 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
   const validFilters = isMgmt ? teamEventTypes.map((type) => type.id as string) : types.map((type) => type.id)
   // Si el filtro seleccionado ya no existe (se borró un tipo o se cambió de cuenta), vuelve a Todos.
   useEffect(() => {
-    if (filter !== 'todos' && filter !== 'equipos' && !validFilters.includes(filter)) setFilter('todos')
+    if (filter !== 'todos' && filter !== 'equipos' && filter !== 'feriados' && !validFilters.includes(filter)) setFilter('todos')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [types, filter, isMgmt])
   const visible = useMemo(
-    () => items.filter((item) => filter === 'todos' || (filter === 'equipos' ? item.source === 'team' : keyOf(item) === filter)),
+    () => items.filter((item) => filter === 'todos' || (filter === 'feriados' ? item.source === 'holiday' : filter === 'equipos' ? item.source === 'team' : keyOf(item) === filter)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [items, filter, types, isMgmt],
   )
@@ -730,6 +733,7 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
             ...(isMgmt
               ? teamEventTypes.map((type) => ({ id: type.id as string, label: type.label, color: teamChipColor[type.id] }))
               : types.map((type) => ({ id: type.id, label: type.label, color: type.color }))),
+            { id: 'feriados', label: 'Feriados', color: kindColor.feriado },
             ...(isOrg && orgFlag('vista_equipos') ? [{ id: 'equipos', label: 'Todos los equipos', color: '' }] : []),
           ].map((f) => {
             const on = filter === f.id
