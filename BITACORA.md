@@ -103,7 +103,7 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [x] App de Google Auth Platform publicada ("En producción") con las URL de privacidad y términos (2026-11-07).
 - [ ] Verificación del correo con código de 6 dígitos en el registro: requiere Resend como SMTP en Supabase (DNS de athlonx.world).
 - [ ] Verificación de Google para el permiso `calendar.app.created` (quita el límite de 100 usuarios y el aviso de «app no verificada»): dominio en Search Console (en curso), `athlonx.world` en Authorized domains, justificación del permiso, video demo en YouTube (no listado) y envío en Verification Center. La cláusula de Uso Limitado ya está en `/privacidad`.
-- [ ] Cloudflare está en la cuenta personal de Edwin; Edwin eligió invitar a `athlonxteam@gmail.com` como Super Administrator (2026-11-08), sin migrar nada. Falta confirmar que aceptó la invitación.
+- [x] Cloudflare y GitHub pasaron a cuentas de AthlonX (entrada del 2026-11-08, "Migración a cuentas de AthlonX").
 
 **Calendario y tiempo real**
 - [x] Regla de repetición en organización: es la misma que para persona y equipo (Free: 5 eventos al mes, 2 repetidos; Pro: sin límite). Ya aplicada en `calendar-free-limits-migration.sql`. Confirmado por Edwin (2026-11-07).
@@ -436,6 +436,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Archivos**: `Components/auth-panel.tsx`.
 - **Verificación**: capturas en móvil (iPhone 13) de inicio de sesión y registro con `next dev`.
 - **Pendiente**: «Registrarme con Google» no exige marcar la casilla (Edwin decide si se bloquea hasta marcarla).
+
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Migración a cuentas de AthlonX (GitHub y Cloudflare)
+
+- **Qué se hizo (Edwin, guiado)**: el repo pasó a la organización `AthlonX-Team/AthlonX` (GitHub redirige la dirección vieja). La app y el dominio pasaron de la cuenta personal de Cloudflare a la cuenta `athlonxteam@gmail.com`: app `athlonx` conectada al repo nuevo; dominio `athlonx.world` (registrado en GoDaddy, nameservers cambiados) activo en la cuenta nueva con el `TXT _dmarc`; custom domain conectado a la app.
+- **Configuración de Cloudflare (cuenta nueva)**: build `npx opennextjs-cloudflare build` (con `npm run build` el deploy falla con "Could not find compiled Open Next config"); deploy `npx wrangler deploy` u `npx opennextjs-cloudflare deploy`. Variables de build `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`; secreto de ejecución `SUPABASE_SERVICE_ROLE_KEY` en Settings → Variables and Secrets (no en Build). Bots de entrenamiento de IA bloqueados; búsqueda y agentes permitidos.
+- **Verificación**: pings desde la base (pg_net): `/api/holidays/refresh` → 200 `{"PA":33}` (confirma el filtro de celebraciones); `/api/google/cron` → 200; conexión de Google `active`, cola vacía, canal vence 2026-11-15 (se renueva solo).
+- **Pendiente**: quitar `athlonx.world` de la cuenta personal de Cloudflare. Hacer privado el repo (hoy es público). Instalar la app de Claude en `AthlonX-Team`. Search Console: verificar el dominio con la cuenta nueva de Cloudflare.
 - **Sobre el calendario por defecto en Google**: Google web siempre crea en el calendario principal; hay que elegir "AthlonX" en el formulario. Leer el calendario principal exigiría el permiso amplio, que no se usa.
 
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel
