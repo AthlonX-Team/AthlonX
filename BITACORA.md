@@ -103,7 +103,7 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [x] App de Google Auth Platform publicada ("En producción") con las URL de privacidad y términos (2026-11-07).
 - [ ] Verificación del correo con código de 6 dígitos en el registro: requiere Resend como SMTP en Supabase (DNS de athlonx.world).
 - [ ] Verificación de Google para el permiso `calendar.app.created` (quita el límite de 100 usuarios y el aviso de «app no verificada»): dominio en Search Console (en curso), `athlonx.world` en Authorized domains, justificación del permiso, video demo en YouTube (no listado) y envío en Verification Center. La cláusula de Uso Limitado ya está en `/privacidad`.
-- [ ] Cloudflare está en la cuenta personal de Edwin; decidir si se invita a la cuenta de AthlonX como miembro o se migra (los secretos se vuelven a cargar a mano).
+- [ ] Cloudflare está en la cuenta personal de Edwin; Edwin eligió invitar a `athlonxteam@gmail.com` como Super Administrator (2026-11-08), sin migrar nada. Falta confirmar que aceptó la invitación.
 
 **Calendario y tiempo real**
 - [x] Regla de repetición en organización: es la misma que para persona y equipo (Free: 5 eventos al mes, 2 repetidos; Pro: sin límite). Ya aplicada en `calendar-free-limits-migration.sql`. Confirmado por Edwin (2026-11-07).
