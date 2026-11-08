@@ -370,6 +370,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Verificación**: `has_table_privilege('service_role', …)` en verdadero para las cuatro tablas. `tsc` sin errores.
 - **Nota**: el error 500 que mostró Google en su pantalla de permiso fue de Google (cambios recientes del permiso); en el intento siguiente Google sí devolvió el permiso.
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Google Calendar conectado; sin interruptor por evento
+
+- **Estado**: la cuenta de equipo Titanes conectó Google Calendar. Comprobado en la base: conexión activa, calendario "AthlonX" creado, aviso de Google aceptado (vence el 2026-11-15 y lo renueva la tarea de cada 15 min), 5 eventos enlazados, cola sin pendientes.
+- **Qué se hizo**: se quitó del formulario de evento el interruptor "Sincronizar con Google y Outlook". La sincronización depende solo de tener Google conectado en Mi perfil → Conexiones, y aplica a todos los eventos. El interruptor además movía el desplazamiento del panel al pulsarlo (casilla oculta `sr-only`), que era lo que "dañaba" el formulario. El panel lateral "Conexiones" del calendario muestra el estado real de Google y enlaza a Mi perfil.
+- **Archivos**: `Components/calendario/athlete-calendar.tsx`.
+- **Verificación**: `tsc` sin errores; consulta de solo lectura del estado de la conexión.
+
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel
 
 **Qué se hizo**: `Components/context-switcher.tsx` usaba colores fijos (`#b4ff45`, `#0b1d2c`) y no los tokens `var(--ax-*)` del resto del panel. Se reescribió con tokens, radios de 14 px en paneles y 10 px en opciones, como en `Components/mi-equipo/ui.tsx`. Cada vista personal ahora dice "Cuenta personal" como subtítulo, en vez de repetir "Vista personal". La vista actual lleva una marca circular con check.

@@ -164,7 +164,8 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
   const [orgUsage, setOrgUsage] = useState<OrgUsage | null>(null)
   const [orgTeams, setOrgTeams] = useState<Array<{ id: string; name: string }>>([])
   const [divisions, setDivisions] = useState<Array<{ id: string; name: string }>>([])
-  const [syncOn, setSyncOn] = useState(false)
+  // Estado de Google Calendar: si está conectado en Mi perfil → Conexiones, todo el calendario se sincroniza solo.
+  const [googleConnected, setGoogleConnected] = useState<boolean | null>(null)
   const [usage, setUsage] = useState(0)
   const [view, setView] = useState<CalendarView>('mes')
   // Filtro: 'todos', el id de un tipo de evento de la persona, o 'equipos' (solo organización).
@@ -218,6 +219,10 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     const editingRepeat = Boolean(ed.id) && items.some((i) => i.id === ed.id && i.repeat_rule !== 'none')
     return editingRepeat || (orgUsage?.usage?.eventos_repetidos ?? 0) < lim
   }
+
+  useEffect(() => {
+    void supabase?.rpc('google_calendar_status').then(({ data }) => setGoogleConnected(Boolean((data as { connected?: boolean } | null)?.connected)))
+  }, [])
 
   // Opciones de destinatario (divisiones, cuerpo técnico y jugadores con cuenta) del equipo que se gestiona.
   useEffect(() => {
@@ -1002,17 +1007,6 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
                     </>
                   )}
                 </div>
-                <div className="md:col-span-2">
-                  <FieldLabel>Sincronizar con Google y Outlook</FieldLabel>
-                  {orgFlag('sincronizacion') ? (
-                    <label className="inline-flex cursor-pointer items-center gap-3 text-sm text-[var(--ax-text)]">
-                      <input type="checkbox" className="peer sr-only" checked={syncOn} onChange={(e) => setSyncOn(e.target.checked)} />
-                      <span className="relative h-6 w-11 rounded-full bg-[var(--ax-line-strong)] transition-colors after:absolute after:left-[3px] after:top-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-[var(--ax-text)] after:transition-transform peer-checked:bg-[var(--ax-accent)] peer-checked:after:translate-x-5 peer-checked:after:bg-[var(--ax-on-accent)]" aria-hidden="true" />
-                      {syncOn ? 'Activado' : 'Desactivado'}
-                      <span className="text-xs text-[var(--ax-muted)]">Se aplicará al conectar Google u Outlook en Mi perfil → Conexiones.</span>
-                    </label>
-                  ) : <LockedFeature label="Sincronización automática" />}
-                </div>
               </>
             )}
             {!isMgmt && editor.scope === 'personal' && (
@@ -1140,8 +1134,9 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
                   </div>
                 ) : (
                   <div className="mt-3 flex flex-col gap-1.5 text-sm text-[var(--ax-text)]">
-                    <p>Google Calendar · No conectado</p>
-                    <p>Outlook · No conectado</p>
+                    <p>Google Calendar · {googleConnected ? <span className="font-semibold text-[var(--ax-accent-text)]">Conectado</span> : 'No conectado'}</p>
+                    <p>Outlook · Próximamente</p>
+                    <Link href="/mi-perfil?seccion=conexiones" className="mt-1 text-[13px] font-semibold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">{googleConnected ? 'Administrar en Mi perfil' : 'Conectar en Mi perfil'}</Link>
                   </div>
                 )}
               </div>
