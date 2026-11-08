@@ -35,7 +35,9 @@ export async function POST(request: Request) {
       const now = new Date().toISOString()
       const rows = (body.items ?? [])
         .filter((item) => item.start?.date && item.summary)
-        .map((item) => ({ country_code, holiday_date: item.start!.date!, name: item.summary!.trim(), kind: item.description?.trim() || null, updated_at: now }))
+        // Google mezcla feriados ("Día festivo") con celebraciones que no son días libres (Nochebuena, Jueves Santo…): esas se omiten.
+        .filter((item) => !/^(celebraci[oó]n|observance)/i.test(item.description?.trim() ?? ''))
+        .map((item) => ({ country_code, holiday_date: item.start!.date!, name: item.summary!.trim(), kind: item.description?.trim().split('\n')[0] || null, updated_at: now }))
       // Si Google no devuelve nada, se conservan los que ya había.
       if (!rows.length) { results[country_code] = 'Google no devolvió feriados.'; continue }
 

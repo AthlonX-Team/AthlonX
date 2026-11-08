@@ -412,6 +412,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Archivos**: `supabase/holidays-by-country-migration.sql` (aplicada, HTTP 201), `app/api/holidays/refresh/route.ts`, `Components/calendario/athlete-calendar.tsx`.
 - **Verificación**: PK, 23 países, alias de Panamá y tarea diaria comprobados con consulta de solo lectura. Prueba revertida: un equipo de Panamá ve solo el feriado PA, no el CR. `tsc` sin errores nuevos.
 - **Pendiente**: los códigos de calendario de Google de cada país no se pudieron probar desde aquí (falta la clave de API). La respuesta de la tarea diaria dice qué país falló; si alguno no existe, se corrige su `calendar_id` en `holiday_countries`. El selector de país del perfil hoy solo ofrece Panamá (`lib/location-options.ts`).
+
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Primera carga de feriados
+
+- **Qué se hizo**: Edwin guardó `google_api_key` en el Vault y desplegó. Primera carga disparada (`google_sync_ping('/api/holidays/refresh')`): respuesta `{"results":{"PA":47}}` (2026 y 2027). Google incluye «Celebraciones» que no son días libres (Nochebuena, Noche Vieja, Sábado y Domingo de Carnaval, Jueves y Sábado Santo, Domingo de Pascua): la ruta ahora las omite y se borraron de la tabla (quedan 33 feriados). `kind` guarda solo la primera línea de la descripción.
+- **Archivos**: `app/api/holidays/refresh/route.ts`.
+- **Verificación**: consulta de `net._http_response` (HTTP 200) y de `public_holidays`. `tsc` sin errores nuevos.
+- **Pendiente**: desplegar este filtro; hasta entonces la tarea diaria volvería a traer las celebraciones.
 - **Sobre el calendario por defecto en Google**: Google web siempre crea en el calendario principal; hay que elegir "AthlonX" en el formulario. Leer el calendario principal exigiría el permiso amplio, que no se usa.
 
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel
