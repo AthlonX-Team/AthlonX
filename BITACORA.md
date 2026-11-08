@@ -3303,3 +3303,14 @@ Todo está agregado en Pendientes.
 - **Qué se hizo**: el PNG de 192 × 192 que subió Edwin (`public/Logo/Logo_perfil.png`) es el ícono para los resultados de Google. `app/layout.tsx` lo declara en `metadata.icons`. Se quitó `public/icon-192.png`, que había generado Claude a partir del logo del repo.
 - **Pendiente**: desplegar; luego Search Console → Inspección de URL → `https://athlonx.world` → Solicitar indexación. Google puede tardar días en cambiar el ícono.
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Posicionamiento en Google: mapa del sitio, robots, títulos y título de portada
+
+- **Qué se hizo**:
+  - `app/icon.svg`: ícono de pestañas nuevo (`chrom.svg`, subido por Edwin, 31 × 32).
+  - `app/sitemap.ts` → `/sitemap.xml` con las páginas públicas: inicio, nosotros, planes, novedades, contáctanos, términos y privacidad. Quedan fuera el panel y la página de invitación.
+  - `app/robots.ts` → `/robots.txt`: permite todo lo público, bloquea `/api/`, `/panel-admin` y `/mi-perfil`, y apunta al mapa del sitio.
+  - Título y descripción propios en `nosotros`, `contactanos`, `novedades` y `planes` (`layout.tsx` de cada carpeta, porque las páginas son componentes cliente).
+  - `app/page.tsx`: el título de la portada repetía «tu» y «organización» para móvil y escritorio. Ahora dice una sola vez «tu organización» en verde.
+- **Verificación**: `npm run build` sin errores; genera `/sitemap.xml` y `/robots.txt`. El título de la portada no se revisó en móvil con captura; conviene revisarlo después del despliegue.
+- **Pendiente (Edwin)**: en Search Console, enviar `https://athlonx.world/sitemap.xml` en Sitemaps y pedir indexación de la portada. Enlazar AthlonX desde redes y sitios de equipos.
+
