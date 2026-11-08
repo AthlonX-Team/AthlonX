@@ -3319,3 +3319,9 @@ Todo está agregado en Pendientes.
 - **Qué se hizo**: `public/Logo/icono-busqueda-google.png` (192 × 192, subido por Edwin como `google192.png`) es el ícono de los resultados de Google. `app/layout.tsx` lo declara. Se quitó `public/Logo/Logo_perfil.png`. `public/Logo/google.png` (31 × 32) se conserva sin uso.
 - **Pendiente**: desplegar y pedir indexación de la portada en Search Console.
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Search Console: sitemap y indexación solicitada
+
+- **Qué se hizo (Edwin)**: sitemap `https://athlonx.world/sitemap.xml` enviado con éxito. Indexación solicitada para `/`, `/nosotros` y `/planes`.
+- **Pendiente (Edwin)**: revisar al día siguiente el estado del sitemap en Search Console. Estaba en «Couldn't fetch» antes del reenvío. Si sigue con error, avisar a Claude.
+- **Pendiente (Calendario)**: el selector de país del perfil solo ofrece Panamá (`lib/location-options.ts`). Para que los feriados de otros países aparezcan, hay que agregarlos ahí y en `holiday_countries`.
+
