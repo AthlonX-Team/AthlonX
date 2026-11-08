@@ -387,6 +387,14 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Verificación**: importación simulada en la cuenta de equipo (bloque que se revierte): entra como evento del equipo. Fechas de Carnaval y Viernes Santo de 2025, 2026 y 2027 correctas. `tsc` y `npm run build` correctos.
 - **Pendiente**: días puente cuando un feriado cae domingo (no incluido; Edwin decide).
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Feriados automáticos desde Google
+
+- **Qué se hizo**: los feriados de Panamá vienen del calendario público de Google en español (`es.pa#holiday@group.v.calendar.google.com`), que Google mantiene al día (incluidos decretos). Tarea diaria `panama-holidays-refresh` (pg_cron, 4:23 UTC → `/api/holidays/refresh`) trae este año y el siguiente a la tabla `public_holidays` (lectura pública). El calendario lee de esa tabla; si está vacía, usa los feriados calculados en el código (`lib/panama-holidays.ts`).
+- **Archivos**: `supabase/public-holidays-migration.sql` (aplicada; `google_sync_config` devuelve también `api_key`), `app/api/holidays/refresh/route.ts`, `lib/panama-holidays.ts`, `Components/calendario/athlete-calendar.tsx`, `lib/server/google-calendar.ts`.
+- **Verificación**: `tsc` y `npm run build` correctos (aparece `/api/holidays/refresh`). No se pudo llamar a Google desde aquí (la clave de API la pone Edwin en el Vault).
+- **Pendiente (Edwin)**: guardar la clave de API como `google_api_key` en el Vault, restringida a Google Calendar API; desplegar. Después Claude dispara la primera carga.
+- **Sobre el calendario por defecto en Google**: Google web siempre crea en el calendario principal; hay que elegir "AthlonX" en el formulario. Leer el calendario principal exigiría el permiso amplio, que no se usa.
+
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel
 
 **Qué se hizo**: `Components/context-switcher.tsx` usaba colores fijos (`#b4ff45`, `#0b1d2c`) y no los tokens `var(--ax-*)` del resto del panel. Se reescribió con tokens, radios de 14 px en paneles y 10 px en opciones, como en `Components/mi-equipo/ui.tsx`. Cada vista personal ahora dice "Cuenta personal" como subtítulo, en vez de repetir "Vista personal". La vista actual lleva una marca circular con check.

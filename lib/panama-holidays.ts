@@ -58,17 +58,21 @@ export function panamaHolidays(year: number): Holiday[] {
 }
 
 // Feriados como eventos de todo el día (solo lectura) para el rango visible del calendario.
-export function holidayItems(from: Date, to: Date): FeedItem[] {
+// rows: los que trae Google (tabla public_holidays). Si no hay, se usan los calculados aquí como respaldo.
+export function holidayItems(from: Date, to: Date, rows?: Array<{ holiday_date: string; name: string }> | null): FeedItem[] {
   const items: FeedItem[] = []
-  for (let year = from.getFullYear(); year <= to.getFullYear(); year += 1) {
-    for (const holiday of panamaHolidays(year)) {
+  const source: Holiday[] = rows && rows.length
+    ? rows.map((row) => ({ date: row.holiday_date, name: row.name }))
+    : Array.from({ length: to.getFullYear() - from.getFullYear() + 1 }, (_, index) => panamaHolidays(from.getFullYear() + index)).flat()
+  {
+    for (const holiday of source) {
       const [y, m, d] = holiday.date.split('-').map(Number)
       const start = new Date(y, m - 1, d, 0, 0, 0)
       const end = new Date(y, m - 1, d, 23, 59, 0)
       if (end < from || start >= to) continue
       items.push({
         source: 'holiday',
-        id: `feriado-${holiday.date}`,
+        id: `feriado-${holiday.date}-${holiday.name}`,
         owner_id: null,
         owner_name: 'Feriado nacional',
         title: holiday.name,

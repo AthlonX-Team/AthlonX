@@ -292,8 +292,11 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     const { from, to } = rangeFor(view, anchor)
     const { data, error } = await feed(from, to)
     if (error) return setMessage({ tone: 'danger', text: error.message })
-    // Feriados nacionales de Panamá: se calculan en el código para el rango visible.
-    setItems([...((data ?? []) as FeedItem[]), ...holidayItems(from, to)])
+    // Feriados de Panamá: los trae Google cada día (public_holidays); si no hay, se calculan en el código.
+    const pad = (n: number) => String(n).padStart(2, '0')
+    const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+    const { data: holidayRows } = await supabase.from('public_holidays').select('holiday_date, name').gte('holiday_date', day(from)).lt('holiday_date', day(to))
+    setItems([...((data ?? []) as FeedItem[]), ...holidayItems(from, to, holidayRows as Array<{ holiday_date: string; name: string }> | null)])
   }
 
   useEffect(() => {

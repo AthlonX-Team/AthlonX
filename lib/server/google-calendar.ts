@@ -7,7 +7,7 @@ const TIME_ZONE = 'America/Panama'
 const CALENDAR_API = 'https://www.googleapis.com/calendar/v3'
 const FOOTER_MARK = '\n\n— AthlonX'
 
-export type SyncConfig = { client_id: string | null; client_secret: string | null; sync_secret: string | null; site_url: string | null }
+export type SyncConfig = { client_id: string | null; client_secret: string | null; sync_secret: string | null; site_url: string | null; api_key?: string | null }
 type Connection = {
   user_id: string
   google_email: string | null
