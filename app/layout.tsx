@@ -35,6 +35,10 @@ const barlowCondensed = localFont({
 export const metadata = {
   title: 'AthlonX',
   description: 'Plataforma integral de gestión y rendimiento deportivo',
+  // PNG cuadrado para los resultados de Google (la guía pide múltiplos de 48 px). El SVG queda para el navegador.
+  icons: {
+    icon: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+  },
 }
 
 export default function RootLayout({children}: {children: ReactNode}) {

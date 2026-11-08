@@ -3286,3 +3286,10 @@ Todo está agregado en Pendientes.
 - **Archivos**: `app/privacidad/page.tsx` (cláusula de Uso Limitado, 2026-11-08), `public/` y el logo de OAuth subido en la consola (no está en el repo).
 - **Pendiente**: si se agrega un permiso sensible (por ejemplo `calendar.events`), hay que volver a pasar la verificación completa. Outlook sigue como «Próximamente». Search Console: posicionamiento (SEO) como pendiente aparte.
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Ícono PNG para los resultados de Google
+
+- **Qué se hizo**: `public/icon-192.png`, PNG cuadrado de 192 × 192 con la marca centrada sobre fondo negro (margen de 16 %). Se declara en `app/layout.tsx` (`metadata.icons`). `app/icon.svg` se mantiene para el navegador.
+- **Por qué**: la guía de Google pide un ícono cuadrado de múltiplos de 48 px; un SVG no tiene tamaño fijo. El SVG actual (`app/icon.svg`) mide 120 × 54, no es cuadrado.
+- **Verificación**: imagen revisada visualmente; `tsc` sin errores nuevos.
+- **Pendiente**: desplegar; luego Search Console → Inspección de URL → `https://athlonx.world` → Solicitar indexación. Google puede tardar días en cambiar el ícono.
+
