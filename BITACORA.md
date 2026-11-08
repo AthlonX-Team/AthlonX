@@ -102,12 +102,12 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [x] Páginas públicas de Política de privacidad y Términos y condiciones: `/privacidad` y `/terminos` (entrada del 2026-11-07). Falta que Edwin revise el texto y complete razón social, RUC y dirección (`LEGAL_ENTITY` en `Components/legal/legal-page.tsx`). Las pide Google para publicar la app de inicio de sesión y para verificar el permiso de Google Calendar. El contenido legal lo revisa Edwin. Proyecto de Google Cloud: `athlonx`.
 - [x] App de Google Auth Platform publicada ("En producción") con las URL de privacidad y términos (2026-11-07).
 - [ ] Verificación del correo con código de 6 dígitos en el registro: requiere Resend como SMTP en Supabase (DNS de athlonx.world).
-- [ ] Verificación de Google para el permiso `calendar.app.created` (quita el límite de 100 usuarios y el aviso de «app no verificada»): dominio en Search Console (en curso), `athlonx.world` en Authorized domains, justificación del permiso, video demo en YouTube (no listado) y envío en Verification Center. La cláusula de Uso Limitado ya está en `/privacidad`.
+- [x] Google Calendar listo para usuarios reales (entrada del 2026-11-08, «Google Calendar listo: marca publicada y permiso no sensible»). El permiso `calendar.app.created` es no sensible: no hace falta video, justificación ni verificación de permisos, y no aplica el límite de 100 usuarios. Solo se verificó la marca (nombre, logo y dominio). Si algún día se agrega un permiso sensible (por ejemplo `calendar.events`), vuelve a hacer falta la verificación completa.
 - [x] Cloudflare y GitHub pasaron a cuentas de AthlonX (entrada del 2026-11-08, "Migración a cuentas de AthlonX").
 
 **Calendario y tiempo real**
 - [x] Regla de repetición en organización: es la misma que para persona y equipo (Free: 5 eventos al mes, 2 repetidos; Pro: sin límite). Ya aplicada en `calendar-free-limits-migration.sql`. Confirmado por Edwin (2026-11-07).
-- [ ] Google Calendar (siguiente): activar la API de Calendar y el permiso en el proyecto `athlonx`, construir la conexión (AthlonX → Google y luego Google → AthlonX con renovación automática) y enviar la verificación de Google (video, Search Console). Outlook después.
+- [x] Google Calendar (sincronización en los dos sentidos, con renovación automática del canal y de feriados): hecho y probado (2026-11-08). Pendiente solo Outlook.
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
@@ -428,7 +428,7 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Qué se hizo**: para la verificación de Google (permiso sensible `calendar.app.created`), `/privacidad` incluye la declaración de Uso Limitado (en español y la frase oficial en inglés) con enlace a la Google API Services User Data Policy: datos solo para sincronizar, sin venta, publicidad, entrenamiento de IA ni lectura humana salvo excepciones. Fecha de actualización: 8 de noviembre de 2026.
 - **Archivos**: `app/privacidad/page.tsx`.
 - **Verificación**: `tsc` sin errores nuevos.
-- **Pendiente (verificación de Google)**: dominio en Search Console (Edwin, en curso), dominio autorizado y branding en Google Auth Platform, justificación del permiso, video demo en YouTube (no listado), envío en Verification Center.
+- **Pendiente (verificación de Google)**: ya no hace falta justificación ni video (el permiso es no sensible). Ver la entrada «Google Calendar listo» más abajo.
 
 ## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Textos del botón de Google en el acceso
 
@@ -3277,3 +3277,12 @@ Todo está agregado en Pendientes.
 
 **Pendiente**
 - En local hay que configurar el override de Playwright (ver `CLAUDE.md` → "Playwright en local").
+
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Google Calendar listo: marca publicada y permiso no sensible
+
+- **Qué se hizo**: Google Auth Platform configurada y publicada. Dominio `athlonx.world` verificado en Search Console (registro TXT en Cloudflare, no borrar). Branding: nombre AthlonX, logo cuadrado de 120 × 120 px con fondo negro y el nombre dentro, enlaces a `/privacidad` y `/terminos`, dominio autorizado. Logo verificado y publicado. Permisos registrados en Data access: `openid`, `userinfo.email`, `userinfo.profile` (no sensibles) y `calendar.app.created` (no sensible). Google indica en el Verification Center que no hace falta verificación de permisos.
+- **Prueba**: conexión desde una cuenta nueva en incógnito, con AthlonX y su logo en la pantalla de consentimiento, sin advertencias. Evento creado en AthlonX y visto en el calendario «AthlonX» de Google.
+- **Límite de usuarios**: no aplica, porque la app está publicada y solo usa permisos no sensibles.
+- **Archivos**: `app/privacidad/page.tsx` (cláusula de Uso Limitado, 2026-11-08), `public/` y el logo de OAuth subido en la consola (no está en el repo).
+- **Pendiente**: si se agrega un permiso sensible (por ejemplo `calendar.events`), hay que volver a pasar la verificación completa. Outlook sigue como «Próximamente». Search Console: posicionamiento (SEO) como pendiente aparte.
+
