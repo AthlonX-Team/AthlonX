@@ -84,6 +84,7 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 **Sitio público**
 - [ ] Sección de Planes en la página de inicio (hoy solo está en el menú).
 - [ ] Formulario de Sugerencias para los usuarios (la función de base de datos ya existe).
+- [ ] Posicionamiento en Google (SEO) con Search Console, una vez verificado `athlonx.world`: enviar el mapa del sitio (`sitemap.xml`, hoy no existe), pedir la indexación de las páginas públicas, revisar título y descripción de cada página y ver con qué búsquedas llegan a AthlonX. Pedido por Edwin el 2026-11-08.
 
 **Otros**
 - [ ] Documento PERSONA: definir el contenido de "Permitido" y "No permitido".
@@ -101,6 +102,8 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [x] Páginas públicas de Política de privacidad y Términos y condiciones: `/privacidad` y `/terminos` (entrada del 2026-11-07). Falta que Edwin revise el texto y complete razón social, RUC y dirección (`LEGAL_ENTITY` en `Components/legal/legal-page.tsx`). Las pide Google para publicar la app de inicio de sesión y para verificar el permiso de Google Calendar. El contenido legal lo revisa Edwin. Proyecto de Google Cloud: `athlonx`.
 - [x] App de Google Auth Platform publicada ("En producción") con las URL de privacidad y términos (2026-11-07).
 - [ ] Verificación del correo con código de 6 dígitos en el registro: requiere Resend como SMTP en Supabase (DNS de athlonx.world).
+- [ ] Verificación de Google para el permiso `calendar.app.created` (quita el límite de 100 usuarios y el aviso de «app no verificada»): dominio en Search Console (en curso), `athlonx.world` en Authorized domains, justificación del permiso, video demo en YouTube (no listado) y envío en Verification Center. La cláusula de Uso Limitado ya está en `/privacidad`.
+- [ ] Cloudflare está en la cuenta personal de Edwin; decidir si se invita a la cuenta de AthlonX como miembro o se migra (los secretos se vuelven a cargar a mano).
 
 **Calendario y tiempo real**
 - [x] Regla de repetición en organización: es la misma que para persona y equipo (Free: 5 eventos al mes, 2 repetidos; Pro: sin límite). Ya aplicada en `calendar-free-limits-migration.sql`. Confirmado por Edwin (2026-11-07).
