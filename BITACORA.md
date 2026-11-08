@@ -3293,3 +3293,8 @@ Todo está agregado en Pendientes.
 - **Verificación**: imagen revisada visualmente; `tsc` sin errores nuevos.
 - **Pendiente**: desplegar; luego Search Console → Inspección de URL → `https://athlonx.world` → Solicitar indexación. Google puede tardar días en cambiar el ícono.
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Ícono de pestañas en SVG cuadrado
+
+- **Qué se hizo**: `app/icon.svg` se reemplazó por el logo cuadrado de 192 × 192 con fondo negro que subió Edwin (antes era un SVG horizontal de 120 × 54).
+- **Pendiente**: el PNG de 192 × 192 para los resultados de Google (Edwin lo sube; luego se declara en `app/layout.tsx` y se pide reindexar en Search Console). Desplegar para que el cambio aparezca.
+
