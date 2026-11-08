@@ -15,7 +15,8 @@ export async function POST(request: Request) {
     if (!allowed) return NextResponse.json({ error: 'Sincronizar con Google Calendar es parte del plan Pro.' }, { status: 403 })
 
     const state = crypto.randomUUID() + crypto.randomUUID().replace(/-/g, '')
-    await admin.from('google_oauth_states').insert({ state, user_id: user.id })
+    const { error: stateError } = await admin.from('google_oauth_states').insert({ state, user_id: user.id })
+    if (stateError) return NextResponse.json({ error: `No se pudo preparar la conexión: ${stateError.message}` }, { status: 500 })
     const params = new URLSearchParams({
       client_id: config.client_id,
       redirect_uri: redirectUri(config, new URL(request.url).origin),

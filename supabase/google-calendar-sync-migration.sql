@@ -398,3 +398,8 @@ select cron.schedule('google-calendar-sync', '*/15 * * * *', $$ select public.go
 -- 9) Limpieza de estados de conexión viejos (más de 1 hora) en la misma tarea.
 select cron.unschedule(jobid) from cron.job where jobname = 'google-oauth-states-cleanup';
 select cron.schedule('google-oauth-states-cleanup', '7 * * * *', $$ delete from public.google_oauth_states where created_at < now() - interval '1 hour' $$);
+
+-- 10) Permisos del servidor (clave de servicio) sobre las tablas de Google. En este proyecto las tablas nuevas
+--     no reciben este permiso de forma automática.
+grant select, insert, update, delete on public.google_calendar_connections, public.google_oauth_states,
+  public.google_event_links, public.google_sync_queue to service_role;

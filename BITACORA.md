@@ -363,6 +363,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Verificación**: alta de usuario sin nombre y alta de Google simuladas en bloques que se revierten: ambas funcionan. Captura de "Recupera tu acceso" sin campo de contraseña.
 - **Contexto**: la cuenta `athlonx784@gmail.com` ya no existe (se borró en la limpieza) y con ella el propietario del panel. Edwin crea `athlonxteam@gmail.com` y le da el rol de propietario con SQL.
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Google Calendar: permisos de la clave de servicio
+
+- **Qué pasó**: al volver de Google salía "La solicitud venció". La clave de servicio no tenía permiso sobre las tablas nuevas (`google_oauth_states`, `google_calendar_connections`, `google_event_links`, `google_sync_queue`): en este proyecto las tablas nuevas no reciben ese permiso automáticamente. La solicitud nunca se guardaba y el error se ignoraba.
+- **Qué se hizo**: `grant select, insert, update, delete … to service_role` en esas cuatro tablas (aplicado y agregado al final de `supabase/google-calendar-sync-migration.sql`). Las rutas `connect` y `callback` ahora muestran el error real si no pueden leer o guardar la solicitud. Antes, `connect` dejó de sugerir el correo de AthlonX a Google (`login_hint`) para poder elegir cualquier cuenta.
+- **Verificación**: `has_table_privilege('service_role', …)` en verdadero para las cuatro tablas. `tsc` sin errores.
+- **Nota**: el error 500 que mostró Google en su pantalla de permiso fue de Google (cambios recientes del permiso); en el intento siguiente Google sí devolvió el permiso.
+
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel
 
 **Qué se hizo**: `Components/context-switcher.tsx` usaba colores fijos (`#b4ff45`, `#0b1d2c`) y no los tokens `var(--ax-*)` del resto del panel. Se reescribió con tokens, radios de 14 px en paneles y 10 px en opciones, como en `Components/mi-equipo/ui.tsx`. Cada vista personal ahora dice "Cuenta personal" como subtítulo, en vez de repetir "Vista personal". La vista actual lleva una marca circular con check.

@@ -19,7 +19,8 @@ export async function GET(request: Request) {
   if (!state || !code) return back('error', 'Faltan datos de Google.')
   try {
     const admin = adminClient()
-    const { data: stateRow } = await admin.from('google_oauth_states').select('user_id, created_at').eq('state', state).maybeSingle()
+    const { data: stateRow, error: stateError } = await admin.from('google_oauth_states').select('user_id, created_at').eq('state', state).maybeSingle()
+    if (stateError) return back('error', stateError.message)
     await admin.from('google_oauth_states').delete().eq('state', state)
     const row = stateRow as { user_id: string; created_at: string } | null
     if (!row || Date.now() - new Date(row.created_at).getTime() > 15 * 60 * 1000) return back('error', 'La solicitud venció. Vuelve a intentarlo.')
