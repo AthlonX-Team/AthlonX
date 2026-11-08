@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: 'Cómo AthlonX recopila, usa, protege y conserva tus datos personales, de acuerdo con la Ley 81 de 2019 de la República de Panamá.',
 }
 
-const UPDATED = '7 de noviembre de 2026'
+const UPDATED = '8 de noviembre de 2026'
 
 const sections: LegalSection[] = [
   {
@@ -62,6 +62,10 @@ const sections: LegalSection[] = [
         <p><Strong>Cuentas de equipo y de organización.</Strong> Nombre, disciplina, ubicación, logotipo y miembros. Si el equipo usa Finanzas, también los registros que el propio equipo ingresa (cuotas, movimientos y presupuestos).</p>
         <p><Strong>Si entras con Google.</Strong> Recibimos tu nombre, tu correo y tu foto de perfil de Google. No recibimos ni guardamos tu contraseña de Google.</p>
         <p><Strong>Si conectas Google Calendar.</Strong> Solo si tú lo autorizas, usamos el permiso que otorgas para crear y actualizar tus eventos de AthlonX en un calendario llamado &quot;AthlonX&quot; dentro de tu cuenta de Google, y para leer los cambios que hagas en ese calendario. No leemos ni modificamos tus otros calendarios. Puedes retirar el permiso cuando quieras.</p>
+        <p>
+          <Strong>Uso limitado de los datos de Google.</Strong> El uso que AthlonX hace de la información recibida de las API de Google, y su transferencia a cualquier otra aplicación, se ajusta a la <a className="font-semibold text-[#B4FF45] underline-offset-4 hover:underline" href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Política de Datos del Usuario de los Servicios de API de Google</a>, incluidos los requisitos de Uso Limitado. En concreto: usamos esos datos solo para mostrar y sincronizar tus eventos entre AthlonX y tu calendario «AthlonX»; no los vendemos, no los usamos para publicidad, no los transferimos a terceros salvo para prestar este servicio o cumplir la ley, no los usamos para entrenar modelos de inteligencia artificial y ninguna persona los lee, salvo con tu permiso, por seguridad o por obligación legal.
+        </p>
+        <p lang="en" className="italic">AthlonX&apos;s use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements.</p>
         <p><Strong>Datos técnicos.</Strong> Fecha de tu último acceso, datos de sesión y preferencias que tu navegador guarda para que la plataforma funcione (por ejemplo, el tema claro u oscuro y el menú). No usamos cookies publicitarias ni herramientas de rastreo de terceros.</p>
         <p>
           <Strong>Datos sensibles.</Strong> El tipo de sangre y cualquier dato de salud o de carga deportiva se consideran datos sensibles. Solo se registran si tú, o tu equipo con tu autorización, los ingresan; se muestran únicamente a ti y a tu equipo, y puedes eliminarlos cuando quieras.

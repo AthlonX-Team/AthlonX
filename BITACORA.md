@@ -419,6 +419,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Archivos**: `app/api/holidays/refresh/route.ts`.
 - **Verificación**: consulta de `net._http_response` (HTTP 200) y de `public_holidays`. `tsc` sin errores nuevos.
 - **Pendiente**: desplegar este filtro; hasta entonces la tarea diaria volvería a traer las celebraciones.
+
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Cláusula de Uso Limitado de Google en la política de privacidad
+
+- **Qué se hizo**: para la verificación de Google (permiso sensible `calendar.app.created`), `/privacidad` incluye la declaración de Uso Limitado (en español y la frase oficial en inglés) con enlace a la Google API Services User Data Policy: datos solo para sincronizar, sin venta, publicidad, entrenamiento de IA ni lectura humana salvo excepciones. Fecha de actualización: 8 de noviembre de 2026.
+- **Archivos**: `app/privacidad/page.tsx`.
+- **Verificación**: `tsc` sin errores nuevos.
+- **Pendiente (verificación de Google)**: dominio en Search Console (Edwin, en curso), dominio autorizado y branding en Google Auth Platform, justificación del permiso, video demo en YouTube (no listado), envío en Verification Center.
 - **Sobre el calendario por defecto en Google**: Google web siempre crea en el calendario principal; hay que elegir "AthlonX" en el formulario. Leer el calendario principal exigiría el permiso amplio, que no se usa.
 
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel
