@@ -393,6 +393,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Archivos**: `supabase/public-holidays-migration.sql` (aplicada; `google_sync_config` devuelve también `api_key`), `app/api/holidays/refresh/route.ts`, `lib/panama-holidays.ts`, `Components/calendario/athlete-calendar.tsx`, `lib/server/google-calendar.ts`.
 - **Verificación**: `tsc` y `npm run build` correctos (aparece `/api/holidays/refresh`). No se pudo llamar a Google desde aquí (la clave de API la pone Edwin en el Vault).
 - **Pendiente (Edwin)**: guardar la clave de API como `google_api_key` en el Vault, restringida a Google Calendar API; desplegar. Después Claude dispara la primera carga.
+
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Sin feriados calculados en el código
+
+- **Qué se hizo**: a pedido de Edwin se eliminó el respaldo calculado (`lib/panama-holidays.ts`), porque solo servía para Panamá y mostraría fechas equivocadas a usuarios de otros países. Los feriados salen únicamente de `public_holidays` (Google); si la tabla está vacía, no se muestra ninguno. La conversión a eventos del calendario quedó en `lib/holidays.ts`.
+- **Archivos**: `lib/holidays.ts` (nuevo), `lib/panama-holidays.ts` (borrado), `Components/calendario/athlete-calendar.tsx`, `lib/athlete-calendar.ts`.
+- **Verificación**: `tsc` sin errores nuevos (solo los viejos de `.next/types`).
+- **Pendiente**: feriados según el país de cada usuario (Google tiene un calendario por país, no uno global). Edwin decide.
 - **Sobre el calendario por defecto en Google**: Google web siempre crea en el calendario principal; hay que elegir "AthlonX" en el formulario. Leer el calendario principal exigiría el permiso amplio, que no se usa.
 
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel

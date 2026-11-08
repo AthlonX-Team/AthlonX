@@ -1,6 +1,6 @@
 // Reglas de fechas, vistas y filtros del calendario del atleta. Sin dependencias de React.
 
-// holiday: feriado nacional de Panamá (solo lectura, calculado en lib/panama-holidays.ts).
+// holiday: feriado oficial (solo lectura, desde la tabla public_holidays; ver lib/holidays.ts).
 export type FeedSource = 'team' | 'organization' | 'personal' | 'holiday'
 
 export type FeedItem = {

@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, Info, Pencil, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useLiveRefresh } from '../../lib/live-refresh'
-import { holidayItems } from '../../lib/panama-holidays'
+import { holidayItems } from '../../lib/holidays'
 import { loadAccountPlan, type AccountPlan } from '../../lib/account-plans'
 import {
   addDays, dayKey, findClashes, formatDayLabel, formatTime, groupByDay, itemKind, monthGridDays, rangeFor, reminderLabels, startOfDay, startOfWeek,
@@ -292,7 +292,7 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     const { from, to } = rangeFor(view, anchor)
     const { data, error } = await feed(from, to)
     if (error) return setMessage({ tone: 'danger', text: error.message })
-    // Feriados de Panamá: los trae Google cada día (public_holidays); si no hay, se calculan en el código.
+    // Feriados: los trae Google cada día a public_holidays; sin respaldo calculado.
     const pad = (n: number) => String(n).padStart(2, '0')
     const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
     const { data: holidayRows } = await supabase.from('public_holidays').select('holiday_date, name').gte('holiday_date', day(from)).lt('holiday_date', day(to))
