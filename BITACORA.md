@@ -3314,3 +3314,8 @@ Todo está agregado en Pendientes.
 - **Verificación**: `npm run build` sin errores; genera `/sitemap.xml` y `/robots.txt`. El título de la portada no se revisó en móvil con captura; conviene revisarlo después del despliegue.
 - **Pendiente (Edwin)**: en Search Console, enviar `https://athlonx.world/sitemap.xml` en Sitemaps y pedir indexación de la portada. Enlazar AthlonX desde redes y sitios de equipos.
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Ícono de búsqueda de Google definitivo
+
+- **Qué se hizo**: `public/Logo/icono-busqueda-google.png` (192 × 192, subido por Edwin como `google192.png`) es el ícono de los resultados de Google. `app/layout.tsx` lo declara. Se quitó `public/Logo/Logo_perfil.png`. `public/Logo/google.png` (31 × 32) se conserva sin uso.
+- **Pendiente**: desplegar y pedir indexación de la portada en Search Console.
+

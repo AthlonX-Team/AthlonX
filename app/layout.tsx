@@ -37,7 +37,7 @@ export const metadata = {
   description: 'Plataforma integral de gestión y rendimiento deportivo',
   // PNG cuadrado 192 × 192 para los resultados de Google (la guía pide múltiplos de 48 px). El SVG queda para el navegador.
   icons: {
-    icon: [{ url: '/Logo/Logo_perfil.png', sizes: '192x192', type: 'image/png' }],
+    icon: [{ url: '/Logo/icono-busqueda-google.png', sizes: '192x192', type: 'image/png' }],
   },
 }
 
