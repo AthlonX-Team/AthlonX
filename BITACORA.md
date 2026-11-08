@@ -426,6 +426,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - **Archivos**: `app/privacidad/page.tsx`.
 - **Verificación**: `tsc` sin errores nuevos.
 - **Pendiente (verificación de Google)**: dominio en Search Console (Edwin, en curso), dominio autorizado y branding en Google Auth Platform, justificación del permiso, video demo en YouTube (no listado), envío en Verification Center.
+
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Textos del botón de Google en el acceso
+
+- **Qué se hizo**: en Iniciar sesión, el botón de Google dice «Continuar» (con `aria-label` «Continuar con Google») y el aviso «Al continuar aceptas los Términos… y la Política…» pasó debajo de «¿Olvidaste tu contraseña?», válido para Google y correo. En el registro se quitó el aviso: lo cubre la casilla de aceptación.
+- **Archivos**: `Components/auth-panel.tsx`.
+- **Verificación**: capturas en móvil (iPhone 13) de inicio de sesión y registro con `next dev`.
+- **Pendiente**: «Registrarme con Google» no exige marcar la casilla (Edwin decide si se bloquea hasta marcarla).
 - **Sobre el calendario por defecto en Google**: Google web siempre crea en el calendario principal; hay que elegir "AthlonX" en el formulario. Leer el calendario principal exigiría el permiso amplio, que no se usa.
 
 ## 2026-11-05 · `claude/great-ritchie-2n8uq9` · nube → Selector de vista con los tokens del panel

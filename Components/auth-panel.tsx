@@ -353,6 +353,12 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
               <button type="button" disabled={loading} onClick={() => { setView('forgot'); setMessage('') }} className="cursor-pointer text-[13px] font-semibold text-[var(--ax-accent-text)] underline-offset-4 transition hover:underline">¿Olvidaste tu contraseña?</button>
             </div>
           )}
+          {view === 'login' && (
+            // Al iniciar sesión (con Google o con correo) se aceptan los términos; en el registro lo cubre la casilla.
+            <p className="text-center text-xs leading-5 text-[var(--ax-muted)]">
+              Al continuar aceptas los <a href="/terminos" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ax-text-secondary)] underline underline-offset-2 hover:text-[var(--ax-accent-text)]">Términos y condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ax-text-secondary)] underline underline-offset-2 hover:text-[var(--ax-accent-text)]">Política de privacidad</a>.
+            </p>
+          )}
         </>
       )}
     </>
@@ -433,7 +439,7 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
             <form onSubmit={handleSubmit}>
               <div key={`${view}-${accountType}`} className={`space-y-5 ${stepDirection === 'back' && isRegister ? 'athlonx-step-back' : 'athlonx-step'}`}>
                 {((isRegister && accountType === 'persona') || view === 'login') && (
-                  <GoogleButton disabled={loading} label={isRegister ? 'Registrarme con Google' : 'Continuar con Google'} onClick={() => void continueWithGoogle()} />
+                  <GoogleButton disabled={loading} label={isRegister ? 'Registrarme con Google' : 'Continuar'} onClick={() => void continueWithGoogle()} />
                 )}
 
                 {isRegister && accountType === 'persona' && (
@@ -527,13 +533,10 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
 function GoogleButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
   return (
     <div className="space-y-5">
-      <button type="button" disabled={disabled} onClick={onClick} className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-[var(--ax-line-strong)] bg-white text-[15px] font-semibold text-[#1f1f1f] transition hover:bg-[#f2f4f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ax-accent)] active:scale-[.99] disabled:cursor-wait disabled:opacity-60">
+      <button type="button" disabled={disabled} onClick={onClick} aria-label={label === 'Continuar' ? 'Continuar con Google' : label} className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-[var(--ax-line-strong)] bg-white text-[15px] font-semibold text-[#1f1f1f] transition hover:bg-[#f2f4f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ax-accent)] active:scale-[.99] disabled:cursor-wait disabled:opacity-60">
         <FcGoogle size={20} aria-hidden="true" />
         {label}
       </button>
-      <p className="-mt-2 text-center text-xs leading-5 text-[var(--ax-muted)]">
-        Al continuar con Google aceptas los <a href="/terminos" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ax-text-secondary)] underline underline-offset-2 hover:text-[var(--ax-accent-text)]">Términos y condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ax-text-secondary)] underline underline-offset-2 hover:text-[var(--ax-accent-text)]">Política de privacidad</a>.
-      </p>
       <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[.12em] text-[var(--ax-muted)]">
         <span className="h-px flex-1 bg-[var(--ax-line)]" />o con tu correo<span className="h-px flex-1 bg-[var(--ax-line)]" />
       </div>
