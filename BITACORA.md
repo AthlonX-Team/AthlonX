@@ -3298,3 +3298,8 @@ Todo está agregado en Pendientes.
 - **Qué se hizo**: `app/icon.svg` se reemplazó por el logo cuadrado de 192 × 192 con fondo negro que subió Edwin (antes era un SVG horizontal de 120 × 54).
 - **Pendiente**: el PNG de 192 × 192 para los resultados de Google (Edwin lo sube; luego se declara en `app/layout.tsx` y se pide reindexar en Search Console). Desplegar para que el cambio aparezca.
 
+## 2026-11-08 · `claude/great-ritchie-2n8uq9` · nube → Ícono PNG de Google con el logo de Edwin
+
+- **Qué se hizo**: el PNG de 192 × 192 que subió Edwin (`public/Logo/Logo_perfil.png`) es el ícono para los resultados de Google. `app/layout.tsx` lo declara en `metadata.icons`. Se quitó `public/icon-192.png`, que había generado Claude a partir del logo del repo.
+- **Pendiente**: desplegar; luego Search Console → Inspección de URL → `https://athlonx.world` → Solicitar indexación. Google puede tardar días en cambiar el ícono.
+
