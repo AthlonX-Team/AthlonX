@@ -3351,3 +3351,8 @@ Todo está agregado en Pendientes.
 - **Verificación**: `npm run build` sin errores; función de hora de envío probada en la base. Pendiente probar en el sitio.
 - **Pendiente**: revisar el formulario y Mi perfil en el sitio (móvil y claro). El envío real de un día antes se comprueba con un evento de prueba.
 
+## 2026-11-09 · `claude/great-ritchie-2n8uq9` · nube → Entrenamientos debajo de Calendario en el menú
+
+- **Qué se hizo**: en el menú de entrenador, atleta y cuenta de persona, «Entrenamientos» pasó a estar justo debajo de «Calendario» (`Components/dashboard-sidebar.tsx`).
+- **Pendiente**: definir el contenido de Entrenamientos (sesiones, plantillas, respuestas, asistencia y historial por rol). La asistencia en cancha se define junto con esa sección.
+

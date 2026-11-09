@@ -37,9 +37,9 @@ const trainerNavigation: NavigationItem[] = [
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   { label: 'Mi equipo', icon: Shield, href: '/entrenador' },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
+  { label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' },
   { label: 'Torneos', icon: Trophy, href: '/eventos' },
   { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },
-  { label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' },
   { label: 'Carga y salud', icon: Activity, href: '/carga-salud' },
   { label: 'Formaciones', icon: MapIcon, href: '/formaciones' },
   { label: 'Anuncios', icon: Megaphone, href: '/anuncios' },
@@ -62,9 +62,9 @@ const athleteNavigation: NavigationItem[] = [
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   { label: 'Mi equipo', icon: Shield, href: '/atleta' },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
+  { label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' },
   { label: 'Torneos', icon: Trophy, href: '/eventos' },
   { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },
-  { label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' },
   { label: 'Carga y salud', icon: Activity, href: '/carga-salud' },
 ]
 
@@ -92,15 +92,13 @@ function personaNavigation(accountRoles: string[]): NavigationItem[] {
     { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   ]
   items.push({ label: 'Mi equipo', icon: Shield, href: teamHref, match: teamRolePaths })
+  items.push({ label: 'Calendario', icon: CalendarDays, href: '/calendario' })
+  if (has('atleta') || has('entrenador')) items.push({ label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' })
   items.push(
-    { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
     { label: 'Torneos', icon: Trophy, href: '/eventos' },
     { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },
   )
-  if (has('atleta') || has('entrenador')) items.push(
-    { label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' },
-    { label: 'Carga y salud', icon: Activity, href: '/carga-salud' },
-  )
+  if (has('atleta') || has('entrenador')) items.push({ label: 'Carga y salud', icon: Activity, href: '/carga-salud' })
   if (has('entrenador')) items.push(
     { label: 'Formaciones', icon: MapIcon, href: '/formaciones' },
     { label: 'Anuncios', icon: Megaphone, href: '/anuncios' },
