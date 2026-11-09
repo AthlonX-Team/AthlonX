@@ -87,8 +87,10 @@ export async function POST(request: Request) {
       }
       // Se reemplazan los lugares del país, así uno que GeoNames quitó también desaparece.
       await admin.from('athlonx_places').delete().eq('country_code', country_code)
-      const { error } = await admin.from('athlonx_places').upsert(rows, { onConflict: 'geoname_id' })
-      results[country_code] = error ? error.message : rows.length
+      // GeoNames puede repetir un lugar entre páginas; la base no admite dos veces el mismo en un guardado.
+      const unique = [...new Map(rows.map((row) => [row.geoname_id, row])).values()]
+      const { error } = await admin.from('athlonx_places').upsert(unique, { onConflict: 'geoname_id' })
+      results[country_code] = error ? error.message : unique.length
     }
     return NextResponse.json({ results })
   } catch (error) {
