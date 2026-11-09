@@ -3335,3 +3335,9 @@ Todo está agregado en Pendientes.
 - **Verificación**: `npm run build` sin errores; `search_places` y la migración verificados. Consulta de prueba a GeoNames (San Miguelito, PA) devuelve el distrito con código `PPLA2`.
 - **Pendiente**: desplegar y ejecutar la carga (`google_sync_ping('/api/places/refresh')`). Programar la carga semanal. Guardar el ID de GeoNames en perfiles, equipos y organizaciones. El filtro de búsqueda y los eventos de organización siguen usando la lista de provincias de Panamá.
 
+## 2026-11-09 · `claude/great-ritchie-2n8uq9` · nube → Carga completa de lugares de GeoNames
+
+- **Qué se hizo**: los 23 países de `holiday_countries` tienen lugares en `athlonx_places` (de 58 a 3.000 por país). Se corrigieron dos problemas: GeoNames repite lugares entre páginas (se quitan duplicados antes de guardar) y una sola ejecución no alcanza el límite de llamadas de Cloudflare (la carga corre un país por ejecución, con `places_refresh_ping`). GeoNames responde por HTTP, porque su HTTPS da error 526.
+- **Decisión**: el ID de GeoNames no se guarda en perfiles, equipos ni organizaciones. El perfil guarda solo el nombre de la ciudad.
+- **Pendiente**: revisar el selector en el sitio después del despliegue. Carga semanal programada (`places-refresh`, domingos). El filtro de búsqueda y los eventos de organización siguen con la lista de provincias de Panamá.
+
