@@ -9,6 +9,8 @@ import { supabase } from '../../lib/supabase'
 import { loadAccountPlan, planFlag } from '../../lib/account-plans'
 import { Badge, Button, Notice } from '../mi-equipo/ui'
 import { Card, CardRow, Hint, InlineConfirm, RowList, SaveStatus, Segmented, SettingRow, useSaveStatus } from './ui'
+import { ReminderEditor } from '../calendario/reminder-editor'
+import { reminderEventTypes } from '../../lib/reminders'
 
 type Channel = 'app' | 'app_email'
 
@@ -39,6 +41,8 @@ export function ConnectionsSection({ accountType = 'persona', accountId }: { acc
   const [googleNotice, setGoogleNotice] = useState<{ tone: 'success' | 'neutral' | 'danger'; text: string } | null>(null)
   const [confirmDisconnect, setConfirmDisconnect] = useState(false)
   const status = useSaveStatus()
+  const [reminderDefaults, setReminderDefaults] = useState<Record<string, number[]>>({})
+  const [unlimitedReminders, setUnlimitedReminders] = useState(false)
 
   async function loadGoogle() {
     const { data } = (await supabase?.rpc('google_calendar_status')) ?? { data: null }
@@ -89,17 +93,32 @@ export function ConnectionsSection({ accountType = 'persona', accountId }: { acc
       const { data } = await supabase.auth.getUser()
       if (!data.user) return
       const [{ data: prefs }, plan] = await Promise.all([
-        supabase.from('account_preferences').select('notification_channel').eq('user_id', data.user.id).maybeSingle(),
+        supabase.from('account_preferences').select('notification_channel, reminder_defaults').eq('user_id', data.user.id).maybeSingle(),
         loadAccountPlan(accountType, accountId ?? data.user.id).catch(() => null),
       ])
       if (!active) return
       if (prefs?.notification_channel === 'app_email') setChannel('app_email')
+      setReminderDefaults((prefs?.reminder_defaults ?? {}) as Record<string, number[]>)
+      setUnlimitedReminders(plan !== null && (plan as { personal_activity_monthly_limit?: number | null }).personal_activity_monthly_limit === null)
       setSyncAllowed(planFlag(plan, accountType === 'persona' ? 'calendario_pro' : 'sincronizacion'))
       await loadGoogle()
     }
     void load()
     return () => { active = false }
   }, [accountType, accountId])
+
+  // Valores por defecto de recordatorios: se aplican a los eventos nuevos y la persona los cambia en cada evento.
+  async function saveReminderDefaults(key: string, codes: number[]) {
+    const next = { ...reminderDefaults, [key]: codes }
+    setReminderDefaults(next)
+    await status.run(async () => {
+      if (!supabase) return 'Supabase no está configurado.'
+      const { data } = await supabase.auth.getUser()
+      if (!data.user) return 'Inicia sesión para guardar tus preferencias.'
+      const { error } = await supabase.from('account_preferences').upsert({ user_id: data.user.id, reminder_defaults: next, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+      return error?.message ?? ''
+    })
+  }
 
   async function changeChannel(next: Channel) {
     const previous = channel
@@ -175,6 +194,21 @@ export function ConnectionsSection({ accountType = 'persona', accountId }: { acc
           />
         </RowList>
         <Hint icon={BellRing}>Los avisos dentro de la app siempre están activos. El correo se envía a tu correo de acceso, no depende de conectar Google.</Hint>
+      </Card>
+
+      <Card title="Recordatorios por defecto" description="Así se llenan los recordatorios de tus eventos nuevos. Puedes cambiarlos en cada evento. Cada tipo puede tener el suyo; si no, se usa el general." action={<SaveStatus state={status.state} />}>
+        <div className="space-y-5">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-[var(--ax-text)]">General</p>
+            <ReminderEditor rules={reminderDefaults.general ?? []} onChange={(codes) => void saveReminderDefaults('general', codes)} limit={unlimitedReminders ? null : 1} limitNote={unlimitedReminders ? undefined : 'Plan Libre: 1 recordatorio por evento.'} />
+          </div>
+          {reminderEventTypes.map((type) => (
+            <div key={type.value}>
+              <p className="mb-2 text-sm font-semibold text-[var(--ax-text)]">{type.label}</p>
+              <ReminderEditor rules={reminderDefaults[type.value] ?? []} onChange={(codes) => void saveReminderDefaults(type.value, codes)} limit={unlimitedReminders ? null : 1} />
+            </div>
+          ))}
+        </div>
       </Card>
     </CardRow>
   )

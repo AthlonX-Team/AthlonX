@@ -34,7 +34,7 @@ const barlowCondensed = localFont({
 
 export const metadata = {
   title: 'AthlonX',
-  description: 'Plataforma integral de gestión y rendimiento deportivo',
+  description: 'Gestiona torneos, equipos y organizaciones deportivas: calendario, convocatorias, marcadores y estadísticas en un solo lugar.',
   // PNG cuadrado 192 × 192 para los resultados de Google (la guía pide múltiplos de 48 px). El SVG queda para el navegador.
   icons: {
     icon: [{ url: '/Logo/icono-busqueda-google.png', sizes: '192x192', type: 'image/png' }],

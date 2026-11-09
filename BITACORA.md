@@ -3341,3 +3341,13 @@ Todo está agregado en Pendientes.
 - **Decisión**: el ID de GeoNames no se guarda en perfiles, equipos ni organizaciones. El perfil guarda solo el nombre de la ciudad.
 - **Pendiente**: revisar el selector en el sitio después del despliegue. Carga semanal programada (`places-refresh`, domingos). El filtro de búsqueda y los eventos de organización siguen con la lista de provincias de Panamá.
 
+## 2026-11-09 · `claude/great-ritchie-2n8uq9` · nube → Recordatorios personalizables
+
+- **Qué se hizo**:
+  - **Datos y envío** (`supabase/reminder-rules-migration.sql`, aplicada): cada regla es un número en `reminder_minutes`: minutos antes (anticipación libre), «N días antes a las HH:MM» (código de 9 cifras) o «repetir hasta confirmar» (`>= 200000000`, guardada pero no se envía). `reminder_fire_at` calcula la hora de envío y `calendar_send_due_reminders` la usa para equipo, organización y personal. Verificado: 60 minutos y «1 día antes a las 20:00» dan la hora correcta en Panamá.
+  - **Formularios** (`Components/calendario/reminder-editor.tsx`, `lib/reminders.ts`): un componente para los tres formularios. Por defecto el recordatorio está desactivado; al activarlo se propone 1 día antes a las 20:00, editable. Free: 1 por evento. Pro y organización: sin límite (según el plan).
+  - **Mi perfil → Conexiones → Recordatorios por defecto** (`account_preferences.reminder_defaults`): valor general y por tipo (entrenamiento, partido, reunión, otro). El calendario los usa al crear un evento nuevo.
+  - **Hasta confirmar**: opción visible, deshabilitada hasta tener asistencias.
+- **Verificación**: `npm run build` sin errores; función de hora de envío probada en la base. Pendiente probar en el sitio.
+- **Pendiente**: revisar el formulario y Mi perfil en el sitio (móvil y claro). El envío real de un día antes se comprueba con un evento de prueba.
+

@@ -5,9 +5,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useLiveRefresh } from '../../lib/live-refresh'
 import { holidayItems } from '../../lib/holidays'
+import { ReminderEditor } from './reminder-editor'
+import { reminderTypeKey } from '../../lib/reminders'
 import { loadAccountPlan, type AccountPlan } from '../../lib/account-plans'
 import {
-  addDays, dayKey, findClashes, formatDayLabel, formatTime, groupByDay, itemKind, monthGridDays, rangeFor, reminderLabels, startOfDay, startOfWeek,
+  addDays, dayKey, findClashes, formatDayLabel, formatTime, groupByDay, itemKind, monthGridDays, rangeFor, startOfDay, startOfWeek,
   type CalendarView, type FeedItem,
 } from '../../lib/athlete-calendar'
 import Link from 'next/link'
@@ -145,7 +147,7 @@ function toEditor(item: FeedItem | null, anchor: Date): Editor {
     end: hhmm(end),
     repeat: item?.repeat_rule ?? 'none',
     repeatUntil: item?.repeat_until ? dayKey(new Date(item.repeat_until)) : '',
-    reminders: item?.reminder_minutes?.length ? item.reminder_minutes : [240],
+    reminders: item?.reminder_minutes ?? [],
     division: item?.division_id ?? '',
     audience: (item?.audience ?? 'team') as Editor['audience'],
     personIds: item?.audience_user_ids ?? [],
@@ -162,6 +164,7 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
   const isMgmt = isOrg || isTeam
   const mgmtId = organization?.id ?? team?.id ?? ''
   const [userId, setUserId] = useState<string | null>(null)
+  const [reminderDefaults, setReminderDefaults] = useState<Record<string, number[]>>({})
   const [plan, setPlan] = useState<AccountPlan | null>(null)
   const [orgUsage, setOrgUsage] = useState<OrgUsage | null>(null)
   const [orgTeams, setOrgTeams] = useState<Array<{ id: string; name: string }>>([])
@@ -246,6 +249,8 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     const { data } = await supabase.auth.getUser()
     if (!data.user) return
     setUserId(data.user.id)
+    const { data: prefs } = await supabase.from('account_preferences').select('reminder_defaults').eq('user_id', data.user.id).maybeSingle()
+    setReminderDefaults((prefs?.reminder_defaults ?? {}) as Record<string, number[]>)
     void loadTypes()
     if (team) {
       setPlan(await loadAccountPlan('equipo', team.id))
@@ -410,7 +415,7 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
         p_audience_users: editor.audience === 'person' ? editor.personIds : null,
         p_repeat: teamRepeat,
         p_repeat_until: teamRepeat === 'none' || !editor.repeatUntil ? null : new Date(`${editor.repeatUntil}T23:59:59`).toISOString(),
-        p_reminders: orgReminderLimit === 1 ? [240] : editor.reminders,
+        p_reminders: editor.reminders.slice(0, orgReminderLimit ?? undefined),
       })
       setSaving(false)
       if (teamError) return setMessage({ tone: 'danger', text: teamError.message })
@@ -453,7 +458,7 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
         all_day: false,
         repeat_rule: orgRepeat,
         repeat_until: orgRepeat === 'none' || !editor.repeatUntil ? null : new Date(`${editor.repeatUntil}T23:59:59`).toISOString(),
-        reminder_minutes: orgReminderLimit === 1 ? [240] : editor.reminders,
+        reminder_minutes: editor.reminders.slice(0, orgReminderLimit ?? undefined),
       }
       const { error: orgError } = editor.id
         ? await supabase.from('organization_calendar_events').update(row).eq('id', editor.id)
@@ -500,7 +505,7 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
       p_all_day: false,
       p_repeat: repeat,
       p_repeat_until: repeat === 'none' || !editor.repeatUntil ? null : new Date(`${editor.repeatUntil}T23:59:59`).toISOString(),
-      p_reminders: unlimited ? editor.reminders : [240],
+      p_reminders: editor.reminders.slice(0, unlimited ? undefined : 1),
     })
     setSaving(false)
     if (error) return setMessage({ tone: 'danger', text: error.message })
@@ -510,14 +515,6 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     await loadFeed()
   }
 
-  function toggleReminder(minutes: number) {
-    if (!editor) return
-    const has = editor.reminders.includes(minutes)
-    if (!has && isMgmt && orgReminderLimit !== null && editor.reminders.length >= orgReminderLimit) {
-      return setMessage({ tone: 'danger', text: `Tu plan permite hasta ${orgReminderLimit} recordatorios por evento.` })
-    }
-    setEditor({ ...editor, reminders: has ? editor.reminders.filter((m) => m !== minutes) : [...editor.reminders, minutes] })
-  }
 
   // Exportar (organización, Pro): CSV del periodo visible y PDF por la impresión del navegador.
   function exportOrg() {
@@ -541,9 +538,16 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     setEditorMinimized(false)
   }
 
+  // Recordatorios por defecto de Mi perfil para este tipo de evento; el plan limita cuántos se aplican.
+  function defaultRemindersFor(eventType: string) {
+    const list = reminderDefaults[reminderTypeKey(eventType)] ?? reminderDefaults.general ?? []
+    return list.slice(0, isMgmt ? (orgReminderLimit ?? undefined) : (unlimited ? undefined : 1))
+  }
+
   function openNew() {
     setSelected(null)
-    openDraft(isMgmt ? { ...toEditor(null, anchor), scope: mgmtId } : toEditor(null, anchor))
+    const base = isMgmt ? { ...toEditor(null, anchor), scope: mgmtId } : toEditor(null, anchor)
+    openDraft({ ...base, reminders: defaultRemindersFor(base.eventType) })
   }
 
   function ItemButton({ item }: { item: FeedItem }) {
@@ -1001,18 +1005,12 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
                 </div>
                 <div className="md:col-span-2">
                   <FieldLabel>Recordatorios</FieldLabel>
-                  {orgReminderLimit === 1 ? (
-                    <p className="text-sm text-[var(--ax-text)]">{reminderLabels[240]} (fijo en el plan {plan?.name})</p>
-                  ) : (
-                    <>
-                      <div className="flex flex-wrap gap-2">
-                        {Object.entries(reminderLabels).map(([minutes, label]) => (
-                          <Segment key={minutes} active={editor.reminders.includes(Number(minutes))} label={label.replace(' antes', '')} onClick={() => toggleReminder(Number(minutes))} />
-                        ))}
-                      </div>
-                      <p className="mt-2 text-xs text-[var(--ax-muted)]">{orgReminderLimit === null ? 'Recordatorios sin límite por evento.' : `Hasta ${orgReminderLimit} recordatorios por evento.`}</p>
-                    </>
-                  )}
+                  <ReminderEditor
+                    rules={editor.reminders}
+                    onChange={(reminders) => setEditor({ ...editor, reminders })}
+                    limit={orgReminderLimit}
+                    limitNote={orgReminderLimit === null ? 'Recordatorios sin límite por evento.' : undefined}
+                  />
                 </div>
               </>
             )}
@@ -1042,15 +1040,12 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
 
             <div className="md:col-span-2">
               <FieldLabel>Recordatorios</FieldLabel>
-              {unlimited ? (
-                <div className="flex flex-wrap gap-2">
-                  {Object.entries(reminderLabels).map(([minutes, label]) => (
-                    <Segment key={minutes} active={editor.reminders.includes(Number(minutes))} label={label} onClick={() => toggleReminder(Number(minutes))} />
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-[var(--ax-muted)]">{reminderLabels[240]} (plan Libre)</p>
-              )}
+              <ReminderEditor
+                rules={editor.reminders}
+                onChange={(reminders) => setEditor({ ...editor, reminders })}
+                limit={unlimited ? null : 1}
+                limitNote={unlimited ? undefined : 'Plan Libre: 1 recordatorio por actividad.'}
+              />
             </div>
 
               </>
