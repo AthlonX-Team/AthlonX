@@ -3325,3 +3325,13 @@ Todo está agregado en Pendientes.
 - **Pendiente (Edwin)**: revisar al día siguiente el estado del sitemap en Search Console. Estaba en «Couldn't fetch» antes del reenvío. Si sigue con error, avisar a Claude.
 - **Pendiente (Calendario)**: el selector de país del perfil solo ofrece Panamá (`lib/location-options.ts`). Para que los feriados de otros países aparezcan, hay que agregarlos ahí y en `holiday_countries`.
 
+## 2026-11-09 · `claude/great-ritchie-2n8uq9` · nube → Selector de ciudad con GeoNames
+
+- **Qué se hizo**:
+  - `supabase/geonames-places-migration.sql` (aplicada): tabla `athlonx_places` (ID de GeoNames, país, nombre, provincia, distrito, coordenadas, población), función `search_places(país, texto, límite)` y `google_sync_config` ahora devuelve `geonames_username` desde el Vault.
+  - `app/api/places/refresh/route.ts`: carga las localidades de cada país de `holiday_countries` (hasta 3.000 por país, con población de 5.000 o más, o capitales de provincia o distrito), y reemplaza las del país.
+  - `Components/place-picker.tsx`: selector de búsqueda. Muestra la ciudad o distrito y su provincia; si el país no tiene datos, deja escribir a mano.
+  - `Components/location-fields.tsx`: usa el selector en registro, equipos y torneos. `lib/location-options.ts`: 23 países.
+- **Verificación**: `npm run build` sin errores; `search_places` y la migración verificados. Consulta de prueba a GeoNames (San Miguelito, PA) devuelve el distrito con código `PPLA2`.
+- **Pendiente**: desplegar y ejecutar la carga (`google_sync_ping('/api/places/refresh')`). Programar la carga semanal. Guardar el ID de GeoNames en perfiles, equipos y organizaciones. El filtro de búsqueda y los eventos de organización siguen usando la lista de provincias de Panamá.
+

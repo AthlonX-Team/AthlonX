@@ -1,7 +1,32 @@
-export const ATHLONX_COUNTRIES = [{ value: 'Panamá', label: 'Panamá' }] as const
+// Países donde AthlonX tiene feriados y lugares cargados (mismos nombres que holiday_countries).
+export const ATHLONX_COUNTRIES = [
+  { value: 'Panamá', label: 'Panamá' },
+  { value: 'Costa Rica', label: 'Costa Rica' },
+  { value: 'Colombia', label: 'Colombia' },
+  { value: 'México', label: 'México' },
+  { value: 'Venezuela', label: 'Venezuela' },
+  { value: 'Ecuador', label: 'Ecuador' },
+  { value: 'Perú', label: 'Perú' },
+  { value: 'Chile', label: 'Chile' },
+  { value: 'Argentina', label: 'Argentina' },
+  { value: 'Uruguay', label: 'Uruguay' },
+  { value: 'Paraguay', label: 'Paraguay' },
+  { value: 'Bolivia', label: 'Bolivia' },
+  { value: 'Guatemala', label: 'Guatemala' },
+  { value: 'Honduras', label: 'Honduras' },
+  { value: 'El Salvador', label: 'El Salvador' },
+  { value: 'Nicaragua', label: 'Nicaragua' },
+  { value: 'República Dominicana', label: 'República Dominicana' },
+  { value: 'Puerto Rico', label: 'Puerto Rico' },
+  { value: 'Cuba', label: 'Cuba' },
+  { value: 'Brasil', label: 'Brasil' },
+  { value: 'España', label: 'España' },
+  { value: 'Estados Unidos', label: 'Estados Unidos' },
+  { value: 'Canadá', label: 'Canadá' },
+] as const
 
-// AthlonX currently starts with Panama; the UI calls provinces "Ciudad" so the
-// same field can be extended to other countries without changing the forms.
+// Lista de provincias de Panamá, usada en filtros y eventos de organización.
+// Los formularios de ciudad ahora usan el selector con datos de GeoNames (PlacePicker).
 export const PANAMA_CITIES = [
   'Bocas del Toro',
   'Chiriquí',
