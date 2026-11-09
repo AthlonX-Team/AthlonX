@@ -92,3 +92,35 @@ grant execute on function public.places_refresh_ping() to service_role;
 -- Carga semanal (domingos a las 5:17 a. m. UTC).
 select cron.unschedule(jobid) from cron.job where jobname = 'places-refresh';
 select cron.schedule('places-refresh', '17 5 * * 0', $$ select public.places_refresh_ping() $$);
+
+drop function if exists public.places_refresh_ping();
+
+-- Versión por país: la base dispara una llamada por cada país, para no pasar el límite de llamadas de una sola ejecución.
+create or replace function public.places_refresh_ping(p_country text default null)
+returns void
+language plpgsql
+security definer
+set search_path = public, vault, extensions
+as $$
+declare
+  v_site text := (select decrypted_secret from vault.decrypted_secrets where name = 'athlonx_site_url');
+  v_secret text := (select decrypted_secret from vault.decrypted_secrets where name = 'google_sync_secret');
+  v_country record;
+begin
+  if v_site is null or v_secret is null then return; end if;
+  for v_country in select country_code from public.holiday_countries loop
+    if p_country is null or upper(p_country) = v_country.country_code then
+      perform net.http_post(
+        url := rtrim(v_site, '/') || '/api/places/refresh',
+        body := jsonb_build_object('country', v_country.country_code),
+        headers := jsonb_build_object('Content-Type', 'application/json', 'x-athlonx-sync', v_secret),
+        timeout_milliseconds := 120000
+      );
+    end if;
+  end loop;
+exception when others then
+  return;
+end;
+$$;
+revoke all on function public.places_refresh_ping(text) from public, anon, authenticated;
+grant execute on function public.places_refresh_ping(text) to service_role;

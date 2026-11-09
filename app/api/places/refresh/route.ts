@@ -27,11 +27,19 @@ export async function POST(request: Request) {
     if (!isInternalCall(request, config)) return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
     if (!config.geonames_username) return NextResponse.json({ error: 'Falta geonames_username en el Vault.' }, { status: 503 })
 
-    const { data: countries, error: countriesError } = await admin.from('holiday_countries').select('country_code')
-    if (countriesError) return NextResponse.json({ error: countriesError.message }, { status: 500 })
+    // Cada país corre en su propia ejecución (la base lo dispara así): una sola ejecución no alcanza el límite de llamadas de Cloudflare.
+    const body = await request.json().catch(() => ({})) as { country?: string }
+    let countries: Array<{ country_code: string }> = []
+    if (body.country) {
+      countries = [{ country_code: body.country.toUpperCase() }]
+    } else {
+      const { data, error: countriesError } = await admin.from('holiday_countries').select('country_code')
+      if (countriesError) return NextResponse.json({ error: countriesError.message }, { status: 500 })
+      countries = (data ?? []) as Array<{ country_code: string }>
+    }
 
     const results: Record<string, number | string> = {}
-    for (const { country_code } of (countries ?? []) as Array<{ country_code: string }>) {
+    for (const { country_code } of countries) {
       const rows: Array<Record<string, unknown>> = []
       const now = new Date().toISOString()
       // Hasta 3 páginas de 1000 por país, ordenadas por población.
