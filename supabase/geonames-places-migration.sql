@@ -62,3 +62,33 @@ as $$
 $$;
 revoke all on function public.google_sync_config() from public, anon, authenticated;
 grant execute on function public.google_sync_config() to service_role;
+
+-- Disparo de la carga de lugares con más tiempo de espera (la carga de GeoNames tarda más de 5 segundos).
+-- Lo usa la tarea semanal y también se puede llamar a mano. Igual que google_sync_ping, no falla si falta algún secreto.
+create or replace function public.places_refresh_ping()
+returns void
+language plpgsql
+security definer
+set search_path = public, vault, extensions
+as $$
+declare
+  v_site text := (select decrypted_secret from vault.decrypted_secrets where name = 'athlonx_site_url');
+  v_secret text := (select decrypted_secret from vault.decrypted_secrets where name = 'google_sync_secret');
+begin
+  if v_site is null or v_secret is null then return; end if;
+  perform net.http_post(
+    url := rtrim(v_site, '/') || '/api/places/refresh',
+    body := '{}'::jsonb,
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-athlonx-sync', v_secret),
+    timeout_milliseconds := 120000
+  );
+exception when others then
+  return;
+end;
+$$;
+revoke all on function public.places_refresh_ping() from public, anon, authenticated;
+grant execute on function public.places_refresh_ping() to service_role;
+
+-- Carga semanal (domingos a las 5:17 a. m. UTC).
+select cron.unschedule(jobid) from cron.job where jobname = 'places-refresh';
+select cron.schedule('places-refresh', '17 5 * * 0', $$ select public.places_refresh_ping() $$);

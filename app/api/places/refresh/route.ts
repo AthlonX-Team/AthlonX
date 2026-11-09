@@ -45,7 +45,7 @@ export async function POST(request: Request) {
           style: 'FULL',
           username: config.geonames_username,
         })
-        const response = await fetch(`https://api.geonames.org/searchJSON?${params}`)
+        const response = await fetch(`http://api.geonames.org/searchJSON?${params}`)
         const body = await response.json().catch(() => ({})) as { geonames?: GeoPlace[]; status?: { message?: string } }
         if (!response.ok || body.status) {
           results[country_code] = body.status?.message ?? `GeoNames respondió ${response.status}.`
