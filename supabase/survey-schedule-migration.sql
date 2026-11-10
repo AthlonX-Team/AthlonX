@@ -1,10 +1,11 @@
 -- Programación de encuestas de carga.
--- Fijas: frecuencia (semanal, mensual, por actividad, días específicos, o actividad y días) + momento de envío (mismo día o un día antes, a una hora).
+-- Fijas: frecuencia (semanal, mensual, por actividad, días específicos, o actividad y días) + hora de envío del día elegido.
 -- No fijas: se publican al momento o se programan para una fecha y hora.
 -- Un trabajo cada 15 minutos abre los periodos que ya llegaron a su hora (occurrences). Idempotente.
 -- Las actividades son las predefinidas en todas las cuentas: entrenamiento, partido y reunión.
 -- schedule (jsonb): { weekdays: [1..7], month_days: [1..28 o -1], activities: ['training','match','meeting'],
---                     dates: ['2026-11-20'], send: { offset: 0|1, time: 'HH:MM' }, at: timestamptz (no fijas) }
+--                     dates: ['2026-11-20'], send: { time: 'HH:MM' }, at: timestamptz (no fijas) }
+-- send.offset (días a restar al día elegido) ya no se usa: si no viene, load_survey_send_at lo toma como 0.
 
 alter table public.load_surveys add column if not exists schedule jsonb not null default '{}'::jsonb;
 alter table public.load_surveys drop constraint if exists load_surveys_frequency_check;

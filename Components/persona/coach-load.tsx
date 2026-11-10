@@ -48,8 +48,8 @@ const usesDays = (f: string) => ['semanal', 'mensual', 'dias_especificos', 'acti
 const usesDates = (f: string) => ['dias_especificos', 'actividad_y_dias'].includes(f)
 const usesActivities = (f: string) => ['por_sesion', 'actividad_y_dias'].includes(f)
 
-type Schedule = { weekdays: number[]; monthDays: number[]; activities: string[]; dates: string[]; sendOffset: number; sendTime: string }
-const emptySchedule: Schedule = { weekdays: [], monthDays: [], activities: [], dates: [], sendOffset: 0, sendTime: '08:00' }
+type Schedule = { weekdays: number[]; monthDays: number[]; activities: string[]; dates: string[]; sendTime: string }
+const emptySchedule: Schedule = { weekdays: [], monthDays: [], activities: [], dates: [], sendTime: '08:00' }
 
 function toggle<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
@@ -141,7 +141,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
       month_days: schedule.monthDays,
       activities: schedule.activities,
       dates: schedule.dates,
-      send: { offset: schedule.sendOffset, time: schedule.sendTime || '08:00' },
+      send: { time: schedule.sendTime || '08:00' },
     }
   }
 
@@ -266,12 +266,11 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
 
                 {usesDays(form.frequency) && (
                   <div>
-                    <FieldLabel>Momento de envío</FieldLabel>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                      <Segment active={schedule.sendOffset === 0} label="El mismo día" onClick={() => setSchedule({ ...schedule, sendOffset: 0 })} />
-                      <Segment active={schedule.sendOffset === 1} label="Un día antes" onClick={() => setSchedule({ ...schedule, sendOffset: 1 })} />
+                    <FieldLabel>Hora de envío</FieldLabel>
+                    <div className="mt-1.5">
                       <input className={`${inputClass} w-auto`} type="time" aria-label="Hora de envío" value={schedule.sendTime} onChange={(e) => setSchedule({ ...schedule, sendTime: e.target.value })} />
                     </div>
+                    <p className="mt-2 text-xs text-[var(--ax-muted)]">Se envía el día elegido, a esta hora (hora de Panamá).</p>
                   </div>
                 )}
               </div>

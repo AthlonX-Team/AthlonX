@@ -112,6 +112,14 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Solo la hora de envío en las encuestas fijas
+
+- **Qué se hizo**: se quitó el «momento de envío» (el mismo día / un día antes). Como la frecuencia ya define el día, lo único que queda por elegir es la hora. El bloque ahora se llama «Hora de envío» y muestra solo el campo de hora, con la nota de que se envía el día elegido a esa hora (hora de Panamá).
+- **Archivos clave**: `Components/persona/coach-load.tsx`. En `supabase/survey-schedule-migration.sql` solo se actualizaron comentarios.
+- **Sin cambios en la base de datos**: `load_survey_send_at` calcula `(día - offset) + hora` y toma `offset` como 0 cuando no viene. El constructor ahora envía `send: { time }` sin `offset`, así que la función desplegada ya hace lo correcto sin reaplicar la migración. El `offset` queda soportado por compatibilidad.
+- **Verificación**: contra la función desplegada, `send_at('2026-11-20', {"time":"08:00"})` devuelve el 20/11 a las 08:00 y con `19:30` devuelve las 19:30, hora de Panamá; sin `send` usa 08:00. No quedan referencias a `sendOffset` en el código. `tsc` sin errores fuera de `.next/`. Antes de cambiar, una consulta confirmó que no hay encuestas creadas, así que ninguna quedó con `offset: 1` guardado.
+- **Pendiente**: probar el constructor en el navegador (escritorio y móvil).
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Quitar «Otra actividad» de las encuestas por actividad
 
 - **Qué se hizo**: las encuestas por actividad solo ofrecen las actividades predefinidas en todas las cuentas: entrenamiento, partido y reunión. Se quitó «Otra actividad» del constructor (`Components/persona/coach-load.tsx`) y, en la migración, el disparador de eventos de equipo ya no abre encuestas cuando el evento es de tipo «otra».
