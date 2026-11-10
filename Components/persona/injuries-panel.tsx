@@ -111,6 +111,18 @@ export function InjuriesPanel() {
     }
   }
 
+  // Cambia el estado de una lesión al momento. Si falla, vuelve al anterior.
+  async function changeStatus(id: string, status: Status) {
+    if (!supabase) return
+    const previous = injuries.find((i) => i.id === id)?.status
+    setInjuries((current) => current.map((i) => (i.id === id ? { ...i, status } : i)))
+    const { error: updateError } = await supabase.from('athlete_injuries').update({ status, updated_at: new Date().toISOString() }).eq('id', id)
+    if (updateError) {
+      setError(updateError.message)
+      if (previous) setInjuries((current) => current.map((i) => (i.id === id ? { ...i, status: previous } : i)))
+    }
+  }
+
   async function openDocument(path: string) {
     if (!supabase) return
     const { data, error: signError } = await supabase.storage.from('health-documents').createSignedUrl(path, 60)
@@ -188,6 +200,11 @@ export function InjuriesPanel() {
                 </div>
                 <p className="mt-2 text-sm text-[var(--ax-text-secondary)]">{injury.description}</p>
                 <p className="mt-2 text-sm text-[var(--ax-text-secondary)]"><span className="font-semibold">Recuperación:</span> {injury.recovery}</p>
+                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Estado de la lesión">
+                  {(Object.keys(statusLabels) as Status[]).map((key) => (
+                    <Segment key={key} active={injury.status === key} label={statusLabels[key]} onClick={() => void changeStatus(injury.id, key)} />
+                  ))}
+                </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {injury.diagnosis_path && <Button variant="secondary" onClick={() => void openDocument(injury.diagnosis_path!)}>Ver diagnóstico</Button>}
                   {injury.discharge_path && <Button variant="secondary" onClick={() => void openDocument(injury.discharge_path!)}>Ver alta médica</Button>}
