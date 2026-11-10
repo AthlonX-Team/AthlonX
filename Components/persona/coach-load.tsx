@@ -1,8 +1,8 @@
 'use client'
 
-import { ClipboardList, Info, Pencil, Plus, Trash2 } from 'lucide-react'
+import { AlignLeft, Calendar, ChevronDown, CircleDot, ClipboardList, Hash, Info, Pencil, Plus, SlidersHorizontal, SquareCheck, ToggleLeft, Trash2, Type, X } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AccountContext } from '../../lib/account-contexts'
 import { loadAccountPlan, planFlag } from '../../lib/account-plans'
 import { supabase } from '../../lib/supabase'
@@ -10,23 +10,76 @@ import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClas
 import { SurveyResults } from './survey-results'
 
 const questionTypes = [
-  { value: 'escala', label: 'Escala 0–10' },
-  { value: 'opcion_unica', label: 'Opción única' },
-  { value: 'casillas', label: 'Casillas (varias)' },
-  { value: 'desplegable', label: 'Desplegable' },
-  { value: 'texto_corto', label: 'Texto corto' },
-  { value: 'parrafo', label: 'Párrafo' },
-  { value: 'si_no', label: 'Sí / No' },
-  { value: 'numero', label: 'Número' },
-  { value: 'fecha', label: 'Fecha' },
+  { value: 'escala', label: 'Escala 0–10', icon: SlidersHorizontal },
+  { value: 'opcion_unica', label: 'Opción única', icon: CircleDot },
+  { value: 'casillas', label: 'Casillas (varias)', icon: SquareCheck },
+  { value: 'desplegable', label: 'Desplegable', icon: ChevronDown },
+  { value: 'texto_corto', label: 'Texto corto', icon: Type },
+  { value: 'parrafo', label: 'Párrafo', icon: AlignLeft },
+  { value: 'si_no', label: 'Sí / No', icon: ToggleLeft },
+  { value: 'numero', label: 'Número', icon: Hash },
+  { value: 'fecha', label: 'Fecha', icon: Calendar },
 ]
 const choiceTypes = ['opcion_unica', 'casillas', 'desplegable']
 
-type DraftQuestion = { type: string; label: string; required: boolean; options: string; min: string; max: string }
+// Selector de tipo de pregunta. Reemplaza al <select> del navegador, que no se puede
+// estilizar y rompía con el resto de la interfaz.
+function TypePicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const current = questionTypes.find((t) => t.value === value) ?? questionTypes[0]
+  const CurrentIcon = current.icon
+
+  useEffect(() => {
+    if (!open) return
+    function onPointer(event: MouseEvent) {
+      if (box.current && !box.current.contains(event.target as Node)) setOpen(false)
+    }
+    function onKey(event: KeyboardEvent) { if (event.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onPointer); document.removeEventListener('keydown', onKey) }
+  }, [open])
+
+  return (
+    <div ref={box} className="relative">
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`${inputClass} flex cursor-pointer items-center justify-between gap-2 text-left`}>
+        <span className="flex min-w-0 items-center gap-2">
+          <CurrentIcon size={16} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" />
+          <span className="truncate">{current.label}</span>
+        </span>
+        <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-[var(--ax-muted)] transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <ul role="listbox" aria-label="Tipo de pregunta" className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-[12px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-raised)] p-1 shadow-[0_12px_32px_rgba(0,0,0,.35)]">
+          {questionTypes.map((t) => {
+            const Icon = t.icon
+            return (
+              <li key={t.value}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={t.value === value}
+                  onClick={() => { onChange(t.value); setOpen(false) }}
+                  className={`flex w-full cursor-pointer items-center gap-2 rounded-[8px] px-3 py-2 text-left text-sm transition-colors ${t.value === value ? 'bg-[var(--ax-accent-soft)] font-semibold text-[var(--ax-text)]' : 'text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]'}`}
+                >
+                  <Icon size={16} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" />
+                  {t.label}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+type DraftQuestion = { type: string; label: string; required: boolean; options: string[]; min: string; max: string }
 type SurveyRow = { id: string; title: string; kind: 'fija' | 'no_fija'; frequency: string | null; anonymous: boolean }
 type LoadSummary = { team_average: number | null; athletes: Array<{ athlete_id: string; name: string; average: number | null; responses: number; last_value: number | null; last_at: string | null }> }
 
-const emptyQuestion = (): DraftQuestion => ({ type: 'escala', label: '', required: false, options: '', min: '0', max: '10' })
+const emptyQuestion = (): DraftQuestion => ({ type: 'escala', label: '', required: false, options: [], min: '0', max: '10' })
 const frequencyLabels: Record<string, string> = { semanal: 'Semanal', mensual: 'Mensual', por_sesion: 'Por actividad', dias_especificos: 'Días específicos', actividad_y_dias: 'Actividad y días' }
 const frequencyChoices = Object.entries(frequencyLabels)
 const activityOptions = [
@@ -92,7 +145,7 @@ function toDraft(q: SurveyForEdit['questions'][number]): DraftQuestion {
     type: q.type,
     label: q.label,
     required: q.required,
-    options: (q.options ?? []).join(', '),
+    options: q.options ?? [],
     min: q.min === null || q.min === undefined ? '0' : String(q.min),
     max: q.max === null || q.max === undefined ? '10' : String(q.max),
   }
@@ -152,7 +205,25 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
   }
 
   function updateQuestion(index: number, patch: Partial<DraftQuestion>) {
-    setQuestions((current) => current.map((q, i) => (i === index ? { ...q, ...patch } : q)))
+    setQuestions((current) => current.map((q, i) => {
+      if (i !== index) return q
+      const next = { ...q, ...patch }
+      // Al cambiar a un tipo con opciones se arranca con dos vacías, como en un formulario.
+      if (patch.type && choiceTypes.includes(patch.type) && next.options.length === 0) next.options = ['', '']
+      return next
+    }))
+  }
+
+  function updateOption(qi: number, oi: number, value: string) {
+    setQuestions((current) => current.map((q, i) => (i === qi ? { ...q, options: q.options.map((o, j) => (j === oi ? value : o)) } : q)))
+  }
+
+  function addOption(qi: number) {
+    setQuestions((current) => current.map((q, i) => (i === qi ? { ...q, options: [...q.options, ''] } : q)))
+  }
+
+  function removeOption(qi: number, oi: number) {
+    setQuestions((current) => current.map((q, i) => (i === qi ? { ...q, options: q.options.filter((_, j) => j !== oi) } : q)))
   }
 
   function addDate() {
@@ -260,11 +331,13 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
     const keepQuestions = editing?.locked === true
     const cleaned = questions.filter((q) => q.label.trim())
     if (!keepQuestions && cleaned.length === 0) return setError('Agrega al menos una pregunta.')
+    const sinOpciones = cleaned.find((q) => choiceTypes.includes(q.type) && q.options.filter((o) => o.trim()).length === 0)
+    if (!keepQuestions && sinOpciones) return setError(`Agrega al menos una opción a la pregunta «${sinOpciones.label.trim()}».`)
     const payload = cleaned.map((q) => ({
       type: q.type,
       label: q.label.trim(),
       required: q.required,
-      options: choiceTypes.includes(q.type) ? q.options.split(',').map((o) => o.trim()).filter(Boolean) : [],
+      options: choiceTypes.includes(q.type) ? q.options.map((o) => o.trim()).filter(Boolean) : [],
       min: q.type === 'escala' || q.type === 'numero' ? Number(q.min) : null,
       max: q.type === 'escala' || q.type === 'numero' ? Number(q.max) : null,
     }))
@@ -452,14 +525,36 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
               <FieldLabel>Preguntas</FieldLabel>
               {questions.map((q, index) => (
                 <div key={index} className="grid gap-3 rounded-[12px] border border-[var(--ax-line)] p-3">
-                  <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
+                  <div className="grid gap-3 sm:grid-cols-[1fr_220px]">
                     <input className={inputClass} value={q.label} placeholder={`Pregunta ${index + 1}`} onChange={(e) => updateQuestion(index, { label: e.target.value })} />
-                    <select className={inputClass} value={q.type} onChange={(e) => updateQuestion(index, { type: e.target.value })}>
-                      {questionTypes.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-                    </select>
+                    <TypePicker value={q.type} onChange={(type) => updateQuestion(index, { type })} />
                   </div>
                   {choiceTypes.includes(q.type) && (
-                    <input className={inputClass} value={q.options} placeholder="Opciones separadas por coma. Ej. Bien, Regular, Mal" onChange={(e) => updateQuestion(index, { options: e.target.value })} />
+                    <div className="grid gap-2">
+                      {q.options.map((option, oi) => (
+                        <div key={oi} className="flex items-center gap-2">
+                          {q.type === 'casillas'
+                            ? <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-[4px] border border-[var(--ax-line-strong)]" />
+                            : <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-full border border-[var(--ax-line-strong)]" />}
+                          <input
+                            className={inputClass}
+                            value={option}
+                            placeholder={`Opción ${oi + 1}`}
+                            aria-label={`Opción ${oi + 1}`}
+                            onChange={(e) => updateOption(index, oi, e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Quitar opción ${oi + 1}`}
+                            onClick={() => removeOption(index, oi)}
+                            className="shrink-0 cursor-pointer rounded-[8px] p-1.5 text-[var(--ax-muted)] transition-colors hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]"
+                          >
+                            <X size={16} aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                      <div><Button variant="secondary" size="sm" onClick={() => addOption(index)}><Plus size={14} /> Agregar opción</Button></div>
+                    </div>
                   )}
                   {(q.type === 'escala' || q.type === 'numero') && (
                     <div className="flex items-center gap-2 text-sm text-[var(--ax-text)]">

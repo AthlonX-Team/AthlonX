@@ -112,6 +112,17 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Vista «Equipo», opciones añadibles y selector propio
+
+- **Qué se hizo** (tres cosas que pidió Edwin):
+  1. **«Resumen del equipo» pasa a «Equipo», y deja de ser solo un resumen.** Bajo cada pregunta ahora aparece «Quién respondió qué»: nombre y valor de cada persona, además de la media y el reparto. En encuestas anónimas sale como «Respuesta 1, 2, …». También se renombraron las etiquetas que confundían: «Media del equipo», «Cuántos eligieron cada valor», «Más bajo / Más alto»; y una barra en cero ya no muestra «0 · 0%», solo «0».
+  2. **Opciones añadibles**: se acabó el campo «separadas por coma». Cada opción es su propio campo, con icono (círculo para opción única, cuadro para casillas), botón de quitar y «Agregar opción», como en un formulario. Al cambiar una pregunta a un tipo con opciones se arranca con dos vacías. Nueva validación: una pregunta de opciones sin ninguna opción no deja guardar.
+  3. **Selector de tipo propio** (`TypePicker`): reemplaza al `<select>` del navegador, que no se podía estilizar y rompía con el resto de la interfaz (se veía con el resaltado azul del sistema). Lleva icono por tipo, se cierra al hacer clic fuera o con Escape, y usa `role="listbox"`.
+- **Archivos clave**: `Components/persona/coach-load.tsx`, `Components/persona/survey-results.tsx`.
+- **Cambio interno**: `DraftQuestion.options` pasó de `string` (texto con comas) a `string[]`.
+- **Verificación**: `tsc` y `npm run build` sin errores. Sin cambios en la base de datos.
+- **Pendiente**: probar en el navegador, sobre todo el desplegable del selector y las opciones en móvil.
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Respuestas de la encuesta al estilo Google Forms
 
 - **Qué se hizo**: al hacer clic en una encuesta se abren sus respuestas (y se cierran al volver a hacer clic). Dos vistas, como en un formulario de Google:

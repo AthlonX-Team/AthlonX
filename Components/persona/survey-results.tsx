@@ -41,7 +41,7 @@ function Bar({ label, count, total }: { label: string; count: number; total: num
       <span className="h-2.5 overflow-hidden rounded-full bg-[var(--ax-surface-sunken)]">
         <span className="block h-full rounded-full bg-[var(--ax-accent)] transition-[width] duration-300 ease-out motion-reduce:transition-none" style={{ width: `${percent}%` }} />
       </span>
-      <span className="text-sm tabular-nums text-[var(--ax-muted)]">{count}{total > 0 && ` · ${Math.round(percent)}%`}</span>
+      <span className="text-sm tabular-nums text-[var(--ax-muted)]">{count > 0 ? `${count} · ${Math.round(percent)}%` : '0'}</span>
     </div>
   )
 }
@@ -54,8 +54,32 @@ function answerText(value: unknown) {
   return String(value)
 }
 
-// Resumen de una pregunta: media y reparto para números, conteos para opciones, lista para texto.
-function QuestionSummary({ question, responses }: { question: Question; responses: SurveyResponse[] }) {
+// Lo que respondió cada persona en una pregunta. Es lo que convierte la vista del
+// equipo en algo más que un promedio: se ve el número y también quién lo puso.
+function WhoAnswered({ question, responses, anonymous }: { question: Question; responses: SurveyResponse[]; anonymous: boolean }) {
+  const given = responses.filter((r) => {
+    const v = r.answers[question.id]
+    return v !== null && v !== undefined && v !== ''
+  })
+  if (given.length === 0) return null
+  return (
+    <div>
+      <p className="mb-2 text-xs uppercase tracking-[0.12em] text-[var(--ax-muted)]">{anonymous ? 'Respuestas' : 'Quién respondió qué'}</p>
+      <ul className="grid gap-1.5">
+        {given.map((r, i) => (
+          <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] px-3 py-2">
+            <span className="text-sm text-[var(--ax-muted)]">{anonymous ? `Respuesta ${i + 1}` : (r.name ?? 'Atleta')}</span>
+            <span className="text-sm font-semibold text-[var(--ax-text)]">{answerText(r.answers[question.id])}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// Una pregunta vista por el equipo: media y reparto para números, conteos para
+// opciones, y siempre el detalle de quién respondió qué.
+function QuestionSummary({ question, responses, anonymous }: { question: Question; responses: SurveyResponse[]; anonymous: boolean }) {
   const values = responses.map((r) => r.answers[question.id]).filter((v) => v !== null && v !== undefined && v !== '')
   const answered = values.length
 
@@ -72,21 +96,25 @@ function QuestionSummary({ question, responses }: { question: Question; response
     // El reparto solo tiene sentido en rangos cortos; si no, basta con la media.
     const buckets = max - min >= 0 && max - min <= 20 ? Array.from({ length: max - min + 1 }, (_, i) => min + i) : []
     return (
-      <div className="grid gap-4">
+      <div className="grid gap-5">
         <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
           <div>
-            <p className="text-xs uppercase tracking-[0.12em] text-[var(--ax-muted)]">Media</p>
+            <p className="text-xs uppercase tracking-[0.12em] text-[var(--ax-muted)]">Media del equipo</p>
             <p className="font-display text-4xl font-black text-[var(--ax-text)]">{average}</p>
           </div>
           <p className="text-sm text-[var(--ax-muted)]">
-            Mínimo {Math.min(...numbers)} · Máximo {Math.max(...numbers)} · {numbers.length} respuesta{numbers.length === 1 ? '' : 's'}
+            Más bajo {Math.min(...numbers)} · Más alto {Math.max(...numbers)} · {numbers.length} respuesta{numbers.length === 1 ? '' : 's'}
           </p>
         </div>
         {buckets.length > 0 && (
-          <div className="grid gap-2">
-            {buckets.map((b) => <Bar key={b} label={String(b)} count={numbers.filter((n) => n === b).length} total={numbers.length} />)}
+          <div>
+            <p className="mb-2 text-xs uppercase tracking-[0.12em] text-[var(--ax-muted)]">Cuántos eligieron cada valor</p>
+            <div className="grid gap-2">
+              {buckets.map((b) => <Bar key={b} label={String(b)} count={numbers.filter((n) => n === b).length} total={numbers.length} />)}
+            </div>
           </div>
         )}
+        <WhoAnswered question={question} responses={responses} anonymous={anonymous} />
       </div>
     )
   }
@@ -95,9 +123,12 @@ function QuestionSummary({ question, responses }: { question: Question; response
     const yes = values.filter((v) => v === true).length
     const no = values.filter((v) => v === false).length
     return (
-      <div className="grid gap-2">
-        <Bar label="Sí" count={yes} total={answered} />
-        <Bar label="No" count={no} total={answered} />
+      <div className="grid gap-5">
+        <div className="grid gap-2">
+          <Bar label="Sí" count={yes} total={answered} />
+          <Bar label="No" count={no} total={answered} />
+        </div>
+        <WhoAnswered question={question} responses={responses} anonymous={anonymous} />
       </div>
     )
   }
@@ -106,9 +137,12 @@ function QuestionSummary({ question, responses }: { question: Question; response
     const selected = values.flatMap((v) => (Array.isArray(v) ? v.map(String) : [String(v)]))
     const options = question.options.length ? question.options : Array.from(new Set(selected))
     return (
-      <div className="grid gap-2">
-        {options.map((o) => <Bar key={o} label={o} count={selected.filter((s) => s === o).length} total={answered} />)}
-        <p className="text-xs text-[var(--ax-muted)]">Porcentaje sobre {answered} persona{answered === 1 ? '' : 's'} que respondieron.</p>
+      <div className="grid gap-5">
+        <div className="grid gap-2">
+          {options.map((o) => <Bar key={o} label={o} count={selected.filter((s) => s === o).length} total={answered} />)}
+          <p className="text-xs text-[var(--ax-muted)]">Porcentaje sobre {answered} persona{answered === 1 ? '' : 's'} que respondieron.</p>
+        </div>
+        <WhoAnswered question={question} responses={responses} anonymous={anonymous} />
       </div>
     )
   }
@@ -118,20 +152,17 @@ function QuestionSummary({ question, responses }: { question: Question; response
     const options = question.options.length ? question.options : Array.from(new Set(picked))
     const extras = Array.from(new Set(picked.filter((p) => !options.includes(p))))
     return (
-      <div className="grid gap-2">
-        {[...options, ...extras].map((o) => <Bar key={o} label={o} count={picked.filter((p) => p === o).length} total={answered} />)}
+      <div className="grid gap-5">
+        <div className="grid gap-2">
+          {[...options, ...extras].map((o) => <Bar key={o} label={o} count={picked.filter((p) => p === o).length} total={answered} />)}
+        </div>
+        <WhoAnswered question={question} responses={responses} anonymous={anonymous} />
       </div>
     )
   }
 
   if (textTypes.includes(question.type)) {
-    return (
-      <ul className="grid gap-2">
-        {values.map((v, i) => (
-          <li key={i} className="rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-3 text-sm text-[var(--ax-text-secondary)]">{answerText(v)}</li>
-        ))}
-      </ul>
-    )
+    return <WhoAnswered question={question} responses={responses} anonymous={anonymous} />
   }
 
   return <p className="text-sm text-[var(--ax-muted)]">{answered} respuesta{answered === 1 ? '' : 's'}.</p>
@@ -141,7 +172,7 @@ function QuestionSummary({ question, responses }: { question: Question; response
 export function SurveyResults({ surveyId }: { surveyId: string }) {
   const [results, setResults] = useState<Results | null>(null)
   const [occurrenceId, setOccurrenceId] = useState<string>('todos')
-  const [view, setView] = useState<'resumen' | 'individual'>('resumen')
+  const [view, setView] = useState<'equipo' | 'individual'>('equipo')
   const [person, setPerson] = useState(0)
   const [error, setError] = useState('')
 
@@ -150,7 +181,7 @@ export function SurveyResults({ surveyId }: { surveyId: string }) {
       if (!supabase) return
       setResults(null)
       setOccurrenceId('todos')
-      setView('resumen')
+      setView('equipo')
       setPerson(0)
       const { data, error: loadError } = await supabase.rpc('load_survey_results', { p_survey: surveyId })
       if (loadError) return setError(loadError.message)
@@ -193,18 +224,18 @@ export function SurveyResults({ surveyId }: { surveyId: string }) {
       )}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <Segment active={view === 'resumen'} label="Resumen del equipo" onClick={() => setView('resumen')} />
+        <Segment active={view === 'equipo'} label="Equipo" onClick={() => setView('equipo')} />
         <Segment active={view === 'individual'} label="Individual" onClick={() => setView('individual')} />
       </div>
 
       {shown.length === 0 ? (
         <div className="mt-4"><EmptyState icon={BarChart3} title="Sin respuestas todavía" description="Aquí aparecen las respuestas cuando los atletas contesten." /></div>
-      ) : view === 'resumen' ? (
+      ) : view === 'equipo' ? (
         <div className="mt-5 grid gap-5">
           {questions.map((q) => (
             <div key={q.id} className="rounded-[14px] border border-[var(--ax-line)] p-4">
               <p className="text-sm font-semibold text-[var(--ax-text)]">{q.label}</p>
-              <div className="mt-3"><QuestionSummary question={q} responses={shown} /></div>
+              <div className="mt-3"><QuestionSummary question={q} responses={shown} anonymous={survey.anonymous} /></div>
             </div>
           ))}
         </div>
