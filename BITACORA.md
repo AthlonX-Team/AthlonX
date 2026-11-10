@@ -112,6 +112,17 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Aviso al acortar el tiempo, y eliminar encuesta
+
+- **Qué se hizo**:
+  1. **No se puede dejar vencida una encuesta abierta.** Antes, acortar el tiempo de una encuesta que llevaba más horas abiertas que el nuevo límite la cerraba de golpe y sin avisar. Ahora la función lo rechaza con el mensaje «Esta encuesta lleva N horas abierta, así que no puede quedar en M horas: ya estaría vencida. Elige un tiempo mayor.» y no guarda nada. Lo pidió Edwin con el ejemplo de una encuesta de 1 hora que lleva 45 minutos y se quiere dejar en 30.
+  2. En la pantalla, las opciones de tiempo menores al rato que la encuesta lleva abierta salen **deshabilitadas**, con la nota de cuántas horas lleva. Así el aviso casi nunca hace falta: es la última defensa.
+  3. **Eliminar encuesta**: icono de papelera junto al lápiz, con confirmación inline (nada de `window.confirm`, según el sistema de diseño) que advierte que se borran también los periodos y las respuestas.
+- **Archivos clave**: `supabase/survey-duration-guard-migration.sql` (aplicada en `mlvtsgseneqzihwkiatg`; reemplaza `update_load_survey` y `load_survey_for_edit`, que ahora devuelve `open_since`), `Components/persona/coach-load.tsx`.
+- **Sin migración para eliminar**: la política `load_surveys_coach` ya daba ALL al entrenador y las llaves foráneas borran en cascada, así que basta un `delete` desde el cliente. Se comprobó.
+- **Verificación**: pruebas revertidas en la base real. Acortar a 6 h una encuesta con 10 h abierta: avisa y el `schedule` queda intacto en 168. Dejarla en 12 h: guarda y el periodo pasa a 12 h, sigue abierta. `open_since` llega con las 10 horas. Una encuesta aún sin abrir no se bloquea. Borrado: un tercero borra 0 filas, el entrenador borra 1 y se van preguntas, periodos y respuestas. `npm run build` sin errores.
+- **Pendiente**: probar en el navegador.
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Arreglo: no se guardaba el tiempo para responder
 
 - **Síntoma** (reportado por Edwin): al editar una encuesta no fija ya publicada y cambiar «Tiempo para responder», el botón Guardar no surtía efecto.

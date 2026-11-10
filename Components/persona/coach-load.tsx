@@ -79,6 +79,7 @@ type SurveyForEdit = {
   schedule: { weekdays?: number[]; month_days?: number[]; activities?: string[]; dates?: string[]; send?: { time?: string }; at?: string; open_hours?: number } | null
   has_responses: boolean
   has_occurrences: boolean
+  open_since: string | null
   questions: Array<{ id: string; type: string; label: string; help: string | null; required: boolean; options: string[]; min: number | null; max: number | null }>
 }
 
@@ -117,7 +118,9 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
   const [program, setProgram] = useState({ later: false, at: '' })
   const [dateDraft, setDateDraft] = useState('')
   // Encuesta que se está editando. locked: ya tiene respuestas, así que las preguntas no se tocan.
-  const [editing, setEditing] = useState<{ id: string; locked: boolean; opened: boolean } | null>(null)
+  // openSince: apertura del periodo que sigue abierto, para no dejar elegir un tiempo ya vencido.
+  const [editing, setEditing] = useState<{ id: string; locked: boolean; opened: boolean; openSince: string | null } | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
 
   useEffect(() => {
     void (async () => {
@@ -190,6 +193,21 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
     }
   }
 
+  // Horas que lleva abierta la encuesta que se edita. Un tiempo menor la dejaría vencida.
+  const elapsedHours = editing?.openSince ? (Date.now() - new Date(editing.openSince).getTime()) / 3600000 : 0
+
+  async function removeSurvey(id: string) {
+    if (!supabase) return
+    const { data, error: deleteError } = await supabase.from('load_surveys').delete().eq('id', id).select('id')
+    if (deleteError) return setError(deleteError.message)
+    if (!data || data.length === 0) return setError('No se pudo eliminar la encuesta.')
+    setConfirmDelete(null)
+    setSummary(null)
+    setMessage('Encuesta eliminada.')
+    if (editing?.id === id) closeBuilder()
+    await loadSurveys(teamId)
+  }
+
   function resetForm() {
     setForm({ title: '', description: '', kind: 'fija', frequency: 'mensual', anonymous: false })
     setQuestions([emptyQuestion()])
@@ -230,7 +248,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
     })
     setProgram({ later: Boolean(sched.at), at: sched.at ? toPanamaInput(sched.at) : '' })
     setQuestions(s.questions.length ? s.questions.map(toDraft) : [emptyQuestion()])
-    setEditing({ id, locked: s.has_responses, opened: s.has_occurrences })
+    setEditing({ id, locked: s.has_responses, opened: s.has_occurrences, openSince: s.open_since })
     setSummary(null)
     setError('')
     setMessage('')
@@ -399,12 +417,25 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
             <div>
               <FieldLabel>Tiempo para responder</FieldLabel>
               <div className="mt-1.5 flex flex-wrap gap-2">
-                {durationOptions.map((d) => <Segment key={d.value} active={schedule.openHours === d.value} label={d.label} onClick={() => setSchedule({ ...schedule, openHours: d.value })} />)}
+                {durationOptions.map((d) => (
+                  <Segment
+                    key={d.value}
+                    active={schedule.openHours === d.value}
+                    disabled={d.value <= elapsedHours}
+                    label={d.label}
+                    onClick={() => setSchedule({ ...schedule, openHours: d.value })}
+                  />
+                ))}
               </div>
               <p className="mt-2 text-xs text-[var(--ax-muted)]">
                 Cuenta desde que se envía. Al cumplirse, la encuesta se cierra y ya no se puede responder.
                 {editing && ' El cambio ajusta también el periodo que siga abierto; los ya cerrados no cambian.'}
               </p>
+              {elapsedHours > 0 && (
+                <p className="mt-1 text-xs text-[var(--ax-muted)]">
+                  Lleva {Math.floor(elapsedHours)} h abierta, así que los tiempos menores ya no se pueden elegir: la dejarían vencida.
+                </p>
+              )}
             </div>
             <label className="flex items-center gap-2 text-sm text-[var(--ax-text)]"><input type="checkbox" checked={form.anonymous} onChange={(e) => setForm({ ...form, anonymous: e.target.checked })} />Respuestas anónimas (no se muestra quién respondió)</label>
 
@@ -461,20 +492,40 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
         ) : (
           <ul className="mt-4 grid gap-2">
             {surveys.map((s) => (
-              <li key={s.id} className="flex items-center gap-2 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-3 hover:border-[var(--ax-line-strong)]">
-                <button type="button" onClick={() => void openSummary(s.id)} className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left">
-                  <span className="truncate text-sm font-semibold text-[var(--ax-text)]">{s.title}</span>
-                  <Badge tone={s.kind === 'fija' ? 'success' : 'neutral'}>{s.kind === 'fija' ? `Fija · ${frequencyLabels[s.frequency ?? ''] ?? ''}` : 'No fija'}</Badge>
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Editar ${s.title}`}
-                  title="Editar"
-                  onClick={() => void startEdit(s.id)}
-                  className="shrink-0 cursor-pointer rounded-[10px] border border-[var(--ax-line)] p-2 text-[var(--ax-muted)] transition-colors hover:border-[var(--ax-line-strong)] hover:text-[var(--ax-text)]"
-                >
-                  <Pencil size={16} aria-hidden="true" />
-                </button>
+              <li key={s.id} className="rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-3">
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => void openSummary(s.id)} className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left">
+                    <span className="truncate text-sm font-semibold text-[var(--ax-text)]">{s.title}</span>
+                    <Badge tone={s.kind === 'fija' ? 'success' : 'neutral'}>{s.kind === 'fija' ? `Fija · ${frequencyLabels[s.frequency ?? ''] ?? ''}` : 'No fija'}</Badge>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Editar ${s.title}`}
+                    title="Editar"
+                    onClick={() => void startEdit(s.id)}
+                    className="shrink-0 cursor-pointer rounded-[10px] border border-[var(--ax-line)] p-2 text-[var(--ax-muted)] transition-colors hover:border-[var(--ax-line-strong)] hover:text-[var(--ax-text)]"
+                  >
+                    <Pencil size={16} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Eliminar ${s.title}`}
+                    title="Eliminar"
+                    onClick={() => setConfirmDelete(confirmDelete === s.id ? null : s.id)}
+                    className="shrink-0 cursor-pointer rounded-[10px] border border-[var(--ax-line)] p-2 text-[var(--ax-muted)] transition-colors hover:border-[var(--ax-danger-text)] hover:text-[var(--ax-danger-text)]"
+                  >
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
+                </div>
+                {confirmDelete === s.id && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-3">
+                    <p className="text-sm text-[var(--ax-text-secondary)]">¿Eliminar «{s.title}»? Se borran también sus periodos y las respuestas enviadas. No se puede deshacer.</p>
+                    <div className="flex gap-2">
+                      <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Cancelar</Button>
+                      <Button variant="danger" onClick={() => void removeSurvey(s.id)}>Eliminar</Button>
+                    </div>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
