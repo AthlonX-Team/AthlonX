@@ -112,6 +112,17 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Diseño en Figma de Entrenamiento (rutinas de gimnasio del atleta)
+
+- **Qué se hizo**: 14 frames nuevos en la página `ENTRENAMIENTO` de Figma (`1372:172`), oscuro y claro, siguiendo las convenciones de `CARGA Y SALUD` (nombre «Pantalla · Rol · Subpantalla · Dispositivo · Tema», escritorio 1440 y móvil 390, colores ligados a la colección `AthlonX`). Sin cambios en código ni en la base de datos.
+- **Decisión pendiente de Edwin**: dónde va «Sesiones». Se diseñaron **dos opciones** de la pantalla principal para que elija: **A** con Sesiones en columna derecha de 420 px, **B** con Sesiones en franja superior a todo el ancho. Recomendada la A: deja las rutinas como contenido principal, que es lo que pidió.
+- **Pantallas**: principal (A y B), móvil, armar rutina, catálogo de ejercicios, vista del entrenador para comentar la sesión, y bloque de entrenamiento del perfil público.
+- **Sesiones** quedó con las dos partes pedidas: «Próximo entrenamiento» con votación de asistencia (Voy / Tal vez / No voy) y «Último entrenamiento» con los comentarios del entrenador, etiquetados «Para ti» o «Para el equipo». En la vista del entrenador, el comentario se dirige a todo el equipo o a una persona que se busca por nombre.
+- **Decisiones de modelo que refleja el diseño**: las series, repeticiones, peso y descanso viven en la **línea de la rutina**, no en el ejercicio; el ejercicio es solo el movimiento. Así «Press banca» es uno solo y puede ir 5×5 en una rutina y 3×12 en otra, sin gastar el límite del catálogo.
+- **Catálogo base**: se investigó de dónde sacarlo sin escribirlo a mano. Recomendado `free-exercise-db` (github.com/yuhonas/free-exercise-db): dominio público bajo Unlicense, 800+ ejercicios con imágenes incluidas y `dist/exercises.json` listo para importar. Se importa una vez a Supabase y se traduce al español; no queda dependencia en caliente de un tercero. Alternativa wger (API REST, multiidioma) descartada como base porque sus imágenes son escasas y con licencia por entrada.
+- **Aviso de no verificado**: el bloque del perfil público lleva la etiqueta «No verificado» y la frase «Información declarada por el atleta. AthlonX no la verifica», para que contraste con la ficha técnica que sí se verificará.
+- **Pendiente**: que Edwin elija entre A y B; definir si la fase 1 incluye registro de sesiones (historial y progresión) o solo rutinas; implementar.
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Arreglo: las notificaciones se salían de la pantalla en móvil
 
 - **Síntoma** (reportado por Edwin): en móvil el panel de notificaciones se salía por la izquierda y el título aparecía cortado («FICACIONES»).
