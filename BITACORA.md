@@ -112,6 +112,14 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Arreglo: las notificaciones se salían de la pantalla en móvil
+
+- **Síntoma** (reportado por Edwin): en móvil el panel de notificaciones se salía por la izquierda y el título aparecía cortado («FICACIONES»).
+- **Causa**: el panel era `absolute right-0` respecto al botón de la campana, con ancho `min(400px, 100vw - 2rem)`. Pero a la derecha de la campana hay un separador y el avatar de la cuenta, así que el borde derecho del botón no está a 1rem del borde de la pantalla, sino a unos 84 px. Con 358 px de ancho en una pantalla de 390, el panel empezaba en **−52 px**.
+- **Qué se hizo** (`Components/notifications-menu.tsx`): en móvil el panel pasa a `fixed` anclado a los dos bordes de la pantalla, con margen de 1rem que respeta el área segura (`env(safe-area-inset-*)`), alto máximo `100dvh - 6rem` y la lista como única parte que se desplaza (cabecera y pie con `shrink-0`). Desde `sm:` se mantiene el anclaje de antes al botón, con 400 px.
+- **Por qué `fixed` es seguro aquí**: se comprobó que ningún ancestro crea bloque contenedor. `.site-page` (que sí usa `transform`) es solo de las páginas públicas, y `.athlonx-dashboard` no aplica `transform` ni `filter`.
+- **Verificación**: medido con Playwright sobre el CSS compilado del proyecto, replicando la estructura real del header. Antes: en 390 px el panel iba de −52 a 306 y el título quedaba fuera. Después: de 16 a 374, dentro de la pantalla, sin desplazamiento horizontal y con el título visible. En 768 y 1440 px el borde derecho del panel sigue coincidiendo exactamente con el del botón (651 y 1323) y el ancho sigue siendo 400, así que el escritorio no cambió. `npm run build` sin errores.
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Vista «Equipo», opciones añadibles y selector propio
 
 - **Qué se hizo** (tres cosas que pidió Edwin):

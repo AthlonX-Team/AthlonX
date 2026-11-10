@@ -72,12 +72,12 @@ export function NotificationsMenu() {
   const unread = notifications.filter((notification) => !notification.read_at).length
   const canRespond = (notification: Notification) => Boolean(!notification.read_at && (notification.affiliation_request_id || notification.tournament_team_invitation_id || (notification.player_number_change_request_id && notification.title === 'Solicitud de cambio de numero')))
 
-  return <div ref={containerRef} className="relative"><button type="button" onClick={() => { const nextOpen = !open; setOpen(nextOpen); setMessage(''); if (nextOpen) { announceHeaderMenu('notifications'); void loadNotifications() } }} aria-label="Ver notificaciones" className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-[14px] border border-[#29485d] text-[#b4ff45] transition-all duration-300 hover:border-[#b4ff45] hover:bg-[#b4ff45]/10"><Bell size={19} />{unread > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-[#ff7d88] px-1 text-[10px] font-bold text-[#07131e]">{unread}</span>}</button>{open && <div className="ax-v2 absolute right-0 top-14 z-50 w-[min(400px,calc(100vw-2rem))] overflow-hidden rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface)] text-[var(--ax-text)] shadow-2xl">
-    <div className="flex items-center justify-between gap-3 border-b border-[var(--ax-line)] px-4 py-3.5">
+  return <div ref={containerRef} className="relative"><button type="button" onClick={() => { const nextOpen = !open; setOpen(nextOpen); setMessage(''); if (nextOpen) { announceHeaderMenu('notifications'); void loadNotifications() } }} aria-label="Ver notificaciones" className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-[14px] border border-[#29485d] text-[#b4ff45] transition-all duration-300 hover:border-[#b4ff45] hover:bg-[#b4ff45]/10"><Bell size={19} />{unread > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-[#ff7d88] px-1 text-[10px] font-bold text-[#07131e]">{unread}</span>}</button>{open && <div className="ax-v2 fixed left-[max(1rem,env(safe-area-inset-left))] right-[max(1rem,env(safe-area-inset-right))] top-[4.75rem] z-50 flex max-h-[calc(100dvh-6rem)] w-auto flex-col overflow-hidden rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface)] text-[var(--ax-text)] shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-14 sm:max-h-none sm:w-[min(400px,calc(100vw-2rem))]">
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--ax-line)] px-4 py-3.5">
       <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[var(--ax-accent-text)]">Notificaciones</p>
       <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar notificaciones" className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--ax-line)] text-[var(--ax-muted)] transition hover:bg-[var(--ax-hover)]"><X size={15} /></button>
     </div>
-    <div className="max-h-80 overflow-y-auto">
+    <div className="min-h-0 flex-1 overflow-y-auto sm:max-h-80 sm:flex-none">
       {notifications.map((notification, index) => {
         const Icon = notificationIcon(notification)
         return <article key={notification.id} className={`relative flex gap-3 px-4 py-3.5 ${index > 0 ? 'border-t border-[var(--ax-line)]' : ''}`}>
@@ -101,7 +101,7 @@ export function NotificationsMenu() {
       {!notifications.length && <p className="px-4 py-8 text-center text-sm text-[var(--ax-muted)]">No tienes notificaciones nuevas.</p>}
     </div>
     {message && <p role="status" className="border-t border-[var(--ax-line)] px-4 py-3 text-xs text-[var(--ax-text-secondary)]">{message}</p>}
-    <div className="border-t border-[var(--ax-line)] p-3">
+    <div className="shrink-0 border-t border-[var(--ax-line)] p-3">
       <Link href="/notificaciones" onClick={() => setOpen(false)} className="flex h-10 items-center justify-center rounded-[10px] border border-[var(--ax-accent-line)] text-[13px] font-bold text-[var(--ax-accent-text)] transition hover:bg-[var(--ax-accent)]/10">Ver historial completo</Link>
     </div>
   </div>}</div>
