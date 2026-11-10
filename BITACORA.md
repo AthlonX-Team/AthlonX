@@ -3378,3 +3378,9 @@ Todo está agregado en Pendientes.
 - **Verificación**: estructura revisada (sin textos de ancho cero, modos aplicados). Edwin revisó la captura de la vista de esfuerzo.
 - **Decisiones pendientes**: lógica condicional (mostrar una pregunta según la respuesta), y la regla de estadística: textos y párrafos sin estadística (propuesta en el panel). Las encuestas personalizadas son Pro; la fija mensual queda en Free.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · Figma → Lesiones y tipos de encuesta
+
+- **Lesiones (atleta)**: el formulario pide primero el nombre de la lesión, luego la descripción (obligatoria), el diagnóstico médico (opcional), la recuperación (obligatoria) y la alta médica (opcional). Cambios en las seis pantallas `1359:2` a `1359:322`.
+- **Tipos de encuesta**: fija (por sesión, semanal o mensual, con envío automático) y no fija (la crea el entrenador cada vez, sin repetición ni estadística). Cambios en la vista del entrenador (`1359:788` a `1359:1098`) y en el generador (`1361:2` a `1361:1069`).
+- **Verificación**: revisión de estructura sin textos de ancho cero ni desbordes.
+
