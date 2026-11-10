@@ -3420,3 +3420,9 @@ Todo está agregado en Pendientes.
 - **Verificación**: prueba revertida: con una respuesta de 7, el promedio del equipo y el del atleta salen 7.0. `tsc` y `npm run build` sin errores.
 - **Pendiente**: alertas de sobrecarga y tendencias; el resumen aún no muestra gráficas.
 
+## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Menú: roles de persona visibles para el usuario
+
+- **Causa**: el usuario no tenía permiso de lectura sobre `user_roles`. El menú leía sus roles desde esa tabla, la consulta fallaba en silencio y solo quedaban los roles de los equipos. Así, una cuenta de atleta y entrenador no mostraba Formaciones ni Anuncios.
+- **Qué se hizo**: `supabase/user-roles-read-grant-migration.sql` (aplicada): permiso de lectura para `authenticated` y regla de que solo se ven los roles propios. Prueba: como usuario, `atleta,entrenador`.
+- **Pendiente**: revisar el menú de la cuenta de atleta y entrenador en el sitio.
+
