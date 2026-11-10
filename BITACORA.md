@@ -112,6 +112,18 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Editar encuestas de carga (icono de lápiz)
+
+- **Qué se hizo**: cada encuesta de la lista tiene un lápiz que abre el constructor con sus datos cargados. Se puede cambiar título, descripción, anónima, frecuencia, programación y preguntas. El botón pasa a «Guardar cambios» y aparece «Cancelar».
+  - `supabase/survey-edit-migration.sql` (aplicada en `mlvtsgseneqzihwkiatg`): `load_survey_for_edit(p_survey)` devuelve la encuesta con sus preguntas y si ya tiene respuestas o periodos; `update_load_survey(...)` guarda los cambios.
+  - `Components/persona/coach-load.tsx`: estado de edición, carga de datos, guardado y el lápiz en la lista.
+- **Reglas que se aplicaron y por qué**:
+  - **Las preguntas no se pueden cambiar si la encuesta ya tiene respuestas.** `load_survey_answers.question_id` borra en cascada, así que reemplazar las preguntas borraría las respuestas ya enviadas. La función lo rechaza y la pantalla muestra las preguntas en solo lectura con el aviso. Todo lo demás sigue siendo editable.
+  - El tipo (fija / no fija) se elige al crear y no cambia: en edición se muestra como texto.
+  - Una no fija que ya se publicó mantiene su envío: el aviso a los atletas ya salió. Si todavía no se abre, se puede mover la fecha y hora; si la nueva hora ya pasó, se publica al guardar.
+- **Verificación**: prueba revertida en la base real, como el entrenador dueño de la encuesta: leer para editar; editar título, frecuencia, hora y preguntas sin respuestas; con una respuesta insertada, el cambio de preguntas queda bloqueado con el mensaje correcto y el resto sí se guarda dejando las preguntas intactas; un tercero no puede leer ni editar. La encuesta real quedó igual (`adfa`, semanal, domingo, 20:00). `tsc` y `npm run build` sin errores.
+- **Pendiente**: probar en el navegador (escritorio y móvil). No se puede verificar con Playwright en esta sesión: el servidor MCP no conectó.
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Solo la hora de envío en las encuestas fijas
 
 - **Qué se hizo**: se quitó el «momento de envío» (el mismo día / un día antes). Como la frecuencia ya define el día, lo único que queda por elegir es la hora. El bloque ahora se llama «Hora de envío» y muestra solo el campo de hora, con la nota de que se envía el día elegido a esa hora (hora de Panamá).

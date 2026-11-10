@@ -1,6 +1,6 @@
 'use client'
 
-import { ClipboardList, Info, Plus, Trash2 } from 'lucide-react'
+import { ClipboardList, Info, Pencil, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { AccountContext } from '../../lib/account-contexts'
@@ -59,6 +59,37 @@ function formatDay(iso: string) {
   return new Date(`${iso}T12:00:00`).toLocaleDateString('es-PA', { weekday: 'short', day: 'numeric', month: 'short' })
 }
 
+type SurveyForEdit = {
+  id: string
+  title: string
+  description: string | null
+  kind: 'fija' | 'no_fija'
+  frequency: string | null
+  anonymous: boolean
+  schedule: { weekdays?: number[]; month_days?: number[]; activities?: string[]; dates?: string[]; send?: { time?: string }; at?: string } | null
+  has_responses: boolean
+  has_occurrences: boolean
+  questions: Array<{ id: string; type: string; label: string; help: string | null; required: boolean; options: string[]; min: number | null; max: number | null }>
+}
+
+// La hora programada se guarda en UTC; el campo de fecha y hora se llena en hora de Panamá (UTC-5 todo el año).
+function toPanamaInput(iso: string) {
+  const time = new Date(iso).getTime()
+  if (Number.isNaN(time)) return ''
+  return new Date(time - 5 * 60 * 60 * 1000).toISOString().slice(0, 16)
+}
+
+function toDraft(q: SurveyForEdit['questions'][number]): DraftQuestion {
+  return {
+    type: q.type,
+    label: q.label,
+    required: q.required,
+    options: (q.options ?? []).join(', '),
+    min: q.min === null || q.min === undefined ? '0' : String(q.min),
+    max: q.max === null || q.max === undefined ? '10' : String(q.max),
+  }
+}
+
 // Gestión de carga del entrenador (Pro). Crea encuestas fijas (automáticas) o no fijas (una vez) y revisa sus respuestas.
 export function CoachLoad({ teams }: { teams: AccountContext[] }) {
   const [teamId, setTeamId] = useState(teams[0]?.teamId ?? '')
@@ -75,6 +106,8 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
   const [schedule, setSchedule] = useState<Schedule>(emptySchedule)
   const [program, setProgram] = useState({ later: false, at: '' })
   const [dateDraft, setDateDraft] = useState('')
+  // Encuesta que se está editando. locked: ya tiene respuestas, así que las preguntas no se tocan.
+  const [editing, setEditing] = useState<{ id: string; locked: boolean; opened: boolean } | null>(null)
 
   useEffect(() => {
     void (async () => {
@@ -145,14 +178,61 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
     }
   }
 
-  async function create() {
+  function resetForm() {
+    setForm({ title: '', description: '', kind: 'fija', frequency: 'mensual', anonymous: false })
+    setQuestions([emptyQuestion()])
+    setSchedule(emptySchedule)
+    setProgram({ later: false, at: '' })
+    setDateDraft('')
+    setEditing(null)
+  }
+
+  function closeBuilder() {
+    setCreating(false)
+    resetForm()
+  }
+
+  // Abre el constructor con los datos de una encuesta ya creada.
+  async function startEdit(id: string) {
+    if (!supabase) return
+    if (pro === false) return setUpgrade(true)
+    const { data, error: editError } = await supabase.rpc('load_survey_for_edit', { p_survey: id })
+    if (editError) return setError(editError.message)
+    const s = data as SurveyForEdit
+    const sched = s.schedule ?? {}
+    setForm({
+      title: s.title,
+      description: s.description ?? '',
+      kind: s.kind,
+      frequency: s.frequency ?? 'mensual',
+      anonymous: s.anonymous,
+    })
+    setSchedule({
+      weekdays: sched.weekdays ?? [],
+      monthDays: sched.month_days ?? [],
+      activities: sched.activities ?? [],
+      dates: sched.dates ?? [],
+      sendTime: sched.send?.time ?? '08:00',
+    })
+    setProgram({ later: Boolean(sched.at), at: sched.at ? toPanamaInput(sched.at) : '' })
+    setQuestions(s.questions.length ? s.questions.map(toDraft) : [emptyQuestion()])
+    setEditing({ id, locked: s.has_responses, opened: s.has_occurrences })
+    setSummary(null)
+    setError('')
+    setMessage('')
+    setCreating(true)
+  }
+
+  async function save() {
     if (!supabase || !teamId) return
     if (!form.title.trim()) return setError('Ponle un título a la encuesta.')
     if (form.kind === 'fija' && !form.frequency) return setError('Elige la frecuencia de la encuesta fija.')
     const schedulePayload = buildSchedule()
     if (!schedulePayload) return
+    // Con respuestas, las preguntas no se envían: cambiarlas borraría lo ya respondido.
+    const keepQuestions = editing?.locked === true
     const cleaned = questions.filter((q) => q.label.trim())
-    if (cleaned.length === 0) return setError('Agrega al menos una pregunta.')
+    if (!keepQuestions && cleaned.length === 0) return setError('Agrega al menos una pregunta.')
     const payload = cleaned.map((q) => ({
       type: q.type,
       label: q.label.trim(),
@@ -162,24 +242,29 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
       max: q.type === 'escala' || q.type === 'numero' ? Number(q.max) : null,
     }))
     setError('')
-    const { error: createError } = await supabase.rpc('create_load_survey', {
-      p_team: teamId,
-      p_title: form.title,
-      p_description: form.description || null,
-      p_kind: form.kind,
-      p_frequency: form.kind === 'fija' ? form.frequency : null,
-      p_anonymous: form.anonymous,
-      p_questions: payload,
-      p_schedule: schedulePayload,
-    })
-    if (createError) return setError(createError.message)
-    setMessage(form.kind === 'no_fija' ? (program.later ? 'Encuesta programada.' : 'Encuesta publicada.') : 'Encuesta creada.')
-    setCreating(false)
-    setForm({ title: '', description: '', kind: 'fija', frequency: 'mensual', anonymous: false })
-    setQuestions([emptyQuestion()])
-    setSchedule(emptySchedule)
-    setProgram({ later: false, at: '' })
-    setDateDraft('')
+    const { error: saveError } = editing
+      ? await supabase.rpc('update_load_survey', {
+        p_survey: editing.id,
+        p_title: form.title,
+        p_description: form.description || null,
+        p_frequency: form.kind === 'fija' ? form.frequency : null,
+        p_anonymous: form.anonymous,
+        p_questions: keepQuestions ? null : payload,
+        p_schedule: schedulePayload,
+      })
+      : await supabase.rpc('create_load_survey', {
+        p_team: teamId,
+        p_title: form.title,
+        p_description: form.description || null,
+        p_kind: form.kind,
+        p_frequency: form.kind === 'fija' ? form.frequency : null,
+        p_anonymous: form.anonymous,
+        p_questions: payload,
+        p_schedule: schedulePayload,
+      })
+    if (saveError) return setError(saveError.message)
+    setMessage(editing ? 'Cambios guardados.' : form.kind === 'no_fija' ? (program.later ? 'Encuesta programada.' : 'Encuesta publicada.') : 'Encuesta creada.')
+    closeBuilder()
     await loadSurveys(teamId)
   }
 
@@ -193,7 +278,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
       </div>
 
       <Card>
-        <CardHeader id="encuestas" title="Encuestas del equipo" subtitle={surveys.length ? `${surveys.length} creadas` : undefined} actions={<Button variant="primary" onClick={() => (pro === false ? setUpgrade(true) : setCreating((c) => !c))}>{creating ? 'Cerrar' : 'Generar encuesta'}</Button>} />
+        <CardHeader id="encuestas" title="Encuestas del equipo" subtitle={surveys.length ? `${surveys.length} creadas` : undefined} actions={<Button variant="primary" onClick={() => (creating ? closeBuilder() : pro === false ? setUpgrade(true) : setCreating(true))}>{creating ? 'Cerrar' : 'Generar encuesta'}</Button>} />
         {upgrade && pro === false && (
           <div className="mt-4"><Notice tone="neutral" icon={Info}>Para generar encuestas necesitas el plan Entrenador Pro. <Link href="/planes#personas" className="font-semibold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">Mejora tu plan</Link>.</Notice></div>
         )}
@@ -201,13 +286,17 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
           <div className="mt-4 grid gap-4">
             <label className="block"><FieldLabel>Título *</FieldLabel><input className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ej. Esfuerzo de octubre" /></label>
             <label className="block"><FieldLabel>Descripción (opcional)</FieldLabel><textarea className={inputClass} rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-            <div>
-              <FieldLabel>Tipo (se elige al crear)</FieldLabel>
-              <div className="mt-1.5 flex flex-wrap gap-2">
-                <Segment active={form.kind === 'fija'} label="Fija (se envía sola)" onClick={() => setForm({ ...form, kind: 'fija' })} />
-                <Segment active={form.kind === 'no_fija'} label="No fija (la creo cada vez)" onClick={() => setForm({ ...form, kind: 'no_fija' })} />
+            {editing ? (
+              <p className="text-sm text-[var(--ax-text-secondary)]">Tipo: <span className="font-semibold text-[var(--ax-text)]">{form.kind === 'fija' ? 'Fija' : 'No fija'}</span>. Se elige al crear y no cambia.</p>
+            ) : (
+              <div>
+                <FieldLabel>Tipo (se elige al crear)</FieldLabel>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  <Segment active={form.kind === 'fija'} label="Fija (se envía sola)" onClick={() => setForm({ ...form, kind: 'fija' })} />
+                  <Segment active={form.kind === 'no_fija'} label="No fija (la creo cada vez)" onClick={() => setForm({ ...form, kind: 'no_fija' })} />
+                </div>
               </div>
-            </div>
+            )}
             {form.kind === 'fija' && (
               <div className="grid gap-4 rounded-[14px] border border-[var(--ax-line)] p-4">
                 <div>
@@ -275,7 +364,10 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
                 )}
               </div>
             )}
-            {form.kind === 'no_fija' && (
+            {form.kind === 'no_fija' && editing?.opened && (
+              <p className="text-sm text-[var(--ax-text-secondary)]">Esta encuesta ya se publicó, así que su envío no cambia.</p>
+            )}
+            {form.kind === 'no_fija' && !editing?.opened && (
               <div className="grid gap-3 rounded-[14px] border border-[var(--ax-line)] p-4">
                 <FieldLabel>Envío</FieldLabel>
                 <div className="flex flex-wrap gap-2">
@@ -292,6 +384,20 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
             )}
             <label className="flex items-center gap-2 text-sm text-[var(--ax-text)]"><input type="checkbox" checked={form.anonymous} onChange={(e) => setForm({ ...form, anonymous: e.target.checked })} />Respuestas anónimas (no se muestra quién respondió)</label>
 
+            {editing?.locked ? (
+              <div className="grid gap-3">
+                <FieldLabel>Preguntas</FieldLabel>
+                <Notice tone="neutral" icon={Info}>Esta encuesta ya tiene respuestas, así que sus preguntas no se pueden cambiar: se perderían las respuestas enviadas. Lo demás sí se puede editar.</Notice>
+                <ul className="grid gap-2">
+                  {questions.map((q, index) => (
+                    <li key={index} className="rounded-[12px] border border-[var(--ax-line)] p-3 text-sm text-[var(--ax-text-secondary)]">
+                      <span className="font-semibold text-[var(--ax-text)]">{index + 1}. {q.label}</span>
+                      <span className="ml-2 text-[var(--ax-muted)]">{questionTypes.find((t) => t.value === q.type)?.label ?? q.type}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
             <div className="grid gap-3">
               <FieldLabel>Preguntas</FieldLabel>
               {questions.map((q, index) => (
@@ -319,7 +425,11 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
               ))}
               <div><Button variant="secondary" onClick={() => setQuestions((c) => [...c, emptyQuestion()])}><Plus size={14} /> Agregar pregunta</Button></div>
             </div>
-            <div className="flex justify-end"><Button variant="primary" onClick={() => void create()}>{form.kind === 'no_fija' ? (program.later ? 'Programar' : 'Publicar') : 'Crear encuesta'}</Button></div>
+            )}
+            <div className="flex justify-end gap-2">
+              {editing && <Button variant="secondary" onClick={closeBuilder}>Cancelar</Button>}
+              <Button variant="primary" onClick={() => void save()}>{editing ? 'Guardar cambios' : form.kind === 'no_fija' ? (program.later ? 'Programar' : 'Publicar') : 'Crear encuesta'}</Button>
+            </div>
           </div>
         )}
         {!creating && (surveys.length === 0 ? (
@@ -327,10 +437,19 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
         ) : (
           <ul className="mt-4 grid gap-2">
             {surveys.map((s) => (
-              <li key={s.id}>
-                <button type="button" onClick={() => void openSummary(s.id)} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-3 text-left hover:border-[var(--ax-line-strong)]">
-                  <span className="text-sm font-semibold text-[var(--ax-text)]">{s.title}</span>
+              <li key={s.id} className="flex items-center gap-2 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-3 hover:border-[var(--ax-line-strong)]">
+                <button type="button" onClick={() => void openSummary(s.id)} className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left">
+                  <span className="truncate text-sm font-semibold text-[var(--ax-text)]">{s.title}</span>
                   <Badge tone={s.kind === 'fija' ? 'success' : 'neutral'}>{s.kind === 'fija' ? `Fija · ${frequencyLabels[s.frequency ?? ''] ?? ''}` : 'No fija'}</Badge>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Editar ${s.title}`}
+                  title="Editar"
+                  onClick={() => void startEdit(s.id)}
+                  className="shrink-0 cursor-pointer rounded-[10px] border border-[var(--ax-line)] p-2 text-[var(--ax-muted)] transition-colors hover:border-[var(--ax-line-strong)] hover:text-[var(--ax-text)]"
+                >
+                  <Pencil size={16} aria-hidden="true" />
                 </button>
               </li>
             ))}
