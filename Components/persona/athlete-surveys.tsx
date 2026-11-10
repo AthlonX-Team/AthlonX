@@ -9,7 +9,7 @@ import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClas
 export type SurveyQuestion = { id: string; type: string; label: string; help: string | null; required: boolean; options: string[]; min: number | null; max: number | null }
 export type OpenSurvey = { occurrence_id: string; survey_id: string; team_id: string; title: string; description: string | null; kind: 'fija' | 'no_fija'; frequency: string | null; closes_at: string; questions: SurveyQuestion[] }
 
-const frequencyLabels: Record<string, string> = { por_sesion: 'Por sesión', semanal: 'Semanal', mensual: 'Mensual' }
+const frequencyLabels: Record<string, string> = { semanal: 'Semanal', mensual: 'Mensual', por_sesion: 'Por actividad', dias_especificos: 'Días específicos', actividad_y_dias: 'Actividad y días' }
 
 // Respuestas de una pregunta: número, texto, lista de opciones, sí/no o fecha.
 type Answer = number | string | string[] | boolean | null

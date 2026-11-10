@@ -112,6 +112,20 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Programación de encuestas de carga
+
+- **Qué se hizo**:
+  - `supabase/survey-schedule-migration.sql` (aplicada en `mlvtsgseneqzihwkiatg`). Las encuestas fijas pueden ser semanales (días de la semana), mensuales (días del mes, incluido «Último»), por actividad (entrenamiento, partido, reunión u otra), en días específicos, o por actividad y días. Cada encuesta fija guarda su momento de envío: el mismo día o un día antes, a una hora (hora de Panamá). Las no fijas se publican al momento o se programan para una fecha y hora.
+  - Un trabajo cada 15 minutos (`load-surveys-run-schedules`) abre los periodos cuya hora ya llegó. Reemplaza al trabajo `load-surveys-open-periods`. Es idempotente por clave de periodo.
+  - Las encuestas por actividad se abren 1 hora después de terminar la actividad. Los entrenamientos y los eventos de equipo (partido, reunión, otra) disparan la apertura.
+  - Corrección antes de la segunda aplicación: una no fija programada a futuro avisaba a los atletas al crearla. Ahora se abre al crearla solo si su hora ya llegó; si no, el trabajo la abre y avisa a su hora.
+  - `Components/persona/coach-load.tsx`: el constructor muestra solo los campos de la frecuencia elegida. Incluye el momento de envío para frecuencias con fechas. En no fijas, el botón es «Publicar» y cambia a «Programar» cuando se elige programar, con fecha y hora. Se envía `p_schedule` a `create_load_survey`.
+  - `Components/persona/athlete-surveys.tsx`: etiquetas de las frecuencias nuevas.
+- **Archivos clave**: `supabase/survey-schedule-migration.sql`, `Components/persona/coach-load.tsx`, `Components/persona/athlete-surveys.tsx`.
+- **Decisiones tomadas**: «Por sesión» se muestra como «Por actividad». Para la frecuencia por actividad no hay momento de envío porque la apertura es fija (1 hora después de terminar). En «Actividad y días», el momento de envío aplica solo a las fechas.
+- **Verificación**: dependencias comprobadas con consultas de solo lectura antes de aplicar. Después de aplicar: columna `schedule`, función con 8 argumentos, trabajo de cron y disparador de eventos de equipo presentes. `tsc` sin errores fuera de `.next/` (los errores de `.next/types` son generados y viejos). No se probó en navegador ni con datos reales de apertura.
+- **Pendiente**: probar el constructor en el sitio (escritorio y móvil). Confirmar a dónde se sube (CLAUDE.md pide `edwin` y luego `main`). Alertas de sobrecarga (umbrales por confirmar). Diseño en Figma del constructor con programación.
+
 ## 2026-11-07 · `claude/great-ritchie-2n8uq9` · nube → Marcadores en vivo y aviso de carga al recargar
 
 - **Qué se hizo**

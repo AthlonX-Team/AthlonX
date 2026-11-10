@@ -30,7 +30,35 @@ type Summary = {
 }
 
 const emptyQuestion = (): DraftQuestion => ({ type: 'escala', label: '', required: false, options: '', min: '0', max: '10' })
-const frequencyLabels: Record<string, string> = { por_sesion: 'Por sesión', semanal: 'Semanal', mensual: 'Mensual' }
+const frequencyLabels: Record<string, string> = { semanal: 'Semanal', mensual: 'Mensual', por_sesion: 'Por actividad', dias_especificos: 'Días específicos', actividad_y_dias: 'Actividad y días' }
+const frequencyChoices = Object.entries(frequencyLabels)
+const activityOptions = [
+  { value: 'training', label: 'Entrenamiento' },
+  { value: 'match', label: 'Partido' },
+  { value: 'meeting', label: 'Reunión' },
+  { value: 'other', label: 'Otra actividad' },
+]
+const weekdayOptions = [
+  { value: 1, label: 'Lun' }, { value: 2, label: 'Mar' }, { value: 3, label: 'Mié' }, { value: 4, label: 'Jue' },
+  { value: 5, label: 'Vie' }, { value: 6, label: 'Sáb' }, { value: 7, label: 'Dom' },
+]
+// Días 1 a 28 y, al final, el último día del mes (-1), para que todos los meses tengan fecha.
+const monthDayOptions = [...Array.from({ length: 28 }, (_, i) => i + 1), -1]
+// Qué pide cada frecuencia: días (semana o mes), fechas sueltas o actividades.
+const usesDays = (f: string) => ['semanal', 'mensual', 'dias_especificos', 'actividad_y_dias'].includes(f)
+const usesDates = (f: string) => ['dias_especificos', 'actividad_y_dias'].includes(f)
+const usesActivities = (f: string) => ['por_sesion', 'actividad_y_dias'].includes(f)
+
+type Schedule = { weekdays: number[]; monthDays: number[]; activities: string[]; dates: string[]; sendOffset: number; sendTime: string }
+const emptySchedule: Schedule = { weekdays: [], monthDays: [], activities: [], dates: [], sendOffset: 0, sendTime: '08:00' }
+
+function toggle<T>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
+}
+
+function formatDay(iso: string) {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString('es-PA', { weekday: 'short', day: 'numeric', month: 'short' })
+}
 
 // Gestión de carga del entrenador (Pro). Crea encuestas fijas (automáticas) o no fijas (una vez) y revisa sus respuestas.
 export function CoachLoad({ teams }: { teams: AccountContext[] }) {
@@ -45,6 +73,9 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
   const [message, setMessage] = useState('')
   const [form, setForm] = useState({ title: '', description: '', kind: 'fija' as 'fija' | 'no_fija', frequency: 'mensual', anonymous: false })
   const [questions, setQuestions] = useState<DraftQuestion[]>([emptyQuestion()])
+  const [schedule, setSchedule] = useState<Schedule>(emptySchedule)
+  const [program, setProgram] = useState({ later: false, at: '' })
+  const [dateDraft, setDateDraft] = useState('')
 
   useEffect(() => {
     void (async () => {
@@ -84,10 +115,43 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
     setQuestions((current) => current.map((q, i) => (i === index ? { ...q, ...patch } : q)))
   }
 
+  function addDate() {
+    if (!dateDraft) return setError('Elige una fecha.')
+    if (schedule.dates.includes(dateDraft)) return setDateDraft('')
+    setSchedule({ ...schedule, dates: [...schedule.dates, dateDraft].sort() })
+    setDateDraft('')
+  }
+
+  // Programación de la encuesta. Devuelve null (y muestra el aviso) si falta algo.
+  function buildSchedule(): Record<string, unknown> | null {
+    if (form.kind === 'no_fija') {
+      if (!program.later) return {}
+      if (!program.at) { setError('Elige la fecha y hora de envío.'); return null }
+      // La hora se captura en Panamá, que está en UTC-5 todo el año.
+      const at = new Date(`${program.at}:00-05:00`)
+      if (Number.isNaN(at.getTime()) || at.getTime() <= Date.now()) { setError('La hora de envío tiene que ser en el futuro.'); return null }
+      return { at: at.toISOString() }
+    }
+    const f = form.frequency
+    if (f === 'semanal' && schedule.weekdays.length === 0) { setError('Elige al menos un día de la semana.'); return null }
+    if (f === 'mensual' && schedule.monthDays.length === 0) { setError('Elige al menos un día del mes.'); return null }
+    if (usesActivities(f) && schedule.activities.length === 0) { setError('Elige al menos una actividad.'); return null }
+    if (usesDates(f) && schedule.dates.length === 0) { setError('Agrega al menos una fecha.'); return null }
+    return {
+      weekdays: schedule.weekdays,
+      month_days: schedule.monthDays,
+      activities: schedule.activities,
+      dates: schedule.dates,
+      send: { offset: schedule.sendOffset, time: schedule.sendTime || '08:00' },
+    }
+  }
+
   async function create() {
     if (!supabase || !teamId) return
     if (!form.title.trim()) return setError('Ponle un título a la encuesta.')
     if (form.kind === 'fija' && !form.frequency) return setError('Elige la frecuencia de la encuesta fija.')
+    const schedulePayload = buildSchedule()
+    if (!schedulePayload) return
     const cleaned = questions.filter((q) => q.label.trim())
     if (cleaned.length === 0) return setError('Agrega al menos una pregunta.')
     const payload = cleaned.map((q) => ({
@@ -107,12 +171,16 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
       p_frequency: form.kind === 'fija' ? form.frequency : null,
       p_anonymous: form.anonymous,
       p_questions: payload,
+      p_schedule: schedulePayload,
     })
     if (createError) return setError(createError.message)
-    setMessage('Encuesta creada.')
+    setMessage(form.kind === 'no_fija' ? (program.later ? 'Encuesta programada.' : 'Encuesta publicada.') : 'Encuesta creada.')
     setCreating(false)
     setForm({ title: '', description: '', kind: 'fija', frequency: 'mensual', anonymous: false })
     setQuestions([emptyQuestion()])
+    setSchedule(emptySchedule)
+    setProgram({ later: false, at: '' })
+    setDateDraft('')
     await loadSurveys(teamId)
   }
 
@@ -142,11 +210,86 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
               </div>
             </div>
             {form.kind === 'fija' && (
-              <div>
-                <FieldLabel>Frecuencia automática</FieldLabel>
-                <div className="mt-1.5 flex flex-wrap gap-2">
-                  {Object.entries(frequencyLabels).map(([key, label]) => <Segment key={key} active={form.frequency === key} label={label} onClick={() => setForm({ ...form, frequency: key })} />)}
+              <div className="grid gap-4 rounded-[14px] border border-[var(--ax-line)] p-4">
+                <div>
+                  <FieldLabel>Frecuencia</FieldLabel>
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    {frequencyChoices.map(([key, label]) => <Segment key={key} active={form.frequency === key} label={label} onClick={() => setForm({ ...form, frequency: key })} />)}
+                  </div>
                 </div>
+
+                {form.frequency === 'semanal' && (
+                  <div>
+                    <FieldLabel>Días de la semana</FieldLabel>
+                    <div className="mt-1.5 flex flex-wrap gap-2">
+                      {weekdayOptions.map((d) => <Segment key={d.value} active={schedule.weekdays.includes(d.value)} label={d.label} onClick={() => setSchedule({ ...schedule, weekdays: toggle(schedule.weekdays, d.value) })} />)}
+                    </div>
+                  </div>
+                )}
+
+                {form.frequency === 'mensual' && (
+                  <div>
+                    <FieldLabel>Días del mes</FieldLabel>
+                    <div className="mt-1.5 flex flex-wrap gap-2">
+                      {monthDayOptions.map((d) => <Segment key={d} active={schedule.monthDays.includes(d)} label={d === -1 ? 'Último' : String(d)} onClick={() => setSchedule({ ...schedule, monthDays: toggle(schedule.monthDays, d) })} />)}
+                    </div>
+                  </div>
+                )}
+
+                {usesActivities(form.frequency) && (
+                  <div>
+                    <FieldLabel>Actividades</FieldLabel>
+                    <div className="mt-1.5 flex flex-wrap gap-2">
+                      {activityOptions.map((a) => <Segment key={a.value} active={schedule.activities.includes(a.value)} label={a.label} onClick={() => setSchedule({ ...schedule, activities: toggle(schedule.activities, a.value) })} />)}
+                    </div>
+                    <p className="mt-2 text-xs text-[var(--ax-muted)]">Se abre 1 hora después de terminar cada actividad elegida.</p>
+                  </div>
+                )}
+
+                {usesDates(form.frequency) && (
+                  <div>
+                    <FieldLabel>Fechas específicas</FieldLabel>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <input className={`${inputClass} w-auto`} type="date" value={dateDraft} onChange={(e) => setDateDraft(e.target.value)} />
+                      <Button variant="secondary" onClick={addDate}><Plus size={14} /> Agregar fecha</Button>
+                    </div>
+                    {schedule.dates.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {schedule.dates.map((d) => (
+                          <button key={d} type="button" aria-label={`Quitar ${formatDay(d)}`} onClick={() => setSchedule({ ...schedule, dates: schedule.dates.filter((x) => x !== d) })} className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--ax-line)] px-3 py-1.5 text-sm text-[var(--ax-text)] hover:border-[var(--ax-line-strong)]">
+                            {formatDay(d)} <Trash2 size={12} aria-hidden="true" className="text-[var(--ax-muted)]" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {usesDays(form.frequency) && (
+                  <div>
+                    <FieldLabel>Momento de envío</FieldLabel>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <Segment active={schedule.sendOffset === 0} label="El mismo día" onClick={() => setSchedule({ ...schedule, sendOffset: 0 })} />
+                      <Segment active={schedule.sendOffset === 1} label="Un día antes" onClick={() => setSchedule({ ...schedule, sendOffset: 1 })} />
+                      <input className={`${inputClass} w-auto`} type="time" aria-label="Hora de envío" value={schedule.sendTime} onChange={(e) => setSchedule({ ...schedule, sendTime: e.target.value })} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            {form.kind === 'no_fija' && (
+              <div className="grid gap-3 rounded-[14px] border border-[var(--ax-line)] p-4">
+                <FieldLabel>Envío</FieldLabel>
+                <div className="flex flex-wrap gap-2">
+                  <Segment active={!program.later} label="Publicar al momento" onClick={() => setProgram({ ...program, later: false })} />
+                  <Segment active={program.later} label="Programar para después" onClick={() => setProgram({ ...program, later: true })} />
+                </div>
+                {program.later && (
+                  <div>
+                    <input className={`${inputClass} w-auto`} type="datetime-local" aria-label="Fecha y hora de envío" value={program.at} onChange={(e) => setProgram({ ...program, at: e.target.value })} />
+                    <p className="mt-2 text-xs text-[var(--ax-muted)]">Hora de Panamá. Los atletas la verán y se les avisará a esa hora.</p>
+                  </div>
+                )}
               </div>
             )}
             <label className="flex items-center gap-2 text-sm text-[var(--ax-text)]"><input type="checkbox" checked={form.anonymous} onChange={(e) => setForm({ ...form, anonymous: e.target.checked })} />Respuestas anónimas (no se muestra quién respondió)</label>
@@ -178,7 +321,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
               ))}
               <div><Button variant="secondary" onClick={() => setQuestions((c) => [...c, emptyQuestion()])}><Plus size={14} /> Agregar pregunta</Button></div>
             </div>
-            <div className="flex justify-end"><Button variant="primary" onClick={() => void create()}>Crear encuesta</Button></div>
+            <div className="flex justify-end"><Button variant="primary" onClick={() => void create()}>{form.kind === 'no_fija' ? (program.later ? 'Programar' : 'Publicar') : 'Crear encuesta'}</Button></div>
           </div>
         )}
         {!creating && (surveys.length === 0 ? (
