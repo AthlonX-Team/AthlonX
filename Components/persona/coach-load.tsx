@@ -36,7 +36,6 @@ const activityOptions = [
   { value: 'training', label: 'Entrenamiento' },
   { value: 'match', label: 'Partido' },
   { value: 'meeting', label: 'Reunión' },
-  { value: 'other', label: 'Otra actividad' },
 ]
 const weekdayOptions = [
   { value: 1, label: 'Lun' }, { value: 2, label: 'Mar' }, { value: 3, label: 'Mié' }, { value: 4, label: 'Jue' },

@@ -112,6 +112,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Quitar «Otra actividad» de las encuestas por actividad
+
+- **Qué se hizo**: las encuestas por actividad solo ofrecen las actividades predefinidas en todas las cuentas: entrenamiento, partido y reunión. Se quitó «Otra actividad» del constructor (`Components/persona/coach-load.tsx`) y, en la migración, el disparador de eventos de equipo ya no abre encuestas cuando el evento es de tipo «otra».
+- **Archivos clave**: `Components/persona/coach-load.tsx`, `supabase/survey-schedule-migration.sql` (reaplicada en `mlvtsgseneqzihwkiatg`).
+- **Verificación**: antes de cambiar, una consulta de solo lectura confirmó que no hay ninguna encuesta creada todavía, así que no quedó ninguna con «other» guardado. Después de aplicar, el disparador quedó en `if new.event_type in ('match', 'meeting')`. `tsc` sin errores fuera de `.next/`.
+- **Pendiente**: lo mismo de la entrada anterior (probar el constructor en el navegador).
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Programación de encuestas de carga
 
 - **Qué se hizo**:

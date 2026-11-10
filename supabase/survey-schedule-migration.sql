@@ -2,7 +2,8 @@
 -- Fijas: frecuencia (semanal, mensual, por actividad, días específicos, o actividad y días) + momento de envío (mismo día o un día antes, a una hora).
 -- No fijas: se publican al momento o se programan para una fecha y hora.
 -- Un trabajo cada 15 minutos abre los periodos que ya llegaron a su hora (occurrences). Idempotente.
--- schedule (jsonb): { weekdays: [1..7], month_days: [1..28 o -1], activities: ['training','match','meeting','other'],
+-- Las actividades son las predefinidas en todas las cuentas: entrenamiento, partido y reunión.
+-- schedule (jsonb): { weekdays: [1..7], month_days: [1..28 o -1], activities: ['training','match','meeting'],
 --                     dates: ['2026-11-20'], send: { offset: 0|1, time: 'HH:MM' }, at: timestamptz (no fijas) }
 
 alter table public.load_surveys add column if not exists schedule jsonb not null default '{}'::jsonb;
@@ -207,7 +208,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if new.event_type in ('match', 'meeting', 'other') then
+  if new.event_type in ('match', 'meeting') then
     perform public.load_survey_on_activity(new.team_id, new.event_type, new.id::text, new.starts_at, extract(epoch from (new.ends_at - new.starts_at))::int / 60);
   end if;
   return new;
