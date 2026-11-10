@@ -62,7 +62,8 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Pro completo: asistencia en cancha pendiente (por definir). Formaciones y anuncios ya están construidos (entrada del 2026-11-05, "Cuenta personal aplicada en código").
 - [ ] Carga de trabajo semanal del atleta: la ven el atleta y el médico por defecto; el médico da permiso al entrenador o a la cuenta de equipo.
 - [ ] Seguimiento de salud centralizado: un registro por atleta con acceso por cargo y por equipo (tabla de vistas en la entrada del 2026-11-05). Confirmar con un médico y un fisioterapeuta profesionales antes de construirlo.
-- [ ] Aviso de molestias al médico: consentimiento expreso, tutores para menores de edad y revisión legal (Ley 81 de 2019, Panamá) antes de lanzarlo.
+- [x] Aviso de molestias al médico: consentimiento expreso y tutores para menores de edad. Revisión legal de la Ley 81 de 2019 hecha por Edwin el 2026-11-10.
+- [ ] Historial de lesiones y carga: el cuerpo técnico (entrenador, médico, fisio, staff) ve el diagnóstico solo si el atleta lo comparte desde Mi perfil → Privacidad; se quita al salir del equipo; cada consulta queda registrada. Aprobado por Edwin el 2026-11-10. Historial en Free; gestión de carga en Pro; ver el historial del atleta no depende del plan.
 - [ ] Perfil de staff como cargo (médico, preparador físico, fisioterapeuta, analista, delegado, logística, utilero), con permisos asignables: tesorero y árbitro/juez.
 - [ ] Calificación de árbitros por las personas: mostrar solo con un mínimo de calificaciones, con moderación y sin revelar quién califica.
 
