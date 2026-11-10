@@ -18,6 +18,8 @@ type Injury = {
 }
 
 const statusLabels: Record<Status, string> = { activa: 'Activa', en_recuperacion: 'En recuperación', de_alta: 'De alta' }
+// Una lesión nueva empieza en recuperación. El atleta solo cambia entre recuperación y alta.
+const statusChoices: Status[] = ['en_recuperacion', 'de_alta']
 const maxFileBytes = 10 * 1024 * 1024
 const acceptedFiles = 'application/pdf,image/jpeg,image/png'
 
@@ -36,6 +38,7 @@ export function InjuriesPanel() {
   const [discharge, setDischarge] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
   const [registerOpen, setRegisterOpen] = useState(false)
+  const [statusOpenFor, setStatusOpenFor] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
@@ -169,14 +172,6 @@ export function InjuriesPanel() {
             <input className={inputClass} type="file" accept={acceptedFiles} onChange={(e) => setDischarge(e.target.files?.[0] ?? null)} />
             <span className="mt-1 block text-xs text-[var(--ax-muted)]">PDF o imagen, máximo 10 MB.</span>
           </label>
-          <div>
-            <FieldLabel>Estado</FieldLabel>
-            <div className="mt-1.5 flex flex-wrap gap-2">
-              {(Object.keys(statusLabels) as Status[]).map((key) => (
-                <Segment key={key} active={form.status === key} label={statusLabels[key]} onClick={() => setForm({ ...form, status: key })} />
-              ))}
-            </div>
-          </div>
           <div className="flex justify-end">
             <Button variant="primary" disabled={saving} onClick={() => void save()}>{saving ? 'Guardando…' : 'Guardar lesión'}</Button>
           </div>
@@ -200,10 +195,15 @@ export function InjuriesPanel() {
                 </div>
                 <p className="mt-2 text-sm text-[var(--ax-text-secondary)]">{injury.description}</p>
                 <p className="mt-2 text-sm text-[var(--ax-text-secondary)]"><span className="font-semibold">Recuperación:</span> {injury.recovery}</p>
-                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Estado de la lesión">
-                  {(Object.keys(statusLabels) as Status[]).map((key) => (
-                    <Segment key={key} active={injury.status === key} label={statusLabels[key]} onClick={() => void changeStatus(injury.id, key)} />
-                  ))}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button variant="secondary" aria-expanded={statusOpenFor === injury.id} onClick={() => setStatusOpenFor(statusOpenFor === injury.id ? null : injury.id)}>Cambiar estado</Button>
+                  {statusOpenFor === injury.id && (
+                    <div className="flex flex-wrap gap-2" role="group" aria-label="Estado de la lesión">
+                      {statusChoices.map((key) => (
+                        <Segment key={key} active={injury.status === key} label={statusLabels[key]} onClick={() => void changeStatus(injury.id, key)} />
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {injury.diagnosis_path && <Button variant="secondary" onClick={() => void openDocument(injury.diagnosis_path!)}>Ver diagnóstico</Button>}

@@ -10,12 +10,15 @@ import { CoachLoad } from '../../../Components/persona/coach-load'
 import { InjuriesPanel } from '../../../Components/persona/injuries-panel'
 import { TeamHealth } from '../../../Components/persona/team-health'
 
-type Tab = 'lesiones' | 'esfuerzo' | 'carga' | 'equipo'
+type Tab = 'lesiones' | 'encuestas' | 'equipo'
 
-// Carga y salud. Atleta: lesiones y encuestas de esfuerzo. Cuerpo técnico (entrenador/owner): carga del equipo (Pro) y lesiones del equipo.
+// Carga y salud, por rol.
+// · Atleta: Mis lesiones y responder encuestas.
+// · Entrenador: Encuestas (crear, gestionar y ver respuestas). Sin Mis lesiones salvo que también sea atleta.
+// · Cuerpo técnico: Lesiones del equipo.
 export default function LoadHealthPage() {
   const [contexts, setContexts] = useState<AccountContext[]>([])
-  const [tab, setTab] = useState<Tab>('lesiones')
+  const [tab, setTab] = useState<Tab | null>(null)
 
   useEffect(() => {
     void (async () => {
@@ -26,25 +29,32 @@ export default function LoadHealthPage() {
     })()
   }, [])
 
+  const athleteTeams = contexts.filter((c) => c.role === 'atleta')
   const coachTeams = contexts.filter((c) => c.role === 'entrenador')
   const staffTeams = contexts.filter((c) => c.role === 'entrenador' || c.role === 'staff' || c.role === 'directivo')
   const tabs: Array<{ key: Tab; label: string }> = [
-    { key: 'lesiones', label: 'Mis lesiones' },
-    { key: 'esfuerzo', label: 'Mi encuesta' },
-    ...(coachTeams.length ? [{ key: 'carga' as Tab, label: 'Carga del equipo' }] : []),
+    ...(athleteTeams.length ? [{ key: 'lesiones' as Tab, label: 'Mis lesiones' }] : []),
+    ...(athleteTeams.length || coachTeams.length ? [{ key: 'encuestas' as Tab, label: 'Encuestas' }] : []),
     ...(staffTeams.length ? [{ key: 'equipo' as Tab, label: 'Lesiones del equipo' }] : []),
   ]
+  const current = tab && tabs.some((t) => t.key === tab) ? tab : tabs[0]?.key ?? null
 
   return (
     <PersonaShell>
-      <PageHeader title="Carga y salud" description="Tu historial de lesiones y tu encuesta de esfuerzo. El cuerpo técnico ve lo que tú compartes." />
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Secciones">
-        {tabs.map((t) => <Segment key={t.key} active={tab === t.key} label={t.label} onClick={() => setTab(t.key)} />)}
-      </div>
-      {tab === 'lesiones' && <InjuriesPanel />}
-      {tab === 'esfuerzo' && <AthleteSurveys />}
-      {tab === 'carga' && <CoachLoad teams={coachTeams} />}
-      {tab === 'equipo' && <TeamHealth teams={staffTeams} />}
+      <PageHeader title="Carga y salud" description="Tu historial de lesiones y tus encuestas. El cuerpo técnico ve lo que tú compartes." />
+      {tabs.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Secciones">
+          {tabs.map((t) => <Segment key={t.key} active={current === t.key} label={t.label} onClick={() => setTab(t.key)} />)}
+        </div>
+      )}
+      {current === 'lesiones' && <InjuriesPanel />}
+      {current === 'encuestas' && (
+        <>
+          {athleteTeams.length > 0 && <AthleteSurveys />}
+          {coachTeams.length > 0 && <CoachLoad teams={coachTeams} />}
+        </>
+      )}
+      {current === 'equipo' && <TeamHealth teams={staffTeams} />}
     </PersonaShell>
   )
 }
