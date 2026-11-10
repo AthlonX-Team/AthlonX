@@ -3384,3 +3384,13 @@ Todo está agregado en Pendientes.
 - **Tipos de encuesta**: fija (por sesión, semanal o mensual, con envío automático) y no fija (la crea el entrenador cada vez, sin repetición ni estadística). Cambios en la vista del entrenador (`1359:788` a `1359:1098`) y en el generador (`1361:2` a `1361:1069`).
 - **Verificación**: revisión de estructura sin textos de ancho cero ni desbordes.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Carga y salud, fase 1: historial de lesiones
+
+- **Qué se hizo**:
+  - `supabase/injuries-migration.sql` (aplicada): `athlete_injuries` (nombre, descripción y recuperación obligatorios; diagnóstico y alta opcionales), `athlete_health_settings` (compartir con el cuerpo técnico, apagado por defecto), `injury_access_log` (cada consulta de documento por el cuerpo técnico). Función `can_see_athlete_health`: el atleta, o el cuerpo técnico (entrenador, owner o staff con cargo) de un equipo activo donde el atleta también está activo, siempre que el atleta lo comparta. Bucket privado `health-documents`.
+  - `Components/persona/injuries-panel.tsx` y `app/(panel)/carga-salud/page.tsx`: registro y lista del historial del atleta. Sin límite por plan.
+  - `Components/mi-perfil/persona-profile-view.tsx`: interruptor «Historial de lesiones» en Privacidad de mi perfil.
+- **Verificación**: tablas, funciones, políticas y bucket comprobados; prueba revertida: el atleta se ve a sí mismo y un tercero no ve nada, incluso si el atleta comparte. `tsc` y `npm run build` sin errores.
+- **Pendiente**: vista del cuerpo técnico (entrenador y staff) para leer el historial compartido, y registrar consultas desde la app (`log_injury_access`). Fase 2: encuesta de esfuerzo (fija por sesión, semanal o mensual, con envío automático; no fija creada por el entrenador) y el generador de preguntas. Gestión de carga del entrenador (Pro). Lógica de tipos fija y no fija: se elige al crear la encuesta.
+- **Nota**: no se probó la regla de acceso del entrenador en datos reales (no hay un entrenador en el mismo equipo que un atleta en la base de prueba).
+

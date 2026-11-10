@@ -1,7 +1,7 @@
 'use client'
 
 import { Globe2, Link2, Lock, Moon, ShieldCheck, SlidersHorizontal, Sun, UserCog, UserRound, Users } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { ImageUploadField } from '../image-upload-field'
 import { imageFolders } from '../../lib/image-upload'
@@ -104,6 +104,7 @@ export function PersonaProfileView({
   const [bloodType, setBloodType] = useState(profile.bloodType)
   const [birthDate, setBirthDate] = useState(profile.birthDate ?? '')
   const [allowInvitations, setAllowInvitations] = useState(profile.allowInvitations)
+  const [shareInjuries, setShareInjuries] = useState(false)
   const [privacy, setPrivacy] = useState<Record<PrivacyField, Visibility>>(profile.privacy)
   const [tournaments, setTournaments] = useState(profile.tournaments)
   const [roles, setRoles] = useState<string[]>(profile.roles)
@@ -197,6 +198,29 @@ export function PersonaProfileView({
       return error?.message ?? ''
     })
     if (failure) setPrivacy((current) => ({ ...current, [field]: previous }))
+  }
+
+  // Historial de lesiones: el cuerpo técnico lo ve solo si el atleta lo comparte. Se apaga solo al salir del equipo (se revisa la membresía).
+  useEffect(() => {
+    if (!supabase) return
+    void (async () => {
+      const { data } = await supabase.auth.getUser()
+      if (!data.user) return
+      const { data: row } = await supabase.from('athlete_health_settings').select('share_injuries').eq('user_id', data.user.id).maybeSingle()
+      setShareInjuries(Boolean(row?.share_injuries))
+    })()
+  }, [])
+
+  async function changeShareInjuries(value: boolean) {
+    setShareInjuries(value)
+    const failure = await privacyStatus.run(async () => {
+      if (!supabase) return 'Supabase no está configurado.'
+      const { data } = await supabase.auth.getUser()
+      if (!data.user) return 'Inicia sesión para guardar tu privacidad.'
+      const { error } = await supabase.from('athlete_health_settings').upsert({ user_id: data.user.id, share_injuries: value, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+      return error?.message ?? ''
+    })
+    if (failure) setShareInjuries(!value)
   }
 
   async function changeInvitations(value: boolean) {
@@ -330,6 +354,7 @@ export function PersonaProfileView({
               <SettingRow title="Edad" description="Se calcula desde tu fecha de nacimiento" right={<Segmented<Visibility> label="Visibilidad de la edad" options={visibilityOptions} value={privacy.age} onChange={(value) => void changePrivacy('age', value)} />} />
               <SettingRow title="Fecha de nacimiento" description="Siempre privada" right={<FixedChip icon={Lock}>Solo tú</FixedChip>} />
               <SettingRow title="Tipo de sangre" description="Visible para ti y tu equipo" right={<FixedChip icon={Users}>Tú y tu equipo</FixedChip>} />
+              <SettingRow title="Historial de lesiones" description="El cuerpo técnico (entrenador, médico, fisio y staff) lo ve solo si lo activas. Se apaga si sales del equipo." right={<Switch label="Compartir mi historial de lesiones con el cuerpo técnico" checked={shareInjuries} onChange={(value) => void changeShareInjuries(value)} />} />
             </RowList>
           </Card>
           <Card title="Preferencias" description="El tema y los avisos se aplican en cualquier dispositivo." action={<SaveStatus state={preferenceStatus.state} />}>
