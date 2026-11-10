@@ -3413,3 +3413,10 @@ Todo está agregado en Pendientes.
 - **Verificación**: `tsc` y `npm run build` sin errores.
 - **Pendiente**: alertas de sobrecarga y tendencias (Pro), a definir umbrales con Edwin.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Carga del equipo con resumen de promedios
+
+- **Qué se hizo**: `supabase/team-load-summary-migration.sql` (aplicada): `team_load_summary(equipo)` promedia la escala de las encuestas FIJAS. Devuelve el promedio del equipo y, por jugador, su promedio, cuántas respuestas tiene y la última. Las encuestas anónimas cuentan para el equipo, pero no aparecen por persona. Solo entrenador o owner, con `entrenador_pro`.
+- **Interfaz**: la pestaña del entrenador se llama «Carga del equipo» y muestra primero el resumen; abajo, crear y revisar encuestas. Para el atleta, la pestaña se llama «Encuestas».
+- **Verificación**: prueba revertida: con una respuesta de 7, el promedio del equipo y el del atleta salen 7.0. `tsc` y `npm run build` sin errores.
+- **Pendiente**: alertas de sobrecarga y tendencias; el resumen aún no muestra gráficas.
+

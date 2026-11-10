@@ -10,11 +10,11 @@ import { CoachLoad } from '../../../Components/persona/coach-load'
 import { InjuriesPanel } from '../../../Components/persona/injuries-panel'
 import { TeamHealth } from '../../../Components/persona/team-health'
 
-type Tab = 'lesiones' | 'encuestas' | 'equipo'
+type Tab = 'lesiones' | 'encuestas' | 'carga' | 'equipo'
 
 // Carga y salud, por rol.
 // · Atleta: Mis lesiones y responder encuestas.
-// · Entrenador: Encuestas (crear, gestionar y ver respuestas). Sin Mis lesiones salvo que también sea atleta.
+// · Entrenador: Carga del equipo (resumen de carga, crear encuestas y ver respuestas). Sin Mis lesiones salvo que también sea atleta.
 // · Cuerpo técnico: Lesiones del equipo.
 export default function LoadHealthPage() {
   const [contexts, setContexts] = useState<AccountContext[]>([])
@@ -34,7 +34,8 @@ export default function LoadHealthPage() {
   const staffTeams = contexts.filter((c) => c.role === 'entrenador' || c.role === 'staff' || c.role === 'directivo')
   const tabs: Array<{ key: Tab; label: string }> = [
     ...(athleteTeams.length ? [{ key: 'lesiones' as Tab, label: 'Mis lesiones' }] : []),
-    ...(athleteTeams.length || coachTeams.length ? [{ key: 'encuestas' as Tab, label: 'Encuestas' }] : []),
+    ...(athleteTeams.length ? [{ key: 'encuestas' as Tab, label: 'Encuestas' }] : []),
+    ...(coachTeams.length ? [{ key: 'carga' as Tab, label: 'Carga del equipo' }] : []),
     ...(staffTeams.length ? [{ key: 'equipo' as Tab, label: 'Lesiones del equipo' }] : []),
   ]
   const current = tab && tabs.some((t) => t.key === tab) ? tab : tabs[0]?.key ?? null
@@ -48,12 +49,8 @@ export default function LoadHealthPage() {
         </div>
       )}
       {current === 'lesiones' && <InjuriesPanel />}
-      {current === 'encuestas' && (
-        <>
-          {athleteTeams.length > 0 && <AthleteSurveys />}
-          {coachTeams.length > 0 && <CoachLoad teams={coachTeams} />}
-        </>
-      )}
+      {current === 'encuestas' && <AthleteSurveys />}
+      {current === 'carga' && <CoachLoad teams={coachTeams} />}
       {current === 'equipo' && <TeamHealth teams={staffTeams} />}
     </PersonaShell>
   )
