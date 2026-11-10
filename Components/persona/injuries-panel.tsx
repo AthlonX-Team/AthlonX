@@ -3,8 +3,7 @@
 import { CheckCircle2, HeartPulse, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { Badge, Button, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
-import { PersonaShell } from './persona-ui'
+import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
 
 type Status = 'activa' | 'en_recuperacion' | 'de_alta'
 type Injury = {
@@ -28,6 +27,7 @@ function formatDate(value: string) {
 
 // Historial de lesiones del atleta. Sin límite por plan.
 // Obligatorias: nombre, descripción y recuperación. Opcionales: diagnóstico médico y alta médica.
+// Historial de lesiones del atleta (sección de Carga y salud).
 export function InjuriesPanel() {
   const [injuries, setInjuries] = useState<Injury[]>([])
   const [userId, setUserId] = useState('')
@@ -118,8 +118,7 @@ export function InjuriesPanel() {
   }
 
   return (
-    <PersonaShell>
-      <PageHeader title="Carga y salud" description="Tu historial de lesiones. Tú decides si el cuerpo técnico lo ve, en Mi perfil → Privacidad." />
+    <div className="grid gap-4">
       {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
       {message && <Notice tone="success" icon={CheckCircle2}>{message}</Notice>}
 
@@ -186,6 +185,6 @@ export function InjuriesPanel() {
           </ul>
         )}
       </Card>
-    </PersonaShell>
+    </div>
   )
 }

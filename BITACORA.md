@@ -3394,3 +3394,15 @@ Todo está agregado en Pendientes.
 - **Pendiente**: vista del cuerpo técnico (entrenador y staff) para leer el historial compartido, y registrar consultas desde la app (`log_injury_access`). Fase 2: encuesta de esfuerzo (fija por sesión, semanal o mensual, con envío automático; no fija creada por el entrenador) y el generador de preguntas. Gestión de carga del entrenador (Pro). Lógica de tipos fija y no fija: se elige al crear la encuesta.
 - **Nota**: no se probó la regla de acceso del entrenador en datos reales (no hay un entrenador en el mismo equipo que un atleta en la base de prueba).
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Carga y salud fases 2 y 3: encuestas, vista del cuerpo técnico y gestión de carga
+
+- **Base de datos** (`supabase/load-surveys-migration.sql`, aplicada):
+  - Encuestas (`load_surveys`) fijas (por sesión, semanal o mensual, con apertura automática) o no fijas (las crea el entrenador cada vez). Las fijas generan estadística (promedio de la escala); las no fijas no.
+  - Preguntas de nueve tipos (escala 0–10, opción única, casillas, desplegable, texto corto, párrafo, sí/no, número, fecha), periodos (`load_survey_occurrences`), respuestas y respuestas por pregunta.
+  - Funciones: `create_load_survey` (solo entrenador o owner con `entrenador_pro`), `submit_load_survey` (una respuesta por periodo, obligatorias validadas), `my_open_load_surveys`, `load_survey_summary`, `team_players_health`, `set_athlete_availability`, `persona_has_flag`, `is_team_coach`, `is_team_staff`. Trigger que abre un periodo por cada sesión de entrenamiento; cron diario `load-surveys-open-periods` (5:10 UTC) para semanales y mensuales; avisos a los atletas.
+  - Disponibilidad por jugador (`athlete_availability`): disponible, limitado, no disponible.
+- **Pruebas** (en transacción revertida): sin plan Pro el entrenador no puede crear encuestas; con plan Pro sí; el atleta ve la encuesta abierta, responde una vez, la segunda se rechaza; el promedio sale bien.
+- **Interfaz**: `app/(panel)/carga-salud/page.tsx` con pestañas por rol: Mis lesiones, Mi encuesta (atleta), Carga del equipo (entrenador, Pro) y Lesiones del equipo (cuerpo técnico). Componentes `athlete-surveys.tsx`, `coach-load.tsx`, `team-health.tsx`.
+- **Verificación**: `tsc` y `npm run build` sin errores. No se probó la interfaz en el navegador.
+- **Pendiente**: (1) la vista del cuerpo técnico usa como cargo las membresías `entrenador`, `staff` y `directivo`; falta confirmar cómo se asigna el cargo de médico o fisio. (2) El constructor usa lista de opciones separadas por coma; falta el orden por arrastre y la lógica condicional. (3) Alertas de sobrecarga (Pro) y tendencias: no implementadas. (4) Probar en el sitio con cuentas reales de entrenador, atleta y staff.
+
