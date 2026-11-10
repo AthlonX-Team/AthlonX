@@ -112,6 +112,12 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Quitar «Fija / No fija» de la vista del atleta
+
+- **Qué se hizo**: la tarjeta de encuesta del atleta decía «No fija · cierra el …». Fija o no fija es vocabulario del entrenador y no le aporta nada al atleta, así que el subtítulo quedó solo en «Cierra el 10 nov, 5:48 p. m.».
+- **Archivos clave**: `Components/persona/athlete-surveys.tsx`. Se eliminó también `frequencyLabels`, que quedó sin uso en ese archivo.
+- **Verificación**: `npm run build` sin errores.
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Aviso al acortar el tiempo, y eliminar encuesta
 
 - **Qué se hizo**:
