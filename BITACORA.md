@@ -3370,3 +3370,11 @@ Todo está agregado en Pendientes.
 - **Verificación**: estructura revisada (textos con ancho, sin recortes, modos aplicados; pasos sin encimarse). No se pudo revisar la imagen: el entorno bloquea la descarga de capturas.
 - **Pendiente**: pestaña «Lesiones del equipo» del entrenador (sin diseño todavía). Decidir si el entrenador ve la encuesta individual de cada jugador o solo los promedios.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · Figma → Generador de encuestas de carga
+
+- **Qué se hizo** (página CARGA Y SALUD, `1357:171`):
+  - **Generador de encuesta** (`1361:2` a `1361:1069`, 6 frames): constructor estilo formulario, con preguntas de tipo escala 0–10, opción única, casillas, número, sí/no y párrafo; cada pregunta con obligatoria, duplicar y eliminar; panel de configuración (quién responde, cierre, anónimas, recordatorio) y selector de tipos.
+  - **Responder encuesta** (`1361:1318`, `1361:1408`, `1361:1498`, `1361:1588`): vista del atleta con las mismas preguntas, en escritorio y móvil.
+- **Verificación**: estructura revisada (sin textos de ancho cero, modos aplicados). Edwin revisó la captura de la vista de esfuerzo.
+- **Decisiones pendientes**: lógica condicional (mostrar una pregunta según la respuesta), y la regla de estadística: textos y párrafos sin estadística (propuesta en el panel). Las encuestas personalizadas son Pro; la fija mensual queda en Free.
+
