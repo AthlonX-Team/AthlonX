@@ -128,7 +128,13 @@ export function InjuriesPanel() {
           <CardHeader id="registrar" title="Registrar lesión" subtitle="Nombre, descripción y recuperación son obligatorios. El diagnóstico y el alta médica son opcionales." />
           {registerOpen ? <ChevronUp size={18} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" /> : <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" />}
         </button>
-        {registerOpen && <div className="mt-4 grid gap-4">
+        <div
+          inert={!registerOpen}
+          aria-hidden={!registerOpen}
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${registerOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+        >
+        <div className="min-h-0 overflow-hidden">
+        <div className="mt-4 grid gap-4">
           <label className="block">
             <FieldLabel>Nombre de la lesión *</FieldLabel>
             <input className={inputClass} value={form.name} placeholder="Ej. Esguince de tobillo" onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -162,7 +168,9 @@ export function InjuriesPanel() {
           <div className="flex justify-end">
             <Button variant="primary" disabled={saving} onClick={() => void save()}>{saving ? 'Guardando…' : 'Guardar lesión'}</Button>
           </div>
-        </div>}
+        </div>
+        </div>
+        </div>
       </Card>
 
       <Card>
