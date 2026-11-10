@@ -1,6 +1,7 @@
 'use client'
 
 import { ClipboardList, Info, Plus, Trash2 } from 'lucide-react'
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { AccountContext } from '../../lib/account-contexts'
 import { loadAccountPlan, planFlag } from '../../lib/account-plans'
@@ -37,6 +38,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
   const [surveys, setSurveys] = useState<SurveyRow[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
   const [creating, setCreating] = useState(false)
+  const [upgrade, setUpgrade] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [form, setForm] = useState({ title: '', description: '', kind: 'fija' as 'fija' | 'no_fija', frequency: 'mensual', anonymous: false })
@@ -105,14 +107,6 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
   }
 
   if (teams.length === 0) return <Card><EmptyState icon={ClipboardList} title="Sin equipos como entrenador" description="Aquí aparece la carga de los equipos que diriges." /></Card>
-  if (pro === false) {
-    return (
-      <Card>
-        <CardHeader id="carga-pro" title="Gestionar la carga es parte de Pro" subtitle="Con el plan Entrenador Pro creas encuestas fijas y no fijas, ves las respuestas y recibes alertas." />
-      </Card>
-    )
-  }
-
   return (
     <div className="grid gap-4">
       {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
@@ -122,7 +116,10 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
       </div>
 
       <Card>
-        <CardHeader id="encuestas" title="Encuestas del equipo" subtitle={surveys.length ? `${surveys.length} creadas` : undefined} actions={<Button variant="primary" onClick={() => setCreating((c) => !c)}>{creating ? 'Cerrar' : 'Nueva encuesta'}</Button>} />
+        <CardHeader id="encuestas" title="Encuestas del equipo" subtitle={surveys.length ? `${surveys.length} creadas` : undefined} actions={<Button variant="primary" onClick={() => (pro === false ? setUpgrade(true) : setCreating((c) => !c))}>{creating ? 'Cerrar' : 'Generar encuesta'}</Button>} />
+        {upgrade && pro === false && (
+          <div className="mt-4"><Notice tone="neutral" icon={Info}>Para generar encuestas necesitas el plan Entrenador Pro. <Link href="/planes#personas" className="font-semibold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">Mejora tu plan</Link>.</Notice></div>
+        )}
         {creating && (
           <div className="mt-4 grid gap-4">
             <label className="block"><FieldLabel>Título *</FieldLabel><input className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ej. Esfuerzo de octubre" /></label>
