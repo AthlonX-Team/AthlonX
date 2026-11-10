@@ -7,6 +7,7 @@ import { AccountContext } from '../../lib/account-contexts'
 import { loadAccountPlan, planFlag } from '../../lib/account-plans'
 import { supabase } from '../../lib/supabase'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
+import { SurveyResults } from './survey-results'
 
 const questionTypes = [
   { value: 'escala', label: 'Escala 0–10' },
@@ -24,10 +25,6 @@ const choiceTypes = ['opcion_unica', 'casillas', 'desplegable']
 type DraftQuestion = { type: string; label: string; required: boolean; options: string; min: string; max: string }
 type SurveyRow = { id: string; title: string; kind: 'fija' | 'no_fija'; frequency: string | null; anonymous: boolean }
 type LoadSummary = { team_average: number | null; athletes: Array<{ athlete_id: string; name: string; average: number | null; responses: number; last_value: number | null; last_at: string | null }> }
-type Summary = {
-  survey: SurveyRow
-  occurrences: Array<{ id: string; period_key: string; closes_at: string; responded: number; average: number | null; responses: Array<{ athlete_id: string; name: string; scale: number | null }> | null }>
-}
 
 const emptyQuestion = (): DraftQuestion => ({ type: 'escala', label: '', required: false, options: '', min: '0', max: '10' })
 const frequencyLabels: Record<string, string> = { semanal: 'Semanal', mensual: 'Mensual', por_sesion: 'Por actividad', dias_especificos: 'Días específicos', actividad_y_dias: 'Actividad y días' }
@@ -106,7 +103,8 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
   const [teamId, setTeamId] = useState(teams[0]?.teamId ?? '')
   const [pro, setPro] = useState<boolean | null>(null)
   const [surveys, setSurveys] = useState<SurveyRow[]>([])
-  const [summary, setSummary] = useState<Summary | null>(null)
+  // Encuesta cuyas respuestas se están viendo. Se abre al hacer clic en ella.
+  const [openSurvey, setOpenSurvey] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [upgrade, setUpgrade] = useState(false)
   const [load, setLoad] = useState<LoadSummary | null>(null)
@@ -147,13 +145,10 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
     setLoad(data as LoadSummary)
   }
 
-  useEffect(() => { setSummary(null); void loadSurveys(teamId); void loadTeamSummary(teamId) }, [teamId, pro])
+  useEffect(() => { setOpenSurvey(null); void loadSurveys(teamId); void loadTeamSummary(teamId) }, [teamId, pro])
 
-  async function openSummary(id: string) {
-    if (!supabase) return
-    const { data, error: summaryError } = await supabase.rpc('load_survey_summary', { p_survey: id })
-    if (summaryError) return setError(summaryError.message)
-    setSummary(data as Summary)
+  function toggleSurvey(id: string) {
+    setOpenSurvey((current) => (current === id ? null : id))
   }
 
   function updateQuestion(index: number, patch: Partial<DraftQuestion>) {
@@ -202,7 +197,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
     if (deleteError) return setError(deleteError.message)
     if (!data || data.length === 0) return setError('No se pudo eliminar la encuesta.')
     setConfirmDelete(null)
-    setSummary(null)
+    setOpenSurvey(null)
     setMessage('Encuesta eliminada.')
     if (editing?.id === id) closeBuilder()
     await loadSurveys(teamId)
@@ -249,7 +244,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
     setProgram({ later: Boolean(sched.at), at: sched.at ? toPanamaInput(sched.at) : '' })
     setQuestions(s.questions.length ? s.questions.map(toDraft) : [emptyQuestion()])
     setEditing({ id, locked: s.has_responses, opened: s.has_occurrences, openSince: s.open_since })
-    setSummary(null)
+    setOpenSurvey(null)
     setError('')
     setMessage('')
     setCreating(true)
@@ -492,9 +487,9 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
         ) : (
           <ul className="mt-4 grid gap-2">
             {surveys.map((s) => (
-              <li key={s.id} className="rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-3">
+              <li key={s.id} className={`rounded-[12px] border bg-[var(--ax-surface)] p-3 transition-colors ${openSurvey === s.id ? 'border-[var(--ax-accent-line)]' : 'border-[var(--ax-line)]'}`}>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => void openSummary(s.id)} className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left">
+                  <button type="button" aria-expanded={openSurvey === s.id} onClick={() => toggleSurvey(s.id)} className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left">
                     <span className="truncate text-sm font-semibold text-[var(--ax-text)]">{s.title}</span>
                     <Badge tone={s.kind === 'fija' ? 'success' : 'neutral'}>{s.kind === 'fija' ? `Fija · ${frequencyLabels[s.frequency ?? ''] ?? ''}` : 'No fija'}</Badge>
                   </button>
@@ -558,32 +553,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
         </Card>
       )}
 
-      {summary && (
-        <Card>
-          <CardHeader id="resultados" title={summary.survey.title} subtitle={summary.survey.kind === 'fija' ? 'Fija: genera promedio por periodo.' : 'No fija: sin estadística, solo respuestas.'} />
-          {summary.occurrences.length === 0 ? (
-            <div className="mt-4"><EmptyState icon={ClipboardList} title="Sin periodos todavía" description="Aparecerán cuando la encuesta se abra para el equipo." /></div>
-          ) : (
-            <div className="mt-4 grid gap-3">
-              {summary.occurrences.map((o) => (
-                <div key={o.id} className="rounded-[12px] border border-[var(--ax-line)] p-3">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-sm font-semibold text-[var(--ax-text)]">{o.period_key}</span>
-                    <span className="text-sm text-[var(--ax-muted)]">Respondieron: {o.responded}</span>
-                    {summary.survey.kind === 'fija' && <span className="text-sm font-semibold text-[var(--ax-text)]">Promedio: {o.average ?? '—'}</span>}
-                  </div>
-                  {o.responses && o.responses.length > 0 && (
-                    <ul className="mt-2 grid gap-1 text-sm text-[var(--ax-text-secondary)]">
-                      {o.responses.map((r) => <li key={r.athlete_id}>{r.name}: {r.scale ?? 'respondió'}</li>)}
-                    </ul>
-                  )}
-                  {summary.survey.anonymous && <p className="mt-2 text-xs text-[var(--ax-muted)]">Respuestas anónimas.</p>}
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      )}
+      {openSurvey && !creating && <SurveyResults surveyId={openSurvey} />}
     </div>
   )
 }

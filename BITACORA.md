@@ -112,6 +112,18 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Respuestas de la encuesta al estilo Google Forms
+
+- **Qué se hizo**: al hacer clic en una encuesta se abren sus respuestas (y se cierran al volver a hacer clic). Dos vistas, como en un formulario de Google:
+  - **Resumen del equipo**: por pregunta. Escala y número muestran media, mínimo, máximo y el reparto en barras. Opción única, desplegable, casillas y sí/no muestran conteo y porcentaje en barras. Texto, párrafo y fecha listan las respuestas.
+  - **Individual**: se elige a la persona y se ven todas sus respuestas, con la fecha de envío.
+  - Si hay varios periodos, hay selector de periodo («Todos» o uno concreto) con cuántos respondieron.
+- **Archivos clave**: `supabase/survey-results-migration.sql` (aplicada en `mlvtsgseneqzihwkiatg`; `load_survey_results(p_survey, p_occurrence)`), `Components/persona/survey-results.tsx` (nuevo), `Components/persona/coach-load.tsx` (reemplaza la tarjeta de resumen vieja, que solo mostraba la clave del periodo y el promedio de escala).
+- **Privacidad**: en una encuesta anónima la función **no devuelve** `athlete_id` ni `name`; no es que la pantalla los oculte, es que no salen de la base. En la vista individual se listan como «Respuesta 1, 2, …».
+- **Decisión**: el «de cuántos atletas» solo se muestra dentro de un periodo. Entre varios periodos no tiene sentido sumar convocatorias distintas.
+- **Verificación**: prueba revertida con una encuesta de tres tipos de pregunta y dos respuestas: llegan preguntas, periodos, respuestas y el conteo de atletas activos; los valores por pregunta son los correctos; una pregunta sin responder no aparece en esa respuesta; el filtro por periodo funciona; marcada como anónima, nombre e id vienen nulos pero las respuestas siguen; un tercero recibe «Sin acceso a esta encuesta». `tsc` y `npm run build` sin errores.
+- **Pendiente**: probar en el navegador. `load_survey_summary` queda sin uso en el código; no se eliminó de la base por ahora.
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Quitar «Fija / No fija» de la vista del atleta
 
 - **Qué se hizo**: la tarjeta de encuesta del atleta decía «No fija · cierra el …». Fija o no fija es vocabulario del entrenador y no le aporta nada al atleta, así que el subtítulo quedó solo en «Cierra el 10 nov, 5:48 p. m.».
