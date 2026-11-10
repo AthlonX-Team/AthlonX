@@ -85,26 +85,27 @@ const teamRolePaths = ['/entrenador', '/directivo', '/staff', '/atleta']
 // Sin rol todavía: se ven todas las secciones; el contenido pide elegir un rol (RoleGate).
 const allPersonaRoles = ['atleta', 'entrenador', 'staff', 'directivo']
 function personaNavigation(accountRoles: string[]): NavigationItem[] {
+  // Cada rol suma sus secciones; si una sección ya está, no se repite. Más roles, más secciones.
   const roles = accountRoles.length ? accountRoles : allPersonaRoles
   const has = (role: string) => roles.includes(role)
   const teamHref = has('entrenador') ? '/entrenador' : has('directivo') ? '/directivo' : has('staff') ? '/staff' : '/atleta'
   const items: NavigationItem[] = [
     { label: 'Búsqueda', icon: Search, href: '/busqueda' },
     { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
-  ]
-  items.push({ label: 'Mi equipo', icon: Shield, href: teamHref, match: teamRolePaths })
-  items.push({ label: 'Calendario', icon: CalendarDays, href: '/calendario' })
-  if (has('atleta') || has('entrenador')) items.push({ label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' })
-  items.push(
+    { label: 'Mi equipo', icon: Shield, href: teamHref, match: teamRolePaths },
+    { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
     { label: 'Torneos', icon: Trophy, href: '/eventos' },
     { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },
-  )
-  if (has('atleta') || has('entrenador')) items.push({ label: 'Carga y salud', icon: Activity, href: '/carga-salud' })
+  ]
+  if (has('atleta') || has('entrenador')) items.push({ label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' })
+  if (has('atleta') || has('entrenador') || has('staff')) items.push({ label: 'Carga y salud', icon: Activity, href: '/carga-salud' })
   if (has('entrenador')) items.push(
     { label: 'Formaciones', icon: MapIcon, href: '/formaciones' },
     { label: 'Anuncios', icon: Megaphone, href: '/anuncios' },
   )
-  return items
+  if (has('directivo')) items.push({ label: 'Participantes', icon: Shield, href: '/participantes' })
+  // Sin repetir rutas (por si una sección viene de dos roles).
+  return items.filter((item, index, all) => all.findIndex((other) => other.href === item.href) === index)
 }
 
 export function DashboardSidebar() {
