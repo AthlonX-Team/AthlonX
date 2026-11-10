@@ -1,5 +1,6 @@
 'use client'
 
+import { usePendingLoadCount } from '../lib/pending-load'
 import Link from 'next/link'
 import { Activity, ArrowLeft, BarChart3, Bell, Building2, CalendarDays, Circle, Dumbbell, Globe2, Map as MapIcon, Menu, Megaphone, Search, Shield, Trophy, Users, Wallet } from 'lucide-react'
 import { settingsSectionIcons, useSettingsNavConfig } from './settings-nav'
@@ -107,6 +108,7 @@ function personaNavigation(accountRoles: string[]): NavigationItem[] {
 }
 
 export function DashboardSidebar() {
+  const pendingLoad = usePendingLoadCount()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [accountType, setAccountType] = useState('')
@@ -341,6 +343,9 @@ export function DashboardSidebar() {
           return <Link key={href} href={href} onClick={close} ref={(node) => { itemRefs.current[href] = node }} aria-current={isActive ? 'page' : undefined} className={`group relative z-10 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-300 motion-reduce:transition-none ${isActive ? 'font-semibold text-[#07131e]' : idleItem}`}>
             <Icon size={18} className={`shrink-0 transition-transform duration-300 motion-reduce:transform-none ${isActive ? '' : 'group-hover:translate-x-0.5 group-hover:scale-110'}`} />
             <span className="font-barlow text-[18px] font-semibold leading-none">{label}</span>
+            {href === '/carga-salud' && pendingLoad > 0 && (
+              <span role="status" aria-label={`Tienes ${pendingLoad} pendiente${pendingLoad === 1 ? '' : 's'} en Carga y salud`} className="ml-auto h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--ax-danger-text)] shadow-[0_0_0_3px_var(--ax-surface)]" />
+            )}
           </Link>
         })}
       </nav>

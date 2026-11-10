@@ -3,6 +3,7 @@
 import { CheckCircle2, ClipboardList, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { PENDING_LOAD_EVENT } from '../../lib/pending-load'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
 
 export type SurveyQuestion = { id: string; type: string; label: string; help: string | null; required: boolean; options: string[]; min: number | null; max: number | null }
@@ -50,6 +51,7 @@ export function AthleteSurveys() {
     setBusy('')
     if (submitError) return setError(submitError.message)
     setMessage('Encuesta enviada. ¡Gracias!')
+    window.dispatchEvent(new Event(PENDING_LOAD_EVENT))
     await load()
   }
 

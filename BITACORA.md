@@ -3406,3 +3406,10 @@ Todo está agregado en Pendientes.
 - **Verificación**: `tsc` y `npm run build` sin errores. No se probó la interfaz en el navegador.
 - **Pendiente**: (1) la vista del cuerpo técnico usa como cargo las membresías `entrenador`, `staff` y `directivo`; falta confirmar cómo se asigna el cargo de médico o fisio. (2) El constructor usa lista de opciones separadas por coma; falta el orden por arrastre y la lógica condicional. (3) Alertas de sobrecarga (Pro) y tendencias: no implementadas. (4) Probar en el sitio con cuentas reales de entrenador, atleta y staff.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Pendientes de Carga y salud en el menú
+
+- **Qué se hizo**: en el menú, la sección «Carga y salud» muestra una bolita a la derecha cuando el atleta tiene encuestas abiertas sin responder. Se apaga al enviar la respuesta (evento `athlonx-load-pending-changed`). Las encuestas abiertas avisan en Notificaciones (`user_notifications`), que ya se generaban al abrir cada periodo.
+- **Archivos**: `lib/pending-load.ts` (nuevo), `Components/dashboard-sidebar.tsx`, `Components/persona/athlete-surveys.tsx`.
+- **Verificación**: `tsc` y `npm run build` sin errores.
+- **Pendiente**: alertas de sobrecarga y tendencias (Pro), a definir umbrales con Edwin.
+
