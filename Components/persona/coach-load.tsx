@@ -48,8 +48,18 @@ const usesDays = (f: string) => ['semanal', 'mensual', 'dias_especificos', 'acti
 const usesDates = (f: string) => ['dias_especificos', 'actividad_y_dias'].includes(f)
 const usesActivities = (f: string) => ['por_sesion', 'actividad_y_dias'].includes(f)
 
-type Schedule = { weekdays: number[]; monthDays: number[]; activities: string[]; dates: string[]; sendTime: string }
-const emptySchedule: Schedule = { weekdays: [], monthDays: [], activities: [], dates: [], sendTime: '08:00' }
+// Tiempo que la encuesta queda abierta desde que se envía. Aplica a fijas y no fijas.
+const durationOptions = [
+  { value: 6, label: '6 horas' },
+  { value: 12, label: '12 horas' },
+  { value: 24, label: '1 día' },
+  { value: 48, label: '2 días' },
+  { value: 72, label: '3 días' },
+  { value: 168, label: '1 semana' },
+]
+
+type Schedule = { weekdays: number[]; monthDays: number[]; activities: string[]; dates: string[]; sendTime: string; openHours: number }
+const emptySchedule: Schedule = { weekdays: [], monthDays: [], activities: [], dates: [], sendTime: '08:00', openHours: 24 }
 
 function toggle<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
@@ -66,7 +76,7 @@ type SurveyForEdit = {
   kind: 'fija' | 'no_fija'
   frequency: string | null
   anonymous: boolean
-  schedule: { weekdays?: number[]; month_days?: number[]; activities?: string[]; dates?: string[]; send?: { time?: string }; at?: string } | null
+  schedule: { weekdays?: number[]; month_days?: number[]; activities?: string[]; dates?: string[]; send?: { time?: string }; at?: string; open_hours?: number } | null
   has_responses: boolean
   has_occurrences: boolean
   questions: Array<{ id: string; type: string; label: string; help: string | null; required: boolean; options: string[]; min: number | null; max: number | null }>
@@ -156,13 +166,14 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
 
   // Programación de la encuesta. Devuelve null (y muestra el aviso) si falta algo.
   function buildSchedule(): Record<string, unknown> | null {
+    const limit = { open_hours: schedule.openHours }
     if (form.kind === 'no_fija') {
-      if (!program.later) return {}
+      if (!program.later) return limit
       if (!program.at) { setError('Elige la fecha y hora de envío.'); return null }
       // La hora se captura en Panamá, que está en UTC-5 todo el año.
       const at = new Date(`${program.at}:00-05:00`)
       if (Number.isNaN(at.getTime()) || at.getTime() <= Date.now()) { setError('La hora de envío tiene que ser en el futuro.'); return null }
-      return { at: at.toISOString() }
+      return { ...limit, at: at.toISOString() }
     }
     const f = form.frequency
     if (f === 'semanal' && schedule.weekdays.length === 0) { setError('Elige al menos un día de la semana.'); return null }
@@ -175,6 +186,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
       activities: schedule.activities,
       dates: schedule.dates,
       send: { time: schedule.sendTime || '08:00' },
+      ...limit,
     }
   }
 
@@ -213,6 +225,8 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
       activities: sched.activities ?? [],
       dates: sched.dates ?? [],
       sendTime: sched.send?.time ?? '08:00',
+      // Las encuestas creadas antes de este campo cerraban a los 7 días.
+      openHours: sched.open_hours ?? 168,
     })
     setProgram({ later: Boolean(sched.at), at: sched.at ? toPanamaInput(sched.at) : '' })
     setQuestions(s.questions.length ? s.questions.map(toDraft) : [emptyQuestion()])
@@ -382,6 +396,16 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
                 )}
               </div>
             )}
+            <div>
+              <FieldLabel>Tiempo para responder</FieldLabel>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {durationOptions.map((d) => <Segment key={d.value} active={schedule.openHours === d.value} label={d.label} onClick={() => setSchedule({ ...schedule, openHours: d.value })} />)}
+              </div>
+              <p className="mt-2 text-xs text-[var(--ax-muted)]">
+                Cuenta desde que se envía. Al cumplirse, la encuesta se cierra y ya no se puede responder.
+                {editing && ' El cambio aplica a los periodos que se abran de ahora en adelante.'}
+              </p>
+            </div>
             <label className="flex items-center gap-2 text-sm text-[var(--ax-text)]"><input type="checkbox" checked={form.anonymous} onChange={(e) => setForm({ ...form, anonymous: e.target.checked })} />Respuestas anónimas (no se muestra quién respondió)</label>
 
             {editing?.locked ? (

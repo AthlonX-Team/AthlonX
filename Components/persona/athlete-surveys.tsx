@@ -11,6 +11,11 @@ export type OpenSurvey = { occurrence_id: string; survey_id: string; team_id: st
 
 const frequencyLabels: Record<string, string> = { semanal: 'Semanal', mensual: 'Mensual', por_sesion: 'Por actividad', dias_especificos: 'Días específicos', actividad_y_dias: 'Actividad y días' }
 
+// El cierre lleva hora: una encuesta puede quedar abierta solo unas horas.
+function formatCloses(value: string) {
+  return new Date(value).toLocaleString('es-PA', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+}
+
 // Respuestas de una pregunta: número, texto, lista de opciones, sí/no o fecha.
 type Answer = number | string | string[] | boolean | null
 
@@ -102,7 +107,7 @@ export function AthleteSurveys() {
         </Card>
       ) : surveys.map((survey) => (
         <Card key={survey.occurrence_id}>
-          <CardHeader id={`encuesta-${survey.occurrence_id}`} title={survey.title} subtitle={`${survey.kind === 'fija' ? `Fija · ${frequencyLabels[survey.frequency ?? ''] ?? ''}` : 'No fija'} · cierra el ${new Date(survey.closes_at).toLocaleDateString('es-PA', { day: 'numeric', month: 'short' })}`} />
+          <CardHeader id={`encuesta-${survey.occurrence_id}`} title={survey.title} subtitle={`${survey.kind === 'fija' ? `Fija · ${frequencyLabels[survey.frequency ?? ''] ?? ''}` : 'No fija'} · cierra el ${formatCloses(survey.closes_at)}`} />
           {survey.description && <p className="mt-2 text-sm text-[var(--ax-text-secondary)]">{survey.description}</p>}
           <div className="mt-4 grid gap-5">
             {survey.questions.map((q) => (

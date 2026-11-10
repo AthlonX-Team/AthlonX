@@ -112,6 +112,18 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Tiempo para responder una encuesta (fija y no fija)
+
+- **Qué se hizo**: el cierre del periodo estaba fijo en 7 días dentro de `load_survey_open_custom`. Ahora cada encuesta guarda `schedule.open_hours` y el constructor deja elegir: 6 horas, 12 horas, 1 día, 2 días, 3 días o 1 semana. Aplica igual a fijas y no fijas, y también a las que se abren por actividad.
+  - `supabase/survey-duration-migration.sql` (aplicada en `mlvtsgseneqzihwkiatg`): `load_survey_open_hours(schedule)` y `load_survey_open_custom` usando ese valor.
+  - `Components/persona/coach-load.tsx`: bloque «Tiempo para responder».
+  - `Components/persona/athlete-surveys.tsx`: el cierre ahora muestra fecha **y hora**, porque una encuesta puede durar solo unas horas.
+  - El aviso al atleta también incluye la hora de cierre.
+- **Decisiones**: por defecto 1 día para las encuestas nuevas. Las que no tengan el campo (las creadas antes) siguen cerrando a los 7 días, así que nada cambió para ellas. El valor se acota entre 1 hora y 30 días.
+- **Robustez**: `open_hours` viene del cliente. Si llega un texto, un decimal o un número desbordado, la función usa 168 en vez de fallar: un `::int` directo habría abortado el trabajo de los 15 minutos para **todas** las encuestas, no solo la del dato malo.
+- **Verificación**: prueba revertida contra la base real: una no fija con 6 horas cerró a las 6 horas; una fija de días específicos abierta por `load_surveys_run_schedules` cerró a las 12 horas (de paso quedó probado que el trabajo sí abre periodos); una encuesta sin el campo cerró a las 168 horas. Valores raros (`"abc"`, vacío, `-5`, `2.5`, `99999999999`) devuelven 168; `0` da 1 y `999999` da 720. `npm run build` sin errores.
+- **Pendiente**: probar en el navegador. Editar el tiempo de una encuesta no cambia los periodos ya abiertos, solo los siguientes.
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Editar encuestas de carga (icono de lápiz)
 
 - **Qué se hizo**: cada encuesta de la lista tiene un lápiz que abre el constructor con sus datos cargados. Se puede cambiar título, descripción, anónima, frecuencia, programación y preguntas. El botón pasa a «Guardar cambios» y aparece «Cancelar».
