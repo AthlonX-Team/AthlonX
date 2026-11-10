@@ -112,6 +112,18 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Arreglo: no se guardaba el tiempo para responder
+
+- **Síntoma** (reportado por Edwin): al editar una encuesta no fija ya publicada y cambiar «Tiempo para responder», el botón Guardar no surtía efecto.
+- **Causa**: error introducido en `update_load_survey` en la entrada «Editar encuestas de carga». Para conservar la hora de envío de una no fija ya publicada, la función descartaba **toda** la programación entrante (`v_schedule := case when v_occurrences > 0 then s.schedule ...`), y con ella el `open_hours` nuevo.
+- **Segundo problema detrás del primero**: aunque se guardara, el tiempo solo se aplicaba a periodos futuros. Una no fija tiene un único periodo, ya creado, así que el cambio nunca se habría notado.
+- **Qué se hizo** (`supabase/survey-edit-duration-fix-migration.sql`, aplicada en `mlvtsgseneqzihwkiatg`):
+  - De una no fija ya publicada se conserva solo el `at` guardado; el resto de la programación sí se actualiza.
+  - El tiempo nuevo recalcula el cierre del periodo que **siga abierto** (`cierre = apertura + tiempo`). Los periodos ya cerrados no se tocan ni se reabren.
+  - `Components/persona/coach-load.tsx`: la nota al editar ahora dice que también ajusta el periodo abierto.
+- **Verificación**: prueba revertida sobre la encuesta real del reporte (`adf`, no fija publicada): antes `schedule={}` y periodo de 168 h; después `{"open_hours": 6}` y periodo de 6 h, aún abierto. Además: una no fija programada conserva su `at`, toma el tiempo nuevo y no se abre antes de tiempo; en una fija, el periodo abierto pasa a 6 h y el ya cerrado se queda en 168 h. `npm run build` sin errores.
+- **Nota**: `supabase/survey-edit-migration.sql` conserva la versión vieja de la función; esta migración la reemplaza y debe correrse después.
+
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Tiempo para responder una encuesta (fija y no fija)
 
 - **Qué se hizo**: el cierre del periodo estaba fijo en 7 días dentro de `load_survey_open_custom`. Ahora cada encuesta guarda `schedule.open_hours` y el constructor deja elegir: 6 horas, 12 horas, 1 día, 2 días, 3 días o 1 semana. Aplica igual a fijas y no fijas, y también a las que se abren por actividad.

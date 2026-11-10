@@ -403,7 +403,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
               </div>
               <p className="mt-2 text-xs text-[var(--ax-muted)]">
                 Cuenta desde que se envía. Al cumplirse, la encuesta se cierra y ya no se puede responder.
-                {editing && ' El cambio aplica a los periodos que se abran de ahora en adelante.'}
+                {editing && ' El cambio ajusta también el periodo que siga abierto; los ya cerrados no cambian.'}
               </p>
             </div>
             <label className="flex items-center gap-2 text-sm text-[var(--ax-text)]"><input type="checkbox" checked={form.anonymous} onChange={(e) => setForm({ ...form, anonymous: e.target.checked })} />Respuestas anónimas (no se muestra quién respondió)</label>
