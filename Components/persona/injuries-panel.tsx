@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckCircle2, HeartPulse, Info } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ChevronUp, HeartPulse, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
@@ -35,6 +35,7 @@ export function InjuriesPanel() {
   const [diagnosis, setDiagnosis] = useState<File | null>(null)
   const [discharge, setDischarge] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
+  const [registerOpen, setRegisterOpen] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
@@ -123,8 +124,11 @@ export function InjuriesPanel() {
       {message && <Notice tone="success" icon={CheckCircle2}>{message}</Notice>}
 
       <Card>
-        <CardHeader id="registrar" title="Registrar lesión" subtitle="Nombre, descripción y recuperación son obligatorios. El diagnóstico y el alta médica son opcionales." />
-        <div className="mt-4 grid gap-4">
+        <button type="button" aria-expanded={registerOpen} onClick={() => setRegisterOpen((open) => !open)} className="flex w-full cursor-pointer items-center justify-between gap-3 text-left">
+          <CardHeader id="registrar" title="Registrar lesión" subtitle="Nombre, descripción y recuperación son obligatorios. El diagnóstico y el alta médica son opcionales." />
+          {registerOpen ? <ChevronUp size={18} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" /> : <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" />}
+        </button>
+        {registerOpen && <div className="mt-4 grid gap-4">
           <label className="block">
             <FieldLabel>Nombre de la lesión *</FieldLabel>
             <input className={inputClass} value={form.name} placeholder="Ej. Esguince de tobillo" onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -158,7 +162,7 @@ export function InjuriesPanel() {
           <div className="flex justify-end">
             <Button variant="primary" disabled={saving} onClick={() => void save()}>{saving ? 'Guardando…' : 'Guardar lesión'}</Button>
           </div>
-        </div>
+        </div>}
       </Card>
 
       <Card>
