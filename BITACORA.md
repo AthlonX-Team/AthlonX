@@ -3357,3 +3357,16 @@ Todo está agregado en Pendientes.
 - **Qué se hizo**: en el menú de entrenador, atleta y cuenta de persona, «Entrenamientos» pasó a estar justo debajo de «Calendario» (`Components/dashboard-sidebar.tsx`).
 - **Pendiente**: definir el contenido de Entrenamientos (sesiones, plantillas, respuestas, asistencia y historial por rol). La asistencia en cancha se define junto con esa sección.
 
+## 2026-11-10 · `claude/great-ritchie-2n8uq9` · Figma → Carga y salud: diseño de lesiones, esfuerzo, equipo y flujo
+
+- **Qué se hizo**: en la página **CARGA Y SALUD** del archivo de Figma (`1357:171`), con la colección de color «AthlonX» (modos Oscuro y Claro):
+  - **Atleta · Lesiones** (`1359:2` a `1359:322`): historial, panel «Registrar lesión» con diagnóstico, recuperación, alta opcional y permiso para compartir.
+  - **Atleta · Esfuerzo** (`1359:386` a `1359:721`): encuesta fija mensual, promedio propio y del equipo, gráfica de semanas.
+  - **Entrenador · Carga del equipo** (`1359:788` a `1359:1098`): indicadores, configurar encuesta (fija o personalizada), lista de jugadores con disponibilidad.
+  - **Entrenador · Plan Free** (`1359:1160`, `1359:1190`): gestión de carga bloqueada, disponibilidad visible.
+  - **Cuerpo técnico · Lesiones del jugador** (`1359:1220` a `1359:1430`): historial compartido y documentos médicos con registro de consultas.
+  - **Flujo** (`1359:1472` oscuro, `1359:1542` claro): once pasos en cuatro carriles (atleta, sistema, cuerpo técnico, plan Pro).
+- **Formatos**: escritorio 1440, tableta 834 y móvil 390, en oscuro y claro.
+- **Verificación**: estructura revisada (textos con ancho, sin recortes, modos aplicados; pasos sin encimarse). No se pudo revisar la imagen: el entorno bloquea la descarga de capturas.
+- **Pendiente**: pestaña «Lesiones del equipo» del entrenador (sin diseño todavía). Decidir si el entrenador ve la encuesta individual de cada jugador o solo los promedios.
+
