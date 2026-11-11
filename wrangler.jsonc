@@ -7,5 +7,13 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
-  }
+  },
+  // Archivos en R2. Supabase se queda solo con la base de datos.
+  // PUBLIC: avatares y escudos. PRIVATE: documentos médicos y finanzas, nunca público,
+  // se sirven por una ruta que valida permisos. CATALOG: catálogo de ejercicios.
+  "r2_buckets": [
+    { "binding": "R2_PUBLIC", "bucket_name": "athlonx-public" },
+    { "binding": "R2_PRIVATE", "bucket_name": "athlonx-private" },
+    { "binding": "R2_CATALOG", "bucket_name": "athlonx-catalog" }
+  ]
 }

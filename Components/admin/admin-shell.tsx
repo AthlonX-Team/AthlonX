@@ -31,6 +31,7 @@ const NAV: Array<{ label: string; href: string; permission: Permission | 'equipo
   { label: 'Novedades', href: '/panel-admin/novedades', permission: 'novedades' },
   { label: 'Promociones', href: '/panel-admin/promociones', permission: 'promociones' },
   { label: 'Sugerencias', href: '/panel-admin/sugerencias', permission: 'sugerencias' },
+  { label: 'Almacenamiento', href: '/panel-admin/almacenamiento', permission: 'estadisticas' },
   { label: 'Equipo y roles', href: '/panel-admin/equipo', permission: 'equipo' },
 ]
 

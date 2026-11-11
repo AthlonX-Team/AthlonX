@@ -91,9 +91,9 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 
 Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivos e imágenes pasan a Cloudflare R2 (10 GB gratis y tráfico de salida gratis, contra 1 GB y 5 GB/mes de Supabase Free). Se hace ahora que solo hay 5 archivos subidos. En orden:
 
-- [ ] **1. Migración a R2.** Buckets para avatares, escudos, finanzas del equipo, documentos de salud y catálogo de ejercicios. Los documentos médicos necesitan una ruta propia que valide permisos antes de entregar el archivo: llama a `can_see_athlete_health` y registra con `log_injury_access`, que ya existen y están probadas. Migrar los archivos actuales y cambiar las subidas en `Components/persona/injuries-panel.tsx`, avatares y escudos. **Bloqueado**: hace falta un token de API de Cloudflare como secreto del entorno; en la nube `wrangler` no está autenticado y no hay variables de Cloudflare.
-- [ ] **2. Sección «Almacenamiento» en `/panel-admin`**, junto a Cuentas, Equipo y Planes. Un bloque para Supabase y otro para Cloudflare.
-- [ ] **3. Conectar las secciones con los datos reales.** Supabase: tamaño de la base y de los archivos con una función SQL, sin tokens nuevos. Cloudflare: **registrar cada subida en una tabla propia** (ruta, bytes, equipo) y sumar desde ahí; así no hace falta token y además se ve el consumo por equipo. Mostrar también si se excede el límite del plan.
+- [ ] **1. Migración a R2.** Buckets creados el 2026-11-11: `athlonx-public` (avatares y escudos), `athlonx-private` (documentos médicos y finanzas) y `athlonx-catalog` (catálogo de ejercicios), enlazados en `wrangler.jsonc` como `R2_PUBLIC`, `R2_PRIVATE` y `R2_CATALOG`. **Falta**: mover los archivos que ya están en Supabase, cambiar las subidas (`Components/persona/injuries-panel.tsx`, avatares y escudos) para que escriban en R2 y registren en `storage_uploads`, y hacer la ruta que valide permisos para los documentos médicos (llama a `can_see_athlete_health` y registra con `log_injury_access`, que ya existen).
+- [x] **2. Sección «Almacenamiento» en `/panel-admin`** (entrada del 2026-11-11).
+- [x] **3. Conectar las secciones con los datos reales** (entrada del 2026-11-11).
 - [ ] Historial de débito de la tarjeta: **descartado**. El endpoint de facturación de Cloudflare (`/user/billing/history`) está obsoleto y sin reemplazo; solo se ve en el panel de Cloudflare. Queda el consumo de almacenamiento y tráfico, que es lo acordado.
 - [ ] Comprimir las imágenes al subirlas (una foto de 4 MB baja a ~400 KB) y bajar el tope de 10 MB a 5 MB en el historial de lesiones.
 - [ ] Definir cuánto tiempo se guardan los documentos médicos (Ley 81) y borrarlos automáticamente al cumplirse.
@@ -129,6 +129,19 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [x] Google Calendar (sincronización en los dos sentidos, con renovación automática del canal y de feriados): hecho y probado (2026-11-08). Pendiente solo Outlook.
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
+
+## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Buckets de R2 y sección «Almacenamiento» en el panel
+
+- **Qué se hizo**:
+  - **Cloudflare R2 activado** y tres buckets creados por API: `athlonx-public` (avatares y escudos), `athlonx-private` (documentos médicos y finanzas) y `athlonx-catalog` (catálogo de ejercicios). Se separan por clase de acceso: el privado nunca se sirve en público y el catálogo es contenido de la plataforma, así que un borrado de datos de usuario no lo toca.
+  - `wrangler.jsonc`: enlaces `R2_PUBLIC`, `R2_PRIVATE` y `R2_CATALOG`.
+  - `supabase/storage-usage-migration.sql` (aplicada): tabla `storage_uploads` (bucket, ruta, bytes, equipo, dueño, borrado) con RLS, función `storage_upload_removed` y `platform_storage_usage()`, que solo responde a quien tenga el permiso de estadísticas.
+  - `app/(admin)/panel-admin/almacenamiento/page.tsx` y entrada en el menú del panel: barras de uso de la base de datos, los archivos de Supabase y los de R2, con el reparto por bucket y por equipo, y aviso cuando se excede un límite.
+- **Por qué una tabla propia para R2**: Cloudflare no entrega el uso de R2 sin un token de facturación. Registrando cada subida se evita ese token y además se ve el consumo **por equipo**, que su API no da.
+- **Historial de débito de la tarjeta: descartado.** El endpoint `/user/billing/history` de Cloudflare está obsoleto y sin reemplazo; solo se ve en su panel.
+- **Error que atrapó la prueba**: `10 * 1024 * 1024 * 1024` desbordaba el entero de 32 bits de Postgres y tumbaba la función entera antes de comprobar permisos. Resuelto con `10::bigint`.
+- **Verificación**: prueba revertida en la base real: sin permiso, la función responde «Sin permiso para ver el almacenamiento»; con permiso devuelve 29,6 MB de base, 0,12 MB de archivos y los buckets. Subida, lectura y borrado de un objeto en R2 comprobados por API. `npm run build` sin errores.
+- **Pendiente**: el paso 1, mover los archivos y cambiar las subidas (ver la lista de pendientes).
 
 ## 2026-11-10 · `claude/great-ritchie-2n8uq9` · nube → Diseño en Figma de Entrenamiento (rutinas de gimnasio del atleta)
 
