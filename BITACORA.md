@@ -87,6 +87,17 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Formulario de Sugerencias para los usuarios (la función de base de datos ya existe).
 - [ ] Posicionamiento en Google (SEO) con Search Console, una vez verificado `athlonx.world`: enviar el mapa del sitio (`sitemap.xml`, hoy no existe), pedir la indexación de las páginas públicas, revisar título y descripción de cada página y ver con qué búsquedas llegan a AthlonX. Pedido por Edwin el 2026-11-08.
 
+**Almacenamiento: Supabase solo datos, archivos en Cloudflare R2**
+
+Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivos e imágenes pasan a Cloudflare R2 (10 GB gratis y tráfico de salida gratis, contra 1 GB y 5 GB/mes de Supabase Free). Se hace ahora que solo hay 5 archivos subidos. En orden:
+
+- [ ] **1. Migración a R2.** Buckets para avatares, escudos, finanzas del equipo, documentos de salud y catálogo de ejercicios. Los documentos médicos necesitan una ruta propia que valide permisos antes de entregar el archivo: llama a `can_see_athlete_health` y registra con `log_injury_access`, que ya existen y están probadas. Migrar los archivos actuales y cambiar las subidas en `Components/persona/injuries-panel.tsx`, avatares y escudos. **Bloqueado**: hace falta un token de API de Cloudflare como secreto del entorno; en la nube `wrangler` no está autenticado y no hay variables de Cloudflare.
+- [ ] **2. Sección «Almacenamiento» en `/panel-admin`**, junto a Cuentas, Equipo y Planes. Un bloque para Supabase y otro para Cloudflare.
+- [ ] **3. Conectar las secciones con los datos reales.** Supabase: tamaño de la base y de los archivos con una función SQL, sin tokens nuevos. Cloudflare: **registrar cada subida en una tabla propia** (ruta, bytes, equipo) y sumar desde ahí; así no hace falta token y además se ve el consumo por equipo. Mostrar también si se excede el límite del plan.
+- [ ] Historial de débito de la tarjeta: **descartado**. El endpoint de facturación de Cloudflare (`/user/billing/history`) está obsoleto y sin reemplazo; solo se ve en el panel de Cloudflare. Queda el consumo de almacenamiento y tráfico, que es lo acordado.
+- [ ] Comprimir las imágenes al subirlas (una foto de 4 MB baja a ~400 KB) y bajar el tope de 10 MB a 5 MB en el historial de lesiones.
+- [ ] Definir cuánto tiempo se guardan los documentos médicos (Ley 81) y borrarlos automáticamente al cumplirse.
+
 **Entrenamiento del atleta (gimnasio)**
 - [ ] Catálogo de ejercicios: arrancar con unos 150 de gimnasio y **ampliarlo después**, incluyendo **ejercicios en casa** (sin equipo o con equipo mínimo). Decidido el 2026-11-11.
 - [ ] Se guardan **todas las imágenes** que traiga cada ejercicio (pose de inicio y de fin), no una sola: ayuda a entender el movimiento. Decidido el 2026-11-11.
