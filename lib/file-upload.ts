@@ -43,14 +43,6 @@ async function abrirArchivoPrivado(endpoint: string, ruta: string) {
     const cuerpo = await respuesta.json().catch(() => ({}))
     throw new Error(cuerpo?.error ?? 'No se pudo abrir el archivo.')
   }
-  // Los archivos antiguos siguen en Supabase y llegan como enlace temporal.
-  const contenido = respuesta.headers.get('content-type') ?? ''
-  if (contenido.includes('application/json')) {
-    const cuerpo = await respuesta.json()
-    if (!cuerpo?.url) throw new Error('No se encontró el archivo.')
-    window.open(cuerpo.url, '_blank', 'noopener')
-    return
-  }
   const blob = await respuesta.blob()
   const url = URL.createObjectURL(blob)
   window.open(url, '_blank', 'noopener')

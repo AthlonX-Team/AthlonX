@@ -130,6 +130,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Quitados los respaldos a Supabase Storage
+
+- **Qué se hizo**: las rutas de salud y de finanzas ya no caen de vuelta a Supabase cuando el archivo no está en R2: responden 404. **En el código no queda ninguna referencia a Supabase Storage** (`.storage`, `createSignedUrl`, `getPublicUrl`). En `lib/file-upload.ts` se quitó también la rama que abría el enlace temporal.
+- **Consecuencia conocida y aceptada**: la lesión de prueba «Esquince de tobillo» (del 2026-11-10) tiene sus dos documentos en Supabase y **ya no se abrirán**. Hay que borrarla y volver a registrarla. Se comprobó antes de tocar nada: es la única lesión con documentos y no hay ningún comprobante de finanzas.
+- **Los 3 avatares siguen cargando desde Supabase** porque su URL está guardada en la base y se usa directa en la imagen, sin pasar por ninguna ruta. Se mueven solos en cuanto alguien cambie la foto o el escudo.
+- **Verificación**: `tsc` y `npm run build` sin errores.
+- **Pendiente**: cuando ya no quede nada, borrar en Supabase los buckets `health-documents`, `team-finance` y `avatars` con sus políticas.
+
 ## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Las finanzas del equipo también pasan a R2
 
 - **Qué se hizo**: con esto **ya no queda ninguna subida a Supabase Storage**. Supabase se queda solo con la base de datos.

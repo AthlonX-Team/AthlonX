@@ -28,23 +28,20 @@ export async function GET(request: Request) {
   if (fallo) return error(fallo.message, 403)
   if (permitido !== true) return error('No tienes acceso a este archivo.', 403)
 
+  let objeto
   try {
     const bucket = await getBucket('private')
-    const objeto = await bucket.get(ruta)
-    if (objeto) {
-      return new NextResponse(objeto.body, {
-        headers: {
-          'Content-Type': objeto.httpMetadata?.contentType ?? 'application/octet-stream',
-          'Content-Disposition': 'inline',
-          'Cache-Control': 'private, no-store',
-        },
-      })
-    }
-  } catch {
-    // Si R2 falla se intenta el archivo antiguo en Supabase.
+    objeto = await bucket.get(ruta)
+  } catch (sinAcceso) {
+    return error(sinAcceso instanceof Error ? sinAcceso.message : 'No se pudo leer el archivo.', 500)
   }
+  if (!objeto) return error('No se encontró el archivo.', 404)
 
-  const { data, error: sinEnlace } = await client.storage.from('team-finance').createSignedUrl(ruta, 60)
-  if (sinEnlace || !data?.signedUrl) return error('No se encontró el archivo.', 404)
-  return NextResponse.json({ url: data.signedUrl })
+  return new NextResponse(objeto.body, {
+    headers: {
+      'Content-Type': objeto.httpMetadata?.contentType ?? 'application/octet-stream',
+      'Content-Disposition': 'inline',
+      'Cache-Control': 'private, no-store',
+    },
+  })
 }

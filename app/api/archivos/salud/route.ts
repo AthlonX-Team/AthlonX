@@ -34,24 +34,20 @@ export async function GET(request: Request) {
   const { error: sinAcceso } = await client.rpc('log_injury_access', { p_injury: lesion, p_document: documento })
   if (sinAcceso) return error('No tienes acceso a este documento.', 403)
 
+  let objeto
   try {
     const bucket = await getBucket('private')
-    const objeto = await bucket.get(ruta)
-    if (objeto) {
-      return new NextResponse(objeto.body, {
-        headers: {
-          'Content-Type': objeto.httpMetadata?.contentType ?? 'application/octet-stream',
-          'Content-Disposition': 'inline',
-          'Cache-Control': 'private, no-store',
-        },
-      })
-    }
-  } catch {
-    // Si R2 falla se intenta el archivo antiguo en Supabase.
+    objeto = await bucket.get(ruta)
+  } catch (fallo) {
+    return error(fallo instanceof Error ? fallo.message : 'No se pudo leer el documento.', 500)
   }
+  if (!objeto) return error('No se encontró el documento.', 404)
 
-  // Compatibilidad con lo subido antes de la mudanza.
-  const { data, error: fallo } = await client.storage.from('health-documents').createSignedUrl(ruta, 60)
-  if (fallo || !data?.signedUrl) return error('No se encontró el documento.', 404)
-  return NextResponse.json({ url: data.signedUrl })
+  return new NextResponse(objeto.body, {
+    headers: {
+      'Content-Type': objeto.httpMetadata?.contentType ?? 'application/octet-stream',
+      'Content-Disposition': 'inline',
+      'Cache-Control': 'private, no-store',
+    },
+  })
 }
