@@ -8,6 +8,7 @@ import { CatalogoEjercicios } from '../../../Components/persona/exercise-picker'
 import { supabase } from '../../../lib/supabase'
 import type { Ejercicio, Limites } from '../../../lib/exercises'
 import { PageHeader, Segment } from '../../../Components/mi-equipo/ui'
+import { PersonaShell } from '../../../Components/persona/persona-ui'
 
 type Pestana = 'rutinas' | 'ejercicios' | 'sesiones'
 
@@ -41,7 +42,7 @@ export default function TrainingPage() {
   }
 
   return (
-    <div className="ax-v2 grid gap-6">
+    <PersonaShell>
       <PageHeader title="Entrenamiento" description="Tus rutinas de gimnasio y las sesiones de tu equipo." />
 
       <div className="flex flex-wrap gap-2">
@@ -62,7 +63,7 @@ export default function TrainingPage() {
         <CatalogoEjercicios catalogo={catalogo} propios={propios} limites={limites} usados={usados} onCrear={crearEjercicio} />
       )}
 
-      {pestana === 'sesiones' && <TrainingPanel />}
-    </div>
+      {pestana === 'sesiones' && <TrainingPanel incrustado />}
+    </PersonaShell>
   )
 }

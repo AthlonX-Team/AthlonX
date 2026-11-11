@@ -131,6 +131,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Arreglos en Entrenamiento: maquetado y chips de rol
+
+- **Síntomas** (reportados por Edwin con capturas): el contenido de `/entrenamientos` salía por debajo del menú lateral y cortado; aparecían unos chips «Atleta / Entrenador» que llevaban a «Mi equipo»; y el equipo salía repetido («Titanes Titanes»).
+- **Causas y arreglos**:
+  1. La página nueva no usaba `PersonaShell`, que es quien pone el margen del menú lateral (`lg:ml-64`) y el ancho máximo. Todas las demás páginas de persona sí lo usan. Añadido.
+  2. `TrainingPanel` trae su **propio** `PersonaShell` y un `PersonaViewSwitcher` (los chips que llevaban a `/atleta` y `/entrenador`). Al incrustarlo en una pestaña se duplicaba el marco y el conmutador no tenía sentido. Se le añadió el modo `incrustado`: sin marco propio, sin conmutador y sin su cabecera, porque la página ya los pone.
+  3. El equipo salía repetido porque Edwin es atleta **y** entrenador del mismo equipo, y `loadAccountContexts` devuelve una entrada por membresía. Ahora se deja una sola por equipo, quedándose con el rol de entrenador si lo tiene.
+- **Verificación**: `tsc` y `npm run build` sin errores. Falta la revisión visual en el navegador.
+
 ## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Sesiones del equipo con votación y comentarios del entrenador
 
 - **Qué se hizo**: el panel «Sesiones del equipo» del diseño de Figma, al lado de las rutinas. Las sesiones **salen del calendario** (`team_calendar_events` de tipo `training`), así que sirven igual los eventos repetidos y los sueltos, como señaló Edwin.

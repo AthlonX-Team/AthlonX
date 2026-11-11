@@ -1,7 +1,7 @@
 'use client'
 
 import { Dumbbell, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { AccountContext, loadAccountContexts } from '../../lib/account-contexts'
 import { supabase } from '../../lib/supabase'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
@@ -21,7 +21,13 @@ function formatDate(value: string) {
 }
 
 // Entrenamientos (Free): el entrenador planifica sesiones, plantillas y asigna por división; el atleta responde.
-export function TrainingPanel() {
+function MarcoIncrustado({ children }: { children: ReactNode }) {
+  return <div className="grid gap-5">{children}</div>
+}
+
+// `incrustado` lo usa la pestaña de Entrenamiento: sin marco propio ni conmutador
+// de rol, porque la página ya los pone.
+export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } = {}) {
   const [teams, setTeams] = useState<AccountContext[]>([])
   const [teamId, setTeamId] = useState('')
   const [role, setRole] = useState<'atleta' | 'entrenador' | null>(null)
@@ -40,7 +46,15 @@ export function TrainingPanel() {
       if (!supabase) return
       const { data } = await supabase.auth.getUser()
       if (!data.user) return
-      const contexts = (await loadAccountContexts(data.user.id)).filter((c) => c.contextType === 'team' && c.teamId && (c.role === 'atleta' || c.role === 'entrenador'))
+      const todos = (await loadAccountContexts(data.user.id)).filter((c) => c.contextType === 'team' && c.teamId && (c.role === 'atleta' || c.role === 'entrenador'))
+      // Una persona puede ser atleta y entrenador del mismo equipo: se deja una sola
+      // entrada por equipo, quedándose con el rol de entrenador si lo tiene.
+      const porEquipo = new Map<string, AccountContext>()
+      for (const c of todos) {
+        const previo = porEquipo.get(c.teamId as string)
+        if (!previo || (previo.role !== 'entrenador' && c.role === 'entrenador')) porEquipo.set(c.teamId as string, c)
+      }
+      const contexts = Array.from(porEquipo.values())
       if (!active) return
       setUserId(data.user.id)
       setTeams(contexts)
@@ -119,10 +133,12 @@ export function TrainingPanel() {
   const myResponse = (sessionId: string) => responses.find((r) => r.session_id === sessionId && r.user_id === userId)?.status
   const countFor = (sessionId: string, status: Response['status']) => responses.filter((r) => r.session_id === sessionId && r.status === status).length
 
+  const Marco = incrustado ? MarcoIncrustado : PersonaShell
+
   return (
-    <PersonaShell>
-      <PersonaViewSwitcher active={role === 'entrenador' ? 'entrenador' : 'atleta'} />
-      <PageHeader title="Entrenamientos" description={isCoach ? 'Planifica sesiones, ejercicios y plantillas, y asígnalas a tu división.' : 'Los entrenamientos que te asigna tu entrenador. Confirma si vas a cada uno.'} />
+    <Marco>
+      {!incrustado && <PersonaViewSwitcher active={role === 'entrenador' ? 'entrenador' : 'atleta'} />}
+      {!incrustado && <PageHeader title="Entrenamientos" description={isCoach ? 'Planifica sesiones, ejercicios y plantillas, y asígnalas a tu división.' : 'Los entrenamientos que te asigna tu entrenador. Confirma si vas a cada uno.'} />}
       {error && <Notice tone="danger" icon={Dumbbell}>{error}</Notice>}
       {message && <Notice tone="success" icon={Dumbbell}>{message}</Notice>}
       {teams.length > 1 && (
@@ -204,6 +220,6 @@ export function TrainingPanel() {
           </ul>
         )}
       </Card>
-    </PersonaShell>
+    </Marco>
   )
 }
