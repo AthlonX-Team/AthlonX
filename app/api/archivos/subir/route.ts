@@ -10,6 +10,8 @@ import { getBucket, rutaSegura, R2_PUBLIC_URL } from '../../../../lib/server/r2'
 const MAX_BYTES = 5 * 1024 * 1024
 const TIPOS_IMAGEN = ['image/webp', 'image/jpeg', 'image/png']
 const TIPOS_DOCUMENTO = ['application/pdf', 'image/jpeg', 'image/png']
+const CARPETAS_FINANZA = ['comprobantes', 'contratos']
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function error(mensaje: string, estado: number) {
   return NextResponse.json({ error: mensaje }, { status: estado })
@@ -52,6 +54,17 @@ export async function POST(request: Request) {
     if (!TIPOS_DOCUMENTO.includes(archivo.type)) return error('Solo se aceptan PDF, JPG o PNG.', 415)
     // Un documento de salud vive en la carpeta de su dueño y nadie más escribe ahí.
     if (!ruta.startsWith(`${user.id}/`)) return error('Solo puedes subir documentos a tu propio historial.', 403)
+    bucket = 'private'
+  } else if (tipo === 'finanza') {
+    if (!TIPOS_DOCUMENTO.includes(archivo.type)) return error('Solo se aceptan PDF, JPG o PNG.', 415)
+    const partes = ruta.split('/')
+    if (partes.length !== 3 || !UUID.test(partes[0]) || !CARPETAS_FINANZA.includes(partes[1])) {
+      return error('La ruta del archivo no es válida.', 400)
+    }
+    // La base decide si este equipo puede guardar comprobantes o contratos.
+    const { data: permitido, error: fallo } = await client.rpc('can_write_team_finance', { p_team: partes[0] })
+    if (fallo) return error(fallo.message, 403)
+    if (permitido !== true) return error('No puedes subir archivos a las finanzas de este equipo.', 403)
     bucket = 'private'
   } else {
     return error('Tipo de archivo no permitido.', 400)

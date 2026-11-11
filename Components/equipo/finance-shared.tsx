@@ -1,22 +1,19 @@
 'use client'
 
-import { supabase } from '../../lib/supabase'
+import { abrirArchivoFinanza, subirArchivo } from '../../lib/file-upload'
 
 export * from '../../lib/team-finance'
 
-// Abre un comprobante o contrato del almacenamiento privado con un enlace temporal.
+// Abre un comprobante o contrato. La ruta del servidor comprueba el permiso del equipo.
 export async function openFile(path: string) {
-  if (!supabase) return
-  const { data } = await supabase.storage.from('team-finance').createSignedUrl(path, 60)
-  if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener')
+  await abrirArchivoFinanza(path)
 }
 
+// Los archivos van a Cloudflare R2 por nuestra ruta, que valida el permiso.
 export async function uploadFile(teamId: string, folder: string, file: File) {
-  if (!supabase) throw new Error('La conexión no está disponible.')
   const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
   const path = `${teamId}/${folder}/${crypto.randomUUID()}-${safe}`
-  const { error } = await supabase.storage.from('team-finance').upload(path, file)
-  if (error) throw new Error(error.message)
+  await subirArchivo({ archivo: file, tipo: 'finanza', ruta: path, equipo: teamId })
   return path
 }
 

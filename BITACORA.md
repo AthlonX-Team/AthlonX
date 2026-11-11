@@ -130,6 +130,17 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Las finanzas del equipo también pasan a R2
+
+- **Qué se hizo**: con esto **ya no queda ninguna subida a Supabase Storage**. Supabase se queda solo con la base de datos.
+  - `supabase/team-finance-r2-migration.sql` (aplicada): `can_write_team_finance(p_team)`, que refleja exactamente la política «Team finance files write» (acceso a finanzas **y** función de comprobantes o patrocinios). La ruta pregunta, no repite la regla.
+  - `app/api/archivos/subir/route.ts`: nuevo tipo `finanza`. Exige que la ruta sea `equipo/carpeta/archivo`, con la carpeta en `comprobantes` o `contratos`.
+  - `app/api/archivos/finanza/route.ts`: entrega el archivo tras comprobar `team_finance_access`, con el mismo respaldo a Supabase para lo subido antes.
+  - `lib/file-upload.ts`: el abridor de archivos privados se volvió genérico (`abrirDocumentoSalud` y `abrirArchivoFinanza`).
+  - `Components/equipo/finance-shared.tsx` usa las rutas nuevas.
+- **Verificación**: en `wrangler dev`, sin sesión y con token inválido la ruta de finanzas responde 401. Además se comprobaron las expresiones de ruta del código contra siete casos: una ruta de salud **no** entra por finanzas, una de finanzas **no** entra por salud, una carpeta inventada se rechaza, y el salto de directorio, la barra inicial y la doble barra se bloquean antes de llegar al permiso. `tsc` y `npm run build` sin errores.
+- **Lo único que sigue tocando Supabase Storage** son los dos respaldos de lectura para archivos subidos antes de la mudanza. Se pueden quitar cuando esos archivos se resuban.
+
 ## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Los archivos pasan a R2 (avatares, escudos y documentos médicos)
 
 - **Qué se hizo**: las subidas ya no van a Supabase Storage sino a Cloudflare R2, pasando por rutas propias que validan el permiso **preguntando a la base de datos**, no reimplementando reglas.
