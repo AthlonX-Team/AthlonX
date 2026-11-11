@@ -87,6 +87,13 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Formulario de Sugerencias para los usuarios (la función de base de datos ya existe).
 - [ ] Posicionamiento en Google (SEO) con Search Console, una vez verificado `athlonx.world`: enviar el mapa del sitio (`sitemap.xml`, hoy no existe), pedir la indexación de las páginas públicas, revisar título y descripción de cada página y ver con qué búsquedas llegan a AthlonX. Pedido por Edwin el 2026-11-08.
 
+**Entrenamiento del atleta (gimnasio)**
+- [ ] Catálogo de ejercicios: arrancar con unos 150 de gimnasio y **ampliarlo después**, incluyendo **ejercicios en casa** (sin equipo o con equipo mínimo). Decidido el 2026-11-11.
+- [ ] Se guardan **todas las imágenes** que traiga cada ejercicio (pose de inicio y de fin), no una sola: ayuda a entender el movimiento. Decidido el 2026-11-11.
+- [ ] Dónde viven los archivos: catálogo y archivos públicos en Cloudflare R2; documentos médicos y finanzas se quedan en Supabase por ahora (RLS, URL firmada y registro de accesos ya probados). Revisar si los documentos médicos crecen: el límite de 1 GB de Supabase Free es lo que se agota primero.
+- [ ] Decidir si la fase 1 incluye registro de sesiones (historial y progresión) o solo rutinas.
+- [ ] Elegir entre la opción A y la B del diseño en Figma (dónde va «Sesiones»).
+
 **Otros**
 - [ ] Documento PERSONA: definir el contenido de "Permitido" y "No permitido".
 - [ ] Bug del botón pausa en la UI de básquet: falta el error de consola.
