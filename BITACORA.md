@@ -97,6 +97,7 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Historial de débito de la tarjeta: **descartado**. El endpoint de facturación de Cloudflare (`/user/billing/history`) está obsoleto y sin reemplazo; solo se ve en el panel de Cloudflare. Queda el consumo de almacenamiento y tráfico, que es lo acordado.
 - [ ] Comprimir las imágenes al subirlas (una foto de 4 MB baja a ~400 KB) y bajar el tope de 10 MB a 5 MB en el historial de lesiones.
 - [ ] Definir cuánto tiempo se guardan los documentos médicos (Ley 81) y borrarlos automáticamente al cumplirse.
+- [ ] Borrar en Supabase los buckets `health-documents`, `team-finance` y `avatars` con sus políticas. Ya ningún código los escribe; solo sirven los 5 archivos viejos. Edwin lo hará cuando confirme que R2 funciona (no ahora).
 
 **Entrenamiento del atleta (gimnasio)**
 - [ ] Catálogo de ejercicios: arrancar con unos 150 de gimnasio y **ampliarlo después**, incluyendo **ejercicios en casa** (sin equipo o con equipo mínimo). Decidido el 2026-11-11.
@@ -129,6 +130,17 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [x] Google Calendar (sincronización en los dos sentidos, con renovación automática del canal y de feriados): hecho y probado (2026-11-08). Pendiente solo Outlook.
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
+
+## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Catálogo de 150 ejercicios y rutinas de gimnasio
+
+- **Catálogo**: 150 ejercicios de gimnasio sacados de `free-exercise-db` (dominio público, Unlicense), repartidos por grupo (pierna 30, brazo 26, espalda 26, pecho 24, core 22, hombro 22). Nombres traducidos al español de gimnasio a mano, uno por uno. **300 imágenes** (las dos poses de cada ejercicio, como pidió Edwin), reducidas a 640 px y JPEG calidad 72: **9,7 MB**, 32 KB de media.
+- **Dónde vive**: imágenes en el bucket `athlonx-catalog` de R2, con dominio público `pub-75dd5c9d2e6e40b99b4f6d7e0d2ee8ed.r2.dev` y caché de un año. En Supabase solo el texto (tabla `exercise_catalog`, 150 filas).
+- **Modelo** (`supabase/training-routines-migration.sql`): `exercise_catalog` (solo lectura), `athlete_exercises` (los que crea el atleta), `athlete_routines` y `athlete_routine_exercises`. **Las series, repeticiones, peso y descanso viven en la línea de la rutina**, no en el ejercicio: así «Press de banca» es uno solo y puede ir 5×5 en una rutina y 3×12 en otra.
+- **Límites Free**: 3 rutinas, 8 ejercicios por rutina, 15 ejercicios propios. Con `atleta_pro` no hay límite (topes técnicos de 50/50/300 para que nadie reviente la pantalla).
+- **Pantallas** (`Components/persona/gym-routines.tsx`, `exercise-picker.tsx`, `lib/exercises.ts`): pestañas «Mis rutinas», «Ejercicios» y «Sesiones del equipo» en `/entrenamientos`. El catálogo tiene buscador, filtro por grupo, imagen de cada movimiento y etiqueta AthlonX / Mío. Al armar una rutina cada línea tiene series, reps, peso con unidad kg o lb, descanso y orden.
+- **Fallo detectado al probar**: faltaban los `grant` de tabla. En este proyecto las políticas RLS no bastan y el borrado directo desde el navegador fallaba con «permission denied».
+- **Verificación**: prueba revertida en la base real: 150 en el catálogo, se crea una rutina con sus líneas y resuelve el nombre del ejercicio, el límite de 3 rutinas y el de 8 por rutina avisan con el mensaje correcto, y un tercero ve 0 rutinas. Subida de las 300 imágenes a R2 sin errores y una comprobada por API (200, 37 KB). `tsc` y `npm run build` sin errores.
+- **Pendiente**: el panel lateral de «Sesiones» del diseño de Figma (próximo entrenamiento con votación y comentario del entrenador) sigue sin implementar; por ahora las sesiones son una pestaña. Probar en el navegador.
 
 ## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Quitados los respaldos a Supabase Storage
 

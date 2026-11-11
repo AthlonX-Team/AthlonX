@@ -1,7 +1,59 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { TrainingPanel } from '../../../Components/persona/training-panel'
+import { GymRoutines } from '../../../Components/persona/gym-routines'
+import { CatalogoEjercicios } from '../../../Components/persona/exercise-picker'
+import { supabase } from '../../../lib/supabase'
+import type { Ejercicio, Limites } from '../../../lib/exercises'
+import { PageHeader, Segment } from '../../../Components/mi-equipo/ui'
+
+type Pestana = 'rutinas' | 'ejercicios' | 'sesiones'
 
 export default function TrainingPage() {
-  return <TrainingPanel />
+  const [pestana, setPestana] = useState<Pestana>('rutinas')
+  const [catalogo, setCatalogo] = useState<Ejercicio[]>([])
+  const [propios, setPropios] = useState<Ejercicio[]>([])
+  const [limites, setLimites] = useState<Limites | null>(null)
+  const [usados, setUsados] = useState(0)
+
+  async function cargarEjercicios() {
+    if (!supabase) return
+    const { data, error } = await supabase.rpc('my_exercises')
+    if (error || !data) return
+    const d = data as { catalogo: Ejercicio[]; propios: Ejercicio[]; propios_usados: number; limites: Limites }
+    setCatalogo(d.catalogo)
+    setPropios(d.propios)
+    setLimites(d.limites)
+    setUsados(d.propios_usados)
+  }
+
+  useEffect(() => { if (pestana === 'ejercicios') void cargarEjercicios() }, [pestana])
+
+  async function crearEjercicio(datos: { nombre: string; grupo: string; equipo: string }) {
+    if (!supabase) throw new Error('La conexión no está disponible.')
+    const { error } = await supabase.rpc('save_athlete_exercise', {
+      p_nombre: datos.nombre, p_grupo: datos.grupo, p_equipo: datos.equipo || null,
+    })
+    if (error) throw new Error(error.message)
+    await cargarEjercicios()
+  }
+
+  return (
+    <div className="ax-v2 grid gap-6">
+      <PageHeader title="Entrenamiento" description="Tus rutinas de gimnasio y las sesiones de tu equipo." />
+
+      <div className="flex flex-wrap gap-2">
+        <Segment active={pestana === 'rutinas'} label="Mis rutinas" onClick={() => setPestana('rutinas')} />
+        <Segment active={pestana === 'ejercicios'} label="Ejercicios" onClick={() => setPestana('ejercicios')} />
+        <Segment active={pestana === 'sesiones'} label="Sesiones del equipo" onClick={() => setPestana('sesiones')} />
+      </div>
+
+      {pestana === 'rutinas' && <GymRoutines />}
+      {pestana === 'ejercicios' && (
+        <CatalogoEjercicios catalogo={catalogo} propios={propios} limites={limites} usados={usados} onCrear={crearEjercicio} />
+      )}
+      {pestana === 'sesiones' && <TrainingPanel />}
+    </div>
+  )
 }
