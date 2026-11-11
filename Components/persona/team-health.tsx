@@ -4,6 +4,7 @@ import { HeartPulse, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { AccountContext } from '../../lib/account-contexts'
 import { supabase } from '../../lib/supabase'
+import { abrirDocumentoSalud } from '../../lib/file-upload'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment } from '../mi-equipo/ui'
 
 type PlayerHealth = { athlete_id: string; name: string; shared: boolean; injuries: number; availability: 'disponible' | 'limitado' | 'no_disponible' }
@@ -49,13 +50,13 @@ export function TeamHealth({ teams }: { teams: AccountContext[] }) {
     setInjuries((data ?? []) as Injury[])
   }
 
-  async function openDocument(injuryId: string, kind: 'diagnosis' | 'discharge', path: string) {
-    if (!supabase) return
-    const { error: logError } = await supabase.rpc('log_injury_access', { p_injury: injuryId, p_document: kind })
-    if (logError) return setError(logError.message)
-    const { data, error: signError } = await supabase.storage.from('health-documents').createSignedUrl(path, 60)
-    if (signError || !data) return setError('No se pudo abrir el documento.')
-    window.open(data.signedUrl, '_blank', 'noopener')
+  // La ruta del servidor comprueba el permiso y deja registrada la consulta.
+  async function openDocument(path: string) {
+    try {
+      await abrirDocumentoSalud(path)
+    } catch (fallo) {
+      setError(fallo instanceof Error ? fallo.message : 'No se pudo abrir el documento.')
+    }
   }
 
   if (teams.length === 0) return <Card><EmptyState icon={HeartPulse} title="Sin equipos" description="Aquí aparecen los jugadores de los equipos donde formas parte del cuerpo técnico." /></Card>
@@ -99,8 +100,8 @@ export function TeamHealth({ teams }: { teams: AccountContext[] }) {
                         <p className="mt-2 text-sm text-[var(--ax-text-secondary)]">{i.description}</p>
                         <p className="mt-1 text-sm text-[var(--ax-text-secondary)]"><span className="font-semibold">Recuperación:</span> {i.recovery}</p>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          {i.diagnosis_path && <Button variant="secondary" onClick={() => void openDocument(i.id, 'diagnosis', i.diagnosis_path!)}>Ver diagnóstico</Button>}
-                          {i.discharge_path && <Button variant="secondary" onClick={() => void openDocument(i.id, 'discharge', i.discharge_path!)}>Ver alta médica</Button>}
+                          {i.diagnosis_path && <Button variant="secondary" onClick={() => void openDocument(i.diagnosis_path!)}>Ver diagnóstico</Button>}
+                          {i.discharge_path && <Button variant="secondary" onClick={() => void openDocument(i.discharge_path!)}>Ver alta médica</Button>}
                         </div>
                       </li>
                     ))}

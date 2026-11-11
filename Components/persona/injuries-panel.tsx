@@ -3,6 +3,7 @@
 import { CheckCircle2, ChevronDown, ChevronUp, HeartPulse, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { abrirDocumentoSalud, subirArchivo } from '../../lib/file-upload'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
 
 type Status = 'activa' | 'en_recuperacion' | 'de_alta'
@@ -20,7 +21,7 @@ type Injury = {
 const statusLabels: Record<Status, string> = { activa: 'Activa', en_recuperacion: 'En recuperación', de_alta: 'De alta' }
 // Una lesión nueva empieza en recuperación. El atleta solo cambia entre recuperación y alta.
 const statusChoices: Status[] = ['en_recuperacion', 'de_alta']
-const maxFileBytes = 10 * 1024 * 1024
+const maxFileBytes = 5 * 1024 * 1024
 const acceptedFiles = 'application/pdf,image/jpeg,image/png'
 
 function formatDate(value: string) {
@@ -61,7 +62,7 @@ export function InjuriesPanel() {
   function fileProblem(file: File | null) {
     if (!file) return ''
     if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) return 'Solo se aceptan PDF, JPG o PNG.'
-    if (file.size > maxFileBytes) return 'Cada archivo puede pesar hasta 10 MB.'
+    if (file.size > maxFileBytes) return 'Cada archivo puede pesar hasta 5 MB.'
     return ''
   }
 
@@ -72,11 +73,11 @@ export function InjuriesPanel() {
     return fileProblem(diagnosis) || fileProblem(discharge)
   }
 
+  // Los documentos van a Cloudflare R2 por nuestra ruta, que valida el permiso.
   async function uploadDocument(id: string, file: File, kind: 'diagnosis' | 'discharge') {
     const safeName = file.name.replace(/[^\w.-]/g, '_')
     const path = `${userId}/${id}/${kind}-${Date.now()}-${safeName}`
-    const { error: uploadError } = await supabase!.storage.from('health-documents').upload(path, file)
-    if (uploadError) throw new Error(uploadError.message)
+    await subirArchivo({ archivo: file, tipo: 'salud', ruta: path })
     return path
   }
 
@@ -127,10 +128,11 @@ export function InjuriesPanel() {
   }
 
   async function openDocument(path: string) {
-    if (!supabase) return
-    const { data, error: signError } = await supabase.storage.from('health-documents').createSignedUrl(path, 60)
-    if (signError || !data) return setError('No se pudo abrir el documento.')
-    window.open(data.signedUrl, '_blank', 'noopener')
+    try {
+      await abrirDocumentoSalud(path)
+    } catch (fallo) {
+      setError(fallo instanceof Error ? fallo.message : 'No se pudo abrir el documento.')
+    }
   }
 
   return (
@@ -161,7 +163,7 @@ export function InjuriesPanel() {
           <label className="block">
             <FieldLabel>Diagnóstico médico (opcional)</FieldLabel>
             <input className={inputClass} type="file" accept={acceptedFiles} onChange={(e) => setDiagnosis(e.target.files?.[0] ?? null)} />
-            <span className="mt-1 block text-xs text-[var(--ax-muted)]">PDF o imagen, máximo 10 MB.</span>
+            <span className="mt-1 block text-xs text-[var(--ax-muted)]">PDF o imagen, máximo 5 MB.</span>
           </label>
           <label className="block">
             <FieldLabel>Recuperación *</FieldLabel>
@@ -170,7 +172,7 @@ export function InjuriesPanel() {
           <label className="block">
             <FieldLabel>Alta médica (opcional)</FieldLabel>
             <input className={inputClass} type="file" accept={acceptedFiles} onChange={(e) => setDischarge(e.target.files?.[0] ?? null)} />
-            <span className="mt-1 block text-xs text-[var(--ax-muted)]">PDF o imagen, máximo 10 MB.</span>
+            <span className="mt-1 block text-xs text-[var(--ax-muted)]">PDF o imagen, máximo 5 MB.</span>
           </label>
           <div className="flex justify-end">
             <Button variant="primary" disabled={saving} onClick={() => void save()}>{saving ? 'Guardando…' : 'Guardar lesión'}</Button>

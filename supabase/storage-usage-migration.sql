@@ -33,6 +33,16 @@ drop policy if exists storage_uploads_delete_own on public.storage_uploads;
 create policy storage_uploads_delete_own on public.storage_uploads
   for delete to authenticated using (owner_id = auth.uid());
 
+-- Las imágenes de perfil y los escudos se guardan siempre en la misma ruta, así que
+-- al reemplazarlos el registro se actualiza en vez de insertarse. Puede actualizarlo
+-- quien lo subió o quien tenga permiso para escribir esa imagen (un escudo lo puede
+-- cambiar más de una persona del equipo).
+drop policy if exists storage_uploads_update_own on public.storage_uploads;
+create policy storage_uploads_update_own on public.storage_uploads
+  for update to authenticated
+  using (owner_id = auth.uid() or public.can_upload_profile_image(path))
+  with check (owner_id = auth.uid());
+
 -- Marca un archivo como borrado para que deje de contar.
 create or replace function public.storage_upload_removed(p_bucket text, p_path text)
 returns void

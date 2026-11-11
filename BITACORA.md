@@ -91,7 +91,7 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 
 Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivos e imágenes pasan a Cloudflare R2 (10 GB gratis y tráfico de salida gratis, contra 1 GB y 5 GB/mes de Supabase Free). Se hace ahora que solo hay 5 archivos subidos. En orden:
 
-- [ ] **1. Migración a R2.** Buckets creados el 2026-11-11: `athlonx-public` (avatares y escudos), `athlonx-private` (documentos médicos y finanzas) y `athlonx-catalog` (catálogo de ejercicios), enlazados en `wrangler.jsonc` como `R2_PUBLIC`, `R2_PRIVATE` y `R2_CATALOG`. **Falta**: mover los archivos que ya están en Supabase, cambiar las subidas (`Components/persona/injuries-panel.tsx`, avatares y escudos) para que escriban en R2 y registren en `storage_uploads`, y hacer la ruta que valide permisos para los documentos médicos (llama a `can_see_athlete_health` y registra con `log_injury_access`, que ya existen).
+- [x] **1. Migración a R2** (entrada del 2026-11-11). Quedan fuera las finanzas del equipo, que siguen en Supabase, y los 5 archivos viejos, que se sirven con respaldo hasta que se resuban.
 - [x] **2. Sección «Almacenamiento» en `/panel-admin`** (entrada del 2026-11-11).
 - [x] **3. Conectar las secciones con los datos reales** (entrada del 2026-11-11).
 - [ ] Historial de débito de la tarjeta: **descartado**. El endpoint de facturación de Cloudflare (`/user/billing/history`) está obsoleto y sin reemplazo; solo se ve en el panel de Cloudflare. Queda el consumo de almacenamiento y tráfico, que es lo acordado.
@@ -129,6 +129,22 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [x] Google Calendar (sincronización en los dos sentidos, con renovación automática del canal y de feriados): hecho y probado (2026-11-08). Pendiente solo Outlook.
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
+
+## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Los archivos pasan a R2 (avatares, escudos y documentos médicos)
+
+- **Qué se hizo**: las subidas ya no van a Supabase Storage sino a Cloudflare R2, pasando por rutas propias que validan el permiso **preguntando a la base de datos**, no reimplementando reglas.
+  - `lib/server/r2.ts`: acceso a los buckets por enlace de Cloudflare y validación de rutas (sin `..`, sin barra inicial, caracteres acotados).
+  - `lib/server/caller.ts`: cliente de Supabase que actúa **como la persona que llama**. Aquí nunca se usa la clave de servicio, para que ninguna ruta pueda saltarse las reglas por accidente.
+  - `app/api/archivos/subir/route.ts`: imágenes (pregunta a `can_upload_profile_image`) y documentos médicos (la carpeta tiene que ser la de la propia persona, como la política vieja). Tope de 5 MB y tipos permitidos.
+  - `app/api/archivos/salud/route.ts`: entrega un documento médico solo después de que `log_injury_access` lo autorice; esa función ya comprueba `can_see_athlete_health` y además deja registrada la consulta.
+  - `lib/file-upload.ts`, `lib/image-upload.ts`, `Components/persona/injuries-panel.tsx` y `team-health.tsx` usan las rutas nuevas.
+  - `wrangler.jsonc` y `cloudflare-env.d.ts`: enlaces; `next.config.mjs` llama a `initOpenNextCloudflareForDev` para que existan también en `next dev`.
+  - Bucket `athlonx-public` con dominio público `pub-4bdc14a1e112473eabc02749ef3e8131.r2.dev`.
+- **Los 5 archivos viejos no se movieron, a propósito.** Desde la nube no hay acceso al almacenamiento de Supabase (el proxy solo permite `api.supabase.com`). No hace falta: los avatares guardan su URL en la base y siguen funcionando hasta que se reemplacen, y la ruta de salud intenta primero R2 y, si no está, pide un enlace temporal a Supabase con el cliente de la propia persona, así que las políticas vuelven a validar. El respaldo desaparece solo según se resuban.
+- **Las finanzas del equipo siguen en Supabase**: no estaban en lo acordado (lesiones, avatares, escudos).
+- **Fallo detectado al revisar**: los avatares y escudos usan siempre la misma ruta, así que el registro de consumo hace *upsert*, y faltaba la política de UPDATE en `storage_uploads`: la segunda subida de una misma imagen no se habría contabilizado. Añadida, permitiendo actualizar a quien subió el archivo o a quien pueda escribir esa imagen (un escudo lo cambia más de una persona).
+- **Verificación**: con `wrangler dev` y el entorno real de Cloudflare: subir y ver sin sesión devuelven 401; con token inválido, 401 y no 500; una ruta con `../` se rechaza. El enlace con R2 se probó de extremo a extremo con una ruta temporal (escribir, leer y borrar un objeto), que luego se eliminó. Los tres enlaces aparecen en el arranque de wrangler. `tsc` y `npm run build` sin errores.
+- **Pendiente**: probar en el sitio con sesión real (subir una lesión y abrirla como entrenador). Si algo falla, el camino viejo de Supabase sigue disponible para los archivos ya subidos.
 
 ## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Buckets de R2 y sección «Almacenamiento» en el panel
 
