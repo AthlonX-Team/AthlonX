@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { TrainingPanel } from '../../../Components/persona/training-panel'
 import { GymRoutines } from '../../../Components/persona/gym-routines'
+import { TeamSessions } from '../../../Components/persona/team-sessions'
 import { CatalogoEjercicios } from '../../../Components/persona/exercise-picker'
 import { supabase } from '../../../lib/supabase'
 import type { Ejercicio, Limites } from '../../../lib/exercises'
@@ -46,13 +47,21 @@ export default function TrainingPage() {
       <div className="flex flex-wrap gap-2">
         <Segment active={pestana === 'rutinas'} label="Mis rutinas" onClick={() => setPestana('rutinas')} />
         <Segment active={pestana === 'ejercicios'} label="Ejercicios" onClick={() => setPestana('ejercicios')} />
-        <Segment active={pestana === 'sesiones'} label="Sesiones del equipo" onClick={() => setPestana('sesiones')} />
+        <Segment active={pestana === 'sesiones'} label="Planificar sesiones" onClick={() => setPestana('sesiones')} />
       </div>
 
-      {pestana === 'rutinas' && <GymRoutines />}
+      {/* Rutinas a la izquierda y las sesiones del equipo a la derecha, como en el diseño. */}
+      {pestana === 'rutinas' && (
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+          <GymRoutines />
+          <TeamSessions />
+        </div>
+      )}
+
       {pestana === 'ejercicios' && (
         <CatalogoEjercicios catalogo={catalogo} propios={propios} limites={limites} usados={usados} onCrear={crearEjercicio} />
       )}
+
       {pestana === 'sesiones' && <TrainingPanel />}
     </div>
   )

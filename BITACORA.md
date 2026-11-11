@@ -131,6 +131,18 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Sesiones del equipo con votación y comentarios del entrenador
+
+- **Qué se hizo**: el panel «Sesiones del equipo» del diseño de Figma, al lado de las rutinas. Las sesiones **salen del calendario** (`team_calendar_events` de tipo `training`), así que sirven igual los eventos repetidos y los sueltos, como señaló Edwin.
+  - `supabase/session-comments-migration.sql` (aplicada): tabla `calendar_event_comments`, `calendar_can_comment`, `calendar_save_event_comment`, `calendar_delete_event_comment` y `my_training_sessions(p_team)`.
+  - `Components/persona/team-sessions.tsx`: próximo entrenamiento con votación (Voy / Tal vez / No voy) y último entrenamiento con los comentarios, etiquetados «Para ti» o «Para el equipo». El entrenador comenta desde ahí, al equipo o a una persona.
+- **El comentario se ata a la fecha de la ocurrencia**, no a la serie: el entrenador comenta el entrenamiento del lunes, no todos los lunes.
+- **Se reutilizó lo que ya existía**: la votación usa `calendar_set_attendance` y la expansión de repetidos copia la de `calendar_my_feed`.
+- **Fuga de privacidad detectada y cerrada**: `my_training_sessions` es `security definer`, así que **no se le aplica la política RLS** de los comentarios. En la primera versión un atleta veía los comentarios privados dirigidos a sus compañeros (la prueba lo confirmó: la función devolvía 1 y la tabla 0). Se repitió la condición de visibilidad dentro de la función.
+- **Otro hallazgo**: la primera prueba daba que un «atleta» podía comentar. No era un fallo: ese usuario también es entrenador del equipo y `calendar_team_role` devuelve el rol de mayor rango. Se repitió con un atleta puro.
+- **Verificación**: prueba revertida en la base real: el evento repetido se expande, el entrenador ve sus 2 comentarios, el atleta ve el del equipo y el suyo pero no puede comentar, un tercero no ve nada, y el comentario privado a otra persona ya no se filtra ni por la función ni por la tabla. `tsc` y `npm run build` sin errores.
+- **Pendiente**: probar en el navegador.
+
 ## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Catálogo de 150 ejercicios y rutinas de gimnasio
 
 - **Catálogo**: 150 ejercicios de gimnasio sacados de `free-exercise-db` (dominio público, Unlicense), repartidos por grupo (pierna 30, brazo 26, espalda 26, pecho 24, core 22, hombro 22). Nombres traducidos al español de gimnasio a mano, uno por uno. **300 imágenes** (las dos poses de cada ejercicio, como pidió Edwin), reducidas a 640 px y JPEG calidad 72: **9,7 MB**, 32 KB de media.
