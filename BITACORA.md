@@ -143,6 +143,22 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2 (continuación): PublicTournamentPage queda en 31 líneas
+
+- **Qué se hizo**:
+  - `_hooks/use-tournament-state.ts`: solo el estado (`useState`, `useRef`, parámetros de la ruta).
+  - `_actions/load-tournament.ts` (143 líneas): la carga principal. Sus partes salieron a `load-tournament-teams.ts` (equipos e invitaciones), `load-tournament-settings.ts` (límites, puntos, formato de liga, fechas guardadas) y `load-tournament-details.ts` (rosters, eventos, convocatorias).
+  - `_hooks/use-tournament-data.ts` (85 líneas): compone estado, cargador y efectos.
+  - `_actions/tournament-vm.tsx` (95 líneas): llama a las fábricas de acciones, calcula los derivados y devuelve un solo objeto `vm` (tipo `TournamentVm`).
+  - `_components/tournament-header.tsx`, `tournament-sections-a.tsx` (126) y `tournament-sections-b.tsx` (68): el JSX, sin cambios de texto.
+  - `page.tsx` queda en 31 líneas: retornos tempranos, `buildTournamentVm` y los componentes.
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. Comparé las líneas del original con el módulo nuevo: lo único que no aparece literal son imports y desestructuraciones reescritas.
+- **Pendiente**:
+  - Sin probar en el navegador: header, pestañas, secciones y barras de guardado.
+  - `_actions/generate-fixture-actions.tsx` (164) y `_lib/fixture-helpers.ts` (170) siguen un poco por encima.
+  - `_components/match-highlight.tsx` (949), `fixture-list.tsx` (411) y `court-count-settings.tsx` (158): pendientes.
+  - `AthleteCalendar` sin empezar.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2: PublicTournamentPage en hook y acciones
 
 - **Por qué**: la página de torneo tenía una sola función de ~1180 líneas, con el estado y las acciones acoplados.
