@@ -27,7 +27,7 @@ npm run build
 npm run lint
 node --test tests/*.mjs # pruebas de reglas (basketball, football-eight, match-clock, regresión de torneos)
 npm run preview    # build de OpenNext y preview de Cloudflare
-npm run deploy     # despliega a Cloudflare: solo si se pide explícitamente
+npm run deploy     # despliega a Cloudflare. Claude puede desplegar (Edwin dio permiso el 2026-11-12)
 ```
 
 Las variables van en `.env.local` (no se sube a git); toma `.env.example` como base.
