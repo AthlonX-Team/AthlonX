@@ -143,6 +143,12 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → AthleteCalendar: estado a hook (parcial)
+
+- **Qué se hizo**: `Components/calendario/athlete-calendar/use-athlete-calendar-state.ts` (133 líneas) recibe `organization` y `team` y devuelve el estado y los derivados. El `useLiveRefresh` se queda en el componente, porque llama a `loadFeed` y `loadAccount`, que siguen dentro del componente. `athlete-calendar.tsx` baja de 1080 a 1027 líneas.
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. No se probó en el navegador.
+- **Pendiente**: el componente sigue en 1027 líneas. Faltan las funciones de carga y guardado (`saveEditor` tiene 154 líneas), las funciones de render (`renderMonth`, `renderBody`) y el JSX final (unas 480 líneas). Hay que partirlo en fábricas y en componentes de vista.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2: módulo de torneo completo bajo 150 líneas
 
 - **Qué se hizo**:
