@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronUp, Info, Pencil, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { AttendancePoll, useEncuesta } from './attendance-poll'
 import { useLiveRefresh } from '../../lib/live-refresh'
 import { holidayItems } from '../../lib/holidays'
 import { ReminderEditor } from './reminder-editor'
@@ -97,35 +98,14 @@ function monthLabel(date: Date) {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${date.getFullYear()}`
 }
 
-// Lista de asistencia por jugador, para el cuerpo técnico (entrenador, directivo y dueño).
-function TeamAttendance({ eventId }: { eventId: string }) {
-  const [rows, setRows] = useState<Array<{ user_id: string; name: string; response: string }> | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!supabase) return
-    supabase.rpc('calendar_team_attendance', { p_event_id: eventId }).then(({ data, error: rpcError }) => {
-      if (rpcError) return setError(rpcError.message)
-      setRows((data ?? []) as Array<{ user_id: string; name: string; response: string }>)
-    })
-  }, [eventId])
-
-  const labels: Record<string, string> = { voy: 'Voy', tal_vez: 'Tal vez', no_voy: 'No voy' }
+// Asistencia del evento como encuesta, igual que en el panel de Entrenamiento.
+function TeamAttendance({ eventId, miRespuesta, refresco }: { eventId: string; miRespuesta?: string | null; refresco: number }) {
+  const { encuesta, error } = useEncuesta(eventId, refresco)
   return (
     <div className="mt-5">
       <FieldLabel>Respuestas de los jugadores</FieldLabel>
       {error && <p className="text-sm text-[var(--ax-muted)]">{error}</p>}
-      {rows && rows.length === 0 && <p className="text-sm text-[var(--ax-muted)]">Todavía no hay respuestas.</p>}
-      {rows && rows.length > 0 && (
-        <ul className="flex flex-col gap-1.5 text-sm">
-          {rows.map((row) => (
-            <li key={row.user_id} className="flex items-center justify-between">
-              <span className="text-[var(--ax-text)]">{row.name}</span>
-              <span className="text-[var(--ax-muted)]">{labels[row.response] ?? row.response}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {!error && <AttendancePoll encuesta={encuesta} miRespuesta={miRespuesta} />}
     </div>
   )
 }
@@ -362,6 +342,7 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
   async function respond(item: FeedItem, response: 'voy' | 'tal_vez' | 'no_voy') {
     if (!supabase || (item.source !== 'team' && item.source !== 'organization')) return
     const { error } = await supabase.rpc('calendar_set_attendance', { p_source: item.source, p_event_id: item.id, p_response: response })
+    if (!error) setRefrescoEncuesta((n) => n + 1)
     if (error) return setMessage({ tone: 'danger', text: error.message })
     setMessage({ tone: 'success', text: 'Tu respuesta quedó guardada.' })
     await loadFeed()
@@ -570,6 +551,7 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
   // Así no tiene que ir a Entrenamiento a repetir el plan.
   const [plantillasSesion, setPlantillasSesion] = useState<Array<{ id: string; name: string; exercises: Array<{ name: string; detail: string }> }>>([])
   const [plantillaElegida, setPlantillaElegida] = useState('')
+  const [refrescoEncuesta, setRefrescoEncuesta] = useState(0)
 
   useEffect(() => {
     void (async () => {
@@ -824,8 +806,8 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
               </div>
             </div>
           )}
-          {selected.source === 'team' && (isTeam || !isOrg) && (isTeam || managedTeams.some((t) => t.id === selected.owner_id && t.role !== 'staff')) && (
-            <TeamAttendance eventId={selected.id} />
+          {selected.source === 'team' && (
+            <TeamAttendance eventId={selected.id} miRespuesta={selected.my_response} refresco={refrescoEncuesta} />
           )}
           {(selected.source === 'personal' || ((selected.source === 'team' || selected.source === 'organization') && selected.can_edit)) && (
             <div className="mt-5 flex flex-wrap gap-2">

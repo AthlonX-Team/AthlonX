@@ -131,6 +131,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → La misma encuesta de asistencia en el calendario
+
+- **Qué se hizo**: en el detalle de un evento del calendario, la lista plana de respuestas («Edwin Jiménez — Voy») se cambió por **la misma encuesta tipo WhatsApp** que ya estaba en Entrenamiento: barra por opción, conteo, cuántos faltan y «Ver votos» con las personas.
+- **Se extrajo a un componente compartido** `Components/calendario/attendance-poll.tsx` (`AttendancePoll` y `useEncuesta`), que ahora usan tanto el calendario como `Components/persona/team-sessions.tsx`. Antes la encuesta estaba escrita dentro del panel de sesiones; con dos copias, cualquier cambio habría que hacerlo dos veces.
+- **Cambio de visibilidad**: en el calendario la lista de respuestas solo la veía el cuerpo técnico. Ahora la encuesta la ve **cualquier miembro activo del equipo**, igual que en Entrenamiento y que en WhatsApp. El permiso lo sigue aplicando `calendar_event_poll` en la base, no la pantalla.
+- La encuesta se refresca al votar, sin recargar la página.
+- **Verificación**: `tsc` y `npm run build` sin errores. Sin cambios en la base de datos. Falta la revisión visual.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Arreglo de la votación y encuesta de asistencia tipo WhatsApp
 
 - **El error** que salía al votar («violates check constraint calendar_attendance_response_check») era mío: el panel de sesiones mandaba `yes` / `maybe` / `no`, y la tabla `calendar_attendance` solo acepta **`voy` / `tal_vez` / `no_voy`**, que es lo que usa el resto de la plataforma. Corregido en `Components/persona/team-sessions.tsx`.

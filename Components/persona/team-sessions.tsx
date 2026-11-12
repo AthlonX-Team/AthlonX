@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
+import { AttendancePoll, type Encuesta } from '../calendario/attendance-poll'
 
 type Comentario = {
   id: string
@@ -41,9 +42,7 @@ const RESPUESTAS: Array<{ valor: string; etiqueta: string }> = [
   { valor: 'no_voy', etiqueta: 'No voy' },
 ]
 
-type Persona = { user_id: string; nombre: string; foto: string | null }
-type OpcionEncuesta = { valor: string; etiqueta: string; cantidad: number; porcentaje: number; personas: Persona[] }
-type Encuesta = { total: number; plantilla: number; sin_responder: number; opciones: OpcionEncuesta[] }
+
 
 function cuando(iso: string) {
   const fecha = new Date(iso)
@@ -67,7 +66,6 @@ export function TeamSessions({ teamId }: { teamId?: string }) {
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [encuesta, setEncuesta] = useState<Encuesta | null>(null)
-  const [verVotos, setVerVotos] = useState(false)
 
   async function cargar() {
     if (!supabase) return
@@ -174,43 +172,10 @@ export function TeamSessions({ teamId }: { teamId?: string }) {
               ))}
             </div>
 
-            {/* Resultado como una encuesta de WhatsApp: barra, conteo y quién eligió qué. */}
+            {/* Misma encuesta que en el calendario, para no tener dos versiones. */}
             {encuesta && encuesta.total > 0 && (
-              <div className="mt-1 grid gap-3 border-t border-[var(--ax-line)] pt-3">
-                {encuesta.opciones.map((o) => (
-                  <div key={o.valor} className="grid gap-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className={`h-4 w-4 shrink-0 rounded-full border ${proximo.mi_respuesta === o.valor ? 'border-[var(--ax-accent)] bg-[var(--ax-accent)]' : 'border-[var(--ax-line-strong)]'}`} />
-                      <span className="min-w-0 flex-1 text-sm text-[var(--ax-text)]">{o.etiqueta}</span>
-                      <span className="text-sm font-semibold tabular-nums text-[var(--ax-text)]">{o.cantidad}</span>
-                    </div>
-                    <span className="ml-6 block h-1.5 overflow-hidden rounded-full bg-[var(--ax-surface)]">
-                      <span className="block h-full rounded-full bg-[var(--ax-accent)] transition-[width] duration-300 ease-out motion-reduce:transition-none" style={{ width: `${o.porcentaje}%` }} />
-                    </span>
-                    {verVotos && o.personas.length > 0 && (
-                      <ul className="ml-6 grid gap-1.5 pt-1">
-                        {o.personas.map((p) => (
-                          <li key={p.user_id} className="flex items-center gap-2">
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--ax-line)] bg-[var(--ax-surface)] text-[10px] font-bold text-[var(--ax-muted)]">
-                              {p.foto ? <img src={p.foto} alt="" className="h-full w-full object-cover" loading="lazy" /> : p.nombre.slice(0, 2).toUpperCase()}
-                            </span>
-                            <span className="min-w-0 truncate text-sm text-[var(--ax-text-secondary)]">{p.nombre}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-[var(--ax-muted)]">
-                    {encuesta.total} de {encuesta.plantilla} respondieron
-                    {encuesta.sin_responder > 0 ? ` · faltan ${encuesta.sin_responder}` : ''}
-                  </span>
-                  <span className="flex-1" />
-                  <button type="button" onClick={() => setVerVotos((v) => !v)} className="cursor-pointer text-[13px] font-bold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">
-                    {verVotos ? 'Ocultar votos' : 'Ver votos'}
-                  </button>
-                </div>
+              <div className="mt-1 border-t border-[var(--ax-line)] pt-3">
+                <AttendancePoll encuesta={encuesta} miRespuesta={proximo.mi_respuesta} compacto />
               </div>
             )}
           </div>
