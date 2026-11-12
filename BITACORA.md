@@ -141,7 +141,22 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Verificación**: `npm run build` sin errores. `npm run lint` sin avisos en los archivos del panel. `tsc --noEmit` solo marca errores en `.next/types/validator.ts` (tipos generados que estaban viejos; no es código del proyecto). Los archivos generados (`.next`, `.wrangler/state`, `tsconfig.tsbuildinfo`) se restauraron antes del commit.
 - **Pendiente**:
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
-  - `Components/persona/coach-load.tsx` (654 líneas) sigue sin dividir.
+  - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
+
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → División de `coach-load.tsx` con hook y componentes
+
+- **Por qué**: el archivo tenía 654 líneas, con constantes, lógica de programación, preguntas, lista y resumen en un solo componente. La regla del proyecto son 150 líneas por archivo.
+- **Qué se hizo**:
+  - `Components/persona/coach-load.tsx` pasó de 654 a 46 líneas: solo el marco, los equipos y las tarjetas.
+  - Nueva carpeta `Components/persona/load/`:
+    - Datos y reglas: `constants.ts` (tipos de pregunta, frecuencias, días, tiempos), `types.ts`, `helpers.ts` (fechas de Panamá, selección, conversión de encuesta).
+    - `payload.ts`: arma y valida la programación y las preguntas antes de llamar a Supabase.
+    - Hooks: `use-coach-load.ts` (equipo, encuestas, resumen, borrar), `use-survey-builder.ts` (formulario, programación, editar, guardar), `use-draft-questions.ts` (preguntas del borrador).
+    - Componentes: `survey-builder.tsx`, `schedule-fields.tsx` (frecuencia, envío, tiempo para responder), `question-editor.tsx`, `survey-list.tsx`, `team-summary.tsx`, `type-picker.tsx`.
+  - Sin cambios de comportamiento: mismas llamadas RPC (`create_load_survey`, `update_load_survey`, `load_survey_for_edit`, `team_load_summary`), mismas validaciones y mismos mensajes.
+- **Verificación**: `npm run build` sin errores. `npm run lint` sin avisos en los archivos nuevos. `tsc --noEmit` sin errores nuevos (solo el error viejo de `.next/types/validator.ts`). Archivos generados restaurados antes del commit.
+- **Pendiente**:
+  - Probar en navegador: crear, editar (con y sin respuestas), borrar, y ver el resumen y las respuestas.
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Toda la notificación es el enlace; se quita el botón «Ver»
