@@ -143,6 +143,19 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2: MatchHighlight a hook y fábricas (parcial)
+
+- **Qué se hizo**: `match-highlight.tsx` pasa de 949 a 172 líneas.
+  - `_hooks/use-match-highlight-state.ts`: estado, reloj, helpers y efectos. Devuelve también las props.
+  - `_actions/`: `match-derived-a.tsx`, `match-derived-b.tsx` (marcador y estadísticas), `match-basketball-actions.tsx`, `match-period-actions.tsx` (cambio de periodo), `match-shootout-actions.tsx` (tiros de penal), `match-event-actions.tsx` (eventos y tarjetas), `match-card-panels.tsx` (paneles de tarjetas).
+  - Orden de la cadena: derivados primero, porque las acciones básicas leen `localScore` y `visitorScore`.
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. No se probó en el navegador.
+- **Pendiente**:
+  - `_hooks/use-match-highlight-state.ts` (268): sacar los efectos.
+  - `_actions/match-period-actions.tsx` (169): `transitionPeriod` es una sola función de ~150 líneas.
+  - `_components/match-highlight.tsx` (172): sacar el JSX de tarjetas de tiempo y estadísticas.
+  - `AthleteCalendar` (1080) sin empezar.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2: archivos pequeños del módulo de torneo
 
 - **Qué se hizo**:
