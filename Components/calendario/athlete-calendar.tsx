@@ -401,7 +401,7 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     }
     if (team) {
       const teamRepeat = canRepeat(editor) ? editor.repeat : 'none'
-      const { error: teamError } = await supabase.rpc('calendar_save_team_event_v4', {
+      const { data: eventoCreado, error: teamError } = await supabase.rpc('calendar_save_team_event_v4', {
         p_id: editor.id,
         p_team: team.id,
         p_title: editor.title.trim(),
@@ -417,10 +417,32 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
         p_repeat_until: teamRepeat === 'none' || !editor.repeatUntil ? null : new Date(`${editor.repeatUntil}T23:59:59`).toISOString(),
         p_reminders: editor.reminders.slice(0, orgReminderLimit ?? undefined),
       })
+      if (teamError) { setSaving(false); return setMessage({ tone: 'danger', text: teamError.message }) }
+
+      // Si se eligió una plantilla, se crea la sesión ya enlazada a este mismo evento.
+      let avisoSesion = ''
+      if (plantillaElegida && !editor.id && eventoCreado) {
+        const plantilla = plantillasSesion.find((p) => p.id === plantillaElegida)
+        if (plantilla) {
+          const { error: sesionError } = await supabase.rpc('save_training_session', {
+            p_team: team.id,
+            p_titulo: plantilla.name,
+            p_inicia: starts.toISOString(),
+            p_division: editor.audience === 'division' ? editor.division || null : null,
+            p_notas: null,
+            p_ejercicios: plantilla.exercises ?? [],
+            p_evento: eventoCreado as string,
+            p_fecha: editor.date,
+            p_plan_path: null, p_plan_mime: null, p_plan_nombre: null, p_sesion: null,
+          })
+          avisoSesion = sesionError ? ` La sesión no se pudo enlazar: ${sesionError.message}` : ` Se enlazó la sesión «${plantilla.name}».`
+        }
+      }
+
       setSaving(false)
-      if (teamError) return setMessage({ tone: 'danger', text: teamError.message })
+      setPlantillaElegida('')
       setEditor(null)
-      setMessage({ tone: 'success', text: editor.id ? 'Evento actualizado.' : 'Evento creado en el calendario del equipo.' })
+      setMessage({ tone: 'success', text: (editor.id ? 'Evento actualizado.' : 'Evento creado en el calendario del equipo.') + avisoSesion })
       await loadAccount()
       await loadFeed()
       await loadUpcoming()
@@ -543,6 +565,19 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
     const list = reminderDefaults[reminderTypeKey(eventType)] ?? reminderDefaults.general ?? []
     return list.slice(0, isMgmt ? (orgReminderLimit ?? undefined) : (unlimited ? undefined : 1))
   }
+
+  // Plantillas de sesión del entrenador, para enlazar una al crear la actividad.
+  // Así no tiene que ir a Entrenamiento a repetir el plan.
+  const [plantillasSesion, setPlantillasSesion] = useState<Array<{ id: string; name: string; exercises: Array<{ name: string; detail: string }> }>>([])
+  const [plantillaElegida, setPlantillaElegida] = useState('')
+
+  useEffect(() => {
+    void (async () => {
+      if (!supabase || !team?.id) { setPlantillasSesion([]); return }
+      const { data } = await supabase.from('team_training_templates').select('id, name, exercises').eq('team_id', team.id).order('created_at', { ascending: false })
+      setPlantillasSesion((data ?? []) as Array<{ id: string; name: string; exercises: Array<{ name: string; detail: string }> }>)
+    })()
+  }, [team?.id])
 
   function openNew() {
     setSelected(null)
@@ -979,6 +1014,18 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
               <FieldLabel>Descripción</FieldLabel>
               <textarea className={`${inputClass} min-h-24 py-3`} value={editor.description} onChange={(e) => setEditor({ ...editor, description: e.target.value })} />
             </label>
+
+            {/* Enlazar una sesión ya preparada evita repetir el plan en Entrenamiento. */}
+            {team && !editor.id && plantillasSesion.length > 0 && (
+              <label className="block md:col-span-2">
+                <FieldLabel>Enlazar una sesión (opcional)</FieldLabel>
+                <select className={inputClass} value={plantillaElegida} onChange={(e) => setPlantillaElegida(e.target.value)}>
+                  <option value="">Sin sesión</option>
+                  {plantillasSesion.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+                <span className="mt-1 block text-xs text-[var(--ax-muted)]">Usa una de tus plantillas de sesión. Se crea ya enlazada a esta actividad y el equipo la verá en Entrenamiento.</span>
+              </label>
+            )}
 
             {isMgmt && editor.scope === mgmtId && (
               <>

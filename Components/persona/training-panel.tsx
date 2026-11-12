@@ -56,6 +56,12 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   const [totalEventos, setTotalEventos] = useState(0)
   const [hayMasEventos, setHayMasEventos] = useState(false)
   const [filtroEvento, setFiltroEvento] = useState<'todos' | 'training' | 'match'>('todos')
+  // El entrenador puede enlazar a un evento que ya existe o crear uno nuevo desde aquí.
+  const [modoEvento, setModoEvento] = useState<'buscar' | 'nuevo'>('buscar')
+  const [nuevoEvento, setNuevoEvento] = useState({
+    tipo: 'training', fecha: '', inicio: '18:00', fin: '19:30',
+    lugar: '', repetir: 'none', hasta: '',
+  })
   const [editando, setEditando] = useState<string | null>(null)
   const [archivo, setArchivo] = useState<File | null>(null)
   const [guardando, setGuardando] = useState(false)
@@ -145,6 +151,8 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
     setArchivo(null)
     setEditando(null)
     setModo('elegir')
+    setModoEvento('buscar')
+    setNuevoEvento({ tipo: 'training', fecha: '', inicio: '18:00', fin: '19:30', lugar: '', repetir: 'none', hasta: '' })
   }
 
   function editarSesion(s: Session) {
@@ -166,7 +174,7 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   async function saveSession() {
     if (!supabase || !teamId) return
     if (!form.title.trim()) return setError('Ponle un título a la sesión.')
-    if (!form.evento && !form.starts) return setError('Elige la fecha o enlaza la sesión a un evento del calendario.')
+    if (modoEvento === 'buscar' && !form.evento && !form.starts) return setError('Elige la fecha o enlaza la sesión a un evento del calendario.')
     if (modo === 'documento' && !archivo && !editando) return setError('Elige el documento del plan.')
     setGuardando(true)
     setError('')
@@ -188,7 +196,38 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
       }
     }
 
-    const opcion = eventos.find((e) => e.evento === form.evento)
+    // Si se pidió un evento nuevo, se crea primero y la sesión queda enlazada a él.
+    let eventoId: string | null = form.evento || null
+    let fechaEvento: string | null = eventos.find((e) => e.evento === form.evento)?.fecha ?? null
+    if (modoEvento === 'nuevo') {
+      if (!nuevoEvento.fecha) { setGuardando(false); return setError('Elige la fecha del evento nuevo.') }
+      const inicia = new Date(`${nuevoEvento.fecha}T${nuevoEvento.inicio}`)
+      const termina = new Date(`${nuevoEvento.fecha}T${nuevoEvento.fin}`)
+      if (Number.isNaN(inicia.getTime()) || termina <= inicia) {
+        setGuardando(false)
+        return setError('Revisa la hora del evento: el fin debe ser posterior al inicio.')
+      }
+      const { data: creado, error: evErr } = await supabase.rpc('calendar_save_team_event_v4', {
+        p_id: null,
+        p_team: teamId,
+        p_title: form.title.trim(),
+        p_description: form.notes || null,
+        p_location: nuevoEvento.lugar || null,
+        p_event_type: nuevoEvento.tipo,
+        p_starts: inicia.toISOString(),
+        p_ends: termina.toISOString(),
+        p_division: form.division || null,
+        p_audience: form.division ? 'division' : 'team',
+        p_audience_users: null,
+        p_repeat: nuevoEvento.repetir,
+        p_repeat_until: nuevoEvento.repetir === 'none' || !nuevoEvento.hasta ? null : new Date(`${nuevoEvento.hasta}T23:59:59`).toISOString(),
+        p_reminders: null,
+      })
+      if (evErr) { setGuardando(false); return setError(evErr.message) }
+      eventoId = creado as string
+      fechaEvento = nuevoEvento.fecha
+    }
+
     const { error: sErr } = await supabase.rpc('save_training_session', {
       p_team: teamId,
       p_titulo: form.title,
@@ -196,8 +235,8 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
       p_division: form.division || null,
       p_notas: form.notes || null,
       p_ejercicios: modo === 'manual' ? form.exercises.filter((e) => e.name.trim()) : null,
-      p_evento: form.evento || null,
-      p_fecha: opcion?.fecha ?? null,
+      p_evento: eventoId,
+      p_fecha: fechaEvento,
       p_plan_path: planPath,
       p_plan_mime: planMime,
       p_plan_nombre: planNombre,
@@ -278,6 +317,51 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
                 </div>
               ) : (
                 <div className="mt-1.5 grid gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    <Segment active={modoEvento === 'buscar'} label="Buscar uno existente" onClick={() => setModoEvento('buscar')} />
+                    <Segment active={modoEvento === 'nuevo'} label="Crear evento nuevo" onClick={() => setModoEvento('nuevo')} />
+                  </div>
+
+                  {modoEvento === 'nuevo' ? (
+                    <div className="grid gap-3 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-3">
+                      <p className="text-xs text-[var(--ax-muted)]">Se crea la actividad en el calendario del equipo con el título de la sesión, y la sesión queda enlazada.</p>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="block"><FieldLabel>Tipo de actividad</FieldLabel>
+                          <select className={inputClass} value={nuevoEvento.tipo} onChange={(e) => setNuevoEvento({ ...nuevoEvento, tipo: e.target.value })}>
+                            <option value="training">Entrenamiento</option>
+                            <option value="match">Partido</option>
+                            <option value="meeting">Reunión</option>
+                            <option value="other">Otra actividad</option>
+                          </select>
+                        </label>
+                        <label className="block"><FieldLabel>Fecha</FieldLabel>
+                          <input type="date" className={inputClass} value={nuevoEvento.fecha} onChange={(e) => setNuevoEvento({ ...nuevoEvento, fecha: e.target.value })} />
+                        </label>
+                        <label className="block"><FieldLabel>Hora de inicio</FieldLabel>
+                          <input type="time" className={inputClass} value={nuevoEvento.inicio} onChange={(e) => setNuevoEvento({ ...nuevoEvento, inicio: e.target.value })} />
+                        </label>
+                        <label className="block"><FieldLabel>Hora de fin</FieldLabel>
+                          <input type="time" className={inputClass} value={nuevoEvento.fin} onChange={(e) => setNuevoEvento({ ...nuevoEvento, fin: e.target.value })} />
+                        </label>
+                        <label className="block"><FieldLabel>Lugar (opcional)</FieldLabel>
+                          <input className={inputClass} value={nuevoEvento.lugar} placeholder="Cancha 1, gimnasio…" onChange={(e) => setNuevoEvento({ ...nuevoEvento, lugar: e.target.value })} />
+                        </label>
+                        <label className="block"><FieldLabel>Repetir</FieldLabel>
+                          <select className={inputClass} value={nuevoEvento.repetir} onChange={(e) => setNuevoEvento({ ...nuevoEvento, repetir: e.target.value })}>
+                            <option value="none">No se repite</option>
+                            <option value="weekly">Cada semana</option>
+                            <option value="monthly">Cada mes</option>
+                          </select>
+                        </label>
+                        {nuevoEvento.repetir !== 'none' && (
+                          <label className="block"><FieldLabel>Repetir hasta</FieldLabel>
+                            <input type="date" className={inputClass} value={nuevoEvento.hasta} onChange={(e) => setNuevoEvento({ ...nuevoEvento, hasta: e.target.value })} />
+                          </label>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                  <>
                   <label className="relative block">
                     <span className="sr-only">Buscar evento</span>
                     <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ax-muted)]" />
@@ -316,10 +400,12 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
                       : `${totalEventos} evento${totalEventos === 1 ? '' : 's'}${buscaEvento.trim() ? ' coinciden' : ' próximos'}.`}
                     {' '}Si no enlazas ninguno, pon la fecha a mano.
                   </p>
+                  </>
+                  )}
                 </div>
               )}
             </div>
-            {!form.evento && (
+            {!form.evento && modoEvento === 'buscar' && (
               <label className="block"><FieldLabel>Fecha y hora</FieldLabel><input type="datetime-local" className={inputClass} value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} /></label>
             )}
             <label className="block"><FieldLabel>Asignar a</FieldLabel>

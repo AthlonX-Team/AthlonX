@@ -131,6 +131,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Enlace en los dos sentidos entre sesión y calendario
+
+- **Desde la sesión**: en «Enlazar a un evento del calendario» ahora se puede **crear el evento nuevo** en vez de buscar uno. El formulario pide tipo de actividad, fecha, horas, lugar y repetición, crea la actividad con `calendar_save_team_event_v4` y deja la sesión enlazada a ella. El título lo toma de la sesión.
+- **Desde el calendario**: al crear una actividad de equipo hay un selector **«Enlazar una sesión (opcional)»** con las plantillas del entrenador. Al guardar se crea la sesión con los ejercicios de la plantilla, ya enlazada a esa actividad, y el aviso lo confirma. Solo aparece al crear (no al editar) y si el entrenador tiene plantillas.
+- **Archivos**: `Components/persona/training-panel.tsx` y `Components/calendario/athlete-calendar.tsx`. Sin cambios en la base: se reutilizan `calendar_save_team_event_v4` y `save_training_session`.
+- **Fallo detectado y corregido antes de probar**: en el calendario la primera versión llamaba a `calendar_save_team_event_v4` **dos veces** (la original y la mía), así que habría creado el evento duplicado. Ahora se captura el id de la única llamada que ya existía.
+- **Verificación**: prueba revertida en la base real: la actividad se crea con su repetición semanal y la sesión queda enlazada a ella con sus ejercicios; el evento aparece en el buscador; un atleta no puede crear la actividad («Tu rol en este equipo no permite gestionar el calendario»). `tsc` y `npm run build` sin errores.
+- **Pendiente**: probar en el navegador.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → La búsqueda de eventos pasa al servidor, sin tope útil
 
 - **Por qué**: Edwin pidió que no haya límite. Con el filtro en el navegador había que traerse todos los eventos, y eso obliga a un tope (estaba en 200).
