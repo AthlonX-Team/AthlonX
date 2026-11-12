@@ -4,7 +4,7 @@ import { supabase } from './supabase'
 // los permisos contra la base de datos. El navegador nunca escribe en R2 directamente.
 export async function subirArchivo({ archivo, tipo, ruta, equipo }: {
   archivo: File
-  tipo: 'imagen' | 'salud' | 'finanza'
+  tipo: 'imagen' | 'salud' | 'finanza' | 'sesion'
   ruta: string
   equipo?: string | null
 }): Promise<{ ruta: string; bytes: number; url: string | null }> {
@@ -58,4 +58,9 @@ export function abrirDocumentoSalud(ruta: string) {
 // Comprobante o contrato del equipo.
 export function abrirArchivoFinanza(ruta: string) {
   return abrirArchivoPrivado('/api/archivos/finanza', ruta)
+}
+
+// Documento del plan de una sesión de entrenamiento.
+export function abrirPlanSesion(ruta: string) {
+  return abrirArchivoPrivado('/api/archivos/sesion', ruta)
 }

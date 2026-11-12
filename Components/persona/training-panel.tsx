@@ -1,16 +1,24 @@
 'use client'
 
-import { Dumbbell, Plus, Trash2 } from 'lucide-react'
+import { Dumbbell, FileText, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { AccountContext, loadAccountContexts } from '../../lib/account-contexts'
 import { supabase } from '../../lib/supabase'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
 import { PersonaShell } from './persona-ui'
+import { abrirPlanSesion, subirArchivo } from '../../lib/file-upload'
 import { PersonaViewSwitcher } from '../persona-view-switcher'
 
 type Division = { id: string; name: string }
 type Exercise = { name: string; detail: string }
-type Session = { id: string; team_id: string; division_id: string | null; title: string; starts_at: string; duration_min: number; notes: string | null; exercises: Array<{ id: string; name: string; detail: string | null; position: number }> }
+type Session = {
+  id: string; team_id: string; division_id: string | null; title: string; starts_at: string
+  notes: string | null
+  calendar_event_id: string | null; occurrence_date: string | null
+  plan_path: string | null; plan_mime: string | null; plan_nombre: string | null
+  exercises: Array<{ id: string; name: string; detail: string | null; position: number }>
+}
+type OpcionEvento = { evento: string; titulo: string; tipo: string; inicia: string; fecha: string }
 type Response = { session_id: string; user_id: string; status: 'voy' | 'tal_vez' | 'no_voy' }
 type Template = { id: string; name: string; exercises: Exercise[] }
 
@@ -38,7 +46,13 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   const [userId, setUserId] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [form, setForm] = useState({ title: '', starts: '', duration: '60', notes: '', division: '', exercises: [{ name: '', detail: '' }] as Exercise[] })
+  const [eventos, setEventos] = useState<OpcionEvento[]>([])
+  const [editando, setEditando] = useState<string | null>(null)
+  const [archivo, setArchivo] = useState<File | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  // La sesión es el plan del entrenador: o se sube un documento, o se escribe a mano.
+  const [modo, setModo] = useState<'elegir' | 'manual' | 'documento'>('elegir')
+  const [form, setForm] = useState({ title: '', starts: '', notes: '', division: '', evento: '', exercises: [{ name: '', detail: '' }] as Exercise[] })
 
   useEffect(() => {
     let active = true
@@ -71,7 +85,7 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   async function refresh() {
     if (!supabase || !teamId) return
     const [{ data: rows, error: sErr }, { data: divs }, { data: tpl }] = await Promise.all([
-      supabase.from('team_training_sessions').select('id, team_id, division_id, title, starts_at, duration_min, notes, team_training_exercises(id, name, detail, position)').eq('team_id', teamId).order('starts_at', { ascending: true }),
+      supabase.from('team_training_sessions').select('id, team_id, division_id, title, starts_at, notes, calendar_event_id, occurrence_date, plan_path, plan_mime, plan_nombre, team_training_exercises(id, name, detail, position)').eq('team_id', teamId).order('starts_at', { ascending: false }),
       supabase.from('team_division_catalog').select('id, name').eq('team_id', teamId),
       supabase.from('team_training_templates').select('id, name, exercises').eq('team_id', teamId).order('created_at', { ascending: false }),
     ])
@@ -89,6 +103,15 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
 
   useEffect(() => { void refresh() }, [teamId]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Eventos del calendario a los que se puede enlazar la sesión.
+  useEffect(() => {
+    void (async () => {
+      if (!supabase || !teamId) return setEventos([])
+      const { data } = await supabase.rpc('team_calendar_options', { p_team: teamId })
+      setEventos((data ?? []) as OpcionEvento[])
+    })()
+  }, [teamId])
+
   async function respond(sessionId: string, status: Response['status']) {
     if (!supabase) return
     const { error: rErr } = await supabase.from('team_training_responses').upsert({ session_id: sessionId, user_id: userId, status, updated_at: new Date().toISOString() }, { onConflict: 'session_id,user_id' })
@@ -97,22 +120,82 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
     await refresh()
   }
 
-  async function createSession() {
+  function limpiar() {
+    setForm({ title: '', starts: '', notes: '', division: '', evento: '', exercises: [{ name: '', detail: '' }] })
+    setArchivo(null)
+    setEditando(null)
+    setModo('elegir')
+  }
+
+  function editarSesion(s: Session) {
+    setEditando(s.id)
+    setModo(s.plan_path ? 'documento' : 'manual')
+    setArchivo(null)
+    setForm({
+      title: s.title,
+      starts: new Date(new Date(s.starts_at).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16),
+      notes: s.notes ?? '',
+      division: s.division_id ?? '',
+      evento: s.calendar_event_id ?? '',
+      exercises: s.exercises.length ? s.exercises.map((e) => ({ name: e.name, detail: e.detail ?? '' })) : [{ name: '', detail: '' }],
+    })
+    setError('')
+    setMessage('')
+  }
+
+  async function saveSession() {
     if (!supabase || !teamId) return
-    const exercises = form.exercises.filter((e) => e.name.trim())
-    if (!form.title.trim() || !form.starts) return setError('Pon un título y la fecha de la sesión.')
-    const { data: created, error: cErr } = await supabase.from('team_training_sessions').insert({
-      team_id: teamId, title: form.title.trim(), starts_at: new Date(form.starts).toISOString(),
-      duration_min: Number(form.duration) || 60, notes: form.notes.trim() || null, division_id: form.division || null, created_by: userId,
-    }).select('id').single()
-    if (cErr || !created) return setError(cErr?.message ?? 'No se pudo crear la sesión.')
-    if (exercises.length) {
-      const { error: eErr } = await supabase.from('team_training_exercises').insert(exercises.map((e, i) => ({ session_id: created.id, name: e.name.trim(), detail: e.detail.trim() || null, position: i })))
-      if (eErr) return setError(eErr.message)
+    if (!form.title.trim()) return setError('Ponle un título a la sesión.')
+    if (!form.evento && !form.starts) return setError('Elige la fecha o enlaza la sesión a un evento del calendario.')
+    if (modo === 'documento' && !archivo && !editando) return setError('Elige el documento del plan.')
+    setGuardando(true)
+    setError('')
+
+    let planPath: string | null = null
+    let planMime: string | null = null
+    let planNombre: string | null = null
+    if (modo === 'documento' && archivo) {
+      try {
+        const seguro = archivo.name.replace(/[^\w.-]/g, '_')
+        const ruta = `sesiones/${teamId}/${crypto.randomUUID()}-${seguro}`
+        await subirArchivo({ archivo, tipo: 'sesion', ruta, equipo: teamId })
+        planPath = ruta
+        planMime = archivo.type
+        planNombre = archivo.name
+      } catch (fallo) {
+        setGuardando(false)
+        return setError(fallo instanceof Error ? fallo.message : 'No se pudo subir el documento.')
+      }
     }
-    setForm({ title: '', starts: '', duration: '60', notes: '', division: '', exercises: [{ name: '', detail: '' }] })
-    setError(''); setMessage('Sesión creada.')
+
+    const opcion = eventos.find((e) => e.evento === form.evento)
+    const { error: sErr } = await supabase.rpc('save_training_session', {
+      p_team: teamId,
+      p_titulo: form.title,
+      p_inicia: form.starts ? new Date(form.starts).toISOString() : null,
+      p_division: form.division || null,
+      p_notas: form.notes || null,
+      p_ejercicios: modo === 'manual' ? form.exercises.filter((e) => e.name.trim()) : null,
+      p_evento: form.evento || null,
+      p_fecha: opcion?.fecha ?? null,
+      p_plan_path: planPath,
+      p_plan_mime: planMime,
+      p_plan_nombre: planNombre,
+      p_sesion: editando,
+    })
+    setGuardando(false)
+    if (sErr) return setError(sErr.message)
+    setMessage(editando ? 'Sesión actualizada.' : 'Sesión creada.')
+    limpiar()
     await refresh()
+  }
+
+  async function abrirPlan(ruta: string) {
+    try {
+      await abrirPlanSesion(ruta)
+    } catch (fallo) {
+      setError(fallo instanceof Error ? fallo.message : 'No se pudo abrir el plan.')
+    }
   }
 
   async function saveTemplate() {
@@ -149,11 +232,27 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
 
       {isCoach && (
         <Card labelledBy="nueva-sesion">
-          <CardHeader id="nueva-sesion" title="Nueva sesión" />
+          <CardHeader
+            id="nueva-sesion"
+            title={editando ? 'Editar sesión' : 'Nueva sesión'}
+            subtitle="La sesión es tu plan de entrenamiento. Puedes subir un documento o escribirlo aquí."
+            actions={editando ? <Button variant="secondary" onClick={limpiar}>Cancelar edición</Button> : undefined}
+          />
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="block"><FieldLabel>Título</FieldLabel><input className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Fuerza tren inferior" /></label>
-            <label className="block"><FieldLabel>Fecha y hora</FieldLabel><input type="datetime-local" className={inputClass} value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} /></label>
-            <label className="block"><FieldLabel>Duración (min)</FieldLabel><input type="number" min={5} max={480} className={inputClass} value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} /></label>
+            <label className="block"><FieldLabel>Enlazar a un evento del calendario</FieldLabel>
+              <select className={inputClass} value={form.evento} onChange={(e) => setForm({ ...form, evento: e.target.value })}>
+                <option value="">Sin enlazar · pongo la fecha a mano</option>
+                {eventos.map((ev) => (
+                  <option key={`${ev.evento}-${ev.fecha}`} value={ev.evento}>
+                    {ev.tipo === 'match' ? 'Partido' : 'Entrenamiento'} · {ev.titulo} · {new Date(ev.inicia).toLocaleString('es-PA', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!form.evento && (
+              <label className="block"><FieldLabel>Fecha y hora</FieldLabel><input type="datetime-local" className={inputClass} value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} /></label>
+            )}
             <label className="block"><FieldLabel>Asignar a</FieldLabel>
               <select className={inputClass} value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })}>
                 <option value="">Todo el equipo</option>
@@ -161,26 +260,49 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
               </select>
             </label>
           </div>
-          <div className="mt-4 space-y-2">
-            <FieldLabel>Ejercicios</FieldLabel>
-            {form.exercises.map((ex, index) => (
-              <div key={index} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-                <input className={inputClass} placeholder="Ejercicio" value={ex.name} onChange={(e) => setForm({ ...form, exercises: form.exercises.map((x, i) => i === index ? { ...x, name: e.target.value } : x) })} />
-                <input className={inputClass} placeholder="Series y descanso" value={ex.detail} onChange={(e) => setForm({ ...form, exercises: form.exercises.map((x, i) => i === index ? { ...x, detail: e.target.value } : x) })} />
-                <Button variant="ghost" icon={Trash2} aria-label="Quitar ejercicio" onClick={() => setForm({ ...form, exercises: form.exercises.filter((_, i) => i !== index) || [{ name: '', detail: '' }] })} />
-              </div>
-            ))}
-            <Button variant="secondary" icon={Plus} onClick={() => setForm({ ...form, exercises: [...form.exercises, { name: '', detail: '' }] })}>Agregar ejercicio</Button>
+
+          {form.evento && <p className="mt-3 text-xs text-[var(--ax-muted)]">La fecha la toma del evento del calendario.</p>}
+
+          <div className="mt-5">
+            <FieldLabel>¿Cómo quieres hacer el plan?</FieldLabel>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              <Segment active={modo === 'documento'} label="Subir documento" onClick={() => setModo('documento')} />
+              <Segment active={modo === 'manual'} label="Escribirlo aquí" onClick={() => setModo('manual')} />
+            </div>
           </div>
-          {templates.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {templates.map((t) => <Button key={t.id} variant="secondary" onClick={() => setForm({ ...form, title: t.name, exercises: t.exercises.length ? t.exercises : [{ name: '', detail: '' }] })}>Usar plantilla: {t.name}</Button>)}
+
+          {modo === 'documento' && (
+            <div className="mt-4 grid gap-2">
+              <input className={inputClass} type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+              <p className="text-xs text-[var(--ax-muted)]">PDF o imagen, hasta 5 MB. El equipo lo abre desde aquí mismo.</p>
             </div>
           )}
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <Button variant="primary" onClick={() => void createSession()}>Asignar sesión</Button>
-            <Button variant="secondary" onClick={() => void saveTemplate()}>Guardar como plantilla</Button>
-          </div>
+
+          {modo === 'manual' && (
+            <div className="mt-4 space-y-2">
+              <FieldLabel>Ejercicios</FieldLabel>
+              {form.exercises.map((ex, index) => (
+                <div key={index} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                  <input className={inputClass} placeholder="Ejercicio" value={ex.name} onChange={(e) => setForm({ ...form, exercises: form.exercises.map((x, i) => i === index ? { ...x, name: e.target.value } : x) })} />
+                  <input className={inputClass} placeholder="Series y descanso" value={ex.detail} onChange={(e) => setForm({ ...form, exercises: form.exercises.map((x, i) => i === index ? { ...x, detail: e.target.value } : x) })} />
+                  <Button variant="ghost" icon={Trash2} aria-label="Quitar ejercicio" onClick={() => setForm({ ...form, exercises: form.exercises.filter((_, i) => i !== index) })} />
+                </div>
+              ))}
+              <Button variant="secondary" icon={Plus} onClick={() => setForm({ ...form, exercises: [...form.exercises, { name: '', detail: '' }] })}>Agregar ejercicio</Button>
+              {templates.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {templates.map((t) => <Button key={t.id} variant="secondary" onClick={() => setForm({ ...form, title: form.title || t.name, exercises: t.exercises.length ? t.exercises : [{ name: '', detail: '' }] })}>Usar plantilla: {t.name}</Button>)}
+                </div>
+              )}
+            </div>
+          )}
+
+          {modo !== 'elegir' && (
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Button variant="primary" disabled={guardando} onClick={() => void saveSession()}>{guardando ? 'Guardando…' : editando ? 'Guardar cambios' : 'Asignar sesión'}</Button>
+              {modo === 'manual' && <Button variant="secondary" onClick={() => void saveTemplate()}>Guardar como plantilla</Button>}
+            </div>
+          )}
         </Card>
       )}
 
@@ -195,11 +317,13 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-[var(--ax-text)]">{s.title}</p>
-                    <p className="mt-0.5 text-xs text-[var(--ax-muted)]">{formatDate(s.starts_at)} · {s.duration_min} min · {s.division_id ? divisions.find((d) => d.id === s.division_id)?.name ?? 'División' : 'Todo el equipo'}</p>
+                    <p className="mt-0.5 text-xs text-[var(--ax-muted)]">{formatDate(s.starts_at)} · {s.division_id ? divisions.find((d) => d.id === s.division_id)?.name ?? 'División' : 'Todo el equipo'}</p>
+                    {s.calendar_event_id && <p className="mt-1 text-xs text-[var(--ax-accent-text)]">Enlazada al calendario</p>}
                   </div>
                   {isCoach ? (
                     <div className="flex items-center gap-2">
                       <Badge tone="neutral">{countFor(s.id, 'voy')} voy · {countFor(s.id, 'tal_vez')} tal vez · {countFor(s.id, 'no_voy')} no voy</Badge>
+                      <Button variant="ghost" icon={Pencil} aria-label="Editar sesión" onClick={() => editarSesion(s)} />
                       <Button variant="ghost" icon={Trash2} aria-label="Borrar sesión" onClick={() => void removeSession(s.id)} />
                     </div>
                   ) : (
@@ -210,6 +334,11 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
                     </div>
                   )}
                 </div>
+                {s.plan_path && (
+                  <Button variant="secondary" icon={FileText} onClick={() => void abrirPlan(s.plan_path as string)}>
+                    Ver plan: {s.plan_nombre ?? 'documento'}
+                  </Button>
+                )}
                 {s.exercises.length > 0 && (
                   <ol className="list-decimal space-y-1 pl-5 text-sm text-[var(--ax-text-secondary)]">
                     {s.exercises.map((ex) => <li key={ex.id}>{ex.name}{ex.detail ? <span className="text-[var(--ax-muted)]"> · {ex.detail}</span> : null}</li>)}

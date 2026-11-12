@@ -66,6 +66,17 @@ export async function POST(request: Request) {
     if (fallo) return error(fallo.message, 403)
     if (permitido !== true) return error('No puedes subir archivos a las finanzas de este equipo.', 403)
     bucket = 'private'
+  } else if (tipo === 'sesion') {
+    if (!TIPOS_DOCUMENTO.includes(archivo.type)) return error('Solo se aceptan PDF, JPG o PNG.', 415)
+    const partes = ruta.split('/')
+    if (partes.length !== 3 || partes[0] !== 'sesiones' || !UUID.test(partes[1])) {
+      return error('La ruta del archivo no es válida.', 400)
+    }
+    // Solo el entrenador o el owner planifica sesiones; lo decide la base.
+    const { data: rol, error: fallo } = await client.rpc('calendar_team_role', { p_team: partes[1] })
+    if (fallo) return error(fallo.message, 403)
+    if (rol !== 'owner' && rol !== 'entrenador') return error('No puedes planificar sesiones de este equipo.', 403)
+    bucket = 'private'
   } else {
     return error('Tipo de archivo no permitido.', 400)
   }

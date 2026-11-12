@@ -131,6 +131,18 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → La sesión es el plan del entrenador: enlace al calendario, documento y edición
+
+- **Qué se hizo** (`supabase/training-session-plan-migration.sql`, aplicada):
+  - La sesión se puede **enlazar a un evento del calendario** del equipo, repetido o suelto. Si se enlaza, la fecha la toma del evento. `team_calendar_options(p_team)` lista los entrenamientos y partidos de los próximos 90 días, expandiendo los repetidos.
+  - La sesión puede ser **un documento subido** (PDF o imagen) en vez de escribirse a mano. Columnas nuevas: `calendar_event_id`, `occurrence_date`, `plan_path`, `plan_mime`, `plan_nombre`, `updated_at`.
+  - `save_training_session(...)` crea **y edita**. Los dos modos se excluyen: guardar ejercicios borra el documento y subir un documento borra los ejercicios, para que la sesión no muestre dos planes distintos.
+  - `can_see_training_plan(p_path)`: abre el documento cualquier miembro activo del equipo, y solo si ese archivo está realmente enlazado a una sesión suya.
+  - `app/api/archivos/sesion/route.ts` y tipo `sesion` en la ruta de subida (solo entrenador u owner). El documento va al bucket privado de R2.
+- **En la pantalla** (`Components/persona/training-panel.tsx`): se quitó la duración (la pone el evento del calendario), el formulario pregunta tras el título si se sube documento o se escribe a mano, hay selector de evento y **botón de editar** en cada sesión. Al ver una sesión se muestra el documento o la lista escrita, según cómo se hizo.
+- **Verificación**: prueba revertida en la base real: el calendario ofrece 17 ocurrencias de un evento repetido; la sesión enlazada toma el evento y su fecha; al pasar a documento los ejercicios se borran; un atleta puede abrir el plan de su equipo pero **no** crear sesiones; alguien de fuera del equipo no puede abrir el plan. `tsc` y `npm run build` sin errores.
+- **Pendiente**: probar en el navegador. La duración sigue en la base (`duration_min`, ahora opcional) por si hiciera falta.
+
 ## 2026-11-11 · `claude/great-ritchie-2n8uq9` · nube → Arreglos en Entrenamiento: maquetado y chips de rol
 
 - **Síntomas** (reportados por Edwin con capturas): el contenido de `/entrenamientos` salía por debajo del menú lateral y cortado; aparecían unos chips «Atleta / Entrenador» que llevaban a «Mi equipo»; y el equipo salía repetido («Titanes Titanes»).
