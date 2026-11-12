@@ -143,6 +143,17 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2: módulo de torneo completo bajo 150 líneas
+
+- **Qué se hizo**:
+  - `_hooks/use-match-highlight-state.ts` (146) y `_hooks/use-match-highlight-sync.ts` (119): efectos separados del estado.
+  - `_lib/match-event-labels.ts`: etiquetas de eventos (función pura).
+  - `_actions/match-football8-period.tsx`: cambio de periodo de fútbol 8, sacado de `match-period-actions.tsx` (169 → 66).
+  - `_actions/match-cards.tsx`: cronología y estadísticas del partido, sacadas de `match-highlight.tsx` (172 → 141).
+  - `legacy-fixtures-section.tsx`: se quitó una línea en blanco (151 → 150).
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. No se probó en el navegador.
+- **Pendiente**: ningún archivo del módulo de torneo supera 150 líneas. Sigue `Components/calendario/athlete-calendar.tsx` (1080).
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2: MatchHighlight a hook y fábricas (parcial)
 
 - **Qué se hizo**: `match-highlight.tsx` pasa de 949 a 172 líneas.
