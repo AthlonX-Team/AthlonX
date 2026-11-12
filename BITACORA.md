@@ -143,6 +143,21 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2: PublicTournamentPage en hook y acciones
+
+- **Por qué**: la página de torneo tenía una sola función de ~1180 líneas, con el estado y las acciones acoplados.
+- **Qué se hizo**:
+  - `_hooks/use-tournament-data.ts`: estado, carga y efectos del torneo (el cuerpo se movió tal cual; devuelve todo lo que declara). Hoy 433 líneas.
+  - `_actions/`: las acciones se pasaron a fábricas `createX(ctx)` que devuelven sus funciones. Se llaman en cada render, igual que las funciones internas de antes, así que el comportamiento no cambia:
+    - `tournament-base.tsx` (derivados), `settings-actions.tsx` (guardar ajustes), `fixture-queue-actions.tsx`, `generate-fixture-actions.tsx`, `operation-actions.tsx`, `team-actions.tsx`, `confirm-actions.tsx`.
+  - `page.tsx` bajó de 1213 a 300 líneas: llama a las fábricas en orden y desestructura lo que usa su JSX.
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. No se probó en el navegador.
+- **Pendiente**:
+  - `use-tournament-data.ts` (433) sigue por encima de 150: falta sacar `loadTournament` (~210 líneas) y los efectos.
+  - `page.tsx` (300): falta separar el JSX por sección.
+  - `generate-fixture-actions.tsx` (164): ligeramente por encima.
+  - `AthleteCalendar` y `MatchHighlight`: sin empezar.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Reparto automático de archivos largos (fase 1 de 2)
 
 - **Por qué**: la regla del proyecto es 150 líneas por archivo. Había 67 archivos por encima.
