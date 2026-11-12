@@ -143,6 +143,17 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2: archivos pequeños del módulo de torneo
+
+- **Qué se hizo**:
+  - `_lib/fixture-helpers.ts` (170) se partió en `fixture-helpers/schedule-builders.ts` y `schedule-order.ts`. El archivo original queda como re-exportación.
+  - `_lib/manual-pairings.ts`: validación de enfrentamientos manuales, sacada de `generate-fixture-actions.tsx` (164 → 140 líneas). Misma lógica, mismos mensajes.
+  - `_hooks/use-court-count-settings.ts`: estado y guardado de la cancha/tiempos; `court-count-settings.tsx` pasa de 158 a 74 líneas.
+  - `fixture-list.tsx` (411 → 137 líneas): estado en `_hooks/use-fixture-list-state.ts`; acciones y derivados en `_actions/fixture-match-actions.tsx`, `fixture-date-actions.tsx`, `fixture-list-derived.tsx` e impresión en `fixture-print.tsx`.
+  - `tests/tournament-regression.test.mjs`: ahora lee todos los `.ts` de `_lib/`, incluidas las subcarpetas.
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59.
+- **Pendiente**: `legacy-fixtures-section.tsx` (151) pasa 1 línea; `match-highlight.tsx` (949) sin empezar.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Fase 2 (continuación): PublicTournamentPage queda en 31 líneas
 
 - **Qué se hizo**:

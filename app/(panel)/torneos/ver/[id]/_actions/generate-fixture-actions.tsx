@@ -1,6 +1,7 @@
 import { supabase } from '../../../../../../lib/supabase';
 import { addMinutesToTime, addWeeksToDate, buildFootballDivisionSchedule, buildRugbyDivisionSchedule, orderDivisionSchedules } from '../_lib/fixture-helpers';
-import { AutomaticDivisionConfig, ManualPairing, PendingOperation } from '../_lib/types';
+import { AutomaticDivisionConfig, ManualPairing, Match, PendingOperation, TournamentTeam } from '../_lib/types';
+import { manualPairingError } from '../_lib/manual-pairings';
 import type { useTournamentData } from '../_hooks/use-tournament-data';
 import type { createTournamentBase } from './tournament-base';
 import type { createSettingsActions } from './settings-actions';
@@ -24,33 +25,8 @@ export function createGenerateFixtureActions(ctx: ReturnType<typeof useTournamen
 
     if (mode === 'manual') {
       const manualPairings = JSON.parse(operation.payload.pairings || '[]') as ManualPairing[]
-      const pairsInDate = new Set<string>()
-      const teamsInDate = new Set<string>()
-      for (const pairing of manualPairings) {
-        const localTeam = teams.find((team) => team.id === pairing.localTeamId)
-        const visitorTeam = teams.find((team) => team.id === pairing.visitorTeamId)
-        if (!localTeam || !visitorTeam || localTeam.id === visitorTeam.id) {
-          return 'Todos los enfrentamientos manuales deben tener dos equipos válidos.'
-        }
-        if (localTeam.division_id !== pairing.divisionId
-          || visitorTeam.division_id !== pairing.divisionId) {
-          return 'Los equipos de un enfrentamiento deben pertenecer a la misma división.'
-        }
-        if (teamsInDate.has(localTeam.id) || teamsInDate.has(visitorTeam.id)) {
-          return 'Un equipo no puede jugar dos veces en la misma fecha.'
-        }
-        const pairKey = [localTeam.id, visitorTeam.id].sort().join(':')
-        if (pairsInDate.has(pairKey)) return 'Ese enfrentamiento está repetido en la fecha.'
-        if (competitionFormat === 'quick_league' && matches.some((match) => {
-          const existingKey = [match.local_team_id, match.visitor_team_id].sort().join(':')
-          return match.division_id === pairing.divisionId && existingKey === pairKey
-        })) {
-          return 'Ese enfrentamiento ya existe en otra fecha del todos contra todos.'
-        }
-        pairsInDate.add(pairKey)
-        teamsInDate.add(localTeam.id)
-        teamsInDate.add(visitorTeam.id)
-      }
+      const errorManual = manualPairingError(manualPairings, teams, competitionFormat, matches)
+      if (errorManual) return errorManual
       datePairings[0].push(...manualPairings)
     } else {
       const configuredDivision = JSON.parse(operation.payload.divisionConfigs || '[]') as AutomaticDivisionConfig[]

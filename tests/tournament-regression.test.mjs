@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { runInNewContext } from 'node:vm'
 import { test } from 'node:test'
@@ -9,8 +9,13 @@ const relative = 'app/(panel)/torneos/ver/[id]/page.tsx'
 // Versión de referencia: la página antes de dividirla en módulos (commit fijo).
 const before = execFileSync('git', ['show', `aa99d8fe16775ed974cd7a215aadb18c42bc5953:${relative}`], { encoding: 'utf8' })
 // Las funciones del calendario viven en los módulos de la página (_lib), así que se leen todos juntos.
-const modulos = ['_lib/fixture-helpers.ts', '_lib/tournament-utils.ts', '_lib/types.ts']
-const after = [relative, ...modulos.map(m => relative.replace('page.tsx', m))].map(f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n')
+const libDir = new URL(`../${relative.replace('page.tsx', '_lib')}/`, import.meta.url)
+function listarTs(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entrada => entrada.isDirectory()
+    ? listarTs(new URL(`${entrada.name}/`, dir))
+    : entrada.name.endsWith('.ts') ? [new URL(entrada.name, dir)] : [])
+}
+const after = [readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8'), ...listarTs(libDir).map(f => readFileSync(f, 'utf8'))].join('\n')
 function generators(source) {
   const tree = ts.createSourceFile('page.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const names = ['shuffle', 'buildRoundRobinRounds', 'buildFootballDivisionSchedule', 'buildRugbyDivisionSchedule']
