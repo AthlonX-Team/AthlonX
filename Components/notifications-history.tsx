@@ -27,7 +27,7 @@ export function NotificationsHistory() {
       return
     }
     setLoading(true)
-    const { data, error } = await supabase.from('user_notifications').select('id, title, body, affiliation_request_id, player_number_change_request_id, tournament_team_invitation_id, read_at, created_at').order('created_at', { ascending: false }).limit(100)
+    const { data, error } = await supabase.from('user_notifications').select('id, title, body, link, affiliation_request_id, player_number_change_request_id, tournament_team_invitation_id, read_at, created_at').order('created_at', { ascending: false }).limit(100)
     if (error) {
       setLoading(false)
       setMessage(error.message)

@@ -131,6 +131,16 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Botón «Ver» en las notificaciones
+
+- **Síntoma**: el comentario del entrenador llegaba como notificación, pero no había forma de ir a verlo. Solo tenían acción las que traen una solicitud (vinculación, dorsal, invitación a torneo).
+- **Qué se hizo** (`supabase/notification-link-migration.sql`, aplicada): columna `link` en `user_notifications`. Es genérica, así que sirve para cualquier aviso futuro, no solo este.
+  - `calendar_save_event_comment` guarda `/entrenamientos` en el aviso del comentario.
+  - `load_survey_open_custom` guarda `/carga-salud` en el aviso de encuesta de esfuerzo, que tenía el mismo problema.
+  - `Components/notificaciones/notification-row.tsx`, `notifications-menu.tsx` y `notifications-history.tsx`: botón **Ver** con icono de ojo cuando la notificación trae enlace y no es de las que se responden. En el menú de la campana, al tocarlo se marca como leída y se cierra.
+- **Verificación**: prueba revertida en la base real: tanto el comentario al equipo como el individual generan el aviso con enlace `/entrenamientos`. Primero la prueba daba 0 notificaciones: era la propia prueba, que las contaba como el entrenador y RLS le oculta las ajenas; leyendo con el rol de servicio aparecen. `tsc` y `npm run build` sin errores.
+- **Nota**: los avisos creados antes de este cambio no tienen enlace y seguirán sin botón.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Las plantillas de sesión también guardan documentos
 
 - **Qué se hizo**: «Guardar como plantilla» solo aparecía al escribir el plan a mano. Ahora sale también al subir un documento, y la plantilla guarda el archivo.

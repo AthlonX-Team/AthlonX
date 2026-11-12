@@ -1,12 +1,12 @@
 'use client'
 
-import { Bell, Check, Hash, Trophy, UserPlus, X } from 'lucide-react'
+import { Bell, Check, Eye, Hash, Trophy, UserPlus, X } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { announceHeaderMenu, useDismissableMenu } from './header-menu-dismiss'
 
-type Notification = { id: string; title: string; body: string; affiliation_request_id: string | null; player_number_change_request_id: string | null; tournament_team_invitation_id: string | null; read_at: string | null; created_at: string }
+type Notification = { id: string; title: string; body: string; link: string | null; affiliation_request_id: string | null; player_number_change_request_id: string | null; tournament_team_invitation_id: string | null; read_at: string | null; created_at: string }
 
 function notificationIcon(notification: Notification) {
   if (notification.tournament_team_invitation_id) return Trophy
@@ -33,7 +33,7 @@ export function NotificationsMenu() {
 
   async function loadNotifications() {
     if (!supabase) return
-    const { data } = await supabase.from('user_notifications').select('id, title, body, affiliation_request_id, player_number_change_request_id, tournament_team_invitation_id, read_at, created_at').order('created_at', { ascending: false }).limit(8)
+    const { data } = await supabase.from('user_notifications').select('id, title, body, link, affiliation_request_id, player_number_change_request_id, tournament_team_invitation_id, read_at, created_at').order('created_at', { ascending: false }).limit(8)
     setNotifications(data ?? [])
   }
 
@@ -89,6 +89,13 @@ export function NotificationsMenu() {
               <span className="shrink-0 text-[11px] text-[var(--ax-muted)]">{formatRelative(notification.created_at)}</span>
             </div>
             <p className={`mt-1 text-[13px] leading-5 text-[var(--ax-muted)] ${notification.read_at ? '' : 'pr-9'}`}>{notification.body}</p>
+            {notification.link && !canRespond(notification) && (
+              <div className="mt-2.5">
+                <Link href={notification.link} onClick={() => { setOpen(false); void markRead(notification) }} className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--ax-line-strong)] px-3 text-xs font-bold text-[var(--ax-text)] transition hover:border-[var(--ax-accent-text)] hover:text-[var(--ax-accent-text)]">
+                  <Eye size={13} aria-hidden="true" />Ver
+                </Link>
+              </div>
+            )}
             {canRespond(notification) && <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <span className="rounded-[6px] bg-amber-300/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">Pendiente</span>
               <button type="button" onClick={() => void respond(notification, 'accepted')} className="inline-flex h-8 cursor-pointer items-center rounded-[10px] bg-[var(--ax-accent)] px-3 text-xs font-bold text-[var(--ax-on-accent)] transition hover:opacity-90">Aceptar</button>

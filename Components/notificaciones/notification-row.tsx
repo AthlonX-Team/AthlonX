@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, Check, Hash, MailOpen, Trophy, UserPlus, X } from 'lucide-react'
+import { Bell, Check, Hash, MailOpen, Trophy, UserPlus, X , Eye } from 'lucide-react'
 import Link from 'next/link'
 import { Badge, IconTile, buttonClass, cx } from '../mi-equipo/ui'
 
@@ -14,6 +14,7 @@ export type NotificationRecord = {
   player_number_change_request_id: string | null
   tournament_team_invitation_id: string | null
   tournament_id: string | null
+  link: string | null
   read_at: string | null
   created_at: string
   status: 'pending' | 'accepted' | 'rejected' | 'info'
@@ -84,12 +85,13 @@ export function NotificationRow({ notification, busy, onRespond, onMarkAsRead }:
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-2 sm:hidden">{time}{badgeNode}</div>
       {notification.body && <p className="mt-1.5 text-[13px] leading-5 text-[var(--ax-text-secondary)] sm:text-sm">{notification.body}</p>}
-      {(respondable || notification.tournament_id || unread) && <div className="mt-3 flex flex-wrap items-center gap-2">
+      {(respondable || notification.tournament_id || notification.link || unread) && <div className="mt-3 flex flex-wrap items-center gap-2">
         {respondable && <>
           <button type="button" disabled={busy} onClick={() => onRespond(notification, 'accepted')} className={buttonClass('primary', 'sm')}><Check size={15} aria-hidden="true" />Aceptar</button>
           <button type="button" disabled={busy} onClick={() => onRespond(notification, 'rejected')} className={buttonClass('danger', 'sm')}><X size={15} aria-hidden="true" />Rechazar</button>
         </>}
         {notification.tournament_id && <Link href={`/torneos/ver/${notification.tournament_id}`} className={buttonClass('secondary', 'sm')}><Trophy size={15} aria-hidden="true" />Inspeccionar torneo</Link>}
+        {notification.link && !notification.tournament_id && <Link href={notification.link} className={buttonClass('secondary', 'sm')}><Eye size={15} aria-hidden="true" />Ver</Link>}
         {unread && !respondable && <button type="button" disabled={busy} onClick={() => onMarkAsRead(notification.id)} className={cx(buttonClass('ghost', 'sm'), !notification.tournament_id && '-ml-2')}><MailOpen size={15} aria-hidden="true" />Marcar como leída</button>}
       </div>}
     </div>
