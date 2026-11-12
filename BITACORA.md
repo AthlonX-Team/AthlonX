@@ -131,6 +131,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Las plantillas de sesión también guardan documentos
+
+- **Qué se hizo**: «Guardar como plantilla» solo aparecía al escribir el plan a mano. Ahora sale también al subir un documento, y la plantilla guarda el archivo.
+  - `supabase/training-templates-plan-migration.sql` (aplicada): columnas `plan_path`, `plan_mime` y `plan_nombre` en `team_training_templates`; funciones `save_training_template` y `delete_training_template` (solo entrenador u owner). Una plantilla guarda ejercicios **o** documento, nunca las dos: con las dos, la sesión acabaría con dos planes distintos.
+  - `can_see_training_plan` ahora reconoce también el documento de una plantilla, no solo el de una sesión. Sin eso, el archivo de una plantilla no se habría podido abrir.
+  - `Components/persona/training-panel.tsx`: el botón aparece en los dos modos y las plantillas se listan en ambos. Al elegir una de documento se cambia a ese modo y **se reutiliza el archivo ya subido**, sin volver a subirlo; un aviso lo dice y se puede reemplazar eligiendo otro.
+- **Verificación**: prueba revertida en la base real: la plantilla manual guarda 1 ejercicio sin documento; la de documento guarda el nombre y deja los ejercicios en 0; una plantilla vacía se rechaza; un atleta puede abrir el documento de la plantilla de su equipo pero **no** guardar plantillas; alguien de fuera no puede abrirlo. `tsc` y `npm run build` sin errores.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → La misma encuesta de asistencia en el calendario
 
 - **Qué se hizo**: en el detalle de un evento del calendario, la lista plana de respuestas («Edwin Jiménez — Voy») se cambió por **la misma encuesta tipo WhatsApp** que ya estaba en Entrenamiento: barra por opción, conteo, cuántos faltan y «Ver votos» con las personas.

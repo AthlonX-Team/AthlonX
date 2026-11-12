@@ -20,7 +20,7 @@ type Session = {
 }
 type OpcionEvento = { evento: string; titulo: string; tipo: string; inicia: string; fecha: string }
 type Response = { session_id: string; user_id: string; status: 'voy' | 'tal_vez' | 'no_voy' }
-type Template = { id: string; name: string; exercises: Exercise[] }
+type Template = { id: string; name: string; exercises: Exercise[]; plan_path: string | null; plan_mime: string | null; plan_nombre: string | null }
 
 const responseLabels: Record<Response['status'], string> = { voy: 'Voy', tal_vez: 'Tal vez', no_voy: 'No voy' }
 
@@ -64,6 +64,8 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   })
   const [editando, setEditando] = useState<string | null>(null)
   const [archivo, setArchivo] = useState<File | null>(null)
+  // Documento heredado de una plantilla: ya está en R2, no hay que subirlo otra vez.
+  const [planPlantilla, setPlanPlantilla] = useState<{ path: string; mime: string | null; nombre: string | null } | null>(null)
   const [guardando, setGuardando] = useState(false)
   // La sesión es el plan del entrenador: o se sube un documento, o se escribe a mano.
   const [modo, setModo] = useState<'elegir' | 'manual' | 'documento'>('elegir')
@@ -102,7 +104,7 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
     const [{ data: rows, error: sErr }, { data: divs }, { data: tpl }] = await Promise.all([
       supabase.from('team_training_sessions').select('id, team_id, division_id, title, starts_at, notes, calendar_event_id, occurrence_date, plan_path, plan_mime, plan_nombre, team_training_exercises(id, name, detail, position)').eq('team_id', teamId).order('starts_at', { ascending: false }),
       supabase.from('team_division_catalog').select('id, name').eq('team_id', teamId),
-      supabase.from('team_training_templates').select('id, name, exercises').eq('team_id', teamId).order('created_at', { ascending: false }),
+      supabase.from('team_training_templates').select('id, name, exercises, plan_path, plan_mime, plan_nombre').eq('team_id', teamId).order('created_at', { ascending: false }),
     ])
     if (sErr) { setError(sErr.message); return }
     const list = (rows ?? []).map((r: any) => ({ ...r, exercises: [...(r.team_training_exercises ?? [])].sort((a: any, b: any) => a.position - b.position) })) as Session[]
@@ -149,6 +151,7 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   function limpiar() {
     setForm({ title: '', starts: '', notes: '', division: '', evento: '', exercises: [{ name: '', detail: '' }] })
     setArchivo(null)
+    setPlanPlantilla(null)
     setEditando(null)
     setModo('elegir')
     setModoEvento('buscar')
@@ -175,13 +178,18 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
     if (!supabase || !teamId) return
     if (!form.title.trim()) return setError('Ponle un título a la sesión.')
     if (modoEvento === 'buscar' && !form.evento && !form.starts) return setError('Elige la fecha o enlaza la sesión a un evento del calendario.')
-    if (modo === 'documento' && !archivo && !editando) return setError('Elige el documento del plan.')
+    if (modo === 'documento' && !archivo && !planPlantilla && !editando) return setError('Elige el documento del plan.')
     setGuardando(true)
     setError('')
 
     let planPath: string | null = null
     let planMime: string | null = null
     let planNombre: string | null = null
+    if (modo === 'documento' && !archivo && planPlantilla) {
+      planPath = planPlantilla.path
+      planMime = planPlantilla.mime
+      planNombre = planPlantilla.nombre
+    }
     if (modo === 'documento' && archivo) {
       try {
         const seguro = archivo.name.replace(/[^\w.-]/g, '_')
@@ -258,11 +266,44 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   }
 
   async function saveTemplate() {
-    if (!supabase || !teamId || !form.title.trim()) return setError('Pon un título para guardar la plantilla.')
-    const exercises = form.exercises.filter((e) => e.name.trim())
-    const { error: tErr } = await supabase.from('team_training_templates').insert({ team_id: teamId, name: form.title.trim(), exercises, created_by: userId })
+    if (!supabase || !teamId) return
+    if (!form.title.trim()) return setError('Pon un título para guardar la plantilla.')
+    setGuardando(true)
+    setError('')
+
+    // En modo documento la plantilla guarda el archivo; si es nuevo, se sube antes.
+    let planPath = planPlantilla?.path ?? null
+    let planMime = planPlantilla?.mime ?? null
+    let planNombre = planPlantilla?.nombre ?? null
+    if (modo === 'documento') {
+      if (archivo) {
+        try {
+          const seguro = archivo.name.replace(/[^\w.-]/g, '_')
+          const ruta = `sesiones/${teamId}/${crypto.randomUUID()}-${seguro}`
+          await subirArchivo({ archivo, tipo: 'sesion', ruta, equipo: teamId })
+          planPath = ruta
+          planMime = archivo.type
+          planNombre = archivo.name
+        } catch (fallo) {
+          setGuardando(false)
+          return setError(fallo instanceof Error ? fallo.message : 'No se pudo subir el documento.')
+        }
+      }
+      if (!planPath) { setGuardando(false); return setError('Elige el documento de la plantilla.') }
+    }
+
+    const { error: tErr } = await supabase.rpc('save_training_template', {
+      p_team: teamId,
+      p_nombre: form.title,
+      p_ejercicios: modo === 'manual' ? form.exercises.filter((e) => e.name.trim()) : null,
+      p_plan_path: modo === 'documento' ? planPath : null,
+      p_plan_mime: modo === 'documento' ? planMime : null,
+      p_plan_nombre: modo === 'documento' ? planNombre : null,
+    })
+    setGuardando(false)
     if (tErr) return setError(tErr.message)
-    setMessage('Plantilla guardada.'); await refresh()
+    setMessage('Plantilla guardada.')
+    await refresh()
   }
 
   async function removeSession(id: string) {
@@ -429,6 +470,9 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
           {modo === 'documento' && (
             <div className="mt-4 grid gap-2">
               <input className={inputClass} type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+              {planPlantilla && !archivo && (
+                <p className="text-xs text-[var(--ax-accent-text)]">Se usará el documento de la plantilla: {planPlantilla.nombre ?? 'documento'}. Elige un archivo solo si quieres reemplazarlo.</p>
+              )}
               <p className="text-xs text-[var(--ax-muted)]">PDF o imagen, hasta 5 MB. El equipo lo abre desde aquí mismo.</p>
             </div>
           )}
@@ -444,18 +488,43 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
                 </div>
               ))}
               <Button variant="secondary" icon={Plus} onClick={() => setForm({ ...form, exercises: [...form.exercises, { name: '', detail: '' }] })}>Agregar ejercicio</Button>
-              {templates.length > 0 && (
-                <div className="flex flex-wrap gap-2 pt-2">
-                  {templates.map((t) => <Button key={t.id} variant="secondary" onClick={() => setForm({ ...form, title: form.title || t.name, exercises: t.exercises.length ? t.exercises : [{ name: '', detail: '' }] })}>Usar plantilla: {t.name}</Button>)}
-                </div>
-              )}
+
+            </div>
+          )}
+
+          {modo !== 'elegir' && templates.length > 0 && (
+            <div className="mt-4">
+              <FieldLabel>Usar una plantilla</FieldLabel>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {templates.map((t) => (
+                  <Button
+                    key={t.id}
+                    variant="secondary"
+                    onClick={() => {
+                      if (t.plan_path) {
+                        // Plantilla de documento: se reutiliza el archivo que ya está guardado.
+                        setModo('documento')
+                        setArchivo(null)
+                        setPlanPlantilla({ path: t.plan_path, mime: t.plan_mime, nombre: t.plan_nombre })
+                        setForm({ ...form, title: form.title || t.name })
+                      } else {
+                        setModo('manual')
+                        setPlanPlantilla(null)
+                        setForm({ ...form, title: form.title || t.name, exercises: t.exercises.length ? t.exercises : [{ name: '', detail: '' }] })
+                      }
+                    }}
+                  >
+                    {t.plan_path ? '📄 ' : ''}{t.name}
+                  </Button>
+                ))}
+              </div>
             </div>
           )}
 
           {modo !== 'elegir' && (
             <div className="mt-5 flex flex-wrap gap-2.5">
               <Button variant="primary" disabled={guardando} onClick={() => void saveSession()}>{guardando ? 'Guardando…' : editando ? 'Guardar cambios' : 'Asignar sesión'}</Button>
-              {modo === 'manual' && <Button variant="secondary" onClick={() => void saveTemplate()}>Guardar como plantilla</Button>}
+              <Button variant="secondary" disabled={guardando} onClick={() => void saveTemplate()}>Guardar como plantilla</Button>
             </div>
           )}
         </Card>
