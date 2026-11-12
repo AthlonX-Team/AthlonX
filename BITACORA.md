@@ -131,6 +131,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → La búsqueda de eventos pasa al servidor, sin tope útil
+
+- **Por qué**: Edwin pidió que no haya límite. Con el filtro en el navegador había que traerse todos los eventos, y eso obliga a un tope (estaba en 200).
+- **Qué se hizo**: `team_calendar_options(p_team, p_busca, p_limite)` busca **en la base**. Sin texto muestra los próximos 90 días; al escribir recorre **un año atrás y dos adelante** y devuelve los más cercanos a hoy. Responde `{opciones, total, hay_mas}`, así que la pantalla dice «se muestran 50 de 340» en vez de truncar en silencio. En `Components/persona/training-panel.tsx` el campo de búsqueda consulta al servidor con 250 ms de espera al teclear; el filtro por tipo sigue en el navegador porque ya trabaja sobre lo devuelto.
+- **Lo que no se puede**: un evento repetido **sin fecha de fin se repite para siempre**, así que expandirlo sin ventana es imposible. Por eso hay rango y aviso de que hay más, en vez de una lista infinita.
+- **Dos fallos encontrados al aplicar**: quedaba viva la versión de un argumento y la llamada salía ambigua (se eliminó); y una función `stable` no puede crear tablas temporales, así que el conteo y las filas se sacan en una sola pasada con `count(*) over ()`.
+- **Verificación**: prueba revertida con 30 series semanales y un partido a 400 días: 340 ocurrencias en total, se muestran 50 con `hay_mas`; buscar «Serie 17» la encuentra; el partido a 400 días **aparece al buscarlo**, cuando con la ventana de 90 días era invisible; alguien de fuera del equipo recibe «No perteneces a este equipo». `tsc` y `npm run build` sin errores.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Buscador de eventos al enlazar una sesión
 
 - **Por qué**: Edwin preguntó qué hacer si el equipo tiene muchos eventos. Un `<select>` nativo deja de servir pasados unos 15: hay que leerlos todos para encontrar uno.

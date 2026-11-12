@@ -16,44 +16,84 @@ alter table public.team_training_sessions alter column duration_min drop not nul
 create index if not exists team_training_sessions_evento_idx
   on public.team_training_sessions (calendar_event_id, occurrence_date);
 
+-- La versión anterior tenía un solo argumento; se quita para que no quede ambigua.
+drop function if exists public.team_calendar_options(uuid);
+
 -- Eventos del calendario del equipo a los que se puede enlazar una sesión.
--- Expande los repetidos igual que calendar_my_feed.
-create or replace function public.team_calendar_options(p_team uuid)
+-- La búsqueda se hace AQUÍ, no en el navegador, para que la lista no tenga tope útil:
+-- con texto recorre un año atrás y dos adelante, y devuelve los más cercanos a hoy.
+-- Un evento repetido sin fecha de fin se repite para siempre, así que siempre hace
+-- falta una ventana; por eso se informa `hay_mas` en vez de truncar en silencio.
+create or replace function public.team_calendar_options(
+  p_team uuid, p_busca text default null, p_limite integer default 50
+)
 returns jsonb
 language plpgsql
 stable
 security definer
 set search_path = public
 as $$
+declare
+  v_texto text := nullif(trim(coalesce(p_busca, '')), '');
+  v_limite integer := least(greatest(coalesce(p_limite, 50), 1), 200);
+  v_desde timestamptz;
+  v_hasta timestamptz;
+  v_total integer;
+  v_filas jsonb;
 begin
   if public.calendar_team_role(p_team) is null then
     raise exception 'No perteneces a este equipo.';
   end if;
-  return coalesce((
-    select jsonb_agg(to_jsonb(x) order by x.inicia)
-    from (
-      select e.id as evento, e.title as titulo, e.event_type::text as tipo,
-        e.starts_at + occ.shift as inicia,
-        ((e.starts_at + occ.shift) at time zone 'America/Panama')::date as fecha
-      from public.team_calendar_events e
-      cross join lateral (
-        select n, case e.repeat_rule
-                    when 'weekly' then make_interval(weeks => n)
-                    when 'monthly' then make_interval(months => n)
-                    else make_interval() end as shift
-        from generate_series(0, 60) as n where e.repeat_rule <> 'none' or n = 0
-      ) occ
-      where e.team_id = p_team
-        and e.event_type in ('training', 'match')
-        and (e.repeat_until is null or e.starts_at + occ.shift <= e.repeat_until)
-        and e.starts_at + occ.shift between now() - interval '14 days' and now() + interval '90 days'
-      -- Tope alto: con varias series semanales, 60 se quedaba corto y truncaba la lista.
-      limit 200
-    ) x), '[]'::jsonb);
+
+  -- Sin texto se muestra lo próximo; buscando se recorre un rango amplio.
+  if v_texto is null then
+    v_desde := now() - interval '14 days';
+    v_hasta := now() + interval '90 days';
+  else
+    v_desde := now() - interval '1 year';
+    v_hasta := now() + interval '2 years';
+  end if;
+
+  -- Una CTE con count(*) over () da el total y las filas en una sola pasada:
+  -- una función `stable` no puede crear tablas temporales.
+  with todo as (
+    select e.id as evento, e.title as titulo, e.event_type::text as tipo,
+           e.starts_at + occ.shift as inicia,
+           ((e.starts_at + occ.shift) at time zone 'America/Panama')::date as fecha
+    from public.team_calendar_events e
+    cross join lateral (
+      select n, case e.repeat_rule
+                  when 'weekly' then make_interval(weeks => n)
+                  when 'monthly' then make_interval(months => n)
+                  else make_interval() end as shift
+      from generate_series(0, 400) as n where e.repeat_rule <> 'none' or n = 0
+    ) occ
+    where e.team_id = p_team
+      and e.event_type in ('training', 'match')
+      and (e.repeat_until is null or e.starts_at + occ.shift <= e.repeat_until)
+      and e.starts_at + occ.shift between v_desde and v_hasta
+      and (v_texto is null or e.title ilike '%' || v_texto || '%')
+  ),
+  contado as (select t.*, count(*) over () as total from todo t),
+  -- Los más cercanos a hoy primero: es lo que el entrenador busca casi siempre.
+  recortado as (
+    select c.* from contado c
+    order by abs(extract(epoch from (c.inicia - now())))
+    limit v_limite
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'evento', r.evento, 'titulo', r.titulo, 'tipo', r.tipo,
+           'inicia', r.inicia, 'fecha', r.fecha)
+         order by r.inicia), '[]'::jsonb),
+         coalesce(max(r.total), 0)
+  into v_filas, v_total
+  from recortado r;
+
+  return jsonb_build_object('opciones', v_filas, 'total', v_total, 'hay_mas', v_total > v_limite);
 end;
 $$;
-revoke all on function public.team_calendar_options(uuid) from public, anon;
-grant execute on function public.team_calendar_options(uuid) to authenticated;
+revoke all on function public.team_calendar_options(uuid, text, integer) from public, anon;
+grant execute on function public.team_calendar_options(uuid, text, integer) to authenticated;
 
 -- Crear o actualizar una sesión. p_ejercicios nulo deja los que ya tiene.
 create or replace function public.save_training_session(

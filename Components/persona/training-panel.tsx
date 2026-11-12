@@ -53,6 +53,8 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   const [message, setMessage] = useState('')
   const [eventos, setEventos] = useState<OpcionEvento[]>([])
   const [buscaEvento, setBuscaEvento] = useState('')
+  const [totalEventos, setTotalEventos] = useState(0)
+  const [hayMasEventos, setHayMasEventos] = useState(false)
   const [filtroEvento, setFiltroEvento] = useState<'todos' | 'training' | 'match'>('todos')
   const [editando, setEditando] = useState<string | null>(null)
   const [archivo, setArchivo] = useState<File | null>(null)
@@ -111,13 +113,24 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   useEffect(() => { void refresh() }, [teamId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Eventos del calendario a los que se puede enlazar la sesión.
+  // La búsqueda la hace el servidor: así no hay tope útil de eventos y se encuentran
+  // también los lejanos, que no caben en la lista inicial.
   useEffect(() => {
-    void (async () => {
-      if (!supabase || !teamId) return setEventos([])
-      const { data } = await supabase.rpc('team_calendar_options', { p_team: teamId })
-      setEventos((data ?? []) as OpcionEvento[])
-    })()
-  }, [teamId])
+    if (!supabase || !teamId) { setEventos([]); setTotalEventos(0); setHayMasEventos(false); return }
+    const espera = window.setTimeout(() => {
+      void (async () => {
+        const { data } = await supabase.rpc('team_calendar_options', {
+          p_team: teamId,
+          p_busca: buscaEvento.trim() || null,
+        })
+        const r = (data ?? {}) as { opciones?: OpcionEvento[]; total?: number; hay_mas?: boolean }
+        setEventos(r.opciones ?? [])
+        setTotalEventos(r.total ?? 0)
+        setHayMasEventos(Boolean(r.hay_mas))
+      })()
+    }, buscaEvento ? 250 : 0)
+    return () => window.clearTimeout(espera)
+  }, [teamId, buscaEvento])
 
   async function respond(sessionId: string, status: Response['status']) {
     if (!supabase) return
@@ -225,11 +238,7 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
 
   const elegido = eventos.find((e) => e.evento === form.evento) ?? null
   // Con muchos eventos el desplegable nativo no sirve: se busca por nombre y se filtra por tipo.
-  const eventosFiltrados = eventos.filter((e) => {
-    if (filtroEvento !== 'todos' && e.tipo !== filtroEvento) return false
-    const texto = buscaEvento.trim().toLowerCase()
-    return !texto || e.titulo.toLowerCase().includes(texto)
-  })
+  const eventosFiltrados = eventos.filter((e) => filtroEvento === 'todos' || e.tipo === filtroEvento)
 
   const Marco = incrustado ? MarcoIncrustado : PersonaShell
 
@@ -281,7 +290,7 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
                   </div>
                   {eventosFiltrados.length === 0 ? (
                     <p className="text-xs text-[var(--ax-muted)]">
-                      {eventos.length === 0 ? 'Este equipo no tiene eventos en el calendario. Puedes poner la fecha a mano.' : 'Ningún evento coincide. Prueba con otro nombre.'}
+                      {buscaEvento.trim() ? 'Ningún evento coincide. Prueba con otro nombre.' : 'Este equipo no tiene eventos próximos. Busca por nombre o pon la fecha a mano.'}
                     </p>
                   ) : (
                     <ul className="max-h-56 overflow-y-auto rounded-[10px] border border-[var(--ax-line)]">
@@ -301,7 +310,12 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
                       ))}
                     </ul>
                   )}
-                  <p className="text-xs text-[var(--ax-muted)]">{eventos.length} evento{eventos.length === 1 ? '' : 's'} en el calendario. Si no enlazas ninguno, pon la fecha a mano.</p>
+                  <p className="text-xs text-[var(--ax-muted)]">
+                    {hayMasEventos
+                      ? `Se muestran ${eventos.length} de ${totalEventos}. Escribe el nombre para encontrar el que buscas.`
+                      : `${totalEventos} evento${totalEventos === 1 ? '' : 's'}${buscaEvento.trim() ? ' coinciden' : ' próximos'}.`}
+                    {' '}Si no enlazas ninguno, pon la fecha a mano.
+                  </p>
                 </div>
               )}
             </div>
