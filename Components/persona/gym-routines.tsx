@@ -1,16 +1,16 @@
 'use client'
 
-import { Dumbbell, GripVertical, Info, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Dumbbell, Info, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { LineaEditable, type BorradorLinea } from './gym/linea-editable'
+import { RutinaTarjeta } from './gym/rutina-tarjeta'
 import { supabase } from '../../lib/supabase'
-import { GRUPO_LABEL, imagenEjercicio, type Ejercicio, type Limites, type LineaRutina, type Rutina } from '../../lib/exercises'
-import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
+import { type Ejercicio, type Limites, type Rutina } from '../../lib/exercises'
+import { Badge, Button, Card, CardHeader, EmptyState, Notice, FieldLabel, inputClass } from '../mi-equipo/ui'
 import { SelectorEjercicios } from './exercise-picker'
 
-type Borrador = LineaRutina & { clave: string }
-
-const UNIDADES: Array<'kg' | 'lb'> = ['kg', 'lb']
+type Borrador = BorradorLinea
 
 function nuevaLinea(e: Ejercicio, propio: boolean): Borrador {
   return {
@@ -27,11 +27,6 @@ function nuevaLinea(e: Ejercicio, propio: boolean): Borrador {
     unidad: 'kg',
     descanso_seg: 60,
   }
-}
-
-function resumen(r: Rutina) {
-  const grupos = Array.from(new Set(r.ejercicios.map((e) => GRUPO_LABEL[e.grupo] ?? e.grupo)))
-  return { cantidad: r.ejercicios.length, grupos }
 }
 
 export function GymRoutines({ unidadPorDefecto = 'kg' }: { unidadPorDefecto?: 'kg' | 'lb' }) {
@@ -214,44 +209,17 @@ export function GymRoutines({ unidadPorDefecto = 'kg' }: { unidadPorDefecto?: 'k
               <EmptyState icon={Dumbbell} title="Sin ejercicios" description="Agrega ejercicios del catálogo o los tuyos." />
             ) : (
               <ul className="grid gap-2.5">
-                {lineas.map((l, i) => {
-                  const imagen = imagenEjercicio(l.imagenes?.[0])
-                  return (
-                    <li key={l.clave} className="grid gap-3 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] p-3 lg:flex lg:items-center">
-                      <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <div className="flex flex-col">
-                          <button type="button" aria-label="Subir" onClick={() => mover(l.clave, -1)} className="cursor-pointer text-[var(--ax-muted)] hover:text-[var(--ax-text)]">▲</button>
-                          <button type="button" aria-label="Bajar" onClick={() => mover(l.clave, 1)} className="cursor-pointer text-[var(--ax-muted)] hover:text-[var(--ax-text)]">▼</button>
-                        </div>
-                        <span className="h-11 w-11 shrink-0 overflow-hidden rounded-[8px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)]">
-                          {imagen
-                            ? <img src={imagen} alt="" className="h-full w-full object-cover" loading="lazy" />
-                            : <span className="flex h-full w-full items-center justify-center text-[var(--ax-muted)]"><GripVertical size={14} aria-hidden="true" /></span>}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[var(--ax-text)]">{i + 1}. {l.nombre}</p>
-                          <p className="text-xs text-[var(--ax-muted)]">{GRUPO_LABEL[l.grupo] ?? l.grupo}{l.equipo ? ` · ${l.equipo}` : ''}</p>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-end gap-2">
-                        <label className="block w-[72px]"><FieldLabel>Series</FieldLabel>
-                          <input className={inputClass} type="number" min={1} max={20} value={l.series ?? ''} onChange={(e) => cambiar(l.clave, { series: e.target.value === '' ? null : Number(e.target.value) })} /></label>
-                        <label className="block w-[84px]"><FieldLabel>Reps</FieldLabel>
-                          <input className={inputClass} value={l.repeticiones ?? ''} placeholder="10" onChange={(e) => cambiar(l.clave, { repeticiones: e.target.value })} /></label>
-                        <label className="block w-[90px]"><FieldLabel>Peso</FieldLabel>
-                          <input className={inputClass} type="number" min={0} value={l.peso ?? ''} onChange={(e) => cambiar(l.clave, { peso: e.target.value === '' ? null : Number(e.target.value) })} /></label>
-                        <div className="flex gap-1 pb-0.5">
-                          {UNIDADES.map((u) => <Segment key={u} active={(l.unidad ?? unidadPorDefecto) === u} label={u} onClick={() => cambiar(l.clave, { unidad: u })} />)}
-                        </div>
-                        <label className="block w-[96px]"><FieldLabel>Descanso (s)</FieldLabel>
-                          <input className={inputClass} type="number" min={0} max={900} value={l.descanso_seg ?? ''} onChange={(e) => cambiar(l.clave, { descanso_seg: e.target.value === '' ? null : Number(e.target.value) })} /></label>
-                        <button type="button" aria-label={`Quitar ${l.nombre}`} onClick={() => setLineas((a) => a.filter((x) => x.clave !== l.clave))} className="mb-0.5 shrink-0 cursor-pointer rounded-[8px] border border-[var(--ax-line)] p-2.5 text-[var(--ax-muted)] hover:border-[var(--ax-danger-line)] hover:text-[var(--ax-danger-text)]">
-                          <X size={14} aria-hidden="true" />
-                        </button>
-                      </div>
-                    </li>
-                  )
-                })}
+                {lineas.map((l, i) => (
+                  <LineaEditable
+                    key={l.clave}
+                    linea={l}
+                    posicion={i + 1}
+                    unidadPorDefecto={unidadPorDefecto}
+                    onCambiar={cambiar}
+                    onMover={mover}
+                    onQuitar={(clave) => setLineas((a) => a.filter((x) => x.clave !== clave))}
+                  />
+                ))}
               </ul>
             )}
 
@@ -266,59 +234,17 @@ export function GymRoutines({ unidadPorDefecto = 'kg' }: { unidadPorDefecto?: 'k
           <div className="mt-5"><EmptyState icon={Dumbbell} title="Sin rutinas todavía" description="Crea tu primera rutina de gimnasio con los ejercicios que uses." /></div>
         ) : (
           <ul className="mt-5 grid gap-3">
-            {rutinas.map((r) => {
-              const info = resumen(r)
-              return (
-                <li key={r.id} className="rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] p-4">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-base font-semibold text-[var(--ax-text)]">{r.nombre}</p>
-                      <p className="text-xs text-[var(--ax-muted)]">{info.cantidad} ejercicio{info.cantidad === 1 ? '' : 's'} · actualizada el {new Date(r.actualizada).toLocaleDateString('es-PA', { day: 'numeric', month: 'short' })}</p>
-                    </div>
-                    <Button variant="secondary" onClick={() => abrirEdicion(r)}><Pencil size={14} /> Editar</Button>
-                    <Button variant="secondary" onClick={() => setConfirmar(confirmar === r.id ? null : r.id)}><Trash2 size={14} /> Eliminar</Button>
-                  </div>
-
-                  {info.grupos.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {info.grupos.map((g) => <Badge key={g} tone="neutral">{g}</Badge>)}
-                    </div>
-                  )}
-
-                  <ul className="mt-3 grid gap-2">
-                    {r.ejercicios.map((e) => {
-                      const imagen = imagenEjercicio(e.imagenes?.[0])
-                      const detalle = [
-                        e.series && e.repeticiones ? `${e.series} × ${e.repeticiones}` : null,
-                        e.peso ? `${e.peso} ${e.unidad ?? 'kg'}` : null,
-                        e.descanso_seg ? `${e.descanso_seg} s` : null,
-                      ].filter(Boolean).join(' · ')
-                      return (
-                        <li key={`${r.id}-${e.posicion ?? e.nombre}`} className="flex items-center gap-3 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] px-3 py-2">
-                          <span className="h-9 w-9 shrink-0 overflow-hidden rounded-[8px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)]">
-                            {imagen && <img src={imagen} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-semibold text-[var(--ax-text)]">{e.nombre}</span>
-                            <span className="block text-xs text-[var(--ax-muted)]">{detalle || 'Sin detalle'}</span>
-                          </span>
-                        </li>
-                      )
-                    })}
-                  </ul>
-
-                  {confirmar === r.id && (
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-3">
-                      <p className="text-sm text-[var(--ax-text-secondary)]">¿Eliminar «{r.nombre}»? No se puede deshacer.</p>
-                      <div className="flex gap-2">
-                        <Button variant="secondary" onClick={() => setConfirmar(null)}>Cancelar</Button>
-                        <Button variant="danger" onClick={() => void eliminar(r.id)}>Eliminar</Button>
-                      </div>
-                    </div>
-                  )}
-                </li>
-              )
-            })}
+            {rutinas.map((r) => (
+              <RutinaTarjeta
+                key={r.id}
+                rutina={r}
+                confirmando={confirmar === r.id}
+                onEditar={abrirEdicion}
+                onPedirBorrar={(id) => setConfirmar(confirmar === id ? null : id)}
+                onCancelarBorrar={() => setConfirmar(null)}
+                onBorrar={(id) => void eliminar(id)}
+              />
+            ))}
           </ul>
         ))}
 

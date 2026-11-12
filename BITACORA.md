@@ -146,6 +146,18 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Detalle de zona horaria**: la fecha de la ocurrencia se guarda en hora de Panamá. Si se calculara con la zona del navegador, alguien que abriera desde otra zona no vería los comentarios de un entrenamiento de la tarde. Se calcula con `Intl.DateTimeFormat` fijando `America/Panama`.
 - **Verificación**: prueba revertida en la base real, con tres comentarios (uno al equipo y dos privados a personas distintas): el entrenador ve los 3, el atleta A ve 2 (el del equipo y el suyo, no el de su compañero), otra fecha de la misma serie devuelve 0, y alguien de fuera del equipo recibe «No perteneces a este equipo». `tsc` y `npm run build` sin errores.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Primera división de archivos grandes: gym-routines
+
+- **Por qué**: Edwin pidió estructurar el proyecto y respetar el límite de 150 líneas. Se empieza por los archivos tocados hoy. Esta entrada es solo el primero de ellos.
+- **Qué se hizo** (opción A acordada: dividir solo el marcado, la lógica se queda):
+  - `Components/persona/gym/linea-editable.tsx` (nuevo): una línea de rutina en edición.
+  - `Components/persona/gym/rutina-tarjeta.tsx` (nuevo): una tarjeta de rutina guardada.
+  - `Components/persona/gym-routines.tsx`: de 335 a 261 líneas. Sigue con la lógica de cargar, guardar, eliminar y el estado.
+- **Lo que no cambió**: ninguna función de base de datos, ninguna URL, ningún comportamiento.
+- **Pendiente de este archivo**: 261 líneas siguen por encima de 150. Para cumplir el límite hay que sacar la lógica a un hook (`useGymRoutines`), lo que se decidirá después. También quedan dos avisos de límite largos (de más de 200 caracteres) que venían del archivo original.
+- **Verificación**: `tsc` y `npm run build` sin errores. Las funciones de lógica están todas.
+- **Pendiente general**: `coach-load.tsx` y `training-panel.tsx` esperan decisión, porque tienen la misma dependencia de estado.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Notificaciones: todos los avisos llevan a su destino
 
 - **Qué se hizo**: `lib/notification-target.ts` decide el destino de cada aviso. Primero usa el enlace guardado (los nuevos lo traen); si no lo tiene, lo deduce del título. Así los **55 avisos viejos sin enlace** también llevan a su sitio, sin reescribir la base.
