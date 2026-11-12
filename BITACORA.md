@@ -131,6 +131,17 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Toda la notificación es el enlace; se quita el botón «Ver»
+
+- **Por qué**: el botón «Ver» se veía de más y, en la sección de notificaciones, no aparecía. Edwin pidió que la notificación en sí lleve a su destino.
+- **Qué se hizo**:
+  - Se quitó el botón «Ver» de la campana y del historial.
+  - La notificación entera es pulsable y lleva a `link`. En la campana es un enlace que cubre la fila; en el historial, un enlace absoluto que cubre el `<li>` (no se anidan botones dentro de un `<a>`).
+  - Las notificaciones que se responden (vinculación, dorsal, invitación a torneo) **no** son enlace entero: sus botones Aceptar y Rechazar tienen que poder pulsarse.
+  - `supabase/activity-notification-link-migration.sql` (aplicada): los avisos de actividad nueva o modificada llevan a `/calendario`. Antes no tenían enlace y tocarlos no llevaba a ninguna parte.
+- **Verificación**: prueba revertida en la base real: el aviso de actividad nueva sale con enlace `/calendario`. `tsc` y `npm run build` sin errores. Falta la revisión visual.
+- **Pendiente**: el aviso de encuesta que ya salió no se puede corregir (el enlace se fija al crear el aviso); los nuevos sí llevan a Carga y salud.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Comentarios de la actividad en el calendario
 
 - **Qué se hizo**: al abrir una actividad de equipo en el calendario aparece **«Comentarios del entrenador»**, plegado y con el número al lado. Se despliega con la misma transición que el registro de lesiones. Si la actividad no tiene comentarios, el bloque no se muestra.

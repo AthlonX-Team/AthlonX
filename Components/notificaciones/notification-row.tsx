@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, Check, Hash, MailOpen, Trophy, UserPlus, X , Eye } from 'lucide-react'
+import { Bell, Check, Hash, MailOpen, Trophy, UserPlus, X } from 'lucide-react'
 import Link from 'next/link'
 import { Badge, IconTile, buttonClass, cx } from '../mi-equipo/ui'
 
@@ -73,7 +73,14 @@ export function NotificationRow({ notification, busy, onRespond, onMarkAsRead }:
   const time = <time dateTime={notification.created_at} className="text-xs text-[var(--ax-muted)] whitespace-nowrap">{notificationTime(notification.created_at)}</time>
   const badgeNode = badge && <Badge tone={badge.tone}>{badge.label}</Badge>
 
-  return <li className="flex gap-3 border-b border-[var(--ax-line)] py-4 last:border-b-0 sm:gap-4 sm:px-4">
+  // Con destino, el título y el cuerpo llevan allí. Las que se responden, no: sus botones
+  // no pueden quedar dentro de un enlace.
+  const destino = notification.link && !respondable ? notification.link : null
+  const envoltorio = destino
+    ? <Link href={destino} onClick={() => { if (unread) onMarkAsRead(notification.id) }} className="absolute inset-0 z-0 rounded-[12px]" aria-label={`Abrir: ${notification.title}`} />
+    : null
+  return <li className="relative flex gap-3 border-b border-[var(--ax-line)] py-4 last:border-b-0 sm:gap-4 sm:px-4">
+    {envoltorio}
     <IconTile icon={iconFor(notification)} />
     <div className="min-w-0 flex-1">
       <div className="flex items-start justify-between gap-3">
@@ -85,13 +92,12 @@ export function NotificationRow({ notification, busy, onRespond, onMarkAsRead }:
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-2 sm:hidden">{time}{badgeNode}</div>
       {notification.body && <p className="mt-1.5 text-[13px] leading-5 text-[var(--ax-text-secondary)] sm:text-sm">{notification.body}</p>}
-      {(respondable || notification.tournament_id || notification.link || unread) && <div className="mt-3 flex flex-wrap items-center gap-2">
+      {(respondable || notification.tournament_id || unread) && <div className="mt-3 flex flex-wrap items-center gap-2">
         {respondable && <>
           <button type="button" disabled={busy} onClick={() => onRespond(notification, 'accepted')} className={buttonClass('primary', 'sm')}><Check size={15} aria-hidden="true" />Aceptar</button>
           <button type="button" disabled={busy} onClick={() => onRespond(notification, 'rejected')} className={buttonClass('danger', 'sm')}><X size={15} aria-hidden="true" />Rechazar</button>
         </>}
         {notification.tournament_id && <Link href={`/torneos/ver/${notification.tournament_id}`} className={buttonClass('secondary', 'sm')}><Trophy size={15} aria-hidden="true" />Inspeccionar torneo</Link>}
-        {notification.link && !notification.tournament_id && <Link href={notification.link} className={buttonClass('secondary', 'sm')}><Eye size={15} aria-hidden="true" />Ver</Link>}
         {unread && !respondable && <button type="button" disabled={busy} onClick={() => onMarkAsRead(notification.id)} className={cx(buttonClass('ghost', 'sm'), !notification.tournament_id && '-ml-2')}><MailOpen size={15} aria-hidden="true" />Marcar como leída</button>}
       </div>}
     </div>

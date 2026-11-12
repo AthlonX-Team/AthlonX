@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, Check, Eye, Hash, Trophy, UserPlus, X } from 'lucide-react'
+import { Bell, Check, Hash, Trophy, UserPlus, X } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -80,7 +80,10 @@ export function NotificationsMenu() {
     <div className="min-h-0 flex-1 overflow-y-auto sm:max-h-80 sm:flex-none">
       {notifications.map((notification, index) => {
         const Icon = notificationIcon(notification)
-        return <article key={notification.id} className={`relative flex gap-3 px-4 py-3.5 ${index > 0 ? 'border-t border-[var(--ax-line)]' : ''}`}>
+        // Con destino, toda la fila lleva ahí. Las que se responden no: sus botones van dentro.
+        const destino = notification.link && !canRespond(notification) ? notification.link : null
+        const contenido = (
+          <>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] text-[var(--ax-text)]"><Icon size={16} /></span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -89,13 +92,6 @@ export function NotificationsMenu() {
               <span className="shrink-0 text-[11px] text-[var(--ax-muted)]">{formatRelative(notification.created_at)}</span>
             </div>
             <p className={`mt-1 text-[13px] leading-5 text-[var(--ax-muted)] ${notification.read_at ? '' : 'pr-9'}`}>{notification.body}</p>
-            {notification.link && !canRespond(notification) && (
-              <div className="mt-2.5">
-                <Link href={notification.link} onClick={() => { setOpen(false); void markRead(notification) }} className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--ax-line-strong)] px-3 text-xs font-bold text-[var(--ax-text)] transition hover:border-[var(--ax-accent-text)] hover:text-[var(--ax-accent-text)]">
-                  <Eye size={13} aria-hidden="true" />Ver
-                </Link>
-              </div>
-            )}
             {canRespond(notification) && <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <span className="rounded-[6px] bg-amber-300/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">Pendiente</span>
               <button type="button" onClick={() => void respond(notification, 'accepted')} className="inline-flex h-8 cursor-pointer items-center rounded-[10px] bg-[var(--ax-accent)] px-3 text-xs font-bold text-[var(--ax-on-accent)] transition hover:opacity-90">Aceptar</button>
@@ -103,6 +99,20 @@ export function NotificationsMenu() {
             </div>}
           </div>
           {!notification.read_at && <button type="button" onClick={() => void markRead(notification)} aria-label="Marcar como leída" title="Marcar como leída" className="absolute bottom-3 right-3 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] border border-[var(--ax-accent-line)] text-[var(--ax-accent-text)] transition hover:bg-[var(--ax-accent)]/10"><Check size={14} /></button>}
+          </>
+        )
+        return <article key={notification.id} className={`relative ${index > 0 ? 'border-t border-[var(--ax-line)]' : ''}`}>
+          {destino ? (
+            <Link
+              href={destino}
+              onClick={() => { setOpen(false); void markRead(notification) }}
+              className="flex gap-3 px-4 py-3.5 transition hover:bg-[var(--ax-hover)]"
+            >
+              {contenido}
+            </Link>
+          ) : (
+            <div className="flex gap-3 px-4 py-3.5">{contenido}</div>
+          )}
         </article>
       })}
       {!notifications.length && <p className="px-4 py-8 text-center text-sm text-[var(--ax-muted)]">No tienes notificaciones nuevas.</p>}
