@@ -126,6 +126,24 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → División de `training-panel.tsx` con hook y componentes
+
+- **Por qué**: el archivo tenía 578 líneas, con tipos, lógica y marcado mezclados. La regla del proyecto son 150 líneas por archivo.
+- **Qué se hizo**:
+  - `Components/persona/training-panel.tsx` pasó de 578 a 57 líneas: solo marco, equipos y las dos tarjetas. Toda la lógica viene de `useTrainingPanel()`.
+  - Nuevos archivos en `Components/persona/training/`:
+    - `use-training-panel.ts` (hook principal), `use-equipo-entrenamiento.ts`, `use-eventos-calendario.ts`, `guardar-sesion.ts`, `types.ts` (ya existían en el borrador de esta división).
+    - `format.ts`: `formatDate` y `fechaEvento`.
+    - `evento-picker.tsx`: enlace con un evento del calendario (buscar uno existente o crear uno nuevo).
+    - `session-form.tsx`: formulario del entrenador (título, fecha, división, documento o ejercicios a mano, plantillas, guardar).
+    - `session-list.tsx`: lista de sesiones, respuestas del atleta, editar y borrar del entrenador.
+  - Ningún cambio de comportamiento: las mismas funciones de guardar, enlazar, responder y abrir el plan, ahora en el hook.
+- **Verificación**: `npm run build` sin errores. `npm run lint` sin avisos en los archivos del panel. `tsc --noEmit` solo marca errores en `.next/types/validator.ts` (tipos generados que estaban viejos; no es código del proyecto). Los archivos generados (`.next`, `.wrangler/state`, `tsconfig.tsbuildinfo`) se restauraron antes del commit.
+- **Pendiente**:
+  - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
+  - `Components/persona/coach-load.tsx` (654 líneas) sigue sin dividir.
+  - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Toda la notificación es el enlace; se quita el botón «Ver»
 
 - **Por qué**: el botón «Ver» se veía de más y, en la sección de notificaciones, no aparecía. Edwin pidió que la notificación en sí lleve a su destino.
