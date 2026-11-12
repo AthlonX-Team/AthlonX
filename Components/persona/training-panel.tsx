@@ -1,6 +1,6 @@
 'use client'
 
-import { Dumbbell, FileText, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Dumbbell, FileText, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { AccountContext, loadAccountContexts } from '../../lib/account-contexts'
 import { supabase } from '../../lib/supabase'
@@ -23,6 +23,11 @@ type Response = { session_id: string; user_id: string; status: 'voy' | 'tal_vez'
 type Template = { id: string; name: string; exercises: Exercise[] }
 
 const responseLabels: Record<Response['status'], string> = { voy: 'Voy', tal_vez: 'Tal vez', no_voy: 'No voy' }
+
+// Fecha corta de un evento, para la lista del buscador.
+function fechaEvento(value: string) {
+  return new Date(value).toLocaleString('es-PA', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+}
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString('es-PA', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -47,6 +52,8 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [eventos, setEventos] = useState<OpcionEvento[]>([])
+  const [buscaEvento, setBuscaEvento] = useState('')
+  const [filtroEvento, setFiltroEvento] = useState<'todos' | 'training' | 'match'>('todos')
   const [editando, setEditando] = useState<string | null>(null)
   const [archivo, setArchivo] = useState<File | null>(null)
   const [guardando, setGuardando] = useState(false)
@@ -216,6 +223,14 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   const myResponse = (sessionId: string) => responses.find((r) => r.session_id === sessionId && r.user_id === userId)?.status
   const countFor = (sessionId: string, status: Response['status']) => responses.filter((r) => r.session_id === sessionId && r.status === status).length
 
+  const elegido = eventos.find((e) => e.evento === form.evento) ?? null
+  // Con muchos eventos el desplegable nativo no sirve: se busca por nombre y se filtra por tipo.
+  const eventosFiltrados = eventos.filter((e) => {
+    if (filtroEvento !== 'todos' && e.tipo !== filtroEvento) return false
+    const texto = buscaEvento.trim().toLowerCase()
+    return !texto || e.titulo.toLowerCase().includes(texto)
+  })
+
   const Marco = incrustado ? MarcoIncrustado : PersonaShell
 
   return (
@@ -240,16 +255,56 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
           />
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="block"><FieldLabel>Título</FieldLabel><input className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Fuerza tren inferior" /></label>
-            <label className="block"><FieldLabel>Enlazar a un evento del calendario</FieldLabel>
-              <select className={inputClass} value={form.evento} onChange={(e) => setForm({ ...form, evento: e.target.value })}>
-                <option value="">Sin enlazar · pongo la fecha a mano</option>
-                {eventos.map((ev) => (
-                  <option key={`${ev.evento}-${ev.fecha}`} value={ev.evento}>
-                    {ev.tipo === 'match' ? 'Partido' : 'Entrenamiento'} · {ev.titulo} · {new Date(ev.inicia).toLocaleString('es-PA', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="block">
+              <FieldLabel>Enlazar a un evento del calendario</FieldLabel>
+              {elegido ? (
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-[10px] border border-[var(--ax-accent-line)] bg-[var(--ax-accent-soft)] px-3 py-2.5">
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--ax-text)]">
+                    {elegido.tipo === 'match' ? 'Partido' : 'Entrenamiento'} · {elegido.titulo}
+                  </span>
+                  <span className="text-xs text-[var(--ax-muted)]">{fechaEvento(elegido.inicia)}</span>
+                  <button type="button" aria-label="Quitar el enlace" onClick={() => setForm({ ...form, evento: '' })} className="cursor-pointer rounded-[8px] p-1 text-[var(--ax-muted)] hover:text-[var(--ax-text)]">
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-1.5 grid gap-2">
+                  <label className="relative block">
+                    <span className="sr-only">Buscar evento</span>
+                    <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ax-muted)]" />
+                    <input className={`${inputClass} pl-9`} value={buscaEvento} placeholder="Buscar por nombre…" onChange={(e) => setBuscaEvento(e.target.value)} />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <Segment active={filtroEvento === 'todos'} label="Todos" onClick={() => setFiltroEvento('todos')} />
+                    <Segment active={filtroEvento === 'training'} label="Entrenamientos" onClick={() => setFiltroEvento('training')} />
+                    <Segment active={filtroEvento === 'match'} label="Partidos" onClick={() => setFiltroEvento('match')} />
+                  </div>
+                  {eventosFiltrados.length === 0 ? (
+                    <p className="text-xs text-[var(--ax-muted)]">
+                      {eventos.length === 0 ? 'Este equipo no tiene eventos en el calendario. Puedes poner la fecha a mano.' : 'Ningún evento coincide. Prueba con otro nombre.'}
+                    </p>
+                  ) : (
+                    <ul className="max-h-56 overflow-y-auto rounded-[10px] border border-[var(--ax-line)]">
+                      {eventosFiltrados.map((ev) => (
+                        <li key={`${ev.evento}-${ev.fecha}`}>
+                          <button
+                            type="button"
+                            onClick={() => setForm({ ...form, evento: ev.evento })}
+                            className="flex w-full cursor-pointer items-center gap-3 border-b border-[var(--ax-line)] px-3 py-2.5 text-left last:border-b-0 hover:bg-[var(--ax-hover)]"
+                          >
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-semibold text-[var(--ax-text)]">{ev.titulo}</span>
+                              <span className="block text-xs text-[var(--ax-muted)]">{ev.tipo === 'match' ? 'Partido' : 'Entrenamiento'} · {fechaEvento(ev.inicia)}</span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="text-xs text-[var(--ax-muted)]">{eventos.length} evento{eventos.length === 1 ? '' : 's'} en el calendario. Si no enlazas ninguno, pon la fecha a mano.</p>
+                </div>
+              )}
+            </div>
             {!form.evento && (
               <label className="block"><FieldLabel>Fecha y hora</FieldLabel><input type="datetime-local" className={inputClass} value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} /></label>
             )}

@@ -47,7 +47,8 @@ begin
         and e.event_type in ('training', 'match')
         and (e.repeat_until is null or e.starts_at + occ.shift <= e.repeat_until)
         and e.starts_at + occ.shift between now() - interval '14 days' and now() + interval '90 days'
-      limit 60
+      -- Tope alto: con varias series semanales, 60 se quedaba corto y truncaba la lista.
+      limit 200
     ) x), '[]'::jsonb);
 end;
 $$;

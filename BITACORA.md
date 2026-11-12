@@ -131,6 +131,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Buscador de eventos al enlazar una sesión
+
+- **Por qué**: Edwin preguntó qué hacer si el equipo tiene muchos eventos. Un `<select>` nativo deja de servir pasados unos 15: hay que leerlos todos para encontrar uno.
+- **Qué se hizo** (`Components/persona/training-panel.tsx`): el desplegable se cambió por un buscador, igual que el catálogo de ejercicios: campo de búsqueda por nombre, filtros Todos / Entrenamientos / Partidos, lista desplazable con el tipo y la fecha de cada uno, y el contador de cuántos hay. Al elegir uno se muestra como etiqueta con una X para quitarlo, y entonces el campo de fecha a mano desaparece.
+- También se subió el tope de `team_calendar_options` de 60 a 200: con varias series semanales en 90 días, 60 truncaba la lista sin avisar.
+- **Verificación**: `tsc` y `npm run build` sin errores. Falta la revisión visual.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → La sesión es el plan del entrenador: enlace al calendario, documento y edición
 
 - **Qué se hizo** (`supabase/training-session-plan-migration.sql`, aplicada):
