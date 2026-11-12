@@ -33,20 +33,25 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Probar en navegador, con una cuenta de equipo real, Finanzas, Estadísticas, Calendario y Mi perfil en Free y en Pro (con un código al 100 %).
 - [ ] Finanzas: editar un movimiento (hoy se puede crear y eliminar; el registro de cambios ya guarda las ediciones).
 - [ ] Cuenta de organización en Figma: versión responsive (tablet y móvil).
-- [ ] Confirmar la frase para el organizador de una cuenta eliminada (propuesta: "Organización eliminada").
+
+
+**Entrenamiento y calendario (lo más reciente)**
+- [ ] Desplegar a Cloudflare: el sitio sigue con la versión vieja. Falta que Edwin añada *Workers Scripts · Edit* al token de Cloudflare; con ese permiso, Claude despliega y confirma que está en vivo.
+- [ ] Asistencia en cancha: definir cómo se registra, quién la toma y en qué plan. Mientras, no se muestra. El reporte por jugador (Pro) y los choques de cancha dependen de esto.
+- [ ] Eventos: tipo «Amistoso» para partidos sin armar un torneo (pedido por Edwin el 2026-11-05).
+- [ ] Lista de preparación en el detalle del evento (diseño de Figma listo; falta el dato).
+- [ ] Torneos y convocatorias en el calendario: los filtros existen, pero no hay eventos de esos tipos.
+- [ ] Recordatorios personalizados para eventos de equipo en Pro (hoy todos reciben 4 horas antes).
+- [ ] Versión móvil y modo claro del calendario, contra Figma.
+- [ ] Verificar en el sitio, con sesión real: el calendario de coach, staff y directivo, las plantillas, las sesiones, la encuesta de asistencia y las notificaciones.
+
+**Entrenamiento del atleta (gimnasio)**
+- [ ] Catálogo de ejercicios: ampliar más allá de los 150 e incluir ejercicios en casa (sin equipo o con equipo mínimo). Decidido el 2026-11-11.
+- [ ] Guardar **todas** las imágenes de cada ejercicio (pose de inicio y de fin), no solo una. Decidido el 2026-11-11.
+- [ ] Elegir la opción A o B de Sesiones en Figma (dónde va el panel).
 
 **Calendario**
-- [ ] Sincronización con Google Calendar y Outlook: ver "Calendario y tiempo real".
-- [ ] Lista de preparación en el detalle del evento (diseño de Figma; no hay datos todavía).
-- [ ] Recordatorios personalizados para eventos de equipo y organización en Pro (hoy todos reciben 4 horas antes).
 - [ ] Exportar a ICS: postergado.
-- [ ] **Eventos: agregar el tipo "Amistoso"** (pedido por Edwin el 2026-11-05), para partidos amistosos del equipo sin armar un torneo.
-- [ ] **Definir la asistencia del jugador**: Edwin quiere un sistema de asistencia dentro de la cancha (no solo la confirmación Voy / Tal vez / No voy). Hay que definir cómo se registra, quién la toma y en qué plan va. Mientras se define, no se muestra en la plataforma (se quitó la tarjeta "Próximamente" del calendario y de Estadísticas el 2026-11-05).
-- [ ] Reporte de asistencia por jugador (Pro): base de datos lista, falta la pantalla. Depende de la definición anterior.
-- [ ] Vista de todos los equipos de la organización y choques de cancha/horario (Pro, directivo): base de datos lista, falta la pantalla.
-- [ ] Torneos y convocatorias en el calendario: los filtros existen, pero no hay eventos de esos tipos.
-- [ ] Verificar en navegador el calendario de coach, staff y directivo.
-- [ ] Versión móvil y modo claro del calendario, contra Figma.
 
 **Cuenta personal y staff**
 - [x] Planes por perfil: atleta y entrenador con planes Free y Pro (y Élite después); staff y directivo quedan en Free por ahora. (Código y SQL aplicados el 2026-11-05, entrada "Cuenta personal aplicada en código".)
@@ -99,18 +104,8 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Definir cuánto tiempo se guardan los documentos médicos (Ley 81) y borrarlos automáticamente al cumplirse.
 - [ ] Borrar en Supabase los buckets `health-documents`, `team-finance` y `avatars` con sus políticas. Ya ningún código los escribe; solo sirven los 5 archivos viejos. Edwin lo hará cuando confirme que R2 funciona (no ahora).
 
-**Entrenamiento del atleta (gimnasio)**
-- [ ] Catálogo de ejercicios: arrancar con unos 150 de gimnasio y **ampliarlo después**, incluyendo **ejercicios en casa** (sin equipo o con equipo mínimo). Decidido el 2026-11-11.
-- [ ] Se guardan **todas las imágenes** que traiga cada ejercicio (pose de inicio y de fin), no una sola: ayuda a entender el movimiento. Decidido el 2026-11-11.
-- [ ] Dónde viven los archivos: catálogo y archivos públicos en Cloudflare R2; documentos médicos y finanzas se quedan en Supabase por ahora (RLS, URL firmada y registro de accesos ya probados). Revisar si los documentos médicos crecen: el límite de 1 GB de Supabase Free es lo que se agota primero.
-- [ ] Decidir si la fase 1 incluye registro de sesiones (historial y progresión) o solo rutinas.
-- [ ] Elegir entre la opción A y la B del diseño en Figma (dónde va «Sesiones»).
 
 **Otros**
-- [ ] Documento PERSONA: definir el contenido de "Permitido" y "No permitido".
-- [ ] Bug del botón pausa en la UI de básquet: falta el error de consola.
-- [ ] Repositorio: quitar de Git `.next` y `tsconfig.tsbuildinfo` (pesan unos 282 MiB en el historial; el build de la plataforma se agotó una vez).
-- [ ] Probar en navegador el flujo completo de eliminación de cuenta y recuperación dentro de los 15 días.
 
 ---
 
@@ -150,6 +145,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Privacidad**: la función es `security definer`, así que **no se le aplica la política de la tabla**. La condición de visibilidad se repite dentro a propósito, igual que en `my_training_sessions`: sin ella un atleta vería los comentarios privados de sus compañeros.
 - **Detalle de zona horaria**: la fecha de la ocurrencia se guarda en hora de Panamá. Si se calculara con la zona del navegador, alguien que abriera desde otra zona no vería los comentarios de un entrenamiento de la tarde. Se calcula con `Intl.DateTimeFormat` fijando `America/Panama`.
 - **Verificación**: prueba revertida en la base real, con tres comentarios (uno al equipo y dos privados a personas distintas): el entrenador ve los 3, el atleta A ve 2 (el del equipo y el suyo, no el de su compañero), otra fecha de la misma serie devuelve 0, y alguien de fuera del equipo recibe «No perteneces a este equipo». `tsc` y `npm run build` sin errores.
+
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Notificaciones: todos los avisos llevan a su destino
+
+- **Qué se hizo**: `lib/notification-target.ts` decide el destino de cada aviso. Primero usa el enlace guardado (los nuevos lo traen); si no lo tiene, lo deduce del título. Así los **55 avisos viejos sin enlace** también llevan a su sitio, sin reescribir la base.
+  - Comentario → `/entrenamientos`. Actividad, calendario o recordatorio → `/calendario`. Encuesta → `/carga-salud`. Invitación a equipo → `/notificaciones`.
+  - Se aplica en la campana y en el historial. Las notificaciones que se responden (vinculación, dorsal, invitación a torneo) siguen sin ser enlace entero, para que sus botones funcionen.
+- **Verificación**: los siete títulos reales de la base resuelven a su destino. `tsc` y `npm run build` sin errores. Falta la revisión visual.
 
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Botón «Ver» en las notificaciones
 

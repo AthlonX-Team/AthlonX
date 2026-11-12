@@ -3,6 +3,7 @@
 import { Bell, Check, Hash, MailOpen, Trophy, UserPlus, X } from 'lucide-react'
 import Link from 'next/link'
 import { Badge, IconTile, buttonClass, cx } from '../mi-equipo/ui'
+import { destinoAviso } from '../../lib/notification-target'
 
 // Fila de notificación (componentes "Fila/Notificación" y "Fila/Notificación móvil" en Figma).
 
@@ -75,7 +76,7 @@ export function NotificationRow({ notification, busy, onRespond, onMarkAsRead }:
 
   // Con destino, el título y el cuerpo llevan allí. Las que se responden, no: sus botones
   // no pueden quedar dentro de un enlace.
-  const destino = notification.link && !respondable ? notification.link : null
+  const destino = !respondable ? destinoAviso(notification) : null
   const envoltorio = destino
     ? <Link href={destino} onClick={() => { if (unread) onMarkAsRead(notification.id) }} className="absolute inset-0 z-0 rounded-[12px]" aria-label={`Abrir: ${notification.title}`} />
     : null

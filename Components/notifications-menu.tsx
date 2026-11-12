@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { announceHeaderMenu, useDismissableMenu } from './header-menu-dismiss'
+import { destinoAviso } from '../lib/notification-target'
 
 type Notification = { id: string; title: string; body: string; link: string | null; affiliation_request_id: string | null; player_number_change_request_id: string | null; tournament_team_invitation_id: string | null; read_at: string | null; created_at: string }
 
@@ -81,7 +82,7 @@ export function NotificationsMenu() {
       {notifications.map((notification, index) => {
         const Icon = notificationIcon(notification)
         // Con destino, toda la fila lleva ahí. Las que se responden no: sus botones van dentro.
-        const destino = notification.link && !canRespond(notification) ? notification.link : null
+        const destino = !canRespond(notification) ? destinoAviso(notification) : null
         const contenido = (
           <>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] text-[var(--ax-text)]"><Icon size={16} /></span>
