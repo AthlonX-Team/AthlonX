@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, Info, Pencil, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { AttendancePoll, useEncuesta } from './attendance-poll'
+import { EventComments } from './event-comments'
 import { useLiveRefresh } from '../../lib/live-refresh'
 import { holidayItems } from '../../lib/holidays'
 import { ReminderEditor } from './reminder-editor'
@@ -808,6 +809,9 @@ export default function AthleteCalendar({ organization = null, team = null }: { 
           )}
           {selected.source === 'team' && (
             <TeamAttendance eventId={selected.id} miRespuesta={selected.my_response} refresco={refrescoEncuesta} />
+          )}
+          {selected.source === 'team' && (
+            <EventComments eventId={selected.id} inicia={selected.starts_at} />
           )}
           {(selected.source === 'personal' || ((selected.source === 'team' || selected.source === 'organization') && selected.can_edit)) && (
             <div className="mt-5 flex flex-wrap gap-2">

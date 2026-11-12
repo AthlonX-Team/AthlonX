@@ -131,6 +131,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Comentarios de la actividad en el calendario
+
+- **Qué se hizo**: al abrir una actividad de equipo en el calendario aparece **«Comentarios del entrenador»**, plegado y con el número al lado. Se despliega con la misma transición que el registro de lesiones. Si la actividad no tiene comentarios, el bloque no se muestra.
+  - `supabase/event-comments-list-migration.sql` (aplicada): `calendar_event_comments_list(p_event, p_fecha)`.
+  - `Components/calendario/event-comments.tsx` (nuevo) y `athlete-calendar.tsx`.
+- **Privacidad**: la función es `security definer`, así que **no se le aplica la política de la tabla**. La condición de visibilidad se repite dentro a propósito, igual que en `my_training_sessions`: sin ella un atleta vería los comentarios privados de sus compañeros.
+- **Detalle de zona horaria**: la fecha de la ocurrencia se guarda en hora de Panamá. Si se calculara con la zona del navegador, alguien que abriera desde otra zona no vería los comentarios de un entrenamiento de la tarde. Se calcula con `Intl.DateTimeFormat` fijando `America/Panama`.
+- **Verificación**: prueba revertida en la base real, con tres comentarios (uno al equipo y dos privados a personas distintas): el entrenador ve los 3, el atleta A ve 2 (el del equipo y el suyo, no el de su compañero), otra fecha de la misma serie devuelve 0, y alguien de fuera del equipo recibe «No perteneces a este equipo». `tsc` y `npm run build` sin errores.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Botón «Ver» en las notificaciones
 
 - **Síntoma**: el comentario del entrenador llegaba como notificación, pero no había forma de ir a verlo. Solo tenían acción las que traen una solicitud (vinculación, dorsal, invitación a torneo).
