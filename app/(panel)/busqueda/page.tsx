@@ -2,40 +2,18 @@
 
 import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { FormEvent, useEffect, useRef, useState } from 'react'
-import { PANAMA_CITIES } from '../../../lib/location-options'
 import { supabase } from '../../../lib/supabase'
-import { SearchEmptyState, SearchResult, SearchResultRow, SearchSkeleton, SearchStartState, ResultType } from '../../../Components/busqueda/search-results'
+import { SearchEmptyState, SearchResult, SearchResultRow, SearchSkeleton, SearchStartState } from '../../../Components/busqueda/search-results';
 import { Button, Card, CardHeader, Notice, PageHeader, Segment, Select, cx } from '../../../Components/mi-equipo/ui'
+import { Filters, Officiality, TypeFilter } from './_components/types';
+import { PAGE_SIZE, cities, defaultFilters, disciplines, officialityOptions, typeSegments } from './_components/utils';
 
-type TypeFilter = 'todos' | ResultType
-type Officiality = 'todos' | 'oficiales' | 'no_oficiales'
-type Filters = { discipline: string; location: string; officiality: Officiality }
 
-const PAGE_SIZE = 10
-const defaultFilters: Filters = { discipline: 'all', location: '', officiality: 'todos' }
 
-const disciplines = [
-  { value: 'all', label: 'Todas las disciplinas' },
-  { value: 'baloncesto', label: 'Basketball' },
-  { value: 'futbol', label: 'Fútbol' },
-  { value: 'rugby', label: 'Rugby' },
-]
 
-const cities = [{ value: '', label: 'Todas las ciudades' }, ...PANAMA_CITIES.map((city) => ({ value: city, label: city }))]
 
-const officialityOptions: { value: Officiality; label: string }[] = [
-  { value: 'todos', label: 'Oficiales y no oficiales' },
-  { value: 'oficiales', label: 'Solo oficiales' },
-  { value: 'no_oficiales', label: 'Solo no oficiales' },
-]
 
-const typeSegments: { value: TypeFilter; label: string }[] = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'persona', label: 'Personas' },
-  { value: 'equipo', label: 'Equipos' },
-  { value: 'organizacion', label: 'Organizaciones' },
-  { value: 'torneo', label: 'Torneos' },
-]
+
 
 export default function SearchPage() {
   const inputRef = useRef<HTMLInputElement>(null)

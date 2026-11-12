@@ -143,6 +143,22 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Reparto automático de archivos largos (fase 1 de 2)
+
+- **Por qué**: la regla del proyecto es 150 líneas por archivo. Había 67 archivos por encima.
+- **Qué se hizo**:
+  - Se repartieron por declaración de nivel superior los archivos con varias piezas: cada componente en su archivo, tipos en `types.ts` y utilidades en `utils.ts` (partes de hasta 150 líneas). Las carpetas siguen el nombre del archivo original (`Components/x/`), o `_components/` y `_lib/` en las páginas de `app/`.
+  - El archivo original queda como punto de entrada: conserva sus `export` con re-exportaciones, así que los imports de otros archivos no cambian.
+  - `app/(panel)/torneos/ver/[id]/page.tsx` baja de 3929 a 1213 líneas (ver commit `28feb42`).
+  - Los módulos de reglas `lib/athlete-calendar.ts` y `lib/league.ts` **no** se repartieron: sus pruebas leen un único archivo y transpilan solo ese.
+- **Verificación**: `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. La prueba de regresión de torneos compara contra la versión anterior a la división (commit `aa99d8f`, fijado en el test) y lee también los módulos de `_lib/`.
+- **Pendiente** (58 archivos siguen por encima de 150 líneas):
+  - Componentes que son una sola función larga, que hay que partir a mano con hooks y subcomponentes: `PublicTournamentPage` (1181 líneas), `AthleteCalendar` (1044), `MatchHighlight` (929), `LegacyTournamentKnockoutBracket` (647), `StandingsSection` (636), `TournamentCallupsPanel` (551), `AuthPanel` (504), `LegacyTeamCalendarPage` (662) y otros.
+  - `app/(panel)/torneos/[torneo]/page.tsx` (3209): tiene tres bloques de más de 700 líneas cada uno.
+  - `Components/mi-perfil/plan-card.tsx`: el planificador no lo pudo partir (su encabezado de imports confunde al divisor).
+  - `app/globals.css` (706): CSS, pendiente de decidir cómo repartirlo.
+  - Pruebas de reglas que leen un solo archivo: si se reparte alguna regla, la prueba debe leer el conjunto de archivos.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → División de `coach-load.tsx` con hook y componentes
 
 - **Por qué**: el archivo tenía 654 líneas, con constantes, lógica de programación, preguntas, lista y resumen en un solo componente. La regla del proyecto son 150 líneas por archivo.

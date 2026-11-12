@@ -4,50 +4,12 @@ import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { callPanel, useAdminAccess } from '../../../../Components/admin/admin-shell'
 import { Button, Card, CardHeader, FieldLabel, Notice, PageHeader, Segment, inputClass } from '../../../../Components/mi-equipo/ui'
-import { formatUsd, hasPermission, promoStatus, validatePromo, normalizePromoCode, type PromoStatus } from '../../../../lib/admin'
+import { formatUsd, hasPermission, promoStatus, validatePromo, normalizePromoCode } from '../../../../lib/admin';
+import { Promo } from './_components/types';
+import { endIso, planOptions, startIso, statusTone } from './_components/utils';
 
-type Promo = {
-  id: string
-  code: string
-  discount_type: 'percent' | 'fixed'
-  amount: number
-  applies_to_plans: string[]
-  max_uses: number | null
-  uses_count: number
-  starts_at: string
-  ends_at: string | null
-  is_active: boolean
-}
 
-// Planes a los que puede aplicar un código. El servidor valida que existan en el catálogo.
-const planOptions = [
-  { code: 'atleta_pro', name: 'Atleta Pro' },
-  { code: 'entrenador_pro', name: 'Entrenador Pro' },
-  { code: 'pro_completo', name: 'Pro Completo' },
-  { code: 'club_pro', name: 'Club Pro' },
-  { code: 'club_elite', name: 'Club Élite' },
-  { code: 'libre', name: 'Libre' },
-  { code: 'team_pro', name: 'Equipo Pro' },
-  { code: 'team_elite', name: 'Equipo Élite' },
-  { code: 'org_pro', name: 'Organización Pro' },
-  { code: 'org_elite', name: 'Organización Élite' },
-]
 
-// Fechas en hora de Panamá (UTC-5): inicio a las 00:00 y vencimiento al final del día.
-function startIso(date: string) {
-  return `${date}T00:00:00-05:00`
-}
-function endIso(date: string) {
-  return `${date}T23:59:59-05:00`
-}
-
-const statusTone: Record<PromoStatus, string> = {
-  Activo: 'var(--ax-accent-text)',
-  Programado: 'var(--ax-text-secondary)',
-  Agotado: 'var(--ax-warning-text)',
-  Vencido: 'var(--ax-muted)',
-  Pausado: 'var(--ax-muted)',
-}
 
 export default function PromocionesPage() {
   const access = useAdminAccess()

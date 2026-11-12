@@ -2,45 +2,19 @@
 
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight, CalendarDays, Mail, Phone, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../../lib/supabase'
+import { ContactRow } from './_components/contact-row';
+import { Datum } from './_components/datum';
+import { SectionTitle } from './_components/section-title';
+import { Shell } from './_components/shell';
+import { Stat } from './_components/stat';
+import { TournamentCard } from './_components/tournament-card';
+import { PersonaPayload, TeamAffiliation } from './_components/types';
+import { initialsOf, normalizePayload, pickRandom, roleNames, visibleRoles } from './_components/utils';
 
-type Discipline = { id: string; code: string; name: string }
-type PublicProfile = { id: string; full_name: string; avatar_url: string | null; username: string | null; athlonx_code: string | null; country: string | null }
-type Role = { role: string }
-type Label = { role: string; role_label: string | null; organization_id: string | null; organization_name: string | null; team_id: string | null; team_name: string | null }
-type TeamAffiliation = { team_id: string; team_name: string; team_city: string | null; organization_id: string | null; organization_name: string | null; discipline_id: string | null; discipline_code: string | null; discipline_name: string | null; role: string; role_label: string | null }
-type OrganizationAffiliation = { organization_id: string; name: string; athlonx_code: string | null; role: string }
-type Tournament = {
-  id: string
-  name: string
-  athlonx_code: string | null
-  season: number | string | null
-  status: string | null
-  start_date: string | null
-  end_date: string | null
-  cover_url: string | null
-  discipline_name: string | null
-  modality: { id: string; code: string; name: string } | null
-  created_by_profile: boolean
-}
-type PersonaPayload = {
-  profile: PublicProfile | null
-  public_age: number | null
-  contact: { email: string | null; phone: string | null } | null
-  roles: Role[]
-  labels: Label[]
-  teams: TeamAffiliation[]
-  organizations: OrganizationAffiliation[]
-  tournaments: Tournament[]
-  disciplines: Discipline[]
-}
 
-// En el perfil público solo se muestran los roles de atleta y entrenador.
-const visibleRoles = ['atleta', 'entrenador']
-const roleNames: Record<string, string> = { atleta: 'Atleta', entrenador: 'Entrenador', staff: 'Staff', directivo: 'Directivo', owner: 'Propietario' }
-const statusNames: Record<string, string> = { in_progress: 'En curso', finished: 'Finalizado' }
 
 export default function PublicPersonaPage() {
   const params = useParams<{ id: string }>()
@@ -220,92 +194,4 @@ export default function PublicPersonaPage() {
       </div>
     </main>
   )
-}
-
-function normalizePayload(payload: Partial<PersonaPayload> & { team_affiliations?: TeamAffiliation[] }): PersonaPayload {
-  return {
-    profile: payload?.profile ?? null,
-    public_age: payload?.public_age ?? null,
-    contact: payload?.contact ?? null,
-    roles: payload?.roles ?? [],
-    labels: payload?.labels ?? [],
-    teams: payload?.teams ?? payload?.team_affiliations ?? [],
-    organizations: payload?.organizations ?? [],
-    tournaments: payload?.tournaments ?? [],
-    disciplines: payload?.disciplines ?? [],
-  }
-}
-
-function pickRandom<T>(items: T[]): T | undefined {
-  return items.length ? items[Math.floor(Math.random() * items.length)] : undefined
-}
-
-function Stat({ value, label }: { value: number; label: string }) {
-  return <div className="rounded-[24px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-7"><p className="font-display text-7xl font-bold leading-none text-[var(--ax-accent-text)]">{value}</p><p className="mt-3 text-xs font-semibold uppercase tracking-[.16em] text-[var(--ax-muted)]">{label}</p></div>
-}
-
-function Datum({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-[16px] bg-[var(--ax-surface-raised)] p-5"><p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--ax-muted)]">{label}</p><p className="mt-2 text-lg font-semibold">{value}</p></div>
-}
-
-function ContactRow({ icon, label, value, href }: { icon: React.ReactNode; label: string; value: string; href?: string }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-[var(--ax-line)]/60 py-3 last:border-0">
-      <span className="flex items-center gap-2 text-sm text-[var(--ax-muted)]">{icon}{label}</span>
-      <a href={href} className="truncate text-sm font-semibold text-[var(--ax-accent-text)] hover:underline">{value}</a>
-    </div>
-  )
-}
-
-function SectionTitle({ title, action }: { title: string; action?: string }) {
-  return <div className="flex flex-wrap items-end justify-between gap-4"><h2 className="font-heading text-5xl font-semibold uppercase leading-none">{title}</h2>{action && <span className="text-sm font-semibold text-[var(--ax-accent-text)]">{action}</span>}</div>
-}
-
-function TournamentCard({ tournament }: { tournament: Tournament }) {
-  const status = statusNames[tournament.status ?? ''] ?? null
-  const participation = tournament.created_by_profile
-    ? 'Creado por esta persona'
-    : tournament.status === 'finished' ? 'Participó con su equipo' : 'Participará con su equipo'
-  const meta = [
-    tournament.season ? `Temporada ${tournament.season}` : null,
-    tournament.discipline_name,
-    tournament.modality?.name,
-  ].filter(Boolean).join(' · ')
-
-  return (
-    <Link href={`/torneos/ver/${tournament.id}`} className="group flex flex-col gap-4 rounded-[24px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-7 transition hover:-translate-y-0.5 hover:border-[var(--ax-accent-text)]/60">
-      {/* Imagen del torneo con formato de foto de perfil; la resolución definitiva se decidirá con el diseño de torneos. */}
-      <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-[var(--ax-surface-raised)] font-display text-3xl font-bold text-[var(--ax-accent-text)]">
-        {tournament.cover_url ? <img src={tournament.cover_url} alt={`Imagen de ${tournament.name}`} className="h-full w-full object-cover" /> : initialsOf(tournament.name)}
-      </div>
-      {status && <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[.1em] ${tournament.status === 'in_progress' ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)]'}`}>{status}</span>}
-      <h3 className="font-display text-3xl font-bold uppercase leading-tight">{tournament.name}</h3>
-      {meta && <p className="text-sm text-[var(--ax-muted)]">{meta}</p>}
-      <div className="space-y-2 text-sm">
-        <p className="flex items-center gap-2 font-semibold"><CalendarDays size={16} className="text-[var(--ax-accent-text)]" />{formatDateRange(tournament.start_date, tournament.end_date)}</p>
-        <p className="flex items-center gap-2 text-[var(--ax-accent-text)]"><Trophy size={16} />{participation}</p>
-      </div>
-      <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-[var(--ax-line)] px-5 py-2.5 text-sm font-semibold transition group-hover:border-[var(--ax-accent-text)]">Ver evento<ArrowUpRight size={16} /></span>
-    </Link>
-  )
-}
-
-function initialsOf(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'AX'
-}
-
-function monthYear(value: string) {
-  const date = new Date(`${value}T00:00:00`)
-  const month = date.toLocaleDateString('es-PA', { month: 'long' })
-  return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${date.getFullYear()}`
-}
-
-function formatDateRange(start: string | null, end: string | null) {
-  if (!start && !end) return 'Fecha pendiente'
-  if (start && end && monthYear(start) !== monthYear(end)) return `${monthYear(start)} — ${monthYear(end)}`
-  return monthYear((start ?? end) as string)
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="min-h-screen bg-[var(--ax-bg)] px-5 py-8 text-[var(--ax-text)] lg:ml-64 lg:px-10"><div className="mx-auto max-w-[1280px]"><Link href="/busqueda" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--ax-muted)] hover:text-[var(--ax-accent-text)]"><ArrowLeft size={18} />Volver a la búsqueda</Link>{children}</div></main>
 }

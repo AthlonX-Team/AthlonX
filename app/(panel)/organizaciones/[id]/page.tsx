@@ -2,37 +2,23 @@
 
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight, CalendarDays, Globe2, Mail, Phone, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Globe2, Mail, Phone } from 'lucide-react';
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../../lib/supabase'
-import { FaFacebook, FaInstagram, FaLinkedin, FaTiktok, FaWhatsapp, FaXTwitter, FaYoutube } from 'react-icons/fa6'
-import type { IconType } from 'react-icons'
+import { ContactRow } from './_components/contact-row';
+import { Datum } from './_components/datum';
+import { EmptyState } from './_components/empty-state';
+import { HierarchySection } from './_components/hierarchy-section';
+import { SectionTitle } from './_components/section-title';
+import { Shell } from './_components/shell';
+import { SocialRow } from './_components/social-row';
+import { Stat } from './_components/stat';
+import { TournamentCard } from './_components/tournament-card';
+import { OrganizationPayload, Team, TournamentFilter } from './_components/types';
+import { externalUrl, filterLabels, organizationTypes, pickRandom, shuffle, socialNetworks } from './_components/utils';
 
-type Discipline = { id: string; code: string; name: string }
-type Modality = { id: string; code: string; name: string; discipline_id: string }
-type Contact = { contact_email: string | null; contact_phone: string | null; website_url: string | null; social_links: Record<string, string> | null }
-type Organization = { id: string; name: string; type: string; country: string | null; city: string | null; logo_url: string | null; description: string | null; slug: string | null; athlonx_code: string | null; handle: string | null } & Contact
-type Team = { id: string; name: string; logo_url: string | null; country: string | null; city: string | null; discipline_id: string | null; discipline_code: string | null; discipline_name: string | null; athlonx_code: string | null; handle: string | null }
-type Relationship = { id: string; direction: 'superior' | 'subordinate'; relationship_type: string; organization_id: string; organization_name: string; discipline_name: string | null; authority_depth: number | null }
-type Tournament = { id: string; name: string; slug: string | null; cover_url: string | null; season: number | string | null; status: string | null; start_date: string | null; end_date: string | null; discipline_id: string | null; discipline_name: string | null; modality: { id: string; code: string; name: string } | null; participation_type: 'created' | 'participated' | 'created_and_participated' }
-type OrganizationPayload = { organization: Organization | null; disciplines: Discipline[]; modalities: Modality[]; teams: Team[]; relationships: Relationship[]; tournaments: Tournament[]; athlete_count: number | null }
-type TournamentFilter = 'all' | 'created' | 'participated'
 
-const organizationTypes: Record<string, string> = { organizacion_deportiva: 'Organización deportiva', comite_olimpico: 'Comité olímpico', institucion_gubernamental: 'Institución gubernamental', federacion: 'Federación', union: 'Unión', liga: 'Liga', otro: 'Organización' }
-const relationshipNames: Record<string, string> = { supervisa: 'Supervisa', reconoce: 'Reconoce', afiliada_a: 'Afiliada a', avala: 'Avala', coordina: 'Coordina' }
-type SocialIcon = IconType
-const socialNetworks: { key: string; label: string; Icon: SocialIcon }[] = [
-  { key: 'instagram', label: 'Instagram', Icon: FaInstagram },
-  { key: 'facebook', label: 'Facebook', Icon: FaFacebook },
-  { key: 'x', label: 'X (Twitter)', Icon: FaXTwitter },
-  { key: 'tiktok', label: 'TikTok', Icon: FaTiktok },
-  { key: 'youtube', label: 'YouTube', Icon: FaYoutube },
-  { key: 'linkedin', label: 'LinkedIn', Icon: FaLinkedin },
-  { key: 'whatsapp', label: 'WhatsApp', Icon: FaWhatsapp },
-]
-const statusNames: Record<string, string> = { in_progress: 'En curso', finished: 'Finalizado' }
-const participationNames: Record<Tournament['participation_type'], string> = { created: 'Creado por la organización', participated: 'Participó con sus equipos', created_and_participated: 'Creado y disputado' }
-const filterLabels: Record<TournamentFilter, string> = { all: 'Todos', created: 'Creados', participated: 'Participó' }
+
 
 export default function PublicOrganizationPage() {
   const params = useParams<{ id: string }>()
@@ -247,120 +233,4 @@ export default function PublicOrganizationPage() {
       </div>
     </main>
   )
-}
-
-function Stat({ value, label }: { value: number; label: string }) {
-  return <div className="rounded-[24px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-7"><p className="font-display text-7xl font-bold leading-none text-[var(--ax-accent-text)]">{value}</p><p className="mt-3 text-xs font-semibold uppercase tracking-[.16em] text-[var(--ax-muted)]">{label}</p></div>
-}
-
-function Datum({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-[16px] bg-[var(--ax-surface-raised)] p-5"><p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--ax-muted)]">{label}</p><p className="mt-2 text-lg font-semibold">{value}</p></div>
-}
-
-function ContactRow({ icon, label, value, href }: { icon: React.ReactNode; label: string; value: string; href?: string }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-[var(--ax-line)]/60 py-3 last:border-0">
-      <span className="flex items-center gap-2 text-sm text-[var(--ax-muted)]">{icon}{label}</span>
-      <a href={href} target={href?.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="truncate text-sm font-semibold text-[var(--ax-accent-text)] hover:underline">{value}</a>
-    </div>
-  )
-}
-
-function SocialRow({ label, Icon, href }: { label: string; Icon: SocialIcon; href: string }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-[var(--ax-line)]/60 py-3 last:border-0">
-      <span className="text-sm text-[var(--ax-muted)]">{label}</span>
-      <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="text-[var(--ax-accent-text)] transition hover:text-[var(--ax-text)]"><Icon size={20} /></a>
-    </div>
-  )
-}
-
-function SectionTitle({ title, action }: { title: string; action?: string }) {
-  return <div className="flex flex-wrap items-end justify-between gap-4"><h2 className="font-heading text-5xl font-semibold uppercase leading-none">{title}</h2>{action && <span className="text-sm font-semibold text-[var(--ax-accent-text)]">{action}</span>}</div>
-}
-
-function HierarchySection({ title, items, subtitle }: { title: string; items: Relationship[]; subtitle: string }) {
-  return (
-    <section className="space-y-6">
-      <SectionTitle title={title} action={`${items.length} ${items.length === 1 ? 'organización' : 'organizaciones'}`} />
-      <div className="divide-y divide-[var(--ax-line)] rounded-[28px] border border-[var(--ax-line)] bg-[var(--ax-surface)] px-8">
-        {items.map((relation) => (
-          <Link key={relation.id} href={`/organizaciones/${relation.organization_id}`} className="flex flex-col gap-3 py-6 transition hover:text-[var(--ax-accent-text)] sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <span className="rounded-full bg-[var(--ax-accent)] px-4 py-1.5 text-xs font-bold uppercase tracking-[.1em] text-[var(--ax-on-accent)]">{relationshipNames[relation.relationship_type] || relation.relationship_type}</span>
-              <div>
-                <p className="text-xl font-semibold">{relation.organization_name}</p>
-                <p className="text-sm text-[var(--ax-muted)]">{subtitle}{relation.discipline_name ? ` · ${relation.discipline_name}` : ''}</p>
-              </div>
-            </div>
-            <ArrowUpRight size={20} className="text-[var(--ax-muted)]" />
-          </Link>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function TournamentCard({ tournament }: { tournament: Tournament }) {
-  const status = statusNames[tournament.status ?? ''] ?? null
-  const initials = tournament.name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'AX'
-  return (
-    <Link href={`/torneos/ver/${tournament.id}`} className="group flex flex-col gap-4 rounded-[24px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-7 transition hover:-translate-y-0.5 hover:border-[var(--ax-accent-text)]/60">
-      {/* Imagen del torneo con formato de foto de perfil; la resolución definitiva se decidirá con el diseño de torneos. */}
-      <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-[var(--ax-surface-raised)] font-display text-3xl font-bold text-[var(--ax-accent-text)]">
-        {tournament.cover_url ? <img src={tournament.cover_url} alt={`Imagen de ${tournament.name}`} className="h-full w-full object-cover" /> : initials}
-      </div>
-      {status && <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[.1em] ${status === 'En curso' ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)]'}`}>{status}</span>}
-      <h3 className="font-display text-3xl font-bold uppercase leading-tight">{tournament.name}</h3>
-      <div className="space-y-1 text-sm text-[var(--ax-muted)]">
-        {tournament.season && <p>Temporada {tournament.season}</p>}
-        {tournament.discipline_name && <p>{tournament.discipline_name}</p>}
-        {tournament.modality?.name && <p>{tournament.modality.name}</p>}
-      </div>
-      <div className="mt-auto space-y-2 text-sm">
-        <p className="flex items-center gap-2 font-semibold"><CalendarDays size={16} className="text-[var(--ax-accent-text)]" />{formatDateRange(tournament.start_date, tournament.end_date)}</p>
-        <p className="flex items-center gap-2 text-[var(--ax-accent-text)]"><Trophy size={16} />{participationNames[tournament.participation_type]}</p>
-      </div>
-      <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--ax-line)] px-5 py-2.5 text-sm font-semibold transition group-hover:border-[var(--ax-accent-text)]">Ver evento<ArrowUpRight size={16} /></span>
-    </Link>
-  )
-}
-
-function EmptyState({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-[24px] border border-dashed border-[var(--ax-line)] p-8 text-sm text-[var(--ax-muted)]">{children}</div>
-}
-
-function monthYear(value: string) {
-  const date = new Date(`${value}T00:00:00`)
-  const month = date.toLocaleDateString('es-PA', { month: 'long' })
-  return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${date.getFullYear()}`
-}
-
-function formatDateRange(start: string | null, end: string | null) {
-  if (!start && !end) return 'Fecha pendiente'
-  if (start && end && monthYear(start) !== monthYear(end)) return `${monthYear(start)} — ${monthYear(end)}`
-  return monthYear((start ?? end) as string)
-}
-
-function pickRandom<T>(items: T[]): T | undefined {
-  return items.length ? items[Math.floor(Math.random() * items.length)] : undefined
-}
-
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items]
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1))
-    const current = copy[i]
-    copy[i] = copy[j]
-    copy[j] = current
-  }
-  return copy
-}
-
-function externalUrl(value: string) {
-  return /^https?:\/\//i.test(value) ? value : `https://${value}`
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="min-h-screen bg-[var(--ax-bg)] px-5 py-8 text-[var(--ax-text)] lg:ml-64 lg:px-10"><div className="mx-auto max-w-[1280px]">{children}</div></main>
 }

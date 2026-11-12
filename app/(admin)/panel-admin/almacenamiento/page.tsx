@@ -5,79 +5,15 @@ import { useEffect, useState } from 'react'
 import { Kpi, callPanel, useAdminAccess } from '../../../../Components/admin/admin-shell'
 import { Badge, Card, CardHeader, EmptyState, Notice, PageHeader } from '../../../../Components/mi-equipo/ui'
 import { hasPermission } from '../../../../lib/admin'
+import { Barra } from './_components/barra';
+import { Reparto } from './_components/reparto';
+import { Uso } from './_components/types';
+import { tamano } from './_components/utils';
 
-type Linea = { bucket?: string; equipo?: string; bytes: number; cantidad: number }
-type Uso = {
-  generado: string
-  supabase: {
-    base_bytes: number
-    base_limite: number
-    base_excede: boolean
-    archivos_bytes: number
-    archivos_limite: number
-    archivos_excede: boolean
-    archivos_cantidad: number
-    por_bucket: Linea[]
-  }
-  cloudflare: {
-    bytes: number
-    limite: number
-    excede: boolean
-    cantidad: number
-    por_bucket: Linea[]
-    por_equipo: Linea[]
-  }
-}
 
-function tamano(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-  return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`
-}
 
-function porcentaje(usado: number, limite: number) {
-  if (!limite) return 0
-  return Math.min(100, (usado / limite) * 100)
-}
 
-// Barra de uso. Pasa a tono de aviso al 80% y a peligro cuando se excede.
-function Barra({ usado, limite, excede }: { usado: number; limite: number; excede: boolean }) {
-  const pct = porcentaje(usado, limite)
-  const tono = excede || pct >= 100 ? 'danger-text' : pct >= 80 ? 'warning-text' : 'accent'
-  return (
-    <div className="mt-3">
-      <div className="h-2.5 overflow-hidden rounded-full bg-[var(--ax-surface-sunken)]">
-        <div className="h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${Math.max(pct, 1)}%`, backgroundColor: `var(--ax-${tono})` }} />
-      </div>
-      <p className="mt-2 text-xs text-[var(--ax-muted)]">
-        {tamano(usado)} de {tamano(limite)} · {pct < 0.1 && usado > 0 ? 'menos del 0,1' : pct.toFixed(1)}%
-      </p>
-    </div>
-  )
-}
 
-function Reparto({ titulo, lineas, vacio }: { titulo: string; lineas: Linea[]; vacio: string }) {
-  if (lineas.length === 0) return <p className="mt-3 text-sm text-[var(--ax-muted)]">{vacio}</p>
-  return (
-    <div className="mt-4">
-      <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[var(--ax-muted)]">{titulo}</p>
-      <ul className="mt-2 grid gap-2">
-        {lineas.map((l, i) => (
-          <li key={i} className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] px-3 py-2">
-            <span className="min-w-0 flex-1 truncate text-sm text-[var(--ax-text)]">{l.bucket ?? l.equipo}</span>
-            <span className="text-xs text-[var(--ax-muted)]">{l.cantidad} archivo{l.cantidad === 1 ? '' : 's'}</span>
-            <span className="text-sm font-semibold tabular-nums text-[var(--ax-text)]">{tamano(l.bytes)}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-// Consumo de almacenamiento: Supabase (base de datos y archivos) y Cloudflare R2.
-// El consumo de R2 sale de nuestra propia tabla de subidas: la API de Cloudflare
-// no entrega el uso sin un token de facturación.
 export default function AlmacenamientoPage() {
   const access = useAdminAccess()
   const [uso, setUso] = useState<Uso | null>(null)

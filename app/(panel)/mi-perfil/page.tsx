@@ -1,9 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { PersonaProfileView, personaSections } from '../../../Components/mi-perfil/persona-profile-view'
-import { OrganizationProfileView, organizationSections } from '../../../Components/mi-perfil/organization-profile-view'
-import { TeamProfileView, teamSections } from '../../../Components/mi-perfil/team-profile-view'
+import { PersonaProfileView } from '../../../Components/mi-perfil/persona-profile-view';
+import { OrganizationProfileView } from '../../../Components/mi-perfil/organization-profile-view';
+import { TeamProfileView } from '../../../Components/mi-perfil/team-profile-view';
 import { loadManagedTeams } from '../../../lib/team-access'
 import {
   loadDisciplines,
@@ -12,21 +12,15 @@ import {
   loadPreferences,
   loadTeamProfile,
 } from '../../../lib/mi-perfil'
-import type { Discipline, OrganizationProfile, PersonaProfile, TeamProfile, Theme } from '../../../lib/mi-perfil'
+import type { Discipline, Theme } from '../../../lib/mi-perfil';
 import { supabase } from '../../../lib/supabase'
 import { applyTheme } from '../../../lib/theme'
+import { ProfileSkeleton } from './_components/profile-skeleton';
+import { Loaded } from './_components/types';
+import { initialSection } from './_components/utils';
 
-type Loaded =
-  | { kind: 'persona'; profile: PersonaProfile }
-  | { kind: 'equipo'; team: TeamProfile }
-  | { kind: 'organizacion'; organization: OrganizationProfile }
 
-function initialSection(kind: Loaded['kind']) {
-  const fallback = kind === 'persona' ? personaSections : kind === 'equipo' ? teamSections : organizationSections
-  if (typeof window === 'undefined') return fallback[0].id
-  const requested = new URLSearchParams(window.location.search).get('seccion')
-  return fallback.some((item) => item.id === requested) ? requested! : fallback[0].id
-}
+
 
 export default function MiPerfilPage() {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
@@ -159,20 +153,3 @@ export default function MiPerfilPage() {
 }
 
 // Bloques del tamaño final mientras carga, para que la página no salte.
-function ProfileSkeleton() {
-  return <main aria-busy="true" aria-label="Cargando Mi perfil" className="ax-v2 min-h-screen bg-transparent lg:ml-64">
-    <div aria-hidden="true" className="mx-auto max-w-[1184px] space-y-6 px-4 pb-16 pt-5 sm:px-8 sm:pt-8 lg:px-10">
-      <div className="flex items-center gap-5">
-        <span className="h-14 w-14 animate-pulse rounded-full bg-[var(--ax-surface-raised)] sm:h-20 sm:w-20" />
-        <div className="space-y-3">
-          <span className="block h-8 w-56 animate-pulse rounded-lg bg-[var(--ax-surface-raised)]" />
-          <span className="block h-5 w-40 animate-pulse rounded-md bg-[var(--ax-surface-raised)]" />
-        </div>
-      </div>
-      <div className="space-y-4 rounded-[20px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-6">
-        <span className="block h-6 w-44 animate-pulse rounded-md bg-[var(--ax-surface-raised)]" />
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, index) => <span key={index} className="block h-11 animate-pulse rounded-[10px] bg-[var(--ax-surface-raised)]" />)}</div>
-      </div>
-    </div>
-  </main>
-}

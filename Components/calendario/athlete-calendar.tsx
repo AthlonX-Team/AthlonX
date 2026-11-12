@@ -3,7 +3,6 @@
 import { ChevronDown, ChevronUp, Info, Pencil, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { AttendancePoll, useEncuesta } from './attendance-poll'
 import { EventComments } from './event-comments'
 import { useLiveRefresh } from '../../lib/live-refresh'
 import { holidayItems } from '../../lib/holidays'
@@ -18,126 +17,23 @@ import Link from 'next/link'
 import { LockedFeature, downloadCsv, printReport, upgradeHref } from '../organizacion/plan-ui'
 import { Button, ButtonLink, Card, CardHeader, FieldLabel, Notice, PageHeader, Segment, inputClass } from '../mi-equipo/ui'
 import { PersonalType, PersonalTypesSheet } from './personal-types-sheet'
-
-const views: Array<{ id: CalendarView; label: string }> = [
-  { id: 'mes', label: 'Mes' },
-  { id: 'semana', label: 'Semana' },
-  { id: 'dia', label: 'Día' },
-  { id: 'agenda', label: 'Agenda' },
-  { id: 'linea', label: 'Línea de tiempo' },
-]
+import { TeamAttendance } from './athlete-calendar/team-attendance';
+import { AudienceOptions, Editor, ManagedTeam, OrgUsage } from './athlete-calendar/types';
+import { audienceLabels, colorOf, kindColor, monthLabel, responses, teamChipColor, teamEventTypes, toEditor, views } from './athlete-calendar/utils';
 
 
-const responses = [
-  { id: 'voy', label: 'Voy' },
-  { id: 'tal_vez', label: 'Tal vez' },
-  { id: 'no_voy', label: 'No voy' },
-] as const
-
-type ManagedTeam = { id: string; name: string; role: string }
-
-// Colores de los filtros de equipo y organización: los mismos de los predefinidos de la cuenta personal.
-const teamChipColor: Record<string, string> = { training: '#4ea8ff', match: '#b4ff45', meeting: '#a78bfa', other: '#ff9f43' }
-
-const teamEventTypes = [
-  { id: 'training', label: 'Entrenamiento' },
-  { id: 'match', label: 'Partido' },
-  { id: 'meeting', label: 'Reunión' },
-  { id: 'other', label: 'Otro' },
-] as const
-
-type Editor = {
-  scope: string
-  eventType: string
-  typeId: string | null
-  id: string | null
-  title: string
-  description: string
-  location: string
-  date: string
-  start: string
-  end: string
-  repeat: 'none' | 'weekly' | 'monthly'
-  repeatUntil: string
-  division: string
-  // Destinatario de un evento de equipo: toda la plantilla, una división, el cuerpo técnico o una persona vinculada al equipo.
-  audience: 'team' | 'division' | 'staff' | 'person'
-  personIds: string[]
-  reminders: number[]
-}
-
-type AudienceOption = { user_id: string; name: string }
-type AudienceOptions = {
-  divisions: Array<{ id: string; name: string }>
-  staff: Array<AudienceOption & { role: string }>
-  players: AudienceOption[]
-}
-
-const audienceLabels: Record<string, string> = { division: 'División', staff: 'Cuerpo técnico', person: 'Persona específica' }
-
-// Colores de Figma: Partido lima, Entrenamiento azul, Torneo naranja, Convocatoria violeta, Personal gris, Organización blanco.
-// Color de cada evento: en actividades personales, el del tipo que eligió la persona; si no, el de su categoría.
-function colorOf(item: FeedItem) {
-  if (item.source === 'personal' && item.type_color) return item.type_color
-  return kindColor[itemKind(item)]
-}
-
-const kindColor: Record<string, string> = {
-  partido: '#b4ff45',
-  entrenamiento: '#7fc8ff',
-  torneo: '#ffb45c',
-  convocatoria: '#c9a7ff',
-  personal: '#91a8ba',
-  organizacion: '#e8eef3',
-  otro: '#91a8ba',
-  feriado: '#f59e9e',
-}
 
 
-function monthLabel(date: Date) {
-  const name = date.toLocaleDateString('es-PA', { month: 'long' })
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${date.getFullYear()}`
-}
 
-// Asistencia del evento como encuesta, igual que en el panel de Entrenamiento.
-function TeamAttendance({ eventId, miRespuesta, refresco }: { eventId: string; miRespuesta?: string | null; refresco: number }) {
-  const { encuesta, error } = useEncuesta(eventId, refresco)
-  return (
-    <div className="mt-5">
-      <FieldLabel>Respuestas de los jugadores</FieldLabel>
-      {error && <p className="text-sm text-[var(--ax-muted)]">{error}</p>}
-      {!error && <AttendancePoll encuesta={encuesta} miRespuesta={miRespuesta} />}
-    </div>
-  )
-}
 
-function toEditor(item: FeedItem | null, anchor: Date): Editor {
-  const start = item ? new Date(item.starts_at) : new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate(), 18, 0)
-  const end = item ? new Date(item.ends_at) : new Date(start.getTime() + 60 * 60 * 1000)
-  const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  return {
-    scope: item?.source === 'team' || item?.source === 'organization' ? (item.owner_id ?? 'personal') : 'personal',
-    eventType: item?.source === 'team' || item?.source === 'organization' ? item.event_type : 'training',
-    typeId: item?.source === 'personal' ? item.type_id ?? null : null,
-    id: item ? item.id : null,
-    title: item?.title ?? '',
-    description: item?.description ?? '',
-    location: item?.location ?? '',
-    date: dayKey(start),
-    start: hhmm(start),
-    end: hhmm(end),
-    repeat: item?.repeat_rule ?? 'none',
-    repeatUntil: item?.repeat_until ? dayKey(new Date(item.repeat_until)) : '',
-    reminders: item?.reminder_minutes ?? [],
-    division: item?.division_id ?? '',
-    audience: (item?.audience ?? 'team') as Editor['audience'],
-    personIds: item?.audience_user_ids ?? [],
-  }
-}
 
-type OrgUsage = { limits: Record<string, number | null>; usage: Record<string, number> }
 
-// Sin organización: calendario del atleta. Con organización: calendario de la cuenta de organización, según su plan.
+
+
+
+
+
+
 export default function AthleteCalendar({ organization = null, team = null }: { organization?: { id: string; name: string } | null; team?: { id: string; name: string } | null } = {}) {
   const isOrg = organization !== null
   const isTeam = team !== null

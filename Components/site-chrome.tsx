@@ -1,51 +1,22 @@
-"use client";
+'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { X } from "lucide-react";
-import Menu from "./menu";
-import SiteBackground from "./site-background";
-import AuthPanel from "./auth-panel";
-import { supabase } from "../lib/supabase";
-import "./site-transitions.css";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { X } from 'lucide-react';
+import Menu from './menu';
+import SiteBackground from './site-background';
+import AuthPanel from './auth-panel';
+import { supabase } from '../lib/supabase';
+import { AuthMode } from './site-chrome/types';
+import { ENTER_MS, EXIT_MS, GLASS, PUBLIC_ORDER, basePath, isRecoveryPending, setRecoveryPending, wait } from './site-chrome/utils';
+
 
 // Páginas públicas con menú y fondo compartidos. El orden define hacia qué lado se desplaza el contenido.
-const PUBLIC_ORDER = ["/", "/nosotros", "/planes", "/novedades", "/contactanos"];
-const EXIT_MS = 380;
-const ENTER_MS = 520;
-const GLASS = "blur(14px) saturate(120%)";
-// Marca que queda guardada mientras el usuario no ha terminado de restablecer su contraseña.
-const RECOVERY_KEY = "athlonx-recovery-pending";
 
-type AuthMode = "login" | "register" | "reset";
 
-function basePath(href: string) {
-  return href.split(/[?#]/)[0] || "/";
-}
 
-function wait(ms: number) {
-  return new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-}
 
-function setRecoveryPending(value: boolean) {
-  try {
-    if (value) window.localStorage.setItem(RECOVERY_KEY, "1");
-    else window.localStorage.removeItem(RECOVERY_KEY);
-  } catch {
-    // Si el navegador bloquea el almacenamiento, el restablecimiento sigue funcionando en la misma pestaña.
-  }
-}
 
-function isRecoveryPending() {
-  try {
-    return window.localStorage.getItem(RECOVERY_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-// Vive en el layout raíz: el menú, el fondo y el acceso no se desmontan al cambiar de página.
-// Solo el contenido (.site-page) se desliza: sale por un lado y entra por el otro.
 export default function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();

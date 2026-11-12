@@ -1,30 +1,23 @@
 'use client'
 
-import { FormEvent, ReactNode, useEffect, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation'
-import { Building2, ChevronLeft, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, Search, UserRound, Users, X } from 'lucide-react'
+import { ChevronLeft, LoaderCircle, Mail, UserRound } from 'lucide-react';
 import { LocationFields } from './location-fields'
 import { StyledSelect } from './styled-select'
-import { FcGoogle } from 'react-icons/fc'
 import { loadAccountContexts } from '../lib/account-contexts'
 import { supabase } from '../lib/supabase'
+import { AccountTypeStep } from './auth-panel/account-type-step';
+import { DisciplinePicker } from './auth-panel/discipline-picker';
+import { FieldWithIcon } from './auth-panel/field-with-icon';
+import { FormSection } from './auth-panel/form-section';
+import { GoogleButton } from './auth-panel/google-button';
+import { PasswordField } from './auth-panel/password-field';
+import { AccountType, AuthView, Discipline, RegisterStep } from './auth-panel/types';
+import { ACCOUNT_LABEL, STEP_MS, STEP_STYLES } from './auth-panel/utils';
 
-type Discipline = { id: string; name: string; code: string }
-type AuthView = 'login' | 'register' | 'forgot' | 'reset'
-type AccountType = 'persona' | 'equipo' | 'organizacion'
-type RegisterStep = 'type' | 'form'
 
-const ACCOUNT_LABEL: Record<AccountType, string> = { persona: 'Persona', equipo: 'Equipo', organizacion: 'Organización' }
-const STEP_MS = 240
 
-// Animaciones entre pasos. Se desactivan si el usuario pide movimiento reducido.
-const STEP_STYLES = `
-@keyframes athlonxStepIn { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes athlonxStepBack { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: translateX(0); } }
-.athlonx-step { animation: athlonxStepIn 460ms cubic-bezier(.22,.8,.2,1) both; }
-.athlonx-step-back { animation: athlonxStepBack 460ms cubic-bezier(.22,.8,.2,1) both; }
-@media (prefers-reduced-motion: reduce) { .athlonx-step, .athlonx-step-back { animation: none; } }
-`
 
 export default function AuthPanel({ initialMode = 'login' }: { initialMode?: AuthView }) {
   const router = useRouter()
@@ -530,123 +523,3 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
 }
 
 // Google: solo para cuentas de persona. Si el correo no tiene cuenta, se crea una cuenta de persona sin rol.
-function GoogleButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
-  return (
-    <div className="space-y-5">
-      <button type="button" disabled={disabled} onClick={onClick} className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-[var(--ax-line-strong)] bg-white text-[15px] font-semibold text-[#1f1f1f] transition hover:bg-[#f2f4f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ax-accent)] active:scale-[.99] disabled:cursor-wait disabled:opacity-60">
-        <FcGoogle size={20} aria-hidden="true" />
-        {label}
-      </button>
-      <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[.12em] text-[var(--ax-muted)]">
-        <span className="h-px flex-1 bg-[var(--ax-line)]" />o con tu correo<span className="h-px flex-1 bg-[var(--ax-line)]" />
-      </div>
-    </div>
-  )
-}
-
-function FormSection({ children }: { children: ReactNode }) {
-  return <section className="space-y-3">{children}</section>
-}
-
-// Paso 1: tres tarjetas grandes. Al elegir una, el formulario entra con sus campos.
-function AccountTypeStep({ onSelect, direction, disabled }: { onSelect: (type: AccountType) => void; direction: 'forward' | 'back'; disabled: boolean }) {
-  const options: { type: AccountType; title: string; text: string; Icon: typeof UserRound }[] = [
-    { type: 'persona', title: 'Persona', text: 'Atletas, entrenadores, staff o directivos que participan o siguen torneos.', Icon: UserRound },
-    { type: 'equipo', title: 'Equipo', text: 'Un equipo con su disciplina, ciudad y plantilla.', Icon: Users },
-    { type: 'organizacion', title: 'Organización', text: 'Instituciones, ligas o federaciones que organizan torneos y disciplinas.', Icon: Building2 },
-  ]
-
-  return (
-    <div className={`space-y-3 ${direction === 'back' ? 'athlonx-step-back' : 'athlonx-step'}`}>
-      <div className="grid gap-3">
-        {options.map(({ type, title, text, Icon }) => (
-          <button
-            key={type}
-            type="button"
-            disabled={disabled}
-            onClick={() => onSelect(type)}
-            className="group flex cursor-pointer items-center gap-4 rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] p-4 text-left transition-colors duration-200 hover:border-[var(--ax-accent-line)] hover:bg-[var(--ax-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ax-accent)] active:scale-[.99] disabled:pointer-events-none"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[var(--ax-accent-soft)] text-[var(--ax-accent-text)] transition-colors duration-200 group-hover:bg-[var(--ax-accent)] group-hover:text-[var(--ax-on-accent)]">
-              <Icon size={22} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-semibold text-[var(--ax-text)]">{title}</span>
-              <span className="mt-0.5 block text-[13px] leading-[18px] text-[var(--ax-muted)]">{text}</span>
-            </span>
-            <ChevronLeft size={18} aria-hidden="true" className="shrink-0 rotate-180 text-[var(--ax-muted)] transition duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--ax-accent-text)]" />
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// Disciplinas de una organización. Con muchas disciplinas aparece un buscador y la lista tiene desplazamiento.
-function DisciplinePicker({ disciplines, selected, onChange, emptyMessage }: { disciplines: Discipline[]; selected: string[]; onChange: (ids: string[]) => void; emptyMessage: string }) {
-  const [query, setQuery] = useState('')
-  const normalizedQuery = normalizeText(query.trim())
-  const visible = disciplines.filter((discipline) => normalizeText(discipline.name).includes(normalizedQuery))
-  const selectedDisciplines = disciplines.filter((discipline) => selected.includes(discipline.id))
-
-  function toggle(id: string) {
-    onChange(selected.includes(id) ? selected.filter((currentId) => currentId !== id) : [...selected, id])
-  }
-
-  return (
-    <fieldset className="space-y-3">
-      <legend className="text-[13px] font-semibold text-[var(--ax-text-secondary)]">
-        Disciplinas que representa <span className="font-normal text-[var(--ax-muted)]">({selected.length} seleccionadas)</span>
-      </legend>
-
-      {selectedDisciplines.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {selectedDisciplines.map((discipline) => (
-            <span key={discipline.id} className="inline-flex items-center gap-1 rounded-full border border-[var(--ax-accent-line)] bg-[var(--ax-accent-soft)] py-1 pl-3 pr-1 text-xs font-semibold text-[var(--ax-text)]">
-              {discipline.name}
-              <button type="button" aria-label={`Quitar ${discipline.name}`} onClick={() => toggle(discipline.id)} className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full transition hover:bg-[var(--ax-hover)]">
-                <X size={12} aria-hidden="true" />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-
-      {disciplines.length > 6 && (
-        <div className="relative">
-          <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ax-accent-text)]" />
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar disciplina" aria-label="Buscar disciplina" className="h-10 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] pl-9 pr-3 text-sm text-[var(--ax-text)] outline-none transition placeholder:text-[var(--ax-muted)] focus:border-[var(--ax-accent-text)]" />
-        </div>
-      )}
-
-      <div className="max-h-56 overflow-y-auto overscroll-contain rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-1.5">
-        {!disciplines.length && <p className="px-2 py-3 text-xs leading-5 text-[var(--ax-warning-text)]">{emptyMessage}</p>}
-        {disciplines.length > 0 && !visible.length && <p className="px-2 py-3 text-xs text-[var(--ax-muted)]">No encontramos disciplinas con ese nombre.</p>}
-        <div className="grid gap-1.5 sm:grid-cols-2">
-          {visible.map((discipline) => {
-            const checked = selected.includes(discipline.id)
-            return (
-              <label key={discipline.id} className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${checked ? 'border-[var(--ax-accent-line)] bg-[var(--ax-accent-soft)] text-[var(--ax-text)]' : 'border-[var(--ax-line)] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)]'}`}>
-                <input type="checkbox" checked={checked} onChange={() => toggle(discipline.id)} className="accent-[var(--ax-accent)]" />
-                {discipline.name}
-              </label>
-            )
-          })}
-        </div>
-      </div>
-    </fieldset>
-  )
-}
-
-function normalizeText(text: string) {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-}
-
-function FieldWithIcon({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return <div className="flex min-h-11 items-center gap-3 rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 transition-colors duration-150 focus-within:border-[var(--ax-accent-text)]"><span className="shrink-0 text-[var(--ax-accent-text)]">{icon}</span>{children}</div>
-}
-
-function PasswordField({ name, placeholder, visible, onToggle }: { name: string; placeholder: string; visible: boolean; onToggle: () => void }) {
-  return <FieldWithIcon icon={<LockKeyhole size={17} />}><input required name={name} type={visible ? 'text' : 'password'} className="h-11 w-full bg-transparent text-sm text-[var(--ax-text)] outline-none placeholder:text-[var(--ax-muted)]" placeholder={placeholder} /><button type="button" aria-label={visible ? `Ocultar ${placeholder.toLowerCase()}` : `Mostrar ${placeholder.toLowerCase()}`} onClick={onToggle} className="shrink-0 cursor-pointer text-[var(--ax-muted)] transition hover:text-[var(--ax-accent-text)]">{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button></FieldWithIcon>
-}
-

@@ -1,18 +1,13 @@
-"use client";
+'use client'
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu as MenuIcon, X, ArrowUpRight } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Menu as MenuIcon, X, ArrowUpRight } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { links } from './menu/utils';
+
 
 // Rutas públicas del sitio. El activo se calcula con la ruta actual.
-const links = [
-  { label: "Inicio", href: "/" },
-  { label: "Nosotros", href: "/nosotros" },
-  { label: "Planes", href: "/planes" },
-  { label: "Novedades", href: "/novedades" },
-  { label: "Contáctanos", href: "/contactanos" },
-];
 
 export default function Menu() {
   const [open, setOpen] = useState(false);

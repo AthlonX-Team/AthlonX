@@ -6,12 +6,15 @@ import { test } from 'node:test'
 import ts from 'typescript'
 
 const relative = 'app/(panel)/torneos/ver/[id]/page.tsx'
-const before = execFileSync('git', ['show', `HEAD:${relative}`], { encoding: 'utf8' })
-const after = readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8')
+// Versión de referencia: la página antes de dividirla en módulos (commit fijo).
+const before = execFileSync('git', ['show', `aa99d8fe16775ed974cd7a215aadb18c42bc5953:${relative}`], { encoding: 'utf8' })
+// Las funciones del calendario viven en los módulos de la página (_lib), así que se leen todos juntos.
+const modulos = ['_lib/fixture-helpers.ts', '_lib/tournament-utils.ts', '_lib/types.ts']
+const after = [relative, ...modulos.map(m => relative.replace('page.tsx', m))].map(f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n')
 function generators(source) {
   const tree = ts.createSourceFile('page.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const names = ['shuffle', 'buildRoundRobinRounds', 'buildFootballDivisionSchedule', 'buildRugbyDivisionSchedule']
-  const functions = tree.statements.filter(n => ts.isFunctionDeclaration(n) && names.includes(n.name?.text)).map(n => n.getText(tree)).join('\n')
+  const functions = tree.statements.filter(n => ts.isFunctionDeclaration(n) && names.includes(n.name?.text)).map(n => n.getText(tree).replace(/^export /, '')).join('\n')
   const { outputText } = ts.transpileModule(`${functions}\nglobalThis.generators={football:buildFootballDivisionSchedule,rugby:buildRugbyDivisionSchedule}`, { compilerOptions: { target: ts.ScriptTarget.ES2020 } })
   let seed = 12345
   const seededMath = Object.create(Math)

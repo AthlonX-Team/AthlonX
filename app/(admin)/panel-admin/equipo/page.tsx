@@ -4,61 +4,14 @@ import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { callPanel, useAdminAccess } from '../../../../Components/admin/admin-shell'
 import { Button, Card, CardHeader, FieldLabel, Notice, PageHeader, Segment, inputClass } from '../../../../Components/mi-equipo/ui'
-import { canCreateRole, permissionLabels, roleLabels, type Permission, type StaffRole } from '../../../../lib/admin'
+import { canCreateRole, permissionLabels, roleLabels, StaffRole } from '../../../../lib/admin';
+import { TempPasswordBox } from './_components/temp-password-box';
+import { Member, TempAccount } from './_components/types';
+import { allPermissions } from './_components/utils';
 
-type Member = {
-  user_id: string
-  role: StaffRole
-  is_active: boolean
-  email: string
-  name: string
-  created_at: string
-  created_by_name: string
-  permissions: Permission[]
-}
 
-type TempAccount = { email: string; password: string }
 
-const allPermissions = Object.keys(permissionLabels) as Permission[]
 
-// Contraseña temporal: el campo ya viene lleno y al hacer clic se copia al portapapeles.
-function TempPasswordBox({ account, onClose }: { account: TempAccount; onClose: () => void }) {
-  const [copied, setCopied] = useState(false)
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(account.password)
-      setCopied(true)
-    } catch {
-      setCopied(false)
-    }
-  }
-
-  return (
-    <Card>
-      <CardHeader
-        id="equipo-temporal"
-        title="Contraseña temporal"
-        subtitle={`Para ${account.email}. Al ingresar, la cuenta debe cambiarla por una propia.`}
-        actions={<Button variant="secondary" onClick={onClose}>Cerrar</Button>}
-      />
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-        <input
-          readOnly
-          aria-label="Contraseña temporal"
-          value={account.password}
-          onClick={(e) => {
-            e.currentTarget.select()
-            void copy()
-          }}
-          className={`${inputClass} font-mono`}
-        />
-        <Button variant="primary" onClick={() => void copy()}>{copied ? 'Copiada' : 'Copiar'}</Button>
-      </div>
-      <p className="mt-3 text-xs text-[var(--ax-muted)]">Esta contraseña solo se muestra ahora. Entrégala por un canal privado.</p>
-    </Card>
-  )
-}
 
 export default function EquipoPage() {
   const access = useAdminAccess()

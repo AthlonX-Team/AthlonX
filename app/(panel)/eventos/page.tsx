@@ -9,13 +9,11 @@ import { TeamTournamentsCard } from '../../../Components/equipo/team-plan'
 import { loadAccountContexts, AccountContext } from '../../../lib/account-contexts'
 import { supabase } from '../../../lib/supabase'
 import { loadOrganizationScope } from '../../../lib/organization-hierarchy'
+import { Discipline, Modality, Tournament } from './_components/types';
+import { PAGE_SIZE, statusSegments } from './_components/utils';
 
-type Discipline = { id: string; name: string; code: string }
-type Modality = { id: string; name: string; code: string; discipline_id: string }
-type Tournament = { id: string; name: string; slug: string | null; athlonx_code: string | null; status: string; is_quick: boolean; season: string | null; cover_url: string | null; discipline_id: string | null; modality_id: string | null; created_by: string; country: string | null; location: string | null; start_date: string | null; end_date: string | null; created_at: string; organization_id: string | null; organizer_team_id: string | null; organizationName: string | null; teamName: string | null }
 
-const PAGE_SIZE = 6
-const statusSegments = [{ value: 'all', label: 'Todos' }, { value: 'in_progress', label: 'En curso' }, { value: 'published', label: 'Publicados' }, { value: 'finished', label: 'Finalizados' }]
+
 
 export default function EventsPage() {
   const [tournaments, setTournaments] = useState<Tournament[]>([])
