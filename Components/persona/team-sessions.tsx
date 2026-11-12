@@ -34,11 +34,16 @@ type Datos = { proximo: Sesion | null; ultimo: (Sesion & { comentarios: Comentar
 
 type Companero = { user_id: string; nombre: string }
 
+// Los mismos valores que acepta calendar_attendance: 'yes' y 'no' no existen ahí.
 const RESPUESTAS: Array<{ valor: string; etiqueta: string }> = [
-  { valor: 'yes', etiqueta: 'Voy' },
-  { valor: 'maybe', etiqueta: 'Tal vez' },
-  { valor: 'no', etiqueta: 'No voy' },
+  { valor: 'voy', etiqueta: 'Voy' },
+  { valor: 'tal_vez', etiqueta: 'Tal vez' },
+  { valor: 'no_voy', etiqueta: 'No voy' },
 ]
+
+type Persona = { user_id: string; nombre: string; foto: string | null }
+type OpcionEncuesta = { valor: string; etiqueta: string; cantidad: number; porcentaje: number; personas: Persona[] }
+type Encuesta = { total: number; plantilla: number; sin_responder: number; opciones: OpcionEncuesta[] }
 
 function cuando(iso: string) {
   const fecha = new Date(iso)
@@ -61,6 +66,8 @@ export function TeamSessions({ teamId }: { teamId?: string }) {
   const [persona, setPersona] = useState('')
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [encuesta, setEncuesta] = useState<Encuesta | null>(null)
+  const [verVotos, setVerVotos] = useState(false)
 
   async function cargar() {
     if (!supabase) return
@@ -70,6 +77,16 @@ export function TeamSessions({ teamId }: { teamId?: string }) {
   }
 
   useEffect(() => { void cargar() }, [teamId])
+
+  async function cargarEncuesta(evento: string) {
+    if (!supabase) return
+    const { data } = await supabase.rpc('calendar_event_poll', { p_event: evento })
+    if (data) setEncuesta(data as Encuesta)
+  }
+
+  useEffect(() => {
+    if (datos?.proximo) void cargarEncuesta(datos.proximo.id)
+  }, [datos?.proximo?.id])
 
   // Los compañeros solo hacen falta para dirigir un comentario a una persona.
   useEffect(() => {
@@ -86,6 +103,7 @@ export function TeamSessions({ teamId }: { teamId?: string }) {
     const { error: fallo } = await supabase.rpc('calendar_set_attendance', { p_source: 'team', p_event_id: evento, p_response: valor })
     if (fallo) return setError(fallo.message)
     setDatos((actual) => (actual?.proximo ? { ...actual, proximo: { ...actual.proximo, mi_respuesta: valor } } : actual))
+    await cargarEncuesta(evento)
   }
 
   async function comentar() {
@@ -155,6 +173,46 @@ export function TeamSessions({ teamId }: { teamId?: string }) {
                 <Segment key={r.valor} active={proximo.mi_respuesta === r.valor} label={r.etiqueta} onClick={() => void responder(proximo.id, r.valor)} />
               ))}
             </div>
+
+            {/* Resultado como una encuesta de WhatsApp: barra, conteo y quién eligió qué. */}
+            {encuesta && encuesta.total > 0 && (
+              <div className="mt-1 grid gap-3 border-t border-[var(--ax-line)] pt-3">
+                {encuesta.opciones.map((o) => (
+                  <div key={o.valor} className="grid gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className={`h-4 w-4 shrink-0 rounded-full border ${proximo.mi_respuesta === o.valor ? 'border-[var(--ax-accent)] bg-[var(--ax-accent)]' : 'border-[var(--ax-line-strong)]'}`} />
+                      <span className="min-w-0 flex-1 text-sm text-[var(--ax-text)]">{o.etiqueta}</span>
+                      <span className="text-sm font-semibold tabular-nums text-[var(--ax-text)]">{o.cantidad}</span>
+                    </div>
+                    <span className="ml-6 block h-1.5 overflow-hidden rounded-full bg-[var(--ax-surface)]">
+                      <span className="block h-full rounded-full bg-[var(--ax-accent)] transition-[width] duration-300 ease-out motion-reduce:transition-none" style={{ width: `${o.porcentaje}%` }} />
+                    </span>
+                    {verVotos && o.personas.length > 0 && (
+                      <ul className="ml-6 grid gap-1.5 pt-1">
+                        {o.personas.map((p) => (
+                          <li key={p.user_id} className="flex items-center gap-2">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--ax-line)] bg-[var(--ax-surface)] text-[10px] font-bold text-[var(--ax-muted)]">
+                              {p.foto ? <img src={p.foto} alt="" className="h-full w-full object-cover" loading="lazy" /> : p.nombre.slice(0, 2).toUpperCase()}
+                            </span>
+                            <span className="min-w-0 truncate text-sm text-[var(--ax-text-secondary)]">{p.nombre}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-[var(--ax-muted)]">
+                    {encuesta.total} de {encuesta.plantilla} respondieron
+                    {encuesta.sin_responder > 0 ? ` · faltan ${encuesta.sin_responder}` : ''}
+                  </span>
+                  <span className="flex-1" />
+                  <button type="button" onClick={() => setVerVotos((v) => !v)} className="cursor-pointer text-[13px] font-bold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">
+                    {verVotos ? 'Ocultar votos' : 'Ver votos'}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

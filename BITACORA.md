@@ -131,6 +131,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Arreglo de la votación y encuesta de asistencia tipo WhatsApp
+
+- **El error** que salía al votar («violates check constraint calendar_attendance_response_check») era mío: el panel de sesiones mandaba `yes` / `maybe` / `no`, y la tabla `calendar_attendance` solo acepta **`voy` / `tal_vez` / `no_voy`**, que es lo que usa el resto de la plataforma. Corregido en `Components/persona/team-sessions.tsx`.
+- **Encuesta de asistencia** (`supabase/attendance-poll-migration.sql`, aplicada): `calendar_event_poll(p_event)` devuelve cada opción con su conteo, su porcentaje y **quiénes la eligieron** (nombre y foto), además de cuántos faltan por responder. En la pantalla se ve como una encuesta de WhatsApp: barra por opción, conteo a la derecha y un botón «Ver votos» que despliega las personas de cada una.
+- **Decisión de privacidad**: la encuesta la ve **cualquier miembro activo del equipo**, no solo el entrenador, igual que en WhatsApp donde todos ven quién votó. La función `calendar_team_attendance`, que sí es solo para entrenador y directivo, se dejó intacta. Fuera del equipo no se ve nada.
+- **Verificación**: prueba revertida en la base real: dos respuestas dan `voy 1 (50%)` y `no_voy 1` con sus nombres; el valor `yes` es rechazado por la restricción (que es justo lo que provocaba el error); alguien de fuera del equipo recibe «No perteneces a este equipo». `tsc` y `npm run build` sin errores.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → Enlace en los dos sentidos entre sesión y calendario
 
 - **Desde la sesión**: en «Enlazar a un evento del calendario» ahora se puede **crear el evento nuevo** en vez de buscar uno. El formulario pide tipo de actividad, fecha, horas, lugar y repetición, crea la actividad con `calendar_save_team_event_v4` y deja la sesión enlazada a ella. El título lo toma de la sesión.
