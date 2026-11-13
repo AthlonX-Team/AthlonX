@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { usePendingLoadCount } from '../../../lib/pending-load'
 import { useThemeMode } from '../../../lib/theme'
 import { settingsSectionIcons, useSettingsNavConfig } from '../../settings-nav'
-import { calendarNotice } from '../utils'
+import { calendarNotice, visibleNavigation } from '../utils'
 import { pickBaseNavigation, updatesItem } from './dashboard-navigation'
 import { sidebarTokens } from './sidebar-tokens'
 import { useAccountNavigation } from './use-account-navigation'
@@ -25,7 +25,8 @@ export function DashboardSidebar() {
   const baseNavigation = pickBaseNavigation({ navReady, accountType, activeContext, isTrainer, isStaff, personRoles })
   const navigation = isPlatformAdmin ? [...baseNavigation, updatesItem] : baseNavigation
   const cachedNavigation = useNavigationCache({ navReady, navigation, isPersonaAccount, personRoles, isPlatformAdmin })
-  const shownNavigation = navReady ? navigation : cachedNavigation?.length ? cachedNavigation : null
+  const pendingNavigation = navReady ? navigation : cachedNavigation?.length ? cachedNavigation : null
+  const shownNavigation = pendingNavigation ? visibleNavigation(pendingNavigation) : null
   const navSignature = (shownNavigation ?? []).map((item) => item.href ?? item.label).join('|')
   const activeHref =
     (shownNavigation ?? []).find(

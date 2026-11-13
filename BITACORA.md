@@ -137,6 +137,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Formaciones y Anuncios ocultas del menú
+
+- **Qué se hizo**: se ocultaron Formaciones y Anuncios del menú lateral sin borrar código. Las rutas `/formaciones` y `/anuncios` redirigen a `/busqueda` (307).
+- **Archivos clave**: `Components/dashboard-sidebar/utils.ts` (lista `hiddenNavigationHrefs` y `visibleNavigation`), `Components/dashboard-sidebar/dashboard-sidebar/dashboard-sidebar.tsx` (filtro sobre el menú mostrado, en vivo y en caché), `next.config.mjs` (redirecciones).
+- **Para revertir**: quitar esas dos rutas de `hiddenNavigationHrefs` y de las redirecciones.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; tests 59/59; lint 0 errores; `next start` responde 307 a `/busqueda` en `/anuncios`, `/formaciones` y `/dashboard`.
+- **Pendiente**: revisar el menú en el navegador con una cuenta con rol entrenador, porque necesita sesión. Playwright no se verificó en esta entrada.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Sanitización: pendiente cerrado
 
 - **Qué se hizo**: Edwin confirmó que la revisión de sanitización de HTML está completa, y se quitó de Pendientes. No se cambió código.

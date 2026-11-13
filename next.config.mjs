@@ -7,7 +7,12 @@ initOpenNextCloudflareForDev()
 const nextConfig = {
   async redirects() {
     // /dashboard ya no existe: la entrada al panel es /busqueda.
-    return [{ source: '/dashboard', destination: '/busqueda', permanent: false }]
+    // Formaciones y Anuncios están ocultas por ahora (ver hiddenNavigationHrefs en dashboard-sidebar/utils.ts).
+    return [
+      { source: '/dashboard', destination: '/busqueda', permanent: false },
+      { source: '/formaciones', destination: '/busqueda', permanent: false },
+      { source: '/anuncios', destination: '/busqueda', permanent: false },
+    ]
   },
 }
 
