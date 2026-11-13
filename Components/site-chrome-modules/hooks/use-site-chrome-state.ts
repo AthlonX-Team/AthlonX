@@ -2,7 +2,7 @@
 
 import { useRef, useState, ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { AuthMode } from '../../site-chrome/types';
+import { AuthMode } from '../actions/part-1';
 import { PUBLIC_ORDER, basePath } from '../../site-chrome/utils';
 import type { createSitechromePart1 } from '../actions/part-1';
 

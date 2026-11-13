@@ -1,7 +1,7 @@
 'use client'
 
 import { Activity, BarChart3, Bell, Building2, CalendarDays, Dumbbell, MapIcon, Megaphone, Search, Shield, Trophy, Users, Wallet } from 'lucide-react';
-import { NavigationItem } from './types';
+import type { LucideIcon } from 'lucide-react'
 
 export const calendarNotice = 'El calendario llegará próximamente.'
 export const searchNavigation: NavigationItem[] = [
@@ -87,3 +87,5 @@ export function personaNavigation(accountRoles: string[]): NavigationItem[] {
   // Sin repetir rutas (por si una sección viene de dos roles).
   return items.filter((item, index, all) => all.findIndex((other) => other.href === item.href) === index)
 }
+
+export type NavigationItem = { label: string; icon: LucideIcon; href?: string; disabled?: boolean; notice?: string; match?: string[] }

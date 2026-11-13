@@ -8,7 +8,7 @@ import { Badge, Button, Notice } from '../../../../../mi-equipo/ui';
 import { Card, Hint, InlineConfirm, RowList, SaveStatus, Segmented, SettingRow } from '../../../../ui';
 import { ReminderEditor } from '../../../../../calendario/reminder-editor';
 import { reminderEventTypes } from '../../../../../../lib/reminders';
-import { Channel } from '../../../types';
+import { Channel } from '../../../utils';
 import { channelOptions } from '../../../utils';
 import type { ConnectionssectionVm } from '../hooks/use-connections-section-state';
 

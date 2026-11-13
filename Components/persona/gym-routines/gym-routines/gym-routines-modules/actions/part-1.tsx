@@ -2,7 +2,7 @@
 
 import { supabase } from '../../../../../../lib/supabase';
 import { Ejercicio, Limites, Rutina } from '../../../../../../lib/exercises';
-import { Borrador } from '../../../types';
+import { Borrador } from '../../../utils';
 import type { useGymroutinesState } from '../hooks/use-gym-routines-state';
 
 export function createGymroutinesPart1(ctx: ReturnType<typeof useGymroutinesState>) {

@@ -1,6 +1,5 @@
 'use client'
 
-import { OrgTeam } from './types';
 
 export const groups: Array<{ id: OrgTeam['team_group']; title: string; chip: string; tone: 'accent' | 'blue' | 'violet'; description?: string; empty: string }> = [
   { id: 'propio', title: 'Equipos propios', chip: 'Propio', tone: 'accent', empty: 'Todavía no has creado equipos propios.' },
@@ -9,3 +8,6 @@ export const groups: Array<{ id: OrgTeam['team_group']; title: string; chip: str
 ]
 
 // Equipos de la cuenta de organización (diseño de Figma: Org · Free/Pro/Élite · Equipos).
+
+export type OrgTeam = { team_id: string; team_name: string; discipline: string | null; athlonx_code: string | null; owner_name: string; team_group: 'propio' | 'afiliado' | 'vinculado'; via_organization: string | null; members: number }
+export type Attendance = { team_id: string; team_name: string; confirmed: number; responses: number; percent: number }

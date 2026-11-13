@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { loadAccountContexts } from '../../../../lib/account-contexts/utils';
 import { AccountContext } from '../../../../lib/account-contexts/types';
 import { supabase } from '../../../../lib/supabase';
-import { PAGE_SIZE } from '../_components/utils';
+import { PAGE_SIZE } from './use-page-state';
 import type { PageVm } from './page-vm';
 
 // Efectos de page: sincronizan con el estado y con los datos.

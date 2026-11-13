@@ -13,8 +13,6 @@ import { DivisionManager } from './division-manager';
 import { MovePanel } from './move-panel';
 import { PlayerDetailsEditor } from './player-details-editor';
 import { PlayerRow } from './player-row';
-import { RowPanel } from './types';
-import { NO_DIVISION, VISIBLE_ROWS } from './utils';
 
 export function TeamRosterCard({ teamId, canManage, discipline, disciplineCode, divisions, players, members, loading, error, reload }: { teamId: string; canManage: boolean; discipline?: string | null; disciplineCode?: string | null; divisions: TeamDivision[]; players: RosterPlayer[]; members: TeamMember[]; loading: boolean; error: string; reload: () => Promise<void> }) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -137,3 +135,8 @@ export function TeamRosterCard({ teamId, canManage, discipline, disciplineCode, 
     {message && <Notice tone="neutral" icon={Users} action={<button type="button" onClick={() => setMessage('')} aria-label="Cerrar aviso" className="cursor-pointer text-[var(--ax-muted)] hover:text-[var(--ax-text)]"><X size={15} /></button>}>{message}</Notice>}
   </Card>
 }
+
+export const VISIBLE_ROWS = 8
+export const NO_DIVISION = 'sin-division'
+
+export type RowPanel = { key: string; kind: 'details' | 'edit' | 'move' | 'remove' } | null

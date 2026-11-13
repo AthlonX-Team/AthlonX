@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { supabase } from '../../../../../../lib/supabase';
-import { Attendance } from '../../../types';
+import { Attendance } from '../../../utils';
 import type { OrgteamsviewVm } from './use-org-teams-view-state';
 
 // Efectos de org-teams-view: sincronizan con el estado y con los datos.

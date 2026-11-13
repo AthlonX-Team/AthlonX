@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Ejercicio, Limites, Rutina } from '../../../../../../lib/exercises';
-import { Borrador } from '../../../types';
+import { Borrador } from '../../../utils';
 import type { createGymroutinesPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de gym-routines.

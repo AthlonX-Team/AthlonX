@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { supabase } from '../../../../../../lib/supabase';
-import { OrgTournament } from '../../../types';
+import { OrgTournament } from '../../../tournament-row';
 import type { OrgtournamentsviewVm } from './use-org-tournaments-view-state';
 
 // Efectos de org-tournaments-view: sincronizan con el estado y con los datos.

@@ -7,7 +7,7 @@ import Menu from './menu';
 import SiteBackground from './site-background';
 import AuthPanel from './auth-panel';
 import { supabase } from '../lib/supabase';
-import { AuthMode } from './site-chrome/types';
+import { AuthMode } from './site-chrome-modules/actions/part-1';
 import { ENTER_MS, EXIT_MS, GLASS, PUBLIC_ORDER, basePath, isRecoveryPending, setRecoveryPending, wait } from './site-chrome/utils';
 import { createSitechromePart1 } from './site-chrome-modules/actions/part-1';
 import { useSitechromeState } from './site-chrome-modules/hooks/use-site-chrome-state';

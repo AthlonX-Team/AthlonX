@@ -11,7 +11,7 @@ import { Badge, Button, Notice } from '../../../mi-equipo/ui';
 import { Card, CardRow, Hint, InlineConfirm, RowList, SaveStatus, Segmented, SettingRow, useSaveStatus } from '../../ui';
 import { ReminderEditor } from '../../../calendario/reminder-editor';
 import { reminderEventTypes } from '../../../../lib/reminders';
-import { Channel, GoogleStatus } from '../types';
+import { Channel, GoogleStatus } from '../utils';
 import { channelOptions, googleMessages, sessionToken } from '../utils';
 import { createConnectionssectionPart1 } from './connections-section-modules/actions/part-1';
 import { useConnectionssectionState } from './connections-section-modules/hooks/use-connections-section-state';

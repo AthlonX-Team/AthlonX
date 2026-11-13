@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { hasFlag } from '../../../../plan-ui/utils';
 import { ActiveOrganization } from '../../../../plan-ui/types';
-import { OrgTournament, Sponsor } from '../../../types';
+import { OrgTournament, Sponsor } from '../../../tournament-row';
 import type { createOrgtournamentsviewPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de org-tournaments-view.

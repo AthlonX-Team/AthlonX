@@ -7,7 +7,7 @@ import { supabase } from '../../../lib/supabase';
 import { Button, Card, CardHeader, cx, initialsOf } from '../../mi-equipo/ui';
 import { Chip } from '../../organizacion/plan-ui/chip';
 import { OrganizationNode, OrganizationOption } from '../types';
-import { relationshipLabels } from '../utils';
+import { relationshipLabels } from './organization-hierarchy-panel-modules/sections/block-1';
 import { createOrganizationhierarchypanelPart1 } from './organization-hierarchy-panel-modules/actions/part-1';
 import { useOrganizationhierarchypanelState } from './organization-hierarchy-panel-modules/hooks/use-organization-hierarchy-panel-state';
 import { useOrganizationhierarchypanelSync } from './organization-hierarchy-panel-modules/hooks/use-organization-hierarchy-panel-sync';

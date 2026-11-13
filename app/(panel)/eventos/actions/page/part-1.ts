@@ -3,7 +3,7 @@
 import { AccountContext } from '../../../../../lib/account-contexts/types';
 import { supabase } from '../../../../../lib/supabase';
 import { loadOrganizationScope } from '../../../../../lib/organization-hierarchy';
-import { Discipline, Modality, Tournament } from '../../_components/types';
+import { Discipline, Modality, Tournament } from '../../_hooks/use-page-state';
 import type { usePageState } from '../../_hooks/use-page-state';
 
 export function createPagePart1(ctx: ReturnType<typeof usePageState>) {

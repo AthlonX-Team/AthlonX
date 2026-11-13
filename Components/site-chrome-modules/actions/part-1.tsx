@@ -3,7 +3,6 @@
 import { MouseEvent } from 'react';
 import { X } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
-import { AuthMode } from '../../site-chrome/types';
 import { ENTER_MS, EXIT_MS, PUBLIC_ORDER, basePath, setRecoveryPending, wait } from '../../site-chrome/utils';
 import type { useSitechromeState } from '../hooks/use-site-chrome-state';
 
@@ -89,3 +88,5 @@ export function createSitechromePart1(ctx: ReturnType<typeof useSitechromeState>
     handleClickCapture,
   }
 }
+
+export type AuthMode = "login" | "register" | "reset";

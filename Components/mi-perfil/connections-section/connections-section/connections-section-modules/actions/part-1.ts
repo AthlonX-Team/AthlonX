@@ -1,7 +1,7 @@
 'use client'
 
 import { supabase } from '../../../../../../lib/supabase';
-import { Channel, GoogleStatus } from '../../../types';
+import { Channel, GoogleStatus } from '../../../utils';
 import { sessionToken } from '../../../utils';
 import type { useConnectionssectionState } from '../hooks/use-connections-section-state';
 

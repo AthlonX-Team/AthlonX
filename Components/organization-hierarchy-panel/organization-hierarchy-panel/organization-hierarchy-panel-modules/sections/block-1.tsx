@@ -4,7 +4,6 @@ import { ChevronRight, Search } from 'lucide-react';
 import Link from 'next/link';
 import { Button, CardHeader, cx, initialsOf } from '../../../../mi-equipo/ui';
 import { Chip } from '../../../../organizacion/plan-ui/chip';
-import { relationshipLabels } from '../../../utils';
 import type { OrganizationhierarchypanelVm } from '../hooks/use-organization-hierarchy-panel-state';
 
 export function OrganizationhierarchypanelBlock1({ vm }: { vm: OrganizationhierarchypanelVm }) {
@@ -77,3 +76,7 @@ export function OrganizationhierarchypanelBlock1({ vm }: { vm: Organizationhiera
     </>
   )
 }
+
+export const relationshipLabels: Record<string, string> = { supervisa: 'Supervisa', afiliada: 'Afiliada' }
+
+// Jerarquía organizacional (diseño de Figma: Org · Organización). Mapa de autoridad e invitación inline.

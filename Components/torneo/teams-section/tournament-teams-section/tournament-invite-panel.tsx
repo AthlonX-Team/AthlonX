@@ -5,7 +5,6 @@ import { Button } from '../../../mi-equipo/ui'
 import { StyledSelect } from '../../../styled-select'
 import { TeamCrest } from '../team-crest'
 import { AvailableTeam, Division } from '../types'
-import { axField } from '../utils'
 
 // Panel para invitar equipos registrados a un torneo oficial, con búsqueda y división.
 export function TournamentInvitePanel({ allDivisions, invitable, inviteQuery, inviteDivisionId, onQueryChange, onDivisionChange, onAddTeam, onClose }: {
@@ -46,3 +45,5 @@ export function TournamentInvitePanel({ allDivisions, invitable, inviteQuery, in
     </div>}
   </section>
 }
+
+export const axField = 'rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] px-3 py-2.5 text-sm text-[var(--ax-text)] outline-none focus:border-[var(--ax-accent-text)]'

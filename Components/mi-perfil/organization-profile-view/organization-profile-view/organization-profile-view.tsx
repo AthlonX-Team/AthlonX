@@ -19,7 +19,7 @@ import { OrgPlanLimits } from '../../org-plan-limits';
 import { savePreferences, themeOptions } from '../../persona-profile-view/utils';
 import { useAccountMeta } from '../../use-account-meta';
 import { useCountries } from '../../use-countries';
-import { OrganizationValues } from '../types';
+import { OrganizationValues } from './actions/organization-profile-view/part-1';
 import { cleanSocialLinks, descriptionCharLimit, editableSections, organizationSections, organizationTypes, roleLabel, socialNetworks, typeLabel } from '../utils';
 import { createOrganizationprofileviewPart1 } from './actions/organization-profile-view/part-1';
 import { createOrganizationprofileviewPart2 } from './actions/organization-profile-view/part-2';

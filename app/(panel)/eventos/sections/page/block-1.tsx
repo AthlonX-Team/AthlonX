@@ -5,7 +5,7 @@ import { DraftRow, EventCard } from '../../../../../Components/eventos/event-car
 import { Button, Card, CardHeader, EmptyState, Notice, PageHeader, SearchField, Segment, Select } from '../../../../../Components/mi-equipo/ui';
 import { OrganizationEventsPanel } from '../../../../../Components/organization-events-panel/organization-events-panel/organization-events-panel';
 import { TeamTournamentsCard } from '../../../../../Components/equipo/team-plan/team-tournaments-card';
-import { PAGE_SIZE, statusSegments } from '../../_components/utils';
+import { PAGE_SIZE, statusSegments } from '../../_hooks/use-page-state';
 import type { PageVm } from '../../_hooks/page-vm';
 
 export function PageBlock1({ vm }: { vm: PageVm }) {

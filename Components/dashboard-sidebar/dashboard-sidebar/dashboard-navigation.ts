@@ -1,6 +1,6 @@
 import { Megaphone } from 'lucide-react'
 import type { AccountContext } from '../../../lib/account-contexts/types';
-import type { NavigationItem } from '../types'
+import type { NavigationItem } from '../utils'
 import { athleteNavigation, organizationNavigation, personNavigation, personaNavigation, staffNavigation, teamNavigation, trainerNavigation } from '../utils'
 
 export const updatesItem: NavigationItem = { label: 'Actualizaciones', icon: Megaphone, href: '/actualizaciones' }

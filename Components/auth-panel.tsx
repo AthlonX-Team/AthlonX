@@ -6,7 +6,7 @@ import { FormSection } from './auth-panel/form-section';
 import { GoogleButton } from './auth-panel/google-button';
 import { AccountType, AuthView } from './auth-panel/types';
 import { STEP_STYLES, ACCOUNT_LABEL } from './auth-panel/utils';
-import { activeTabClass, inactiveTabClass } from './auth-panel/auth-panel-classes';
+import { activeTabClass, inactiveTabClass } from './auth-panel/auth-panel-fields';
 import { AuthAccessFields } from './auth-panel/auth-panel-fields';
 import { OrganizationFields, PersonFields, TeamFields } from './auth-panel/auth-panel-forms';
 import { authCopy } from './auth-panel/auth-copy';

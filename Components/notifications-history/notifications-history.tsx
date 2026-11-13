@@ -7,8 +7,7 @@ import { Button, Segment, SkeletonRows } from '../mi-equipo/ui';
 import { NotificationRecord, NotificationRow, canRespond, notificationGroup } from '../notificaciones/notification-row'
 import { EmptyNotifications } from './empty-notifications';
 import { NotificationsLayout } from './notifications-layout';
-import { Filter, RequestState, TournamentInvitationState } from './types';
-import { groups } from './utils';
+import { Filter, RequestState, TournamentInvitationState } from './empty-notifications';
 
 export function NotificationsHistory() {
   const [notifications, setNotifications] = useState<NotificationRecord[]>([])
@@ -129,3 +128,5 @@ export function NotificationsHistory() {
       </section>)}
   </NotificationsLayout>
 }
+
+export const groups = ['Hoy', 'Esta semana', 'Anteriores'] as const

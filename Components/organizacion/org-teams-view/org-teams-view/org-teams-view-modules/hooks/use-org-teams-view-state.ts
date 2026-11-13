@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { hasFlag } from '../../../../plan-ui/utils';
 import { ActiveOrganization } from '../../../../plan-ui/types';
-import { Attendance, OrgTeam } from '../../../types';
+import { Attendance, OrgTeam } from '../../../utils';
 import type { createOrgteamsviewPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de org-teams-view.

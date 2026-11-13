@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react';
 import { frameSizes, ImageKind } from '../../../../../lib/image-compress';
-import { Pending } from '../../../types';
 import type { createImageuploadfieldPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de image-upload-field.
@@ -34,3 +33,5 @@ export function useImageuploadfieldState({ label, value, kind, folder, slot, dis
 }
 
 export type ImageuploadfieldVm = ReturnType<typeof useImageuploadfieldState> & ReturnType<typeof createImageuploadfieldPart1>
+
+export type Pending = { file: File; url: string; imgWidth: number; imgHeight: number }

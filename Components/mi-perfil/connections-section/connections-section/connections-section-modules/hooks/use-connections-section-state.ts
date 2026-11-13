@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useSaveStatus } from '../../../../ui';
-import { Channel, GoogleStatus } from '../../../types';
+import { Channel, GoogleStatus } from '../../../utils';
 import type { createConnectionssectionPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de connections-section.

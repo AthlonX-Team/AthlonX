@@ -2,7 +2,6 @@
 
 import { Mail, Smartphone } from 'lucide-react';
 import { supabase } from '../../../lib/supabase'
-import { Channel } from './types';
 
 export const channelOptions: Array<{ value: Channel; label: string; icon: typeof Smartphone }> = [
   { value: 'app', label: 'Solo en la app', icon: Smartphone },
@@ -19,3 +18,6 @@ export async function sessionToken() {
 
 // Mi perfil · Conexiones: calendarios externos (Google y Outlook) y cómo le llegan los avisos.
 // Persona: la sincronización depende de su plan Pro (calendario_pro). Equipo y organización: de la función 'sincronizacion' de su plan.
+
+export type Channel = 'app' | 'app_email'
+export type GoogleStatus = { connected: boolean; email?: string | null; status?: string; last_error?: string | null; last_synced_at?: string | null }

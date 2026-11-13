@@ -6,7 +6,7 @@ import { Button, cx, EmptyState } from '../../../mi-equipo/ui'
 import { StatusPill } from '../status-pill';
 import { TeamCrest } from '../team-crest';
 import { AvailableTeam, Division, RosterEntry, TournamentFixtureCallup, TournamentFixtureCallupPlayer, TournamentFixtureDate, TournamentTeam } from '../types';
-import { axField } from '../utils';
+import { axField } from './tournament-invite-panel';
 import { TournamentInvitePanel } from './tournament-invite-panel';
 import { isCompatible, normalizeDivisionName } from './tournament-teams-utils';
 

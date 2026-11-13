@@ -1,7 +1,7 @@
 'use client'
 
 import { supabase } from '../../../../../../lib/supabase';
-import { OrgTeam } from '../../../types';
+import { OrgTeam } from '../../../utils';
 import { groups } from '../../../utils';
 import type { useOrgteamsviewState } from '../hooks/use-org-teams-view-state';
 

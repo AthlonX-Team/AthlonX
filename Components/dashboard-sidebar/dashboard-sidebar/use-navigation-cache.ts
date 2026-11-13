@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useEffect, useState } from 'react'
-import type { NavigationItem } from '../types'
+import type { NavigationItem } from '../utils'
 import { personaNavigation } from '../utils'
 import { knownNavigation, updatesItem } from './dashboard-navigation'
 

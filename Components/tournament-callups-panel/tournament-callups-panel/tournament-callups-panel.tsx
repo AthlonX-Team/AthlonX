@@ -7,7 +7,7 @@ import { CountdownCard } from '../countdown-card';
 import { OwnerDeadlineManager } from '../owner-deadline-manager';
 import { ReadOnlyCallups } from '../read-only-callups';
 import { Callup, CallupPlayer, CallupRule, Division, FixtureDate, PendingSelection, RosterEntry, TeamStaff, TournamentMatch, TournamentTeam } from '../types';
-import { UnsavedChangesDialog } from '../unsaved-changes-dialog';
+import { UnsavedChangesDialog } from './sections/tournament-callups-panel/block-3';
 import { defaultRule, displayStatus, formatFixtureDate, getFixtureDeadline, normalizeDivisionName, sameIds, toDateTimeLocal } from '../utils';
 import { createTournamentcallupspanelPart1 } from './actions/tournament-callups-panel/part-1';
 import { createTournamentcallupspanelPart2 } from './actions/tournament-callups-panel/part-2';

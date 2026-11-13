@@ -10,7 +10,7 @@ import { TeamsTabs } from '../../plan-ui/teams-tabs';
 import { downloadCsv, hasFlag, printReport } from '../../plan-ui/utils';
 import { ActiveOrganization } from '../../plan-ui/types';
 import { TournamentRow } from '../tournament-row';
-import { OrgTournament, Sponsor } from '../types';
+import { OrgTournament, Sponsor } from '../tournament-row';
 import { formatLabels, isLeague, statusLabels } from '../utils';
 import { createOrgtournamentsviewPart1 } from './org-tournaments-view-modules/actions/part-1';
 import { useOrgtournamentsviewState } from './org-tournaments-view-modules/hooks/use-org-tournaments-view-state';

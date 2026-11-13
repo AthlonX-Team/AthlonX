@@ -1,7 +1,7 @@
 'use client'
 
 import { Ejercicio } from '../../../lib/exercises';
-import { Borrador } from './types';
+import { BorradorLinea } from '../gym/linea-editable';
 
 export function nuevaLinea(e: Ejercicio, propio: boolean): Borrador {
   return {
@@ -19,3 +19,5 @@ export function nuevaLinea(e: Ejercicio, propio: boolean): Borrador {
     descanso_seg: 60,
   }
 }
+
+export type Borrador = BorradorLinea

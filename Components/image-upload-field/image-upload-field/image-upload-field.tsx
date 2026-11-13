@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, PointerEvent } from 'react';
 import { clampFrameOffset, fitZoom, frameScale, frameSizes, maxMargin, FrameView, ImageKind } from '../../../lib/image-compress';
 import { uploadProfileImage } from '../../../lib/image-upload';
-import { Pending } from '../types';
+import { Pending } from './image-upload-field-modules/hooks/use-image-upload-field-state';
 import { readSize } from '../utils';
 import { createImageuploadfieldPart1 } from './image-upload-field-modules/actions/part-1';
 import { useImageuploadfieldState } from './image-upload-field-modules/hooks/use-image-upload-field-state';

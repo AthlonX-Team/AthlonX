@@ -10,7 +10,7 @@ import { LockedFeature } from '../../plan-ui/locked-feature';
 import { TeamsTabs } from '../../plan-ui/teams-tabs';
 import { downloadCsv, hasFlag, printReport } from '../../plan-ui/utils';
 import { ActiveOrganization } from '../../plan-ui/types';
-import { Attendance, OrgTeam } from '../types';
+import { Attendance, OrgTeam } from '../utils';
 import { groups } from '../utils';
 import { createOrgteamsviewPart1 } from './org-teams-view-modules/actions/part-1';
 import { useOrgteamsviewState } from './org-teams-view-modules/hooks/use-org-teams-view-state';

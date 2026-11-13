@@ -4,7 +4,6 @@ import { handlePattern } from '../../../../../../lib/mi-perfil/utils-2';
 import { phoneError } from '../../../../../../lib/phone';
 import type { Theme } from '../../../../../../lib/mi-perfil/types';
 import { savePreferences } from '../../../../persona-profile-view/utils';
-import { OrganizationValues } from '../../../types';
 import { cleanSocialLinks, descriptionCharLimit, editableSections } from '../../../utils';
 import type { useOrganizationprofileviewState } from '../../_hooks/use-organization-profile-view-state';
 
@@ -123,3 +122,5 @@ export function createOrganizationprofileviewPart1(ctx: ReturnType<typeof useOrg
     saveNotices,
   }
 }
+
+export type OrganizationValues = { name: string; type: string; handle: string; country: string; city: string; description: string; contactEmail: string; contactPhone: string; websiteUrl: string; socialLinks: Record<string, string>; isPublic: boolean; disciplineIds: string[] }

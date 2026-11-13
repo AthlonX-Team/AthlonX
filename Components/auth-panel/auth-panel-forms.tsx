@@ -5,7 +5,7 @@ import { LocationFields } from '../location-fields'
 import { StyledSelect } from '../styled-select'
 import { DisciplinePicker } from './discipline-picker'
 import { FormSection } from './form-section'
-import { fieldClass, labelClass } from './auth-panel-classes'
+import { fieldClass, labelClass } from './auth-panel-fields'
 import { AuthIdentityField } from './auth-panel-fields'
 import type { AuthVm } from './use-auth-panel'
 

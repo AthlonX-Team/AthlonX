@@ -1,7 +1,7 @@
 'use client'
 
 import { supabase } from '../../../../../../lib/supabase';
-import { OrgTournament, Sponsor } from '../../../types';
+import { OrgTournament, Sponsor } from '../../../tournament-row';
 import { formatLabels, statusLabels } from '../../../utils';
 import type { useOrgtournamentsviewState } from '../hooks/use-org-tournaments-view-state';
 

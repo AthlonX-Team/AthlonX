@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
-import { AuthMode } from '../../site-chrome/types';
+import { AuthMode } from '../actions/part-1';
 import { isRecoveryPending, setRecoveryPending } from '../../site-chrome/utils';
 import type { SitechromeVm } from './use-site-chrome-state';
 
