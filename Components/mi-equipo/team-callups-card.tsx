@@ -6,45 +6,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useTeamTournaments } from '../team-callups-panel'
 import { Badge, BadgeTone, Card, CardHeader, EmptyState, Notice, SkeletonRows } from './ui'
-
-type CallupRow = { fixture_id: string; division_id: string; status: string; deadline_at: string | null }
-
-const statusLabels: Record<string, string> = { pending: 'Pendiente', editing: 'En edición', submitted: 'Enviada', locked: 'Bloqueada', reopened: 'Reabierta' }
-const statusTones: Record<string, BadgeTone> = { Pendiente: 'warning', 'En edición': 'neutral', Enviada: 'success', Bloqueada: 'danger', Reabierta: 'warning' }
-const MAX_DATES = 3
-
-export type Jornada = {
-  key: string
-  href: string
-  tournamentName: string
-  dateNumber: number
-  calendarDate: string | null
-  deadline: Date | null
-  divisions: Array<{ id: string; name: string; status: string }>
-}
-
-// Mismo criterio que TournamentCallupsPanel: una lista vencida pasa a Bloqueada salvo que se haya reabierto.
-function statusOf(callup: CallupRow | undefined, deadline: Date | null) {
-  const expired = deadline ? deadline.getTime() <= Date.now() : false
-  if (!callup) return expired ? 'Bloqueada' : 'Pendiente'
-  if (callup.status !== 'reopened' && callup.status !== 'locked' && callup.deadline_at && new Date(callup.deadline_at).getTime() <= Date.now()) return 'Bloqueada'
-  return statusLabels[callup.status] || callup.status
-}
-
-function actionLabel(statuses: string[]) {
-  if (statuses.every((status) => status === 'Bloqueada')) return 'Ver convocatoria'
-  if (statuses.every((status) => status === 'Enviada' || status === 'Bloqueada')) return 'Revisar convocatoria'
-  if (statuses.some((status) => status === 'En edición' || status === 'Reabierta')) return 'Continuar convocatoria'
-  return 'Preparar convocatoria'
-}
-
-const shortDay = (date: Date) => new Intl.DateTimeFormat('es-PA', { weekday: 'short' }).format(date).replace('.', '')
-const shortMonth = (date: Date) => new Intl.DateTimeFormat('es-PA', { month: 'short' }).format(date).replace('.', '')
-const time = (date: Date) => new Intl.DateTimeFormat('es-PA', { hour: '2-digit', minute: '2-digit', hour12: false }).format(date)
-
-export function formatDeadline(date: Date) {
-  return `${shortDay(date)} ${date.getDate()} ${shortMonth(date)} · ${time(date)}`
-}
+import { CallupRow, MAX_DATES, Jornada, statusOf, time } from './team-callups-helpers'
+import { JornadaCard } from './jornada-card'
 
 export function TeamCallupsCard({ teamId, teamName }: { teamId: string; teamName: string }) {
   const { tournaments, loading, error } = useTeamTournaments(teamId, teamName)
@@ -142,7 +105,11 @@ export function TeamCallupsCard({ teamId, teamName }: { teamId: string; teamName
           ))}
         </div>
       ) : (
-        <EmptyState icon={CalendarDays} title="No hay convocatorias pendientes" description="Cuando el equipo tenga fechas programadas en un torneo, aquí podrás preparar la lista de cada jornada." />
+        <EmptyState
+          icon={CalendarDays}
+          title="No hay convocatorias pendientes"
+          description="Cuando el equipo tenga fechas programadas en un torneo, aquí podrás preparar la lista de cada jornada."
+        />
       )}
       {extraError && (
         <Notice tone="warning" icon={AlertTriangle}>
@@ -150,58 +117,5 @@ export function TeamCallupsCard({ teamId, teamName }: { teamId: string; teamName
         </Notice>
       )}
     </Card>
-  )
-}
-
-export function JornadaCard({ jornada }: { jornada: Jornada }) {
-  const date = jornada.calendarDate ? new Date(`${jornada.calendarDate}T12:00:00`) : null
-  const statuses = jornada.divisions.map((division) => division.status)
-  const sent = statuses.filter((status) => status === 'Enviada').length
-  const closed = jornada.deadline ? jornada.deadline.getTime() <= Date.now() : false
-  return (
-    <article className="rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4">
-      <div className="flex items-start gap-3.5">
-        <div className="flex w-[52px] shrink-0 flex-col items-center rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface)] py-2">
-          {date ? (
-            <>
-              <span className="text-[11px] font-bold uppercase tracking-[.06em] text-[var(--ax-muted)]">{shortDay(date)}</span>
-              <span className="font-display text-[28px] leading-[30px] text-[var(--ax-text)]">{date.getDate()}</span>
-              <span className="text-[11px] font-bold uppercase tracking-[.06em] text-[var(--ax-muted)]">{shortMonth(date)}</span>
-            </>
-          ) : (
-            <span className="py-3 text-[11px] font-bold uppercase text-[var(--ax-muted)]">Por definir</span>
-          )}
-        </div>
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-[15px] font-semibold text-[var(--ax-text)]">Fecha {jornada.dateNumber}</p>
-          <p className="truncate text-[13px] text-[var(--ax-muted)]">{jornada.tournamentName}</p>
-          {jornada.deadline && (
-            <p className="flex items-center gap-1.5 text-[13px] text-[var(--ax-muted)]">
-              <Clock size={13} aria-hidden="true" />
-              {closed ? 'Cerró' : 'Cierra'} {formatDeadline(jornada.deadline)}
-            </p>
-          )}
-        </div>
-      </div>
-      {jornada.divisions.length > 0 && (
-        <ul className="mt-3.5 space-y-2 border-t border-[var(--ax-line)] pt-3">
-          {jornada.divisions.map((division) => (
-            <li key={division.id} className="flex items-center justify-between gap-2">
-              <span className="truncate text-[13px] font-medium text-[var(--ax-text-secondary)]">{division.name}</span>
-              <Badge tone={statusTones[division.status] || 'neutral'}>{division.status}</Badge>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="mt-3.5 flex items-center justify-between gap-3">
-        <span className="text-xs text-[var(--ax-muted)]">
-          {sent} de {jornada.divisions.length} enviadas
-        </span>
-        <Link href={jornada.href} className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--ax-accent-text)] hover:underline">
-          {actionLabel(statuses)}
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
-      </div>
-    </article>
   )
 }
