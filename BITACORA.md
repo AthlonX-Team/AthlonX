@@ -126,6 +126,37 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Lote de 15 con líneas largas (de 610 a 345)
+
+**Qué se hizo**
+- Lote de los 15 archivos con más líneas de más de 200 caracteres. Se reparten en subcomponentes o hooks; el resultado sigue siendo JSX y lógica iguales.
+  - `match-highlight.tsx`: marcador, controles, penales y `vm` compartido (`_hooks/match-highlight-vm.ts`).
+  - `league-config-card.tsx`: manual, recesos y tarjeta en tres archivos.
+  - `quick-tournament-teams-section`: tarjeta de equipo, formulario de jugador, invitación existente e invitaciones pendientes.
+  - `persona-profile-view`, `organization-profile-view`, `team-profile-view`: un bloque por sección.
+  - `organization-events-panel`: formulario de torneo y formatos (baloncesto, fútbol 8, rugby).
+  - `edit-tournament-form.tsx`: general, reglas y divisiones.
+  - `fixture-list.tsx`: tarjeta de fecha, fila de partido, panel de enfrentamiento nuevo, recesos y hoja de impresión.
+  - `team-roster-card.tsx`: filas, pestañas, paneles, acciones, menú y estado vacío.
+  - `resumen.tsx` (finanzas): cajas, patrocinios, movimientos e información.
+  - `callup-editor-with-picker-v2.tsx`: encabezado, selector de jugadores, barra de guardado y jugador 13.
+  - `basketball-tournament-panels.tsx`: cuadro, partido, equipo y eventos en archivos aparte. Las constantes y tipos están en `basketball-panels-shared.ts`.
+  - `match-card-panels.tsx`: panel de tarjetas en `_actions/match-card-draft-panel.tsx`.
+- ESLint: se corrigieron 9 llamadas de hooks después de returns tempranos (ver la entrada anterior).
+
+**Verificación**
+- `tsc --noEmit`: 0 errores fuera de `.next`.
+- `npm run build`: sin errores.
+- `node --test tests/*.mjs`: 59/59.
+- `npm run lint`: 0 errores, 1828 avisos (antes 1902).
+- Ningún archivo de la batch supera 175 líneas ni tiene líneas de más de 200 caracteres.
+- Los cambios son de estructura; no hay pruebas de UI. Revisar en navegador las pantallas tocadas: Torneos (partido, fixtures, convocatorias, llave 3x3), Equipo (plantilla, finanzas, perfil), eventos y perfiles.
+
+**Pendiente**
+- 345 líneas de más de 200 caracteres en 127 archivos. Pendiente el siguiente lote.
+- Variables sin usar (avisos de lint), sobre todo restos de haber dividido componentes.
+- Tipar las filas de Supabase para quitar los `any` (hoy son avisos).
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → ESLint configurado y orden de hooks corregido
 
 **Qué se hizo**
