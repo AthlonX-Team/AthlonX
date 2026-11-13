@@ -69,3 +69,6 @@ export function toEditor(item: FeedItem | null, anchor: Date): Editor {
     personIds: item?.audience_user_ids ?? [],
   }
 }
+
+// Clase de los paneles laterales del calendario.
+export const panelClass = 'rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-5'

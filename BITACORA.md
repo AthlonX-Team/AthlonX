@@ -143,6 +143,18 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → AthleteCalendar completo bajo 150 líneas
+
+- **Qué se hizo**: `Components/calendario/athlete-calendar.tsx` pasa de 1080 a 129 líneas. Quedó repartido en:
+  - `athlete-calendar/use-athlete-calendar-state.ts` (99): estado, derivados de filtros y `useMemo`.
+  - `athlete-calendar/use-athlete-calendar-sync.ts` (58): efectos y `useLiveRefresh`.
+  - `athlete-calendar/vm.ts`: tipo `AthleteVm`, unión del hook y de las fábricas.
+  - `athlete-calendar/actions/`: cuentas, feed, próximas actividades, responder, guardar editor (`save-editor.tsx`, 122), guardar evento de equipo (`save-team-event.tsx`), borradores, nueva actividad, render (142), derivado "ahora".
+  - `athlete-calendar/sections/`: cabecera, filtros, panel principal, detalle, borrador aparcado, editor (`editor-panel.tsx` y sus cinco subpiezas), panel de tipos y las cuatro tarjetas del `aside`.
+  - `athlete-calendar/utils.ts`: `panelClass` compartida.
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. Comparé las líneas del original con el módulo nuevo: todo el código está presente; solo cambian imports y la constante `panelClass`, que ahora se exporta desde `utils.ts`. No se probó en el navegador.
+- **Pendiente**: revisar el calendario del atleta en navegador (guardar actividad personal y de equipo, recordatorios, convocatorias, borrador aparcado, panel de tipos). Quedan más de 50 archivos del proyecto por encima de 150 líneas, fuera de los módulos de torneo y calendario.
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → AthleteCalendar: estado a hook (parcial)
 
 - **Qué se hizo**: `Components/calendario/athlete-calendar/use-athlete-calendar-state.ts` (133 líneas) recibe `organization` y `team` y devuelve el estado y los derivados. El `useLiveRefresh` se queda en el componente, porque llama a `loadFeed` y `loadAccount`, que siguen dentro del componente. `athlete-calendar.tsx` baja de 1080 a 1027 líneas.
