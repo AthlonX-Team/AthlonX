@@ -20,6 +20,7 @@ export default function EquipoPage() {
   const todo = { ...estado, ...r0 }
   const { caller } = todo
 
+  usePageSync(todo)
   if (!caller || caller === 'colaborador') {
     return (
       <Notice tone="warning" icon={Info}>
@@ -27,7 +28,6 @@ export default function EquipoPage() {
       </Notice>
     )
   }
-  usePageSync(todo)
   return (
     <>
       <PageBlock1 vm={todo} />

@@ -24,6 +24,7 @@ export default function PublicPersonaPage() {
   const todo = { ...estado, ...r0 }
   const { data, loading, error } = todo
 
+  usePageSync(todo)
   if (loading)
     return (
       <Shell showBack>
@@ -36,7 +37,6 @@ export default function PublicPersonaPage() {
         <div className="rounded-[10px] border border-red-400/30 bg-red-500/10 p-5 text-red-200">{error || 'Este perfil no está disponible.'}</div>
       </Shell>
     )
-  usePageSync(todo)
   return (
     <main className="min-h-screen bg-[var(--ax-bg)] pb-16 text-[var(--ax-text)] lg:ml-64">
       <PageBlock1 vm={todo} />

@@ -126,6 +126,26 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → ESLint configurado y orden de hooks corregido
+
+**Qué se hizo**
+- Se agregó `eslint.config.mjs` (configuración plana de ESLint 9, con `eslint-config-next`). Antes `npm run lint` fallaba porque el repo no tenía configuración.
+- Se corrigieron los errores reales: `use*Sync` llamados después de un `return` temprano en 9 componentes (`app/(admin)/panel-admin/{equipo,planes,promociones}/page.tsx`, `app/(panel)/{equipos/[id],mi-perfil,organizaciones/[id],perfil/[id]}/page.tsx`, `event-details.tsx` y `standings-section.tsx`). Ahora el hook se llama antes de cualquier salida temprana; el efecto solo depende de `params.id` o del estado ya cargado.
+- Dependencias de `useMemo` con `JSON.stringify` en `use-league-generator.ts`, pasadas a variables de clave. Comillas sin escapar en `league-playoffs-card.tsx`.
+- Reglas del compilador de React (`set-state-in-effect`, `purity`, `immutability`, `refs`, `static-components`, `preserve-manual-memoization`, `use-memo`) y `no-explicit-any` quedan como aviso. Son refactors de diseño o tipado de filas de Supabase, no bugs confirmados. Se atienden aparte.
+- `.claude/**` se excluye del lint (son scripts de skills, no código de la app).
+
+**Verificación**
+- `npm run lint`: 0 errores, 1902 avisos (1659 son `no-unused-vars`, sobre todo restos de las divisiones de componentes).
+- `tsc --noEmit`: 0 errores fuera de `.next`.
+- `npm run build`: sin errores.
+- `node --test tests/*.mjs`: 59/59.
+
+**Pendiente**
+- Limpiar `no-unused-vars` (1659): mayormente variables que se quedaron en los `vm` tras dividir componentes.
+- Tipar las filas de Supabase para quitar los `any`.
+- Revisar los `set-state-in-effect` (47) como refactor de diseño.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Lote 15 (resto): standings, carga de torneo, tipos de evento y convocatorias
 
 **Qué se hizo**

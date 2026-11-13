@@ -83,7 +83,7 @@ export function LeaguePlayoffsCard({ vm }: { vm: LeagueVm }) {
           {finals.length > 0 && <Badge tone="success">Final programada</Badge>}
         </div>
         <p className="text-xs text-[var(--ax-muted)]">
-          Usa el día, la hora y los tiempos de "Partidos y horarios", con las canchas del torneo. Los cuartos, semifinales y la final no suman en la tabla.
+          Usa el día, la hora y los tiempos de &ldquo;Partidos y horarios&rdquo;, con las canchas del torneo. Los cuartos, semifinales y la final no suman en la tabla.
         </p>
       </div>
     </Card>

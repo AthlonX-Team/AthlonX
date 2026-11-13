@@ -49,6 +49,7 @@ export function EventDetails({
     submitUpdate,
   } = todo
 
+  useEventdetailsSync(todo)
   if (editing) {
     return (
       <section className="rounded-3xl border border-[#b4ff45]/30 bg-[#0d2730] p-6">
@@ -138,7 +139,6 @@ export function EventDetails({
       </section>
     )
   }
-  useEventdetailsSync(todo)
   return (
     <section className="rounded-3xl border border-[#b4ff45]/30 bg-[#0d2730] p-6">
       <EventdetailsBlock1 vm={todo} />

@@ -55,7 +55,9 @@ export function useLeagueGenerator({ mode, divisions, teams, matches, stageByFix
     .map((division) => ({ id: division.id, name: division.name, teamIds: teams.filter((team) => team.division_id === division.id).map((team) => team.id) }))
     .filter((division) => division.teamIds.length > 1)
   const existingPairings = leagueMatches.map((match) => ({ divisionId: match.division_id || '', localTeamId: match.local_team_id, visitorTeamId: match.visitor_team_id }))
-  const pool = useMemo(() => leaguePool(divisionTeams, settings.legs, existingPairings), [JSON.stringify(divisionTeams), settings.legs, existingPairings.length])
+  const divisionKey = JSON.stringify(divisionTeams)
+  const customKey = JSON.stringify(customDates)
+  const pool = useMemo(() => leaguePool(divisionTeams, settings.legs, existingPairings), [divisionKey, settings.legs, existingPairings.length])
   const totalLeague = divisionTeams.reduce((total, division) => total + ((division.teamIds.length * (division.teamIds.length - 1)) / 2) * settings.legs, 0)
   const perTeam = divisionTeams.length ? (Math.max(...divisionTeams.map((division) => division.teamIds.length)) - 1) * settings.legs : 0
   const teamCount = divisionTeams.reduce((total, division) => total + division.teamIds.length, 0)
@@ -63,11 +65,12 @@ export function useLeagueGenerator({ mode, divisions, teams, matches, stageByFix
   const suggested = Math.max(1, Math.min(pool.length || 1, Math.floor((teamCount * cap) / 2)))
   const perDate = Number(matchesPerDate) || suggested
   const timing = buildTiming({ firstTime, settings, recesses })
+  const timingKey = JSON.stringify(timing)
 
   // Vista previa: fechas parejas, orden por tandas y horarios.
   const preview = useMemo(
     () => buildLeaguePreview({ mode, pool, perDate, cap, manualPairings, courts: settings.courts, allowBackToBack, timing, firstDate, daysBetween, custom, customDates }),
-    [mode, pool, perDate, cap, manualPairings, settings.courts, allowBackToBack, JSON.stringify(timing), firstDate, daysBetween, custom, JSON.stringify(customDates)]
+    [mode, pool, perDate, cap, manualPairings, settings.courts, allowBackToBack, timingKey, firstDate, daysBetween, custom, customKey]
   )
 
   function addManual() {

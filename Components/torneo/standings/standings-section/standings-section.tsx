@@ -39,6 +39,7 @@ export function StandingsSection({
   const todo = { ...estado, ...r0, ...r1, ...r2 }
   const { divisions } = todo
 
+  useStandingssectionSync(todo)
   if (!divisions.length)
     return (
       <div className="ax-v2">
@@ -47,7 +48,6 @@ export function StandingsSection({
         </Card>
       </div>
     )
-  useStandingssectionSync(todo)
   return (
     <div className="ax-v2 space-y-5">
       <StandingssectionSection1 vm={todo} />

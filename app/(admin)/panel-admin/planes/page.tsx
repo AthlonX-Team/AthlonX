@@ -21,13 +21,13 @@ export default function PlanesAdminPage() {
   const todo = { ...estado, ...r0 }
   const { canEdit } = todo
 
+  usePageSync(todo)
   if (!canEdit)
     return (
       <Notice tone="warning" icon={Info}>
         No tienes permiso para gestionar planes.
       </Notice>
     )
-  usePageSync(todo)
   return (
     <>
       <PageBlock1 vm={todo} />

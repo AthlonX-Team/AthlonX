@@ -23,6 +23,7 @@ export default function MiPerfilPage() {
   const todo = { ...estado, ...r0 }
   const { loaded, disciplines, theme, setTheme, noticesEnabled, setNoticesEnabled, section, loading, missing, load, changeSection } = todo
 
+  usePageSync(todo)
   if (loading) return <ProfileSkeleton />
   if (!loaded) {
     return (
@@ -62,7 +63,6 @@ export default function MiPerfilPage() {
       />
     )
   }
-  usePageSync(todo)
   return (
     <OrganizationProfileView
       organization={loaded.organization}
