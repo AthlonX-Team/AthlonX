@@ -1,5 +1,5 @@
-import type { LeaguePairing } from '../../../../lib/league'
-import type { LeagueMatch } from '../types'
+import { leagueStandings, orderDate, scheduleBlocks, type LeaguePairing, type ScheduleTiming } from '../../../../lib/league'
+import type { LeagueMatch, ScheduleDate } from '../types'
 
 export type StandingsDivision = { id: string; name: string; teamIds: string[]; rows: { teamId: string; points: number }[] }
 
@@ -55,4 +55,67 @@ export function finalPairingsOf(standings: StandingsDivision[], playoffTeams: nu
         const winners = divisionSemis.map(winnerOf)
         return divisionSemis.length === 2 && winners.every(Boolean) ? [{ divisionId: division.id, localTeamId: winners[0], visitorTeamId: winners[1] }] : []
       })
+}
+
+// Horarios de una ronda de fase final: sin recesos y con el mismo día de la liga.
+export function playoffScheduleOf(
+  stage: 'quarterfinal' | 'semifinal' | 'final',
+  pairings: LeaguePairing[],
+  { courts, firstDate, timing }: { courts: number; firstDate: string; timing: ScheduleTiming }
+): ScheduleDate[] {
+  const blocks = orderDate(pairings, courts, false)
+  const ordered = blocks.flat()
+  const times = scheduleBlocks(
+    blocks.map((block) => block.length),
+    { ...timing, recesses: [] }
+  )
+  return [{ calendarDate: firstDate || null, stage, recesses: [], matches: ordered.map((pairing, position) => ({ ...pairing, ...times.slots[position] })) }]
+}
+
+// Estado de la fase final: tabla por división, rondas jugadas y los pares de cada ronda pendiente.
+export function buildPlayoffState({
+  matches,
+  stageByFixture,
+  leagueMatches,
+  pool,
+  divisionTeams,
+  adjustments,
+  playoffTeams,
+  finalWinners,
+}: {
+  matches: LeagueMatch[]
+  stageByFixture: Record<string, string>
+  leagueMatches: LeagueMatch[]
+  pool: LeaguePairing[]
+  divisionTeams: { id: string; name: string; teamIds: string[] }[]
+  adjustments: Record<string, number>
+  playoffTeams: number
+  finalWinners: Record<string, string>
+}) {
+  const playoffDates = matches.filter((match) => ['quarterfinal', 'semifinal', 'final'].includes(stageByFixture[match.fixture_id] || ''))
+  const quarters = playoffDates.filter((match) => stageByFixture[match.fixture_id] === 'quarterfinal')
+  const semis = playoffDates.filter((match) => stageByFixture[match.fixture_id] === 'semifinal')
+  const finals = playoffDates.filter((match) => stageByFixture[match.fixture_id] === 'final')
+  const pendingLeague = leagueMatches.filter((match) => match.status !== 'finished').length + pool.length
+  const standingsByDivision = divisionTeams.map((division) => ({
+    ...division,
+    rows: leagueStandings(
+      division.teamIds,
+      leagueMatches.filter((match) => match.division_id === division.id),
+      adjustments
+    ),
+  }))
+  const winnerOf = (match: LeagueMatch) =>
+    match.status !== 'finished' ? '' : match.local_score > match.visitor_score ? match.local_team_id : match.visitor_score > match.local_score ? match.visitor_team_id : finalWinners[match.id] || ''
+  return {
+    quarters,
+    semis,
+    finals,
+    pendingLeague,
+    standingsByDivision,
+    quarterPairings: quarterPairingsOf(standingsByDivision, playoffTeams),
+    semiPairings: semiPairingsOf(standingsByDivision, playoffTeams, quarters, winnerOf),
+    finalPairings: finalPairingsOf(standingsByDivision, playoffTeams, semis, winnerOf),
+    tiedSemis: semis.filter((match) => match.status === 'finished' && match.local_score === match.visitor_score),
+  }
 }
