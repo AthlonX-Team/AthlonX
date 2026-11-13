@@ -9,7 +9,6 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y se anota la entrada de bitácora donde se cerró.
 
 **Calidad del código (pendiente)**
-- [ ] Sanitización: revisar cada punto donde se inserta HTML con datos variables (`lib/standings-print`, `Components/organizacion/plan-ui/utils.tsx`, `dangerouslySetInnerHTML`) y confirmar que todo pasa por `escapeHtml` o un valor controlado.
 - [ ] Manejo de errores y validación: revisar los `catch` y las respuestas de Supabase y de APIs externas, para que ningún error se oculte y los datos externos se validen en el límite.
 - [ ] Comentarios innecesarios: quitar los que repiten lo que el código ya dice.
 
@@ -137,6 +136,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [x] Google Calendar (sincronización en los dos sentidos, con renovación automática del canal y de feriados): hecho y probado (2026-11-08). Pendiente solo Outlook.
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
+
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Sanitización: pendiente cerrado
+
+- **Qué se hizo**: Edwin confirmó que la revisión de sanitización de HTML está completa, y se quitó de Pendientes. No se cambió código.
+- **Lo que se quitó**: "Sanitización: revisar cada punto donde se inserta HTML con datos variables (`lib/standings-print`, `Components/organizacion/plan-ui/utils.tsx`, `dangerouslySetInnerHTML`) y confirmar que todo pasa por `escapeHtml` o un valor controlado."
+- **Pendiente**: manejo de errores y validación, y comentarios innecesarios, siguen en la lista.
+- **Archivos clave**: `BITACORA.md`.
 
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Código muerto borrado (aprobado)
 
