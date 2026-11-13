@@ -1,36 +1,43 @@
 'use client'
 
-import { Edit3, Layers3, Plus, Save, Trash2, UserPlus } from 'lucide-react';
-import { DivisionInviteForm } from '../../../division-invite-form';
-import { DivisionPlayers } from '../../../division-players';
-import { DivisionStaff } from '../../../division-staff';
-import type { TeamdivisionsettingsVm } from '../hooks/team-division-settings-vm';
+import { Layers3 } from 'lucide-react'
+import type { TeamdivisionsettingsVm } from '../hooks/team-division-settings-vm'
+import { DivisionDetail } from './division-detail'
+import { DivisionTabs } from './division-tabs'
 
 export function TeamdivisionsettingsBlock1({ vm }: { vm: TeamdivisionsettingsVm }) {
-  const { teamId, canManageDivisions, divisions, members, selectedDivisionId, setSelectedDivisionId, editing, setEditing, showDivisionOptions, setShowDivisionOptions, showPlayerForm, showStaffForm, loading, saving, actionKey, message, rosterActionsEnabled, availableOptions, loadData, selectedDivision, addDivision, removeDivision, saveDivisions, toggleInviteForm, removeLegacyPlayer, removeMember, editStaff, divisionPlayers } = vm
+  const { teamId, canManageDivisions, loading, selectedDivision, message } = vm
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[.2em] text-[#b4ff45]">Perfil deportivo</p>
-                <h2 className="mt-2 font-display text-3xl uppercase">Jugadores y cuerpo técnico</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Consulta la plantilla por división y administra los jugadores y las personas que forman parte del cuerpo técnico.</p>
-              </div>
-              <Layers3 className="text-[#b4ff45]" size={26} />
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-[#b4ff45]">Perfil deportivo</p>
+          <h2 className="mt-2 font-display text-3xl uppercase">Jugadores y cuerpo técnico</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
+            Consulta la plantilla por división y administra los jugadores y las personas que forman parte del cuerpo técnico.
+          </p>
+        </div>
+        <Layers3 className="text-[#b4ff45]" size={26} />
+      </div>
+      {!teamId ? (
+        <p className="mt-7 rounded-2xl border border-dashed border-[#31556b] p-5 text-sm text-slate-400">Este equipo todavía no tiene una cuenta vinculada.</p>
+      ) : loading ? (
+        <p className="mt-7 rounded-2xl border border-dashed border-[#31556b] p-5 text-sm text-slate-400">Cargando plantilla...</p>
+      ) : (
+        <>
+          <DivisionTabs vm={vm} />
+          {selectedDivision ? (
+            <DivisionDetail vm={vm} />
+          ) : (
+            <div className="mt-5 rounded-2xl border border-dashed border-[#31556b] p-6 text-sm text-slate-400">
+              {canManageDivisions
+                ? 'No hay divisiones configuradas. Activa `Editar` y pulsa `Añadir`.'
+                : 'Este equipo todavía no tiene divisiones configuradas. Un directivo debe configurarlas primero.'}
             </div>
-      {!teamId ? <p className="mt-7 rounded-2xl border border-dashed border-[#31556b] p-5 text-sm text-slate-400">Este equipo todavía no tiene una cuenta vinculada.</p> : loading ? <p className="mt-7 rounded-2xl border border-dashed border-[#31556b] p-5 text-sm text-slate-400">Cargando plantilla...</p> : <>
-              <div className="mt-5 flex flex-wrap items-center gap-2">
-                {divisions.map((division) => <div key={division.id} className={`flex items-center overflow-hidden rounded-full border ${selectedDivisionId === division.id ? 'border-[#b4ff45] bg-[#b4ff45] text-[#07131e]' : 'border-[#31556b] bg-[#e8e8e8] text-[#07131e]'}`}><button type="button" onClick={() => setSelectedDivisionId(division.id)} className="cursor-pointer px-4 py-1.5 text-xs font-bold">{division.name}</button>{editing && canManageDivisions && <button type="button" onClick={() => removeDivision(division.id)} aria-label={`Eliminar ${division.name}`} className="cursor-pointer border-l border-[#07131e]/20 px-2 py-1.5 hover:bg-red-300"><Trash2 size={13} /></button>}</div>)}
-                {editing && canManageDivisions && availableOptions.length > 0 && <div className="relative"><button type="button" onClick={() => setShowDivisionOptions((current) => !current)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#31556b] px-4 py-1.5 text-xs font-bold text-slate-200 hover:border-[#b4ff45] hover:text-[#b4ff45]"><Plus size={13} />Añadir</button>{showDivisionOptions && <div className="absolute left-0 top-9 z-20 w-56 overflow-hidden rounded-xl border border-[#31556b] bg-[#0d2232] p-2 shadow-2xl">{availableOptions.map((option) => <button key={option.value} type="button" onClick={() => addDivision(option.value)} className="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-200 hover:bg-[#b4ff45]/15 hover:text-[#b4ff45]">{option.value}</button>)}</div>}</div>}
-                {canManageDivisions && (editing ? <button type="button" onClick={() => void saveDivisions()} disabled={saving} className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#b4ff45] px-4 py-1.5 text-xs font-bold text-[#07131e] disabled:cursor-wait disabled:opacity-60"><Save size={13} />{saving ? 'Guardando...' : 'Guardar'}</button> : <button type="button" onClick={() => setEditing(true)} className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#b4ff45] px-4 py-1.5 text-xs font-bold text-[#07131e]"><Edit3 size={13} />Editar</button>)}
-              </div>
-      
-              {selectedDivision ? (() => {
-                const { legacyPlayers, invitedPlayers, staff } = divisionPlayers(selectedDivision.id)
-                return <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,.8fr)]"><section className="min-w-0 rounded-2xl border border-[#1f4057] bg-[#07131e] p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-display text-2xl uppercase leading-none">Plantilla de jugadores</p><h3 className="mt-1 font-display text-2xl uppercase text-slate-200">{selectedDivision.name}</h3></div>{rosterActionsEnabled && <button type="button" onClick={() => toggleInviteForm('player')} className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#b4ff45] px-3 py-1.5 text-xs font-bold text-[#07131e]"><UserPlus size={14} />Añadir</button>}</div>{rosterActionsEnabled && showPlayerForm && !selectedDivision.id.startsWith('new-') && <DivisionInviteForm teamId={teamId} divisionId={selectedDivision.id} members={members} role="atleta" onSent={() => void loadData(selectedDivision.name)} />}{selectedDivision.id.startsWith('new-') ? <p className="mt-5 rounded-xl border border-dashed border-[#31556b] p-4 text-sm text-slate-400">Guarda la división para habilitar su plantilla.</p> : <DivisionPlayers editing={rosterActionsEnabled} legacyPlayers={legacyPlayers} invitedPlayers={invitedPlayers} actionKey={actionKey} onRemoveLegacy={(playerId) => void removeLegacyPlayer(playerId)} onRemoveMember={(member) => void removeMember(member)} />}</section><section className="rounded-2xl border border-[#1f4057] bg-[#07131e] p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div><p className="font-display text-2xl uppercase leading-none">Cuerpo técnico</p><h3 className="mt-1 font-display text-2xl uppercase text-slate-200">{selectedDivision.name}</h3></div>{editing && canManageDivisions && <button type="button" onClick={() => toggleInviteForm('staff')} className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#b4ff45] px-3 py-1.5 text-xs font-bold text-[#07131e]"><UserPlus size={14} />Añadir</button>}</div>{editing && canManageDivisions && showStaffForm && !selectedDivision.id.startsWith('new-') && <DivisionInviteForm teamId={teamId} divisionId={selectedDivision.id} members={members} role="entrenador" onSent={() => void loadData(selectedDivision.name)} />}{selectedDivision.id.startsWith('new-') ? <p className="mt-5 rounded-xl border border-dashed border-[#31556b] p-4 text-sm text-slate-400">Guarda la división para añadir cuerpo técnico.</p> : <DivisionStaff editing={editing && canManageDivisions} staff={staff} actionKey={actionKey} onEdit={editStaff} onRemove={(member) => void removeMember(member)} />}</section></div>
-              })() : <div className="mt-5 rounded-2xl border border-dashed border-[#31556b] p-6 text-sm text-slate-400">{canManageDivisions ? 'No hay divisiones configuradas. Activa `Editar` y pulsa `Añadir`.' : 'Este equipo todavía no tiene divisiones configuradas. Un directivo debe configurarlas primero.'}</div>}
-              {message && <p role="status" className="mt-4 rounded-xl bg-[#07131e] px-4 py-3 text-sm font-semibold text-slate-300">{message}</p>}
-            </>}
+          )}
+          {message && <p role="status" className="mt-4 rounded-xl bg-[#07131e] px-4 py-3 text-sm font-semibold text-slate-300">{message}</p>}
+        </>
+      )}
     </>
   )
 }

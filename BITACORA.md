@@ -126,6 +126,37 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Segundo lote de 15 con líneas largas (de 345 a 203)
+
+**Qué se hizo**
+- Segundo lote de los 15 archivos con más líneas de más de 200 caracteres. Se reparten en subcomponentes, hooks o módulos; el JSX y la lógica quedan iguales.
+  - Organizaciones y equipos (páginas públicas): cabecera (`org-page-hero.tsx`, `team-page-hero.tsx`), torneos y equipos (`org-page-teams-tournaments.tsx`), plantilla por división (`team-page-roster.tsx`).
+  - Standings: tabla de escritorio, lista móvil y tarjeta de ajustes en archivos aparte; panel de PDF y panel de ajuste de puntos.
+  - Auth: pestañas y progreso de registro en `auth-panel/auth-panel-chrome.tsx`.
+  - Torneo: `teams-section` con cabecera (`teams-section-header.tsx`), formulario de invitación (`teams-add-form.tsx`) y convocados por fecha (`team-fixture-callup-dates.tsx`, con el jugador 13 en `team-fixture-inactive-picker.tsx`).
+  - Finanzas: presupuesto (formulario y alertas), cuotas (tabla y montos), tal como se separó antes `resumen`.
+  - Mi equipo: buscador de personas para invitar (`invite-person-search.tsx`, `invite-candidates.tsx` con `useInviteSearch`).
+  - Campo de fecha: cabecera y pie en `date-field-parts.tsx`, rejillas en `date-field-grids.tsx`.
+  - Selector (`styled-select.tsx`): lista de opciones en `styled-select-list.tsx`.
+  - Convocatorias de equipo: hook de datos en `use-team-tournaments.ts`, tipos y normalización en `team-tournaments-types.ts`.
+  - Divisiones: pestañas (`division-tabs.tsx`) y detalle de plantilla y cuerpo técnico (`division-detail.tsx`).
+  - Página de equipos: filtros, directorio y plantilla en `_components/teams-page-parts.tsx`.
+  - Consulta de fixtures: tarjeta por fecha (`read-only-fixture-card.tsx`) y hoja de impresión (`read-only-print-sheet.tsx`).
+- Donde una clase tenía una cadena larga, se parte en un arreglo unido con espacios (`[...].join(' ')`); las clases resultantes son las mismas.
+
+**Verificación**
+- `tsc --noEmit`: 0 errores fuera de `.next`.
+- `npm run build`: sin errores.
+- `node --test tests/*.mjs`: 59/59.
+- `npm run lint`: 0 errores, 1834 avisos (antes 1828; subieron por las importaciones nuevas y dependencias de hooks en archivos divididos).
+- Ningún archivo de este lote supera 175 líneas ni tiene líneas de más de 200 caracteres.
+- Sin pruebas de UI: revisar en navegador las pantallas tocadas (perfiles públicos, standings, registro, equipos y torneos, cuotas, presupuesto, selector y calendario de fecha).
+
+**Pendiente**
+- 203 líneas de más de 200 caracteres en 112 archivos. Pendiente el siguiente lote.
+- Variables sin usar (avisos de lint).
+- Tipar las filas de Supabase para quitar los `any` (hoy son avisos).
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Lote de 15 con líneas largas (de 610 a 345)
 
 **Qué se hizo**

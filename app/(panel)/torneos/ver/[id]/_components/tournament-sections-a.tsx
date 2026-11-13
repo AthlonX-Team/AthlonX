@@ -6,7 +6,7 @@ import { basketball } from '../../../../../../lib/basketball'
 import { StandingsSection } from '../../../../../../Components/torneo/standings'
 import { FixtureListSection } from './fixture-list'
 import { SummarySection } from './summary-section'
-import { TeamFixtureCallupDates } from './teams-section'
+import { TeamFixtureCallupDates } from './team-fixture-callup-dates'
 import { teamIdentityKey } from '../_lib/tournament-utils'
 import type { TournamentVm } from '../_actions/tournament-vm'
 
