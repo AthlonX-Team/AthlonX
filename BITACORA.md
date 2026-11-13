@@ -143,6 +143,17 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Componentes de una sola función repartidos con generador
+
+- **Qué se hizo**: se creó un generador (`scratchpad/refactor/refactor.cjs`, fuera del repo) que reparte un componente en: hook de estado con props y derivados, hook de sincronización con los efectos, fábricas de acciones encadenadas (≤130 líneas por bloque), secciones de JSX (recursivas para hijos grandes) y tipo `vm`. Se aplicó a:
+  - `StandingsSection` (651 → 39), `LegacyTournamentKnockoutBracket` (654 → 32-ish), `TournamentCallupsPanel` (551 → ≤150), `LegacyTeamCalendarPage` (676 → 32), `PersonalTypesSheet` (300), `PersonaProfileView`, `OrganizationProfileView`, `TeamProfileView`, `QuickTournamentTeamsSection` (todos ≤150 en sus módulos).
+  - Lectura de no pérdida: todas las líneas no vacías del original siguen en el módulo (salvo imports y la forma del `return` raíz).
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. No se probó en el navegador.
+- **Pendiente**:
+  - `Components/torneo/league-generator/league-generator/league-generator.tsx` (319): el generador deja una dependencia hacia adelante entre fábricas; revertido, por revisar a mano.
+  - `Components/organization-events-panel/.../part-2.tsx` (175) y `Components/calendario/team-calendar-view/legacy-team-calendar-page/actions/.../part-1.ts` (177): funciones de una sola pieza que superan 150.
+  - `Components/auth-panel.tsx` (525) y el resto de archivos entre 150 y 270 líneas (41 archivos en total).
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Biblioteca de Mi perfil y finanzas del equipo repartidas
 
 - **Qué se hizo**: `Components/mi-perfil/ui.tsx` (730 → 34) repartido por componente en `Components/mi-perfil/ui/` (shell, field, date-field, phone-field, etc.). `Components/equipo/team-finance-view.tsx` (679 → 4) repartido en `Components/equipo/team-finance-view/` (resumen, movimientos, cuotas, presupuesto, estadísticas, formulario y tipos). El archivo original queda como entrada con re-exportaciones.

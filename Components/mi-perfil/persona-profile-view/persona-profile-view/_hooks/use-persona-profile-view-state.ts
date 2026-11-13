@@ -1,0 +1,61 @@
+'use client'
+
+import { useState } from 'react';
+import type { PersonaProfile, PrivacyField, Theme, Visibility } from '../../../../../lib/mi-perfil';
+import { useSaveStatus } from '../../../ui';
+import type { Notice } from '../../../ui';
+import { useAccountMeta } from '../../../use-account-meta';
+import { useCountries } from '../../../use-countries';
+import { ageFrom } from '../../utils';
+
+// Estado y valores derivados de persona-profile-view.
+export function usePersonaprofileviewState({
+  profile,
+  theme,
+  onTheme,
+  section,
+  onSection,
+  noticesEnabled,
+  onNotices,
+  onProfileSaved,
+}: {
+  profile: PersonaProfile
+  theme: Theme
+  onTheme: (theme: Theme) => void
+  section: string
+  onSection: (id: string) => void
+  noticesEnabled: boolean
+  onNotices: (value: boolean) => void
+  onProfileSaved: () => void
+}) {
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatarUrl)
+  const [photoError, setPhotoError] = useState('')
+  const meta = useAccountMeta()
+  const countries = useCountries()
+  const [editing, setEditing] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const privacyStatus = useSaveStatus()
+  const preferenceStatus = useSaveStatus()
+  const [firstName, setFirstName] = useState(profile.firstName)
+  const [lastName, setLastName] = useState(profile.lastName)
+  const [phone, setPhone] = useState(profile.phone)
+  const [bloodType, setBloodType] = useState(profile.bloodType)
+  const [birthDate, setBirthDate] = useState(profile.birthDate ?? '')
+  const [allowInvitations, setAllowInvitations] = useState(profile.allowInvitations)
+  const [shareInjuries, setShareInjuries] = useState(false)
+  const [privacy, setPrivacy] = useState<Record<PrivacyField, Visibility>>(profile.privacy)
+  const [tournaments, setTournaments] = useState(profile.tournaments)
+  const [roles, setRoles] = useState<string[]>(profile.roles)
+  const age = ageFrom(birthDate || null)
+  const displayName = `${firstName} ${lastName}`.trim() || profile.fullName || 'Persona pendiente'
+  const disabled = !editing
+  // Cambios sin guardar: se compara con la versión que había al empezar a editar.
+    const [baseline, setBaseline] = useState('')
+  const currentSnapshot = JSON.stringify([firstName, lastName, phone, bloodType, birthDate, tournaments, [...roles].sort()])
+  const unsaved = editing && currentSnapshot !== baseline
+  return {
+    profile, theme, onTheme, section, onSection, noticesEnabled, onNotices, onProfileSaved, avatarUrl, setAvatarUrl, photoError, setPhotoError, meta, countries, editing, setEditing, busy, setBusy, saveError, setSaveError, notice, setNotice, privacyStatus, preferenceStatus, firstName, setFirstName, lastName, setLastName, phone, setPhone, bloodType, setBloodType, birthDate, setBirthDate, allowInvitations, setAllowInvitations, shareInjuries, setShareInjuries, privacy, setPrivacy, tournaments, setTournaments, roles, setRoles, age, displayName, disabled, baseline, setBaseline, currentSnapshot, unsaved,
+  }
+}
