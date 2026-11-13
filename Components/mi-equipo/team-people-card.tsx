@@ -33,7 +33,23 @@ function groupPeople(members: TeamMember[], groupRoles: Set<string>) {
   }).sort((a, b) => a.fullName.localeCompare(b.fullName, 'es'))
 }
 
-export function TeamPeopleCard({ teamId, canManage, divisions, members, invitations, loading, reload }: { teamId: string; canManage: boolean; divisions: TeamDivision[]; members: TeamMember[]; invitations: PendingInvitation[]; loading: boolean; reload: () => Promise<void> }) {
+export function TeamPeopleCard({
+  teamId,
+  canManage,
+  divisions,
+  members,
+  invitations,
+  loading,
+  reload,
+}: {
+  teamId: string
+  canManage: boolean
+  divisions: TeamDivision[]
+  members: TeamMember[]
+  invitations: PendingInvitation[]
+  loading: boolean
+  reload: () => Promise<void>
+}) {
   const [inviting, setInviting] = useState(false)
   const [panel, setPanel] = useState<{ userId: string; group: string; kind: 'edit' | 'remove' } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -78,13 +94,18 @@ export function TeamPeopleCard({ teamId, canManage, divisions, members, invitati
             <div className="flex items-center gap-3 py-2.5">
               <Avatar name={person.fullName} src={person.avatarUrl} />
               <div className="min-w-0 flex-1">
-                <Link href={`/perfil/${person.userId}`} className="block truncate text-sm font-semibold text-[var(--ax-text)] decoration-[var(--ax-accent-text)] underline-offset-4 hover:underline">{person.fullName}</Link>
+                <Link href={`/perfil/${person.userId}`} className={[
+                  'block truncate text-sm font-semibold text-[var(--ax-text)] decoration-[var(--ax-accent-text)]',
+                  'underline-offset-4 hover:underline',
+                ].join(' ')}>{person.fullName}</Link>
                 <div className="mt-1.5 flex flex-wrap gap-1.5"><Badge tone="neutral" className="max-w-full"><span className="truncate">{person.label}</span></Badge></div>
               </div>
               <RowMenu label={`Acciones para ${person.fullName}`} items={menuFor(person, key)} />
             </div>
             {open === 'edit' && <MemberRoleEditor teamId={teamId} roles={person.roles} onClose={() => setPanel(null)} />}
-            {open === 'remove' && <RemoveConfirm name={person.fullName} detail={`Pierde sus roles en ${title.toLowerCase()}. Si también es jugador, seguirá en la plantilla.`} busy={busy} onCancel={() => setPanel(null)} onConfirm={() => void remove(person)} />}
+            {open === 'remove' && <RemoveConfirm name={person.fullName}
+              detail={`Pierde sus roles en ${title.toLowerCase()}. Si también es jugador, seguirá en la plantilla.`} busy={busy} onCancel={() => setPanel(null)}
+              onConfirm={() => void remove(person)} />}
           </li>
         })}
       </ul> : <p className="mt-2 text-[13px] text-[var(--ax-muted)]">Sin personas asignadas.</p>}
@@ -92,8 +113,13 @@ export function TeamPeopleCard({ teamId, canManage, divisions, members, invitati
   }
 
   return <Card labelledBy="personas-titulo" className="space-y-4">
-    <CardHeader id="personas-titulo" title="Cuerpo técnico y directiva" subtitle={loading ? 'Cargando…' : `${total} ${total === 1 ? 'persona' : 'personas'}`} actions={canManage && <IconButton icon={UserPlus} label="Invitar al cuerpo técnico o la directiva" onClick={() => setInviting((current) => !current)} aria-expanded={inviting} />} />
-    {inviting && <InvitePanel teamId={teamId} divisions={divisions} members={members} title="Invitar al cuerpo técnico o la directiva" roles={['entrenador', 'staff', 'directivo']} defaultRole="entrenador" onClose={() => setInviting(false)} onSent={() => void reload()} />}
+    <CardHeader id="personas-titulo" title="Cuerpo técnico y directiva" subtitle={loading ? 'Cargando…' : `${total} ${total === 1 ? 'persona'
+      : 'personas'}`} actions={canManage && <IconButton icon={UserPlus} label="Invitar al cuerpo técnico o la directiva"
+      onClick={() => setInviting((current) => !current)}
+      aria-expanded={inviting} />} />
+    {inviting && <InvitePanel teamId={teamId} divisions={divisions} members={members} title="Invitar al cuerpo técnico o la directiva"
+      roles={['entrenador', 'staff', 'directivo']} defaultRole="entrenador" onClose={() => setInviting(false)}
+      onSent={() => void reload()} />}
     {loading ? <SkeletonRows count={3} /> : <>
       {group('Cuerpo técnico', staff, 'staff')}
       <div className="h-px bg-[var(--ax-line)]" />

@@ -6,9 +6,51 @@ import type { Theme } from '../../../../../../lib/mi-perfil/types';
 import { savePreferences } from '../../../../persona-profile-view/utils';
 import { cleanSocialLinks, descriptionCharLimit, editableSections } from '../../../utils';
 import type { useOrganizationprofileviewState } from '../../_hooks/use-organization-profile-view-state';
+import { organizationPayload, type OrganizationValues } from './organization-payload'
 
 export function createOrganizationprofileviewPart1(ctx: ReturnType<typeof useOrganizationprofileviewState>) {
-  const { organization, theme, onTheme, section, onSection, noticesEnabled, onNotices, onSaved, setEditing, setBusy, setSaveError, setNotice, visibilityStatus, preferenceStatus, name, setName, type, setType, handle, setHandle, country, setCountry, city, setCity, description, setDescription, contactEmail, setContactEmail, contactPhone, setContactPhone, websiteUrl, setWebsiteUrl, socialLinks, setSocialLinks, isPublic, setIsPublic, disciplineIds, setDisciplineIds, setBaseline, currentSnapshot } = ctx
+  const {
+    organization,
+    theme,
+    onTheme,
+    section,
+    onSection,
+    noticesEnabled,
+    onNotices,
+    onSaved,
+    setEditing,
+    setBusy,
+    setSaveError,
+    setNotice,
+    visibilityStatus,
+    preferenceStatus,
+    name,
+    setName,
+    type,
+    setType,
+    handle,
+    setHandle,
+    country,
+    setCountry,
+    city,
+    setCity,
+    description,
+    setDescription,
+    contactEmail,
+    setContactEmail,
+    contactPhone,
+    setContactPhone,
+    websiteUrl,
+    setWebsiteUrl,
+    socialLinks,
+    setSocialLinks,
+    isPublic,
+    setIsPublic,
+    disciplineIds,
+    setDisciplineIds,
+    setBaseline,
+    currentSnapshot,
+  } = ctx
 
   function startEdit() {
       if (!editableSections.includes(section)) onSection('identidad')
@@ -83,7 +125,9 @@ export function createOrganizationprofileviewPart1(ctx: ReturnType<typeof useOrg
   // Logo: se guarda al subirlo, con los datos ya guardados de la organización.
     async function changeLogo(url: string | null) {
       const saved = organization
-      const failure = await visibilityStatus.run(() => writeOrganization({ name: saved.name, type: saved.type, handle: saved.handle, country: saved.country, city: saved.city, description: saved.description, contactEmail: saved.contactEmail, contactPhone: saved.contactPhone, websiteUrl: saved.websiteUrl, socialLinks: saved.socialLinks, isPublic: saved.isPublic, disciplineIds: saved.disciplineIds }, url))
+      const failure = await visibilityStatus.run(() =>
+        writeOrganization(organizationPayload(saved, saved.isPublic), url)
+      )
       if (!failure) setNotice({ type: 'ok', text: 'Logotipo actualizado.' })
       else setNotice({ type: 'error', text: failure })
       if (!failure) {
@@ -95,7 +139,9 @@ export function createOrganizationprofileviewPart1(ctx: ReturnType<typeof useOrg
     async function changeVisibility(value: boolean) {
       setIsPublic(value)
       const saved = organization
-      const failure = await visibilityStatus.run(() => writeOrganization({ name: saved.name, type: saved.type, handle: saved.handle, country: saved.country, city: saved.city, description: saved.description, contactEmail: saved.contactEmail, contactPhone: saved.contactPhone, websiteUrl: saved.websiteUrl, socialLinks: saved.socialLinks, isPublic: value, disciplineIds: saved.disciplineIds }))
+      const failure = await visibilityStatus.run(() =>
+        writeOrganization(organizationPayload(saved, value))
+      )
       if (failure) setIsPublic(!value)
     }
   async function saveTheme(next: Theme) {
@@ -123,4 +169,4 @@ export function createOrganizationprofileviewPart1(ctx: ReturnType<typeof useOrg
   }
 }
 
-export type OrganizationValues = { name: string; type: string; handle: string; country: string; city: string; description: string; contactEmail: string; contactPhone: string; websiteUrl: string; socialLinks: Record<string, string>; isPublic: boolean; disciplineIds: string[] }
+export type { OrganizationValues } from './organization-payload'

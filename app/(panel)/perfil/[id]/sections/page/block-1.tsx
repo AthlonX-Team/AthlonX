@@ -23,7 +23,6 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
           <ArrowLeft size={18} />
           Volver a la búsqueda
         </button>
-
         {/* Encabezado */}
         <section className="relative overflow-hidden rounded-[28px] border border-[var(--ax-line)] bg-[var(--ax-surface)] px-6 pb-10 pt-12 sm:px-12">
           {watermark && (
@@ -81,7 +80,8 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
                   {disciplines.map((discipline, index) => (
                     <span
                       key={discipline.id}
-                      className={`rounded-full px-4 py-2 text-sm font-semibold ${index === 0 ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'bg-[var(--ax-surface-raised)] text-[var(--ax-text)]'}`}
+                      className={`rounded-full px-4 py-2 text-sm font-semibold ${index === 0 ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]'
+                        : 'bg-[var(--ax-surface-raised)] text-[var(--ax-text)]'}`}
                     >
                       {discipline.name}
                     </span>
@@ -112,7 +112,10 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
                   <span className="w-fit rounded-full bg-[var(--ax-accent)] px-3 py-1 text-xs font-bold text-[var(--ax-on-accent)]">{team.role_label || roleNames[team.role] || team.role}</span>
                   <Link
                     href={`/equipos/${team.team_id}`}
-                    className="mt-auto inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-[var(--ax-line)] px-5 py-2.5 text-sm font-semibold transition hover:border-[var(--ax-accent-text)] hover:text-[var(--ax-accent-text)]"
+                    className={[
+                      'mt-auto inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-[var(--ax-line)] px-5 py-2.5 text-sm font-semibold',
+                      'transition hover:border-[var(--ax-accent-text)] hover:text-[var(--ax-accent-text)]',
+                    ].join(' ')}
                   >
                     Ver equipo
                     <ArrowUpRight size={16} />
@@ -136,7 +139,10 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
                   </div>
                   <Link
                     href={`/organizaciones/${org.organization_id}`}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[var(--ax-line)] px-5 py-2.5 text-sm font-semibold transition hover:border-[var(--ax-accent-text)] hover:text-[var(--ax-accent-text)]"
+                    className={[
+                      'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[var(--ax-line)] px-5 py-2.5 text-sm font-semibold',
+                      'transition hover:border-[var(--ax-accent-text)] hover:text-[var(--ax-accent-text)]',
+                    ].join(' ')}
                   >
                     Ver organización
                     <ArrowUpRight size={16} />

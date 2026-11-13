@@ -71,7 +71,9 @@ export function FormationsPanel() {
     setName(''); setAssign({}); setError(''); setMessage('Formación guardada.'); await loadFormations()
   }
 
-  if (!teams.length) return <PersonaShell><PersonaViewSwitcher active="entrenador" /><PageHeader title="Formaciones" description="Solo los entrenadores arman formaciones." /><Notice tone="neutral" icon={MapIcon}>Esta función es para entrenadores con equipo a cargo.</Notice></PersonaShell>
+  if (!teams.length) return <PersonaShell><PersonaViewSwitcher active="entrenador" /><PageHeader title="Formaciones"
+    description="Solo los entrenadores arman formaciones." /><Notice tone="neutral"
+    icon={MapIcon}>Esta función es para entrenadores con equipo a cargo.</Notice></PersonaShell>
 
   return (
     <PersonaShell>
@@ -89,7 +91,10 @@ export function FormationsPanel() {
         <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <Card labelledBy="cancha">
             <CardHeader id="cancha" title="Rugby · 15" subtitle="Elige a un jugador para cada posición" />
-            <div className="relative mt-4 aspect-[3/4] w-full max-w-[460px] overflow-hidden rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)]" role="img" aria-label="Cancha de rugby">
+            <div className={[
+              'relative mt-4 aspect-[3/4] w-full max-w-[460px] overflow-hidden rounded-[14px] border',
+              'border-[var(--ax-line)] bg-[var(--ax-surface-sunken)]',
+            ].join(' ')} role="img" aria-label="Cancha de rugby">
               {rugbySlots.map((slot) => (
                 <div key={slot.number} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${slot.x}%`, top: `${slot.y}%` }}>
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--ax-accent)] text-xs font-bold text-[var(--ax-on-accent)]">{slot.number}</span>
@@ -111,14 +116,20 @@ export function FormationsPanel() {
           <div className="space-y-4">
             <Card labelledBy="guardar">
               <CardHeader id="guardar" title="Guardar formación" />
-              <label className="mt-4 block"><FieldLabel>Nombre</FieldLabel><input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="Titulares vs Leones" /></label>
+              <label className={[
+                'mt-4',
+                'block',
+              ].join(' ')}><FieldLabel>Nombre</FieldLabel><input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="Titulares vs Leones" /></label>
               <div className="mt-4"><Button variant="primary" icon={Save} onClick={() => void save()}>Guardar formación</Button></div>
             </Card>
             <Card labelledBy="guardadas">
               <CardHeader id="guardadas" title="Formaciones guardadas" />
               {formations.length === 0 ? <div className="mt-4"><EmptyState icon={MapIcon} title="Sin formaciones" description="Las que guardes aparecerán aquí." /></div> : (
                 <ul className="mt-4 divide-y divide-[var(--ax-line)]">
-                  {formations.map((f) => <li key={f.id} className="py-3 text-sm font-semibold text-[var(--ax-text)]">{f.name} <span className="font-normal text-[var(--ax-muted)]">· {f.positions.filter((p) => p.player).length} de 15 asignados</span></li>)}
+                  {formations.map((f) => <li key={f.id} className={[
+                    'py-3 text-sm font-semibold',
+                    'text-[var(--ax-text)]',
+                  ].join(' ')}>{f.name} <span className="font-normal text-[var(--ax-muted)]">· {f.positions.filter((p) => p.player).length} de 15 asignados</span></li>)}
                 </ul>
               )}
             </Card>

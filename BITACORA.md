@@ -126,6 +126,28 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Tercer lote: líneas largas restantes en 12 archivos (de 203 a 152)
+
+**Qué se hizo**
+- Clases de Tailwind largas partidas en arreglos unidos (`[...].join(' ')`), con las mismas clases: menú (`menu-modules/sections/block-1.tsx`), barra lateral (`dashboard-sidebar.tsx`), menú de cuenta, equipos de torneo, formaciones, fixtures de torneo y perfil.
+- Textos JSX largos de la política de privacidad partidos en un espacio (equivalentes en JSX; verificado contra HEAD con el comparador de AST).
+- Perfil de organización: el payload que se guarda se movió a `organization-payload.ts` (un solo helper, también el tipo `OrganizationValues`, que sigue reexportado desde `part-1.ts`).
+- Cabecera del equipo (`team-people-card.tsx`) y firma de `TeamPeopleCard` partida en líneas.
+
+**Verificación**
+- `tsc --noEmit`: 0 errores fuera de `.next`.
+- `npm run build`: sin errores.
+- `node --test tests/*.mjs`: 59/59.
+- `npm run lint`: 0 errores, 1834 avisos.
+- Los archivos tocados tienen 175 líneas o menos y ninguna línea de más de 200 bytes.
+- Sin pruebas de UI: revisar en navegador las pantallas tocadas.
+
+**Pendiente**
+- 152 líneas largas en 100 archivos.
+- `Components/tournament-callups-panel/callup-editor-with-picker.tsx` (v1) no se importa desde ningún archivo; solo se usa la v2. Tiene una línea de 3.900 caracteres. Candidato a borrar: pendiente de confirmar.
+- `lib/standings-print/utils.tsx` y `utils-2.tsx` tienen las líneas largas dentro de cadenas HTML; partirlas cambiaría el HTML generado, así que van aparte.
+- `tests/basketball.test.mjs` tiene líneas largas; no se tocó en este lote.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Segundo lote de 15 con líneas largas (de 345 a 203)
 
 **Qué se hizo**

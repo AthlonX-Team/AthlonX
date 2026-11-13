@@ -11,7 +11,8 @@ export const sectionsPart2: LegalSection[] = [
         <List
           items={[
             <>
-              <Strong>Tu consentimiento</Strong>, que otorgas al crear tu cuenta y aceptar esta política (marcando la casilla de aceptación o continuando con Google), y al completar datos opcionales o
+              <Strong>Tu consentimiento</Strong>, que otorgas al crear tu cuenta y aceptar esta política (marcando la casilla de aceptación o continuando con Google), y
+              al completar datos opcionales o
               conectar servicios como Google Calendar.
             </>,
             <>
@@ -31,7 +32,8 @@ export const sectionsPart2: LegalSection[] = [
     content: (
       <>
         <p>
-          <Strong>Con otros usuarios.</Strong> Tu nombre, apellido y código AthlonX son públicos para que te puedan encontrar. El resto (correo, teléfono, edad) se muestra según tu configuración de
+          <Strong>Con otros usuarios.</Strong> Tu nombre, apellido y código AthlonX son públicos para que te puedan encontrar. El resto (correo, teléfono, edad) se
+          muestra según tu configuración de
           privacidad. Tu fecha de nacimiento es siempre privada.
         </p>
         <p>
@@ -58,7 +60,8 @@ export const sectionsPart2: LegalSection[] = [
           ]}
         />
         <p>
-          <Strong>Con autoridades.</Strong> Solo entregaremos datos personales cuando una ley lo exija o cuando una autoridad competente de la República de Panamá (por ejemplo, el Ministerio Público,
+          <Strong>Con autoridades.</Strong> Solo entregaremos datos personales cuando una ley lo exija o cuando una autoridad competente de la República de Panamá (por
+          ejemplo, el Ministerio Público,
           el Órgano Judicial o la Policía Nacional) lo solicite formalmente en el ejercicio de sus funciones. En esos casos entregaremos únicamente la información requerida y, cuando la ley lo
           permita, te lo informaremos.
         </p>

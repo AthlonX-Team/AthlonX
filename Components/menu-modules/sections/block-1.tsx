@@ -31,7 +31,11 @@ export function MenuBlock1({ vm }: { vm: MenuVm }) {
               ))}
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute -bottom-0.5 h-0.5 rounded-full bg-[#B4FF45] shadow-[0_0_10px_#B4FF45] transition-[left,width,opacity] duration-500 ease-out ${indicator.visible ? 'opacity-100' : 'opacity-0'}`}
+                className={[
+                  'pointer-events-none absolute -bottom-0.5 h-0.5 rounded-full bg-[#B4FF45] shadow-[0_0_10px_#B4FF45]',
+                  'transition-[left,width,opacity] duration-500 ease-out',
+                  indicator.visible ? 'opacity-100' : 'opacity-0',
+                ].join(' ')}
                 style={{ left: indicator.left, width: indicator.width }}
               />
             </div>
@@ -64,7 +68,12 @@ export function MenuBlock1({ vm }: { vm: MenuVm }) {
 
         <div
           id="mobile-menu"
-          className={`absolute left-4 right-4 top-[calc(100%+0.5rem)] origin-top overflow-hidden rounded-2xl border border-white/15 bg-[#0b1724]/95 shadow-2xl backdrop-blur-xl transition-all duration-300 ease-out md:hidden ${open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-3 scale-95 opacity-0'}`}
+          className={[
+            'absolute left-4 right-4 top-[calc(100%+0.5rem)] origin-top overflow-hidden rounded-2xl border',
+            'border-white/15 bg-[#0b1724]/95 shadow-2xl backdrop-blur-xl transition-all duration-300 ease-out',
+            'md:hidden',
+            open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-3 scale-95 opacity-0',
+          ].join(' ')}
         >
           <div className="p-3">
             {links.map((link, index) => (
@@ -73,7 +82,12 @@ export function MenuBlock1({ vm }: { vm: MenuVm }) {
                 href={link.href}
                 onClick={closeMenu}
                 style={{ transitionDelay: open ? `${90 + index * 60}ms` : '0ms' }}
-                className={`font-heading flex items-center justify-between rounded-xl px-4 py-4 text-lg font-semibold text-slate-200 transition-all duration-300 ease-out hover:bg-white/10 hover:text-[#B4FF45] active:scale-[0.98] ${open ? 'translate-x-0 opacity-100' : '-translate-x-3 opacity-0'}`}
+                className={[
+                  'font-heading flex items-center justify-between rounded-xl px-4 py-4 text-lg font-semibold',
+                  'text-slate-200 transition-all duration-300 ease-out hover:bg-white/10 hover:text-[#B4FF45]',
+                  'active:scale-[0.98]',
+                  open ? 'translate-x-0 opacity-100' : '-translate-x-3 opacity-0',
+                ].join(' ')}
               >
                 <span>{link.label}</span>
                 <ArrowUpRight size={18} />
@@ -83,7 +97,11 @@ export function MenuBlock1({ vm }: { vm: MenuVm }) {
               type="button"
               onClick={() => openAuth('login')}
               style={{ transitionDelay: open ? '330ms' : '0ms' }}
-              className={`mt-2 block w-full rounded-xl bg-[#B4FF45] px-4 py-4 text-center font-bold text-[#10151b] transition-all duration-300 ease-out hover:bg-[#c8ff7a] active:scale-[0.98] ${open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+              className={[
+                'mt-2 block w-full rounded-xl bg-[#B4FF45] px-4 py-4 text-center font-bold text-[#10151b]',
+                'transition-all duration-300 ease-out hover:bg-[#c8ff7a] active:scale-[0.98]',
+                open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
+              ].join(' ')}
             >
               Iniciar sesión
             </button>
@@ -91,7 +109,11 @@ export function MenuBlock1({ vm }: { vm: MenuVm }) {
               type="button"
               onClick={() => openAuth('register')}
               style={{ transitionDelay: open ? '390ms' : '0ms' }}
-              className={`mt-2 block w-full rounded-xl border border-white/20 px-4 py-4 text-center font-bold text-white transition-all duration-300 ease-out hover:bg-white/10 active:scale-[0.98] ${open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+              className={[
+                'mt-2 block w-full rounded-xl border border-white/20 px-4 py-4 text-center font-bold text-white',
+                'transition-all duration-300 ease-out hover:bg-white/10 active:scale-[0.98]',
+                open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
+              ].join(' ')}
             >
               Registrarse
             </button>

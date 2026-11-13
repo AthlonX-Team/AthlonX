@@ -55,7 +55,10 @@ export function FixturesList({ vm }: { vm: FixturesVm }) {
                             type="button"
                             disabled={busy}
                             onClick={() => openManualMatch(dateNumber)}
-                            className="inline-flex items-center gap-2 rounded-lg border border-[#70b719] px-3 py-2 text-sm font-bold text-[#4c8500] hover:bg-[#e9fbd0] disabled:cursor-not-allowed disabled:opacity-50"
+                            className={[
+                              'inline-flex items-center gap-2 rounded-lg border border-[#70b719] px-3 py-2 text-sm font-bold text-[#4c8500]',
+                              'hover:bg-[#e9fbd0] disabled:cursor-not-allowed disabled:opacity-50',
+                            ].join(' ')}
                           >
                             <Plus size={16} /> Agregar match
                           </button>
@@ -82,7 +85,10 @@ export function FixturesList({ vm }: { vm: FixturesVm }) {
                         type="button"
                         disabled={busy}
                         onClick={() => deleteFixture(dateNumber)}
-                        className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-600 hover:border-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                        className={[
+                          'inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-600',
+                          'hover:border-red-400 disabled:cursor-not-allowed disabled:opacity-50',
+                        ].join(' ')}
                       >
                         <Trash2 size={16} /> Eliminar fixture
                       </button>
@@ -118,7 +124,10 @@ export function FixturesList({ vm }: { vm: FixturesVm }) {
                             type="button"
                             disabled={busy}
                             onClick={() => deleteMatch(match)}
-                            className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 px-2 py-2 text-sm font-bold text-red-600 hover:border-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                            className={[
+                              'inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 px-2 py-2 text-sm font-bold text-red-600',
+                              'hover:border-red-400 disabled:cursor-not-allowed disabled:opacity-50',
+                            ].join(' ')}
                           >
                             <Trash2 size={15} /> Eliminar
                           </button>

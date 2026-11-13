@@ -26,7 +26,8 @@ export const sectionsPart1: LegalSection[] = [
     content: (
       <>
         <p>
-          Esta política se rige por las leyes de la República de Panamá, en particular la <Strong>Ley 81 de 26 de marzo de 2019, sobre Protección de Datos Personales</Strong>, y su reglamento, el{' '}
+          Esta política se rige por las leyes de la República de Panamá, en particular la <Strong>Ley 81 de 26 de marzo de 2019, sobre Protección de Datos
+          Personales</Strong>, y su reglamento, el{' '}
           <Strong>Decreto Ejecutivo 285 de 28 de mayo de 2021</Strong>. La autoridad de control en materia de protección de datos es la Autoridad Nacional de Transparencia y Acceso a la Información
           (ANTAI).
         </p>
@@ -85,11 +86,13 @@ export const sectionsPart1: LegalSection[] = [
           quieras.
         </p>
         <p>
-          <Strong>Uso limitado de los datos de Google.</Strong> El uso que AthlonX hace de la información recibida de las API de Google, y su transferencia a cualquier otra aplicación, se ajusta a la{' '}
+          <Strong>Uso limitado de los datos de Google.</Strong> El uso que AthlonX hace de la información recibida de las API de Google, y su transferencia a cualquier
+          otra aplicación, se ajusta a la{' '}
           <a className="font-semibold text-[#B4FF45] underline-offset-4 hover:underline" href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">
             Política de Datos del Usuario de los Servicios de API de Google
           </a>
-          , incluidos los requisitos de Uso Limitado. En concreto: usamos esos datos solo para mostrar y sincronizar tus eventos entre AthlonX y tu calendario «AthlonX»; no los vendemos, no los usamos
+          , incluidos los requisitos de Uso Limitado. En concreto: usamos esos datos solo para mostrar y sincronizar tus eventos entre AthlonX y tu calendario «AthlonX»;
+          no los vendemos, no los usamos
           para publicidad, no los transferimos a terceros salvo para prestar este servicio o cumplir la ley, no los usamos para entrenar modelos de inteligencia artificial y ninguna persona los lee,
           salvo con tu permiso, por seguridad o por obligación legal.
         </p>
@@ -97,7 +100,8 @@ export const sectionsPart1: LegalSection[] = [
           AthlonX&apos;s use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements.
         </p>
         <p>
-          <Strong>Datos técnicos.</Strong> Fecha de tu último acceso, datos de sesión y preferencias que tu navegador guarda para que la plataforma funcione (por ejemplo, el tema claro u oscuro y el
+          <Strong>Datos técnicos.</Strong> Fecha de tu último acceso, datos de sesión y preferencias que tu navegador guarda para que la plataforma funcione (por ejemplo,
+          el tema claro u oscuro y el
           menú). No usamos cookies publicitarias ni herramientas de rastreo de terceros.
         </p>
         <p>

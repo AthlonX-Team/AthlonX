@@ -33,10 +33,16 @@ export function createMatchStatusDerived(ctx: ReturnType<typeof useMatchHighligh
         : 'primer tiempo'
   const firstHalfSummary = match.period === 'first_half' ? seconds : (match.first_half_seconds ?? 0)
   const firstHalfTimer = `${String(Math.floor(Math.min(firstHalfSummary, regularPeriodLimit) / 60)).padStart(2, '0')}:${String(Math.min(firstHalfSummary, regularPeriodLimit) % 60).padStart(2, '0')}`
-  const firstHalfStoppage = `+${String(Math.floor(Math.max(0, firstHalfSummary - regularPeriodLimit) / 60)).padStart(2, '0')}:${String(Math.max(0, firstHalfSummary - regularPeriodLimit) % 60).padStart(2, '0')}`
+  const firstHalfStoppage = `+${String(Math.floor(Math.max(0, firstHalfSummary - regularPeriodLimit) / 60)).padStart(2, '0')}:${String(Math.max(0,
+    firstHalfSummary - regularPeriodLimit) % 60).padStart(2,
+    '0')}`
   const secondHalfSummary = match.status === 'finished' || String(match.period).startsWith('extra_') ? (match.second_half_seconds ?? 0) : seconds
-  const secondHalfTimer = `${String(Math.floor(Math.min(secondHalfSummary, regularPeriodLimit) / 60)).padStart(2, '0')}:${String(Math.min(secondHalfSummary, regularPeriodLimit) % 60).padStart(2, '0')}`
-  const secondHalfStoppage = `+${String(Math.floor(Math.max(0, secondHalfSummary - regularPeriodLimit) / 60)).padStart(2, '0')}:${String(Math.max(0, secondHalfSummary - regularPeriodLimit) % 60).padStart(2, '0')}`
+  const secondHalfTimer = `${String(Math.floor(Math.min(secondHalfSummary, regularPeriodLimit) / 60)).padStart(2,
+    '0')}:${String(Math.min(secondHalfSummary, regularPeriodLimit) % 60).padStart(2,
+    '0')}`
+  const secondHalfStoppage = `+${String(Math.floor(Math.max(0, secondHalfSummary - regularPeriodLimit) / 60)).padStart(2, '0')}:${String(Math.max(0,
+    secondHalfSummary - regularPeriodLimit) % 60).padStart(2,
+    '0')}`
   const secondHalfLabel =
     match.period !== 'second_half' && !String(match.period).startsWith('extra_')
       ? 'Pendiente'

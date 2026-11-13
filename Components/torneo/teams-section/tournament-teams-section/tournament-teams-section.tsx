@@ -66,8 +66,15 @@ export function TournamentTeamsSection({
         <input value={listQuery} onChange={(event) => setListQuery(event.target.value)} placeholder="Buscar equipo o jugador" className={`${axField} h-10 w-full pl-9`} />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setDivisionFilter('')} className={cx('inline-flex h-9 cursor-pointer items-center rounded-[10px] border px-3.5 text-[13px] font-bold transition', !divisionFilter ? 'border-[var(--ax-accent)] bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border-[var(--ax-line)] text-[var(--ax-text-secondary)] hover:border-[var(--ax-accent-line)]')}>Todas</button>
-        {allDivisions.filter((division) => teams.some((team) => team.division_id === division.id)).map((division) => <button key={division.id} type="button" onClick={() => setDivisionFilter(division.id)} className={cx('inline-flex h-9 cursor-pointer items-center rounded-[10px] border px-3.5 text-[13px] font-bold transition', divisionFilter === division.id ? 'border-[var(--ax-accent)] bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border-[var(--ax-line)] text-[var(--ax-text-secondary)] hover:border-[var(--ax-accent-line)]')}>{division.name}</button>)}
+        <button type="button" onClick={() => setDivisionFilter('')}
+          className={cx('inline-flex h-9 cursor-pointer items-center rounded-[10px] border px-3.5 text-[13px] font-bold transition', !divisionFilter
+          ? 'border-[var(--ax-accent)] bg-[var(--ax-accent)] text-[var(--ax-on-accent)]'
+          : 'border-[var(--ax-line)] text-[var(--ax-text-secondary)] hover:border-[var(--ax-accent-line)]')}>Todas</button>
+        {allDivisions.filter((division) => teams.some((team) => team.division_id === division.id)).map((division) => <button key={division.id}
+          type="button" onClick={() => setDivisionFilter(division.id)}
+          className={cx('inline-flex h-9 cursor-pointer items-center rounded-[10px] border px-3.5 text-[13px] font-bold transition',
+          divisionFilter === division.id ? 'border-[var(--ax-accent)] bg-[var(--ax-accent)] text-[var(--ax-on-accent)]'
+          : 'border-[var(--ax-line)] text-[var(--ax-text-secondary)] hover:border-[var(--ax-accent-line)]')}>{division.name}</button>)}
       </div>
       <div className="flex items-center justify-between gap-3 lg:ml-auto">
         <span className="text-[13px] text-[var(--ax-muted)]">{teams.length} equipo{teams.length !== 1 ? 's' : ''}</span>
@@ -101,9 +108,16 @@ export function TournamentTeamsSection({
           {divisionTeams.map((team) => {
             const teamKey = `${team.id}-${team.division_id}`
             const expanded = expandedTeams.includes(teamKey)
-            const teamRoster = rosters.filter((player) => player.team_id === team.id && (!player.division_id || player.division_id === team.division_id || normalizeDivisionName(player.division_name || '') === normalizeDivisionName(team.division_name)))
+            const teamRoster = rosters.filter((player) => player.team_id === team.id && (!player.division_id
+              || player.division_id === team.division_id || normalizeDivisionName(player.division_name
+              || '') === normalizeDivisionName(team.division_name)))
             return <div key={teamKey}>
-              <button type="button" aria-expanded={expanded} onClick={() => setExpandedTeams((current) => current.includes(teamKey) ? current.filter((id) => id !== teamKey) : [...current, teamKey])} className="flex w-full cursor-pointer items-center gap-3 py-3.5 text-left transition-[background-color] hover:bg-[var(--ax-hover)] sm:py-4">
+              <button type="button" aria-expanded={expanded} onClick={() => setExpandedTeams((current) => current.includes(teamKey)
+                ? current.filter((id) => id !== teamKey) : [...current, teamKey])}
+                className={[
+                'flex w-full cursor-pointer items-center gap-3 py-3.5 text-left transition-[background-color]',
+                'hover:bg-[var(--ax-hover)] sm:py-4',
+              ].join(' ')}>
                 <TeamCrest name={team.name} logoUrl={team.logo_url} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-[var(--ax-text)]">{team.name}</p>
@@ -117,14 +131,20 @@ export function TournamentTeamsSection({
                 <div className="grid grid-cols-[40px_1fr_120px_110px] gap-3 border-b border-[var(--ax-line)] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[.08em] text-[var(--ax-muted)]">
                   <span>#</span><span>Jugador</span><span className="text-right sm:text-left">Posición</span><span>Estado</span>
                 </div>
-                {teamRoster.length ? teamRoster.map((player) => <div key={player.player_id} className="grid grid-cols-[40px_1fr_120px_110px] items-center gap-3 border-b border-[var(--ax-line)] px-4 py-3 last:border-b-0">
+                {teamRoster.length ? teamRoster.map((player) => <div key={player.player_id} className={[
+                  'grid grid-cols-[40px_1fr_120px_110px] items-center gap-3 border-b',
+                  'border-[var(--ax-line)] px-4 py-3 last:border-b-0',
+                ].join(' ')}>
                   <span className="text-sm text-[var(--ax-muted)]">{player.shirt_number ?? '—'}</span>
                   <span className="truncate text-sm font-semibold text-[var(--ax-text)]">{player.full_name}</span>
                   <span className="truncate text-right text-sm text-[var(--ax-muted)] sm:text-left">{player.position || 'Sin posición'}</span>
                   <span><StatusPill tone={player.shirt_number == null ? 'warning' : 'accent'}>{player.shirt_number == null ? 'Sin dorsal' : 'Activo'}</StatusPill></span>
                 </div>) : <p className="px-4 py-4 text-sm text-[var(--ax-muted)]">Plantilla pendiente.</p>}
                 <div className="px-4 py-3">{renderTeamDetails(team, teamRoster)}</div>
-                {canManage && editMode && <div className="border-t border-[var(--ax-line)] px-4 py-3"><Button size="sm" variant="danger" onClick={() => onRemoveTeam(team)}>Expulsar del torneo</Button></div>}
+                {canManage && editMode && <div className={[
+                  'border-t border-[var(--ax-line)] px-4',
+                  'py-3',
+                ].join(' ')}><Button size="sm" variant="danger" onClick={() => onRemoveTeam(team)}>Expulsar del torneo</Button></div>}
               </div>}
             </div>
           })}
