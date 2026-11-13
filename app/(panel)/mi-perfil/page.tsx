@@ -1,144 +1,67 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react';
 import { PersonaProfileView } from '../../../Components/mi-perfil/persona-profile-view';
 import { OrganizationProfileView } from '../../../Components/mi-perfil/organization-profile-view';
 import { TeamProfileView } from '../../../Components/mi-perfil/team-profile-view';
-import { loadManagedTeams } from '../../../lib/team-access'
-import {
-  loadDisciplines,
-  loadOrganizationProfile,
-  loadPersonaProfile,
-  loadPreferences,
-  loadTeamProfile,
-} from '../../../lib/mi-perfil'
+import { loadManagedTeams } from '../../../lib/team-access';
+import { loadDisciplines, loadOrganizationProfile, loadPersonaProfile, loadPreferences, loadTeamProfile } from '../../../lib/mi-perfil';
 import type { Discipline, Theme } from '../../../lib/mi-perfil';
-import { supabase } from '../../../lib/supabase'
-import { applyTheme } from '../../../lib/theme'
+import { supabase } from '../../../lib/supabase';
+import { applyTheme } from '../../../lib/theme';
 import { ProfileSkeleton } from './_components/profile-skeleton';
 import { Loaded } from './_components/types';
 import { initialSection } from './_components/utils';
-
-
-
+import { createPagePart1 } from './actions/page/part-1';
+import { usePageState } from './_hooks/use-page-state';
+import { usePageSync } from './_hooks/use-page-sync';
 
 export default function MiPerfilPage() {
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [disciplines, setDisciplines] = useState<Discipline[]>([])
-  const [theme, setTheme] = useState<Theme>('oscuro')
-  const [noticesEnabled, setNoticesEnabled] = useState(true)
-  const [section, setSection] = useState('identidad')
-  const [loading, setLoading] = useState(true)
-  const [missing, setMissing] = useState('')
-
-  const load = useCallback(async () => {
-    if (!supabase) {
-      setMissing('Supabase no está configurado.')
-      setLoading(false)
-      return
-    }
-    const { data } = await supabase.auth.getUser()
-    if (!data.user) {
-      setMissing('Inicia sesión para ver tu perfil.')
-      setLoading(false)
-      return
-    }
-    const userId = data.user.id
-    const accountType = data.user.user_metadata?.account_type ?? 'persona'
-    const preferences = await loadPreferences(userId)
-    setTheme(preferences.theme)
-    setNoticesEnabled(preferences.noticesEnabled)
-    applyTheme(preferences.theme === 'claro' ? 'light' : 'dark')
-    setDisciplines(await loadDisciplines())
-
-    if (accountType === 'equipo') {
-      const managed = await loadManagedTeams(userId)
-      const storedId = window.localStorage.getItem('athlonx-active-team-id')
-      const selected = managed.find((team) => team.id === storedId) ?? managed[0]
-      if (!selected) {
-        setMissing('Todavía no administras ningún equipo.')
-        setLoading(false)
-        return
-      }
-      const team = await loadTeamProfile(selected.id, selected.role)
-      if (!team) setMissing('No se pudo cargar el equipo.')
-      else setLoaded({ kind: 'equipo', team })
-    } else if (accountType === 'organizacion') {
-      await supabase.rpc('ensure_my_organization')
-      const [{ data: owned }, { data: memberships }] = await Promise.all([
-        supabase.from('organizations').select('id').eq('created_by', userId).order('created_at', { ascending: false }).limit(1),
-        supabase.from('organization_members').select('organization_id').eq('user_id', userId).in('role', ['owner', 'directivo']).eq('status', 'active').limit(1),
-      ])
-      const organizationId = owned?.[0]?.id ?? memberships?.[0]?.organization_id
-      const organization = organizationId ? await loadOrganizationProfile(organizationId) : null
-      if (!organization) setMissing('No se pudo cargar la organización.')
-      else setLoaded({ kind: 'organizacion', organization })
-    } else {
-      const profile = await loadPersonaProfile(userId, data.user.email ?? '', data.user.email_confirmed_at != null)
-      if (!profile) setMissing('No se pudo cargar tu perfil.')
-      else setLoaded({ kind: 'persona', profile })
-    }
-    setLoading(false)
-  }, [])
-
-  useEffect(() => {
-    void load()
-  }, [load])
-
-  useEffect(() => {
-    if (loaded) setSection(initialSection(loaded.kind))
-  }, [loaded])
-
-  function changeSection(next: string) {
-    setSection(next)
-    const url = new URL(window.location.href)
-    url.searchParams.set('seccion', next)
-    window.history.replaceState(null, '', url.toString())
-  }
+  const estado = usePageState()
+  const r0 = createPagePart1({ ...estado })
+  const todo = { ...estado, ...r0 }
+  const { loaded, disciplines, theme, setTheme, noticesEnabled, setNoticesEnabled, section, loading, missing, load, changeSection } = todo
 
   if (loading) return <ProfileSkeleton />
-
   if (!loaded) {
-    return <main className="ax-v2 min-h-screen bg-transparent text-[var(--ax-text)] lg:ml-64">
-      <div className="mx-auto max-w-[1184px] px-4 pb-16 pt-5 sm:px-8 sm:pt-8 lg:px-10">
-        <p className="rounded-[14px] border border-dashed border-[var(--ax-line-strong)] p-6 text-sm text-[var(--ax-muted)]">{missing}</p>
-      </div>
-    </main>
-  }
-
+      return <main className="ax-v2 min-h-screen bg-transparent text-[var(--ax-text)] lg:ml-64">
+        <div className="mx-auto max-w-[1184px] px-4 pb-16 pt-5 sm:px-8 sm:pt-8 lg:px-10">
+          <p className="rounded-[14px] border border-dashed border-[var(--ax-line-strong)] p-6 text-sm text-[var(--ax-muted)]">{missing}</p>
+        </div>
+      </main>
+    }
   if (loaded.kind === 'persona') {
-    return (
-      <PersonaProfileView
-        profile={loaded.profile}
-        theme={theme}
-        onTheme={setTheme}
-        section={section}
-        onSection={changeSection}
-        noticesEnabled={noticesEnabled}
-        onNotices={setNoticesEnabled}
-        onProfileSaved={() => void load()}
-      />
-    )
-  }
-
+      return (
+        <PersonaProfileView
+          profile={loaded.profile}
+          theme={theme}
+          onTheme={setTheme}
+          section={section}
+          onSection={changeSection}
+          noticesEnabled={noticesEnabled}
+          onNotices={setNoticesEnabled}
+          onProfileSaved={() => void load()}
+        />
+      )
+    }
   if (loaded.kind === 'equipo') {
-    return (
-      <TeamProfileView
-        team={loaded.team}
-        disciplines={disciplines}
-        theme={theme}
-        onTheme={setTheme}
-        section={section}
-        onSection={changeSection}
-        noticesEnabled={noticesEnabled}
-        onNotices={setNoticesEnabled}
-        onSaved={() => void load()}
-      />
-    )
-  }
-
+      return (
+        <TeamProfileView
+          team={loaded.team}
+          disciplines={disciplines}
+          theme={theme}
+          onTheme={setTheme}
+          section={section}
+          onSection={changeSection}
+          noticesEnabled={noticesEnabled}
+          onNotices={setNoticesEnabled}
+          onSaved={() => void load()}
+        />
+      )
+    }
+  usePageSync(todo)
   return (
-    <OrganizationProfileView
+<OrganizationProfileView
       organization={loaded.organization}
       disciplines={disciplines}
       theme={theme}
@@ -149,7 +72,7 @@ export default function MiPerfilPage() {
       onNotices={setNoticesEnabled}
       onSaved={() => void load()}
     />
+
+      
   )
 }
-
-// Bloques del tamaño final mientras carga, para que la página no salte.

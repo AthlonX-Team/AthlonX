@@ -126,6 +126,34 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Build arreglado: componentes regenerados con el generador corregido
+
+**Qué se hizo**
+- Se corrigió el fallo de prerender en `/entrenamientos` (`Cannot destructure property 'proximo' of 'd' as it is null`). Causa: el generador movía a la cadena de fábricas un derivado que depende de la guarda `if (!datos) return`. El generador ya no hace eso.
+- 14 componentes regenerados desde su original de `HEAD` con el generador corregido: EventDetails, FilterSelect, ImageUploadField, Menu, ConnectionsSection, OrgTeamsView, OrgTournamentsView, OrganizationDirectPeoplePanel, OrganizationHierarchyPanel, GymRoutines, InjuriesPanel, TeamDivisionSettings, TeamProfileSettings, TeamRosterPanel.
+- Revertidos a su original (`HEAD`): **TeamSessions**. La regeneración dejaba `proximo` y `ultimo` sin definir en las secciones, así que queda como estaba (204 líneas) y pide reparto manual.
+- **SiteChrome** se regeneró, pero dos de sus módulos quedan en 256 y 266 líneas.
+- Un intento de regenerar los 10 componentes de `1fed6ff` salió mal (el hash del padre estaba mal escrito y la redirección vació los archivos). Se restauraron desde `HEAD` y se verificó que no quedó ningún archivo vacío ni borrado.
+
+**Archivos clave**
+- `Components/persona/team-sessions/team-sessions/team-sessions.tsx` (original, pendiente)
+- `Components/site-chrome.tsx` y `Components/site-chrome-modules/`
+- Módulos `*-modules/` de los 14 componentes de la lista anterior, y `app/**/_hooks|actions|sections` de las páginas de ruta regeneradas.
+
+**Cómo se verificó**
+- `npx tsc --noEmit -p .`: 0 errores fuera de `.next`.
+- `npm run build`: termina con código 0 (incluye `/entrenamientos`).
+- `node --test tests/*.mjs`: 59 de 59.
+- No verificado en navegador.
+
+**Qué queda pendiente**
+- TeamSessions: reparto manual, con `proximo` y `ultimo` después de la guarda.
+- SiteChrome: bajar los módulos de 256 y 266 líneas.
+- Los 16 archivos de más de 150 líneas de la lista anterior (AuthPanel, LeagueGenerator, DashboardSidebar, RugbyOvertimePanel, PlanCard, TournamentTeamsSection y utilidades).
+- `ausentes: 1` en FilterSelect, ImageUploadField y Menu: una línea de JSX o un comentario no quedó idéntica. Revisar en el diff.
+- Carpetas `_hooks/`, `actions/` y `sections/` sin rastrear dentro de `Components/` (generador anterior). Ningún componente las importa, así que no se commitean; se pueden borrar a mano.
+- Revisión visual en navegador de todo lo reorganizado (escritorio, móvil, tema claro y oscuro).
+
 ## 2026-11-12 · `claude/great-ritchie-2n8uq9` · nube → División de `training-panel.tsx` con hook y componentes
 
 - **Por qué**: el archivo tenía 578 líneas, con tipos, lógica y marcado mezclados. La regla del proyecto son 150 líneas por archivo.
