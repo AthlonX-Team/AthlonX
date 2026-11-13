@@ -2,11 +2,12 @@
 
 import { Megaphone, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { AccountContext, loadAccountContexts } from '../../lib/account-contexts'
+import { AccountContext } from '../../lib/account-contexts/types';
+import { loadAccountContexts } from '../../lib/account-contexts/utils';
 import { AccountPlan, loadAccountPlan, planFlag } from '../../lib/account-plans'
 import { supabase } from '../../lib/supabase'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
-import { LockedFeature } from '../organizacion/plan-ui'
+import { LockedFeature } from '../organizacion/plan-ui/locked-feature';
 import { PersonaViewSwitcher } from '../persona-view-switcher'
 import { PersonaShell } from './persona-ui'
 

@@ -2,8 +2,9 @@
 
 import { useCallback, useState } from 'react';
 import { loadManagedTeams } from '../../../../lib/team-access';
-import { loadDisciplines, loadOrganizationProfile, loadPersonaProfile, loadPreferences, loadTeamProfile } from '../../../../lib/mi-perfil';
-import type { Discipline, Theme } from '../../../../lib/mi-perfil';
+import { loadDisciplines, loadOrganizationProfile, loadPreferences } from '../../../../lib/mi-perfil/utils-2';
+import { loadPersonaProfile, loadTeamProfile } from '../../../../lib/mi-perfil/utils/utils';
+import type { Discipline, Theme } from '../../../../lib/mi-perfil/types';
 import { supabase } from '../../../../lib/supabase';
 import { applyTheme } from '../../../../lib/theme';
 import { Loaded } from '../_components/types';

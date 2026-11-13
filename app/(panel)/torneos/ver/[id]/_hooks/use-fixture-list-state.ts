@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../../../../lib/supabase';
-import { normalizeFixtureRecesses } from '../_lib/fixture-helpers';
+import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order';
 import type { DraftNewFixtureMatch, FixtureRecess, FixtureRecord, Match, Tournament, TournamentTeam } from '../_lib/types';
 
 // Estado de la lista de fixtures: fechas, borradores de edición y partidos nuevos.

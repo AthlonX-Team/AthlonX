@@ -1,4 +1,4 @@
-import { normalizeFixtureRecesses } from '../_lib/fixture-helpers';
+import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order';
 import type { useFixtureListState } from '../_hooks/use-fixture-list-state';
 import type { createFixtureDerived } from './fixture-list-derived';
 import type { createFixtureRecessActions } from './fixture-match-actions';

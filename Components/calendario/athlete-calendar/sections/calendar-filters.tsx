@@ -1,7 +1,7 @@
 
 import { startOfDay } from '../../../../lib/athlete-calendar';
 import Link from 'next/link';
-import { upgradeHref } from '../../../organizacion/plan-ui';
+import { upgradeHref } from '../../../organizacion/plan-ui/utils';
 import { kindColor, monthLabel, teamChipColor, teamEventTypes, views } from '../utils';
 import type { AthleteVm } from '../vm';
 

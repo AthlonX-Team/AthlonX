@@ -4,7 +4,8 @@ import { Check, Search, Send, X } from 'lucide-react'
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Avatar, Button, FieldLabel, Notice, Select, cx, inputClass } from './ui'
-import { MemberRole, TeamDivision, TeamMember, announceTeamChange, roleNames } from './use-team-roster'
+import { MemberRole, TeamDivision, TeamMember } from './use-team-roster/types';
+import { announceTeamChange, roleNames } from './use-team-roster/utils/utils';
 
 type Candidate = { id: string; full_name: string; avatar_url: string | null; username: string | null; athlonx_code: string | null }
 

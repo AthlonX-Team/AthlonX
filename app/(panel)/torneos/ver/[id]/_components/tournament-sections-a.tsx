@@ -1,7 +1,7 @@
-import { QuickTournamentTeamsSection } from '../../../../../../Components/quick-tournament-teams-section';
-import { TournamentTeamsSection } from '../../../../../../Components/torneo/teams-section';
-import { TournamentCallupsPanel } from '../../../../../../Components/tournament-callups-panel';
-import { TournamentKnockoutBracket } from '../../../../../../Components/tournament-knockout-bracket';
+import { QuickTournamentTeamsSection } from '../../../../../../Components/quick-tournament-teams-section/quick-tournament-teams-section/quick-tournament-teams-section';
+import { TournamentTeamsSection } from '../../../../../../Components/torneo/teams-section/tournament-teams-section/tournament-teams-section';
+import { TournamentCallupsPanel } from '../../../../../../Components/tournament-callups-panel/tournament-callups-panel/tournament-callups-panel';
+import { TournamentKnockoutBracket } from '../../../../../../Components/tournament-knockout-bracket/tournament-knockout-bracket';
 import { basketball } from '../../../../../../lib/basketball';
 import { StandingsSection } from '../../../../../../Components/torneo/standings';
 import { FixtureListSection } from './fixture-list';

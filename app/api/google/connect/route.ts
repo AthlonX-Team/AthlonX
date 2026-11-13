@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { GOOGLE_SCOPES, adminClient, loadConfig, redirectUri, userFromRequest } from '../../../../lib/server/google-calendar'
+import { GOOGLE_SCOPES, adminClient, loadConfig, redirectUri, userFromRequest } from '../../../../lib/server/google-calendar/utils';
 
 export const dynamic = 'force-dynamic'
 

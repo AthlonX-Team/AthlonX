@@ -1,7 +1,7 @@
 'use client'
 
 import { Link2, ShieldCheck, Shield, SlidersHorizontal, UserCog, Users } from 'lucide-react';
-import type { TeamMember } from '../../../lib/mi-perfil';
+import type { TeamMember } from '../../../lib/mi-perfil/types';
 import type { SectionItem } from '../ui';
 
 export const teamSections: SectionItem[] = [

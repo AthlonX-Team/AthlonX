@@ -1,7 +1,7 @@
 'use client'
 
 import { Check, CircleAlert, Clock3, Pencil, Play, X } from 'lucide-react';
-import { RugbyOvertimePanel } from '../../../../../../Components/rugby-overtime-panel';
+import { RugbyOvertimePanel } from '../../../../../../Components/rugby-overtime-panel/rugby-overtime-panel/rugby-overtime-panel';
 import { EarlyFinishNotice, PhaseBar } from '../../../../../../Components/match-clock-ui';
 import { Badge, Button, Card, initialsOf, CardHeader, cx, FieldLabel, inputClass, Notice } from '../../../../../../Components/mi-equipo/ui';
 import { formatSeconds } from './match-row';

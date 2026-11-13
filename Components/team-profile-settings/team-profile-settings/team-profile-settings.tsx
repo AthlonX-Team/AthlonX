@@ -1,7 +1,7 @@
 'use client'
 
 import { Save, Settings2 } from 'lucide-react';
-import { ImageUploadField } from '../../image-upload-field';
+import { ImageUploadField } from '../../image-upload-field/image-upload-field/image-upload-field';
 import { imageFolders } from '../../../lib/image-upload';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';

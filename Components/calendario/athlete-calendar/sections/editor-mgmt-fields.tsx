@@ -1,6 +1,6 @@
 
 import { ReminderEditor } from '../../reminder-editor';
-import { LockedFeature } from '../../../organizacion/plan-ui';
+import { LockedFeature } from '../../../organizacion/plan-ui/locked-feature';
 import { FieldLabel, Segment, inputClass } from '../../../mi-equipo/ui';
 import type { AthleteVm } from '../vm';
 

@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react';
 import { Segment } from '../ui';
-import { RosterPlayer, TeamDivision } from '../use-team-roster';
+import { RosterPlayer, TeamDivision } from '../use-team-roster/types';
 
 export function MovePanel({ player, divisions, busy, onCancel, onMove }: { player: RosterPlayer; divisions: TeamDivision[]; busy: boolean; onCancel: () => void; onMove: (divisionId: string) => void }) {
   const others = divisions.filter((division) => division.id !== player.divisionId)

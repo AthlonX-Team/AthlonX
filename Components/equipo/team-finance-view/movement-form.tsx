@@ -4,9 +4,9 @@ import { Info } from 'lucide-react'
 import { useState } from 'react';
 import { supabase } from '../../../lib/supabase'
 import { Button, Card, CardHeader, FieldLabel, Notice, Segment, inputClass } from '../../mi-equipo/ui';
-import { LockedFeature } from '../../organizacion/plan-ui';
+import { LockedFeature } from '../../organizacion/plan-ui/locked-feature';
 import { uploadFile, Division, FinanceAccount } from '../finance-shared';
-import { teamFlag } from '../team-plan';
+import { teamFlag } from '../team-plan/utils';
 import { Cuotas } from './cuotas';
 import { Usage } from './types';
 

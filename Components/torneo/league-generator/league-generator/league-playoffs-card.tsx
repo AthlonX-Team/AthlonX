@@ -2,7 +2,7 @@
 
 import { CircleAlert, Trophy } from 'lucide-react'
 import { Badge, Button, Card, CardHeader, Notice } from '../../../mi-equipo/ui'
-import { RugbyOvertimePanel } from '../../../rugby-overtime-panel'
+import { RugbyOvertimePanel } from '../../../rugby-overtime-panel/rugby-overtime-panel/rugby-overtime-panel';
 import type { LeagueVm } from './use-league-generator'
 
 // Fase final: tabla por división, empates de semifinal y botones para generar cada ronda.

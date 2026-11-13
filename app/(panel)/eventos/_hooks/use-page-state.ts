@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react';
-import { AccountContext } from '../../../../lib/account-contexts';
+import { AccountContext } from '../../../../lib/account-contexts/types';
 import { Discipline, Modality, Tournament } from '../_components/types';
 import { PAGE_SIZE } from '../_components/utils';
 

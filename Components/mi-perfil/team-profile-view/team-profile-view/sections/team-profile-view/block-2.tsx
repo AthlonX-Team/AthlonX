@@ -1,4 +1,4 @@
-import { formatLastAccess, formatLongDate } from '../../../../../../lib/mi-perfil';
+import { formatLastAccess, formatLongDate } from '../../../../../../lib/mi-perfil/utils-2';
 import { Card, CardRow, FieldGrid, Hint, ReadValue } from '../../../../ui';
 import { DeleteAccountCard, SessionCard } from '../../../../delete-account-card';
 import { PlanCard } from '../../../../plan-card';

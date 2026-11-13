@@ -1,17 +1,17 @@
-import { ImageUploadField } from '../../../../../image-upload-field';
+import { ImageUploadField } from '../../../../../image-upload-field/image-upload-field/image-upload-field';
 import { imageFolders } from '../../../../../../lib/image-upload';
 import { CalendarDays, ExternalLink, Lock, Trophy } from 'lucide-react';
 import Link from 'next/link';
-import { formatLastAccess, formatLongDate, normalizeHandle } from '../../../../../../lib/mi-perfil';
-import type { Theme } from '../../../../../../lib/mi-perfil';
+import { formatLastAccess, formatLongDate, normalizeHandle } from '../../../../../../lib/mi-perfil/utils-2';
+import type { Theme } from '../../../../../../lib/mi-perfil/types';
 import { buttonClass, cx } from '../../../../../mi-equipo/ui';
 import { Card, CardRow, Chip, Field, FieldGrid, Hint, ListRow, Pending, PhoneField, ReadValue, RowList, SaveStatus, SelectField, SettingRow, Segmented, Switch, initialsOf } from '../../../../ui';
 import { SecurityCards } from '../../../../password-card';
-import { ConnectionsSection } from '../../../../connections-section';
+import { ConnectionsSection } from '../../../../connections-section/connections-section/connections-section';
 import { SessionCard } from '../../../../delete-account-card';
 import { PlanCard } from '../../../../plan-card';
 import { OrgPlanLimits } from '../../../../org-plan-limits';
-import { themeOptions } from '../../../../persona-profile-view';
+import { themeOptions } from '../../../../persona-profile-view/utils';
 import { descriptionCharLimit, organizationTypes, roleLabel, socialNetworks } from '../../../utils';
 import type { OrganizationprofileviewVm } from '../../_hooks/organization-profile-view-vm';
 

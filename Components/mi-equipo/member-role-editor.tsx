@@ -4,7 +4,8 @@ import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Button, FieldLabel, Notice, Select, inputClass } from './ui'
-import { MemberRole, TeamMember, announceTeamChange, roleNames } from './use-team-roster'
+import { MemberRole, TeamMember } from './use-team-roster/types';
+import { announceTeamChange, roleNames } from './use-team-roster/utils/utils';
 
 const editableRoles: MemberRole[] = ['atleta', 'entrenador', 'staff', 'directivo']
 

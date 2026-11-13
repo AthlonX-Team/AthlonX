@@ -9,10 +9,11 @@ import { supabase } from '../../../lib/supabase'
 import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
 import { PersonaShell } from '../../../Components/persona/persona-ui'
 import { TeamCallupsCard } from '../../../Components/mi-equipo/team-callups-card'
-import { TeamRosterCard } from '../../../Components/mi-equipo/team-roster-card'
-import { useTeamRoster } from '../../../Components/mi-equipo/use-team-roster'
+import { TeamRosterCard } from '../../../Components/mi-equipo/team-roster-card/team-roster-card';
+import { useTeamRoster } from '../../../Components/mi-equipo/use-team-roster/utils/utils';
 import { Badge, ButtonLink, Card, CardHeader, EntityMark, Notice, PageHeader, Segment } from '../../../Components/mi-equipo/ui'
-import { Chip, LockedFeature } from '../../../Components/organizacion/plan-ui'
+import { Chip } from '../../../Components/organizacion/plan-ui/chip';
+import { LockedFeature } from '../../../Components/organizacion/plan-ui/locked-feature';
 
 // Equipos que la persona entrena por cargo de entrenador (Figma: Entrenador · Free y Pro · Mi equipo).
 // Equipos a cargo según el plan (límite equipos_entrenador del catálogo): Free 1, Entrenador Pro y Pro Completo 3.

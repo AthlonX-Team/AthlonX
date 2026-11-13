@@ -3,8 +3,8 @@
 import { CalendarPlus, ChevronDown, Trophy, X } from 'lucide-react';
 import { DraftRow, EventCard } from '../../../../../Components/eventos/event-cards';
 import { Button, Card, CardHeader, EmptyState, Notice, PageHeader, SearchField, Segment, Select } from '../../../../../Components/mi-equipo/ui';
-import { OrganizationEventsPanel } from '../../../../../Components/organization-events-panel';
-import { TeamTournamentsCard } from '../../../../../Components/equipo/team-plan';
+import { OrganizationEventsPanel } from '../../../../../Components/organization-events-panel/organization-events-panel/organization-events-panel';
+import { TeamTournamentsCard } from '../../../../../Components/equipo/team-plan/team-tournaments-card';
 import { PAGE_SIZE, statusSegments } from '../../_components/utils';
 import type { PageVm } from '../../_hooks/page-vm';
 

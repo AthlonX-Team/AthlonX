@@ -1,6 +1,6 @@
 import { reminderTypeKey } from '../../../../lib/reminders';
 import { formatTime } from '../../../../lib/athlete-calendar';
-import { downloadCsv, printReport } from '../../../organizacion/plan-ui';
+import { downloadCsv, printReport } from '../../../organizacion/plan-ui/utils';
 import { Editor } from '../types';
 import type { useAthleteCalendarState } from '../use-athlete-calendar-state';
 import type { createAthleteAccountActions } from './account-actions';

@@ -3,7 +3,7 @@
 import { ChevronRight, Search } from 'lucide-react';
 import Link from 'next/link';
 import { Button, CardHeader, cx, initialsOf } from '../../../../mi-equipo/ui';
-import { Chip } from '../../../../organizacion/plan-ui';
+import { Chip } from '../../../../organizacion/plan-ui/chip';
 import { relationshipLabels } from '../../../utils';
 import type { OrganizationhierarchypanelVm } from '../hooks/organization-hierarchy-panel-vm';
 

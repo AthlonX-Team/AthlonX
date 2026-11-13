@@ -4,10 +4,12 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase'
 import { Button, ButtonLink, Card, CardHeader, FieldLabel, inputClass } from '../../mi-equipo/ui';
-import { Chip, LimitMeter, LockedFeature } from '../../organizacion/plan-ui'
+import { Chip } from '../../organizacion/plan-ui/chip';
+import { LimitMeter } from '../../organizacion/plan-ui/limit-meter';
+import { LockedFeature } from '../../organizacion/plan-ui/locked-feature';
 import { accountBalances, money, monthName, monthStart, openFile, shortDate, totals, uploadFile, FinanceAccount, Movement } from '../finance-shared';
 import { downloadSeasonReport } from './resumen-report';
-import { teamFlag } from '../team-plan';
+import { teamFlag } from '../team-plan/utils';
 import { Cuotas } from './cuotas';
 import { Kpis } from './kpis';
 import { Row } from './row';

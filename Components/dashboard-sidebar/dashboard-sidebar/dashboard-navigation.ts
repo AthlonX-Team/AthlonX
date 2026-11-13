@@ -1,5 +1,5 @@
 import { Megaphone } from 'lucide-react'
-import type { AccountContext } from '../../../lib/account-contexts'
+import type { AccountContext } from '../../../lib/account-contexts/types';
 import type { NavigationItem } from '../types'
 import { athleteNavigation, organizationNavigation, personNavigation, personaNavigation, staffNavigation, teamNavigation, trainerNavigation } from '../utils'
 

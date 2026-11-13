@@ -7,9 +7,9 @@ import { useSearchParams } from 'next/navigation'
 import { supabase } from '../../../lib/supabase'
 import { loadOrganizationScope } from '../../../lib/organization-hierarchy'
 import { StyledSelect } from '../../../Components/styled-select'
-import { useActiveOrganization } from '../../../Components/organizacion/plan-ui'
-import { OrgTeamsView } from '../../../Components/organizacion/org-teams-view'
-import { OrgTournamentsView } from '../../../Components/organizacion/org-tournaments-view'
+import { useActiveOrganization } from '../../../Components/organizacion/plan-ui/utils';
+import { OrgTeamsView } from '../../../Components/organizacion/org-teams-view/org-teams-view/org-teams-view';
+import { OrgTournamentsView } from '../../../Components/organizacion/org-tournaments-view/org-tournaments-view/org-tournaments-view';
 
 type Organization = { id: string; name: string }
 type Discipline = { id: string; name: string; code: string }

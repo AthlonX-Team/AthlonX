@@ -1,8 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { loadAccountMeta } from '../../lib/mi-perfil'
-import type { AccountMeta } from '../../lib/mi-perfil'
+import { loadAccountMeta } from '../../lib/mi-perfil/utils-2';
+import type { AccountMeta } from '../../lib/mi-perfil/types';
 
 const initial: AccountMeta = { email: '', createdAt: null, lastSignInAt: null, deletionScheduledAt: null }
 

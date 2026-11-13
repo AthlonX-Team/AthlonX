@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import type { AccountContext } from '../../../lib/account-contexts'
+import type { AccountContext } from '../../../lib/account-contexts/types';
 import { loadAccountPlan, planFlag } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
 import { useSurveyBuilder } from './use-survey-builder'

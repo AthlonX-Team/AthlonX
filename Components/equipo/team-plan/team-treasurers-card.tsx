@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Button, FieldLabel, Notice, inputClass } from '../../mi-equipo/ui'
 import { Card } from '../../mi-perfil/ui'
-import { LimitMeter, LockedFeature } from '../../organizacion/plan-ui'
+import { LimitMeter } from '../../organizacion/plan-ui/limit-meter';
+import { LockedFeature } from '../../organizacion/plan-ui/locked-feature';
 import { useTeamUsage } from './utils';
 
 export function TeamTreasurersCard({ teamId, members, canEdit }: { teamId: string; members: Array<{ userId: string; fullName: string }>; canEdit: boolean }) {

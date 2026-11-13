@@ -2,7 +2,7 @@
 
 import type { User } from '@supabase/supabase-js'
 import type { useRouter } from 'next/navigation'
-import { loadAccountContexts } from '../../lib/account-contexts'
+import { loadAccountContexts } from '../../lib/account-contexts/utils';
 import { supabase } from '../../lib/supabase'
 
 type Router = ReturnType<typeof useRouter>

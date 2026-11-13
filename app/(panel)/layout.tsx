@@ -1,6 +1,6 @@
 'use client'
 
-import { DashboardHeader } from '../../Components/dashboard-header'
+import { DashboardHeader } from '../../Components/dashboard-header/dashboard-header';
 import { DashboardSidebar } from '../../Components/dashboard-sidebar'
 import { SettingsNavProvider } from '../../Components/settings-nav'
 import { ThemeSync } from '../../Components/theme-sync'

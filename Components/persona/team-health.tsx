@@ -2,7 +2,7 @@
 
 import { HeartPulse, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { AccountContext } from '../../lib/account-contexts'
+import { AccountContext } from '../../lib/account-contexts/types';
 import { supabase } from '../../lib/supabase'
 import { abrirDocumentoSalud } from '../../lib/file-upload'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment } from '../mi-equipo/ui'

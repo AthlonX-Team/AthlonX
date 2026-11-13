@@ -7,7 +7,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { loadManagedTeams, ManagedTeam } from '../../../../lib/team-access'
 import { supabase } from '../../../../lib/supabase'
 import { useTeamTournaments } from '../../../../Components/team-callups-panel'
-import { TournamentCallupsPanel } from '../../../../Components/tournament-callups-panel'
+import { TournamentCallupsPanel } from '../../../../Components/tournament-callups-panel/tournament-callups-panel/tournament-callups-panel';
 import { Notice, SkeletonRows } from '../../../../Components/mi-equipo/ui'
 
 // Convocatoria de una fecha, abierta desde la tarjeta "Convocatorias" de Mi equipo.

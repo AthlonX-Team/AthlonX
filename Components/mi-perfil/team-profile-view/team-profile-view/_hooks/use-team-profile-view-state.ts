@@ -1,12 +1,12 @@
 'use client'
 
 import { useState } from 'react';
-import type { Discipline, TeamMember, TeamProfile, Theme } from '../../../../../lib/mi-perfil';
+import type { Discipline, TeamMember, TeamProfile, Theme } from '../../../../../lib/mi-perfil/types';
 import { initialsOf, useSaveStatus } from '../../../ui';
 import type { Notice } from '../../../ui';
 import { useAccountMeta } from '../../../use-account-meta';
 import { useCountries } from '../../../use-countries';
-import { useTeamUsage } from '../../../../equipo/team-plan';
+import { useTeamUsage } from '../../../../equipo/team-plan/utils';
 
 // Estado y valores derivados de team-profile-view.
 export function useTeamprofileviewState({

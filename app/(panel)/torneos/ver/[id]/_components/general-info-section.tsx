@@ -5,7 +5,7 @@ import { leagueFormats } from '../../../../../../lib/league';
 import { EditTournamentForm } from './edit-tournament-form';
 import { InfoCard, InfoTile } from './info-cards';
 import { TournamentImagesPanel } from './tournament-images-panel';
-import { statusNames } from '../_lib/fixture-helpers';
+import { statusNames } from '../_lib/fixture-helpers/schedule-builders';
 import { formatDateRange } from '../_lib/tournament-utils';
 import { Discipline, Division, EditValues, Modality, PointRules, Tournament } from '../_lib/types';
 

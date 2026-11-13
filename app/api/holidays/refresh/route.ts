@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { adminClient, isInternalCall, loadConfig } from '../../../../lib/server/google-calendar'
+import { adminClient, isInternalCall, loadConfig } from '../../../../lib/server/google-calendar/utils';
 
 export const dynamic = 'force-dynamic'
 

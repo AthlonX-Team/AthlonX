@@ -1,6 +1,6 @@
 'use client'
 
-import { AccountContext } from '../../../../../lib/account-contexts';
+import { AccountContext } from '../../../../../lib/account-contexts/types';
 import { supabase } from '../../../../../lib/supabase';
 import { loadOrganizationScope } from '../../../../../lib/organization-hierarchy';
 import { Discipline, Modality, Tournament } from '../../_components/types';

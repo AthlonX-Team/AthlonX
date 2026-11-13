@@ -2,7 +2,7 @@
 
 import { Check, FileDown, Pencil, Trash2 } from 'lucide-react';
 import { axBtnDanger, axBtnGhost, axBtnOutline, axBtnPrimary, axField } from './ax-classes';
-import { normalizeFixtureRecesses } from '../_lib/fixture-helpers';
+import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order';
 import { Match, Tournament, TournamentTeam } from '../_lib/types';
 import { createFixtureDerived } from '../_actions/fixture-list-derived';
 import { createFixtureRecessActions } from '../_actions/fixture-match-actions';

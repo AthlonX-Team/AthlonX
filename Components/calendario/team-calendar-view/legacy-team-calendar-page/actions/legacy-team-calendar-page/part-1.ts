@@ -1,4 +1,4 @@
-import { loadAccountContexts } from '../../../../../../lib/account-contexts';
+import { loadAccountContexts } from '../../../../../../lib/account-contexts/utils';
 import { loadManagedTeams } from '../../../../../../lib/team-access';
 import { supabase } from '../../../../../../lib/supabase';
 import { CalendarEvent, CalendarScope, Discipline, OrganizationSource } from '../../../types';

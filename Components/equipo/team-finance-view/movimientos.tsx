@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase'
 import { Button, Card, CardHeader, Segment, inputClass } from '../../mi-equipo/ui';
-import { Chip, LockedFeature } from '../../organizacion/plan-ui';
+import { Chip } from '../../organizacion/plan-ui/chip';
+import { LockedFeature } from '../../organizacion/plan-ui/locked-feature';
 import { money, monthName, monthStart, openFile, shortDate, Division, Movement } from '../finance-shared';
-import { teamFlag } from '../team-plan';
+import { teamFlag } from '../team-plan/utils';
 import { Row } from './row';
 import { Msg, Usage } from './types';
 

@@ -2,10 +2,10 @@
 
 import { BarChart3, TrendingUp, Trophy, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import { loadAccountContexts } from "../../../lib/account-contexts";
+import { loadAccountContexts } from '../../../lib/account-contexts/utils';
 import { supabase } from "../../../lib/supabase";
 import { PersonaStatsView } from "../../../Components/persona/persona-stats-view";
-import { useActiveTeam } from "../../../Components/equipo/team-plan";
+import { useActiveTeam } from '../../../Components/equipo/team-plan/utils';
 import { TeamStatsView } from "../../../Components/equipo/team-stats-view";
 
 type Summary = { points: number; tries: number; matches: number; athletes: number };

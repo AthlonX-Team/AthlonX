@@ -3,7 +3,8 @@
 import { ArrowUpRight, Building2, Shield } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { AccountContext, loadAccountContexts } from '../../../lib/account-contexts'
+import { AccountContext } from '../../../lib/account-contexts/types';
+import { loadAccountContexts } from '../../../lib/account-contexts/utils';
 import { supabase } from '../../../lib/supabase'
 import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
 

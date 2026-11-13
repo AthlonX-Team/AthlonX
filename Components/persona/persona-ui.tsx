@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import { Clock3 } from 'lucide-react'
 import { Card, CardHeader, Notice, PageHeader } from '../mi-equipo/ui'
-import { Chip } from '../organizacion/plan-ui'
+import { Chip } from '../organizacion/plan-ui/chip';
 
 // Contenedor de las pantallas de la cuenta personal (atleta y entrenador), con los tokens del rediseño.
 export function PersonaShell({ children }: { children: ReactNode }) {

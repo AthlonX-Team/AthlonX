@@ -1,6 +1,6 @@
 'use client'
 
-import { LimitMeter } from '../../organizacion/plan-ui';
+import { LimitMeter } from '../../organizacion/plan-ui/limit-meter';
 import { TeamUsage } from './types';
 
 export function TeamLimitMeters({ usage, keys }: { usage: TeamUsage; keys: Array<[string, string]> }) {

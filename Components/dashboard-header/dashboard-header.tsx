@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { AccountContext, loadAccountContexts } from '../../lib/account-contexts'
+import { AccountContext } from '../../lib/account-contexts/types';
+import { loadAccountContexts } from '../../lib/account-contexts/utils';
 import { loadManagedTeams } from '../../lib/team-access'
 import { supabase } from '../../lib/supabase'
 import { useThemeMode, type ThemeMode } from '../../lib/theme'

@@ -4,8 +4,9 @@ import { Info } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
 import { Notice } from '../../../Components/mi-equipo/ui'
-import { useActiveTeam } from '../../../Components/equipo/team-plan'
-import { TeamFinanceView, type FinanceTab } from '../../../Components/equipo/team-finance-view'
+import { useActiveTeam } from '../../../Components/equipo/team-plan/utils';
+import { TeamFinanceView } from '../../../Components/equipo/team-finance-view/team-finance-view';
+import { type FinanceTab } from '../../../Components/equipo/team-finance-view/types';
 
 const TABS: FinanceTab[] = ['resumen', 'movimientos', 'cuotas', 'presupuesto', 'estadisticas']
 

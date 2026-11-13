@@ -4,7 +4,8 @@ import { AlertTriangle, X } from 'lucide-react';
 import { useState } from 'react';
 import { supabase } from '../../../lib/supabase'
 import { Button, Notice, Segment } from '../ui';
-import { DIVISION_OPTIONS, TeamDivision } from '../use-team-roster';
+import { DIVISION_OPTIONS } from '../use-team-roster/utils/utils';
+import { TeamDivision } from '../use-team-roster/types';
 
 export function DivisionManager({ teamId, divisions, countFor, onClose, onSaved }: { teamId: string; divisions: TeamDivision[]; countFor: (id: string) => number; onClose: () => void; onSaved: (message: string) => Promise<void> }) {
   const [draft, setDraft] = useState(() => new Set(divisions.map((division) => division.name)))

@@ -1,12 +1,12 @@
 import { Globe2, Lock, Users } from 'lucide-react';
-import { ImageUploadField } from '../../../../../image-upload-field';
+import { ImageUploadField } from '../../../../../image-upload-field/image-upload-field/image-upload-field';
 import { imageFolders } from '../../../../../../lib/image-upload';
-import { formatLastAccess, formatLongDate } from '../../../../../../lib/mi-perfil';
-import type { Theme, Visibility } from '../../../../../../lib/mi-perfil';
+import { formatLastAccess, formatLongDate } from '../../../../../../lib/mi-perfil/utils-2';
+import type { Theme, Visibility } from '../../../../../../lib/mi-perfil/types';
 import { Badge } from '../../../../../mi-equipo/ui';
 import { Avatar, Card, CardRow, Chip, DateField, Field, FieldGrid, FixedChip, Hint, ListRow, LockedField, Pending, PhoneField, ReadValue, RowList, SaveStatus, SelectField, SettingRow, Segmented, Switch, initialsOf } from '../../../../ui';
 import { SecurityCards } from '../../../../password-card';
-import { ConnectionsSection } from '../../../../connections-section';
+import { ConnectionsSection } from '../../../../connections-section/connections-section/connections-section';
 import { DeleteAccountCard, SessionCard } from '../../../../delete-account-card';
 import { PlanCard } from '../../../../plan-card';
 import { bloodTypes, roleLabels, themeOptions, visibilityOptions } from '../../../utils';

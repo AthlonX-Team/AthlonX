@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react';
-import { hasFlag, ActiveOrganization } from '../../../../plan-ui';
+import { hasFlag } from '../../../../plan-ui/utils';
+import { ActiveOrganization } from '../../../../plan-ui/types';
 import { Attendance, OrgTeam } from '../../../types';
 
 // Estado y valores derivados de org-teams-view.

@@ -1,15 +1,17 @@
 import { Lock, Users } from 'lucide-react';
 import Link from 'next/link';
-import { ImageUploadField } from '../../../../../image-upload-field';
+import { ImageUploadField } from '../../../../../image-upload-field/image-upload-field/image-upload-field';
 import { imageFolders } from '../../../../../../lib/image-upload';
-import { normalizeHandle } from '../../../../../../lib/mi-perfil';
-import type { Theme } from '../../../../../../lib/mi-perfil';
+import { normalizeHandle } from '../../../../../../lib/mi-perfil/utils-2';
+import type { Theme } from '../../../../../../lib/mi-perfil/types';
 import { Badge, Button, buttonClass } from '../../../../../mi-equipo/ui';
 import { Card, CardRow, Chip, Field, FieldGrid, Hint, InlineConfirm, ListRow, Pending, PhoneField, RowList, SaveStatus, SelectField, SettingRow, Segmented, Switch, initialsOf } from '../../../../ui';
 import { SecurityCards } from '../../../../password-card';
-import { ConnectionsSection } from '../../../../connections-section';
-import { themeOptions } from '../../../../persona-profile-view';
-import { TeamEventPermissionsCard, TeamLimitMeters, TeamTreasurersCard } from '../../../../../equipo/team-plan';
+import { ConnectionsSection } from '../../../../connections-section/connections-section/connections-section';
+import { themeOptions } from '../../../../persona-profile-view/utils';
+import { TeamEventPermissionsCard } from '../../../../../equipo/team-plan/team-event-permissions-card';
+import { TeamLimitMeters } from '../../../../../equipo/team-plan/team-limit-meters';
+import { TeamTreasurersCard } from '../../../../../equipo/team-plan/team-treasurers-card';
 import { ageLabels, descriptionCharLimit, genderLabels, levelLabels, memberKey, memberRoleOptions, roleLabels } from '../../../utils';
 import type { TeamprofileviewVm } from '../../_hooks/team-profile-view-vm';
 

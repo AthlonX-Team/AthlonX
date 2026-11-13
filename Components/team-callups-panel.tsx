@@ -4,7 +4,7 @@ import { ArrowUpRight, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { TournamentCallupsPanel } from './tournament-callups-panel'
+import { TournamentCallupsPanel } from './tournament-callups-panel/tournament-callups-panel/tournament-callups-panel';
 
 type TeamTournamentLink = { tournament_id: string; division_id: string; tournament_divisions: { name: string } | Array<{ name: string }> | null }
 type TeamTournament = { id: string; name: string; status: string; start_date: string | null }

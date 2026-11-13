@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { Avatar, Badge, cx } from '../ui';
-import { RosterPlayer } from '../use-team-roster';
+import { RosterPlayer } from '../use-team-roster/types';
 
 export function PlayerRow({ player, menu, onEditNumber }: { player: RosterPlayer; menu: React.ReactNode; onEditNumber?: () => void }) {
   const status = player.pending ? <Badge tone="warning"><span className="md:hidden">Pendiente</span><span className="hidden md:inline">Invitación pendiente</span></Badge> : <Badge tone="success">Activo</Badge>

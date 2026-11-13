@@ -1,5 +1,5 @@
 import { CalendarDays, Clock3 } from 'lucide-react';
-import { EventDetails } from '../../../event-details';
+import { EventDetails } from '../../../event-details/event-details';
 import { eventIndicator, eventOption, formatEventDate, formatTimeRange } from '../../../utils';
 import type { LegacyteamcalendarpageVm } from '../../_hooks/legacy-team-calendar-page-vm';
 

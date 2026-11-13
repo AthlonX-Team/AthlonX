@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { type AccountPlan } from '../../../lib/account-plans';
-import { PersonalType } from '../personal-types-sheet';
+import { PersonalType } from '../personal-types-sheet/types';
 import { AudienceOptions, Editor, ManagedTeam, OrgUsage } from '../athlete-calendar/types';
 import { groupByDay, startOfDay, type CalendarView, type FeedItem } from '../../../lib/athlete-calendar';
 import { teamEventTypes } from './utils';

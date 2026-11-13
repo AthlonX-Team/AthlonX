@@ -1,10 +1,10 @@
 'use client'
 
 import { Info } from 'lucide-react'
-import { OrganizationDirectPeoplePanel } from '../../../Components/organization-direct-people-panel'
-import { OrganizationHierarchyPanel } from '../../../Components/organization-hierarchy-panel'
+import { OrganizationDirectPeoplePanel } from '../../../Components/organization-direct-people-panel/organization-direct-people-panel/organization-direct-people-panel';
+import { OrganizationHierarchyPanel } from '../../../Components/organization-hierarchy-panel/organization-hierarchy-panel/organization-hierarchy-panel';
 import { ButtonLink, Card, Notice, PageHeader, SkeletonRows } from '../../../Components/mi-equipo/ui'
-import { useActiveOrganization } from '../../../Components/organizacion/plan-ui'
+import { useActiveOrganization } from '../../../Components/organizacion/plan-ui/utils';
 
 // Organización (diseño de Figma: Org · Free/Pro/Élite · Organización): jerarquía y personas, con el límite del plan.
 export default function OrganizationsPage() {

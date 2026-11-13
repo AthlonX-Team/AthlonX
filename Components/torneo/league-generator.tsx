@@ -1,6 +1,6 @@
 'use client'
 
-export { LeagueGenerator } from './league-generator/league-generator';
+export { LeagueGenerator } from './league-generator/league-generator/league-generator';
 export type { LeagueSettings, ScheduleDate } from './league-generator/types';
 
 

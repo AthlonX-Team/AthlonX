@@ -2,7 +2,7 @@
 
 import { Info, Lock } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts'
+import { loadAccountContexts } from '../../../lib/account-contexts/utils';
 import { loadAccountPlan, type AccountPlan } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
 import { Badge, ButtonLink, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, SkeletonRows } from '../../../Components/mi-equipo/ui'

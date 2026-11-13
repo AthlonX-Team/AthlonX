@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
-import { adminClient, connectionByChannel, loadConfig, syncFromGoogle } from '../../../../lib/server/google-calendar'
+import { adminClient, loadConfig } from '../../../../lib/server/google-calendar/utils';
+import { connectionByChannel } from '../../../../lib/server/google-calendar/utils-3';
+import { syncFromGoogle } from '../../../../lib/server/google-calendar/utils-2';
 
 export const dynamic = 'force-dynamic'
 

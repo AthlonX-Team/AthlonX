@@ -7,7 +7,8 @@ import { supabase } from '../../lib/supabase'
 import { InvitePanel } from './invite-panel'
 import { MemberRoleEditor, RemoveConfirm } from './member-role-editor'
 import { Avatar, Badge, Card, CardHeader, IconButton, MenuItem, Notice, RowMenu, SkeletonRows } from './ui'
-import { PendingInvitation, TeamDivision, TeamMember, announceTeamChange, roleNames } from './use-team-roster'
+import { PendingInvitation, TeamDivision, TeamMember } from './use-team-roster/types';
+import { announceTeamChange, roleNames } from './use-team-roster/utils/utils';
 
 type Person = { userId: string; fullName: string; avatarUrl: string | null; label: string; roles: TeamMember[] }
 

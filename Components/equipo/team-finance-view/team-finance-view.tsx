@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Button, ButtonLink, Notice, PageHeader } from '../../mi-equipo/ui';
 import { BASE_CATEGORIES, monthStart, nextMonth, Division, FinanceAccount, Movement } from '../finance-shared';
-import { ActiveTeam } from '../team-plan';
+import { ActiveTeam } from '../team-plan/types';
 import { Cuotas } from './cuotas';
 import { Estadisticas } from './estadisticas';
 import { MovementForm } from './movement-form';

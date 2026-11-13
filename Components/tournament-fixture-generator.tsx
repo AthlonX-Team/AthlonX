@@ -3,7 +3,7 @@
 import { Shuffle, Wand2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Card, CardHeader, cx } from './mi-equipo/ui'
-import { TournamentKnockoutBracket } from './tournament-knockout-bracket'
+import { TournamentKnockoutBracket } from './tournament-knockout-bracket/tournament-knockout-bracket';
 import { LeagueGenerator, type LeagueSettings, type ScheduleDate } from './torneo/league-generator'
 
 type Division = { id: string; name: string }

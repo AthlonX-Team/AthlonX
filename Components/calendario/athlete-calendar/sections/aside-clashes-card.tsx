@@ -1,6 +1,6 @@
 
 import { formatTime } from '../../../../lib/athlete-calendar';
-import { upgradeHref } from '../../../organizacion/plan-ui';
+import { upgradeHref } from '../../../organizacion/plan-ui/utils';
 import { ButtonLink } from '../../../mi-equipo/ui';
 import { panelClass } from '../utils';
 import type { AthleteVm } from '../vm';

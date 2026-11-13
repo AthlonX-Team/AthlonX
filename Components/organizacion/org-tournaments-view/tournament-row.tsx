@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Chip } from '../plan-ui';
+import { Chip } from '../plan-ui/chip';
 import { OrgTournament } from './types';
 import { formatLabels, statusLabels } from './utils';
 

@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react';
-import { hasFlag, ActiveOrganization } from '../../../../plan-ui';
+import { hasFlag } from '../../../../plan-ui/utils';
+import { ActiveOrganization } from '../../../../plan-ui/types';
 import { OrgTournament, Sponsor } from '../../../types';
 
 // Estado y valores derivados de org-tournaments-view.

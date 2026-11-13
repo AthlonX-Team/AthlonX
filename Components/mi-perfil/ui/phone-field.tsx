@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import { cx, inputClass, useDismiss } from '../../mi-equipo/ui';
-import type { Country } from '../../../lib/mi-perfil'
+import type { Country } from '../../../lib/mi-perfil/types';
 import type { CountryCode } from 'libphonenumber-js'
 import { formatNational, joinPhone, phoneCountries, phoneError, splitPhone } from '../../../lib/phone'
 import { CountryFlag } from './country-flag';

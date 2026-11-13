@@ -4,7 +4,7 @@ import { AlertTriangle, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { supabase } from '../../../lib/supabase'
 import { Button, FieldLabel, Notice, Select, cx, inputClass } from '../ui';
-import { RosterPlayer } from '../use-team-roster';
+import { RosterPlayer } from '../use-team-roster/types';
 
 export function PlayerDetailsEditor({ teamId, player, positions, onClose, onSaved }: { teamId: string; player: RosterPlayer; positions: string[]; onClose: () => void; onSaved: (message: string) => Promise<void> }) {
   const [number, setNumber] = useState(player.shirtNumber === null ? '' : String(player.shirtNumber))

@@ -6,7 +6,7 @@ import { AccountPlan, loadAccountPlan, planFlag } from '../../lib/account-plans'
 import { supabase } from '../../lib/supabase'
 import { isoDate, PeriodControls, PeriodMode, rangeFor, yearsFor } from '../estadisticas/periodo'
 import { Card, CardHeader, Notice } from '../mi-equipo/ui'
-import { LockedFeature } from '../organizacion/plan-ui'
+import { LockedFeature } from '../organizacion/plan-ui/locked-feature';
 import { PersonaViewSwitcher } from '../persona-view-switcher'
 import { PersonaShell } from './persona-ui'
 

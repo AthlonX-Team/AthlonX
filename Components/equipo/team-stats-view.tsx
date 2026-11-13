@@ -4,9 +4,13 @@ import { Info } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Button, Card, CardHeader, Notice, PageHeader } from '../mi-equipo/ui'
-import { Chip, LimitMeter, LockedFeature, downloadCsv, printReport } from '../organizacion/plan-ui'
+import { Chip } from '../organizacion/plan-ui/chip';
+import { LimitMeter } from '../organizacion/plan-ui/limit-meter';
+import { LockedFeature } from '../organizacion/plan-ui/locked-feature';
+import { downloadCsv, printReport } from '../organizacion/plan-ui/utils';
 import { isoDate, PeriodControls, PeriodMode, rangeFor, yearsFor } from '../estadisticas/periodo'
-import { teamFlag, type ActiveTeam } from './team-plan'
+import { teamFlag } from './team-plan/utils';
+import { type ActiveTeam } from './team-plan/types';
 
 type SeasonStats = {
   from: string

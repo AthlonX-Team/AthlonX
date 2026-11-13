@@ -2,7 +2,9 @@
 
 import { Info, Search } from 'lucide-react';
 import { Avatar, Button, ButtonLink, CardHeader } from '../../../../mi-equipo/ui';
-import { Chip, LimitMeter, upgradeHref } from '../../../../organizacion/plan-ui';
+import { Chip } from '../../../../organizacion/plan-ui/chip';
+import { LimitMeter } from '../../../../organizacion/plan-ui/limit-meter';
+import { upgradeHref } from '../../../../organizacion/plan-ui/utils';
 import type { OrganizationdirectpeoplepanelVm } from '../hooks/organization-direct-people-panel-vm';
 
 export function OrganizationdirectpeoplepanelBlock1({ vm }: { vm: OrganizationdirectpeoplepanelVm }) {

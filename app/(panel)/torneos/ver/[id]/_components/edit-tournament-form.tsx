@@ -6,7 +6,7 @@ import { LocationFields } from '../../../../../../Components/location-fields'
 import { StyledSelect } from '../../../../../../Components/styled-select'
 import { DateField } from '../../../../../../Components/mi-perfil/ui'
 import { axBtnGhost, axBtnPrimary, axField } from './ax-classes';
-import { defaultDivisionOptions, statusNames, statusOptions } from '../_lib/fixture-helpers';
+import { defaultDivisionOptions, statusNames, statusOptions } from '../_lib/fixture-helpers/schedule-builders';
 import { formatDateRange, normalizeDivisionName } from '../_lib/tournament-utils';
 import { Discipline, Division, EditValues, Modality, PointRules, Tournament } from '../_lib/types';
 

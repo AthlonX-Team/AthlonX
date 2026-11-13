@@ -2,11 +2,12 @@
 
 import { ArrowUpRight, Shield, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { AccountContext, loadAccountContexts } from '../../../lib/account-contexts'
+import { AccountContext } from '../../../lib/account-contexts/types';
+import { loadAccountContexts } from '../../../lib/account-contexts/utils';
 import { loadAccountPlan } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
 import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
-import { Chip } from '../../../Components/organizacion/plan-ui'
+import { Chip } from '../../../Components/organizacion/plan-ui/chip';
 import { PersonaShell } from '../../../Components/persona/persona-ui'
 import { TeamCallupsCard } from '../../../Components/mi-equipo/team-callups-card'
 import { Badge, Card, CardHeader, ButtonLink, EmptyState, EntityMark, Notice, PageHeader } from '../../../Components/mi-equipo/ui'

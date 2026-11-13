@@ -2,7 +2,7 @@
 
 import { Link2, Moon, ShieldCheck, SlidersHorizontal, Sun, UserCog, UserRound, Users } from 'lucide-react';
 import { supabase } from '../../../lib/supabase'
-import type { Theme, Visibility } from '../../../lib/mi-perfil';
+import type { Theme, Visibility } from '../../../lib/mi-perfil/types';
 import type { SectionItem } from '../ui';
 
 export const personaSections: SectionItem[] = [

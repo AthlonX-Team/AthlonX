@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react';
-import type { PersonaProfile, PrivacyField, Theme, Visibility } from '../../../../../lib/mi-perfil';
+import type { PersonaProfile, PrivacyField, Theme, Visibility } from '../../../../../lib/mi-perfil/types';
 import { useSaveStatus } from '../../../ui';
 import type { Notice } from '../../../ui';
 import { useAccountMeta } from '../../../use-account-meta';

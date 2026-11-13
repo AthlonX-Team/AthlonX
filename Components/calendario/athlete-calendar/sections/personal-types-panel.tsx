@@ -1,5 +1,5 @@
 
-import { PersonalTypesSheet } from '../../personal-types-sheet';
+import { PersonalTypesSheet } from '../../personal-types-sheet/personal-types-sheet/personal-types-sheet';
 import type { AthleteVm } from '../vm';
 
 export function PersonalTypesPanel({ vm }: { vm: AthleteVm }) {

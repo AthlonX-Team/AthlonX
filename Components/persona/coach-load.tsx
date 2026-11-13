@@ -2,9 +2,9 @@
 
 import { ClipboardList, Info } from 'lucide-react'
 import Link from 'next/link'
-import type { AccountContext } from '../../lib/account-contexts'
+import type { AccountContext } from '../../lib/account-contexts/types';
 import { Button, Card, CardHeader, EmptyState, Notice, Segment } from '../mi-equipo/ui'
-import { SurveyResults } from './survey-results'
+import { SurveyResults } from './survey-results/survey-results';
 import { SurveyBuilder } from './load/survey-builder'
 import { SurveyList } from './load/survey-list'
 import { TeamSummary } from './load/team-summary'

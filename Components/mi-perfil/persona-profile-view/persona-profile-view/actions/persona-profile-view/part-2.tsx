@@ -1,6 +1,6 @@
 import { supabase } from '../../../../../../lib/supabase';
 import { applyTheme } from '../../../../../../lib/theme';
-import type { Theme } from '../../../../../../lib/mi-perfil';
+import type { Theme } from '../../../../../../lib/mi-perfil/types';
 import { Chip, Hero, initialsOf } from '../../../../ui';
 import { editableSections, roleLabels, savePreferences } from '../../../utils';
 import type { usePersonaprofileviewState } from '../../_hooks/use-persona-profile-view-state';

@@ -1,12 +1,12 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Plus, Users, X } from 'lucide-react';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { loadAccountContexts } from '../../../../lib/account-contexts';
+import { loadAccountContexts } from '../../../../lib/account-contexts/utils';
 import { loadManagedTeams, ManagedTeam } from '../../../../lib/team-access';
 import { supabase } from '../../../../lib/supabase';
 import { StyledSelect } from '../../../styled-select';
 import { CalendarLegend } from '../calendar-legend';
 import { EventComposer } from '../event-composer';
-import { EventDetails } from '../event-details';
+import { EventDetails } from '../event-details/event-details';
 import { CalendarEvent, CalendarScope, Discipline, EventSourceType, EventType, EventUpdateInput, OrganizationSource } from '../types';
 import { dateEnd, dateStart, eventIndicator, eventOption, eventOptions, eventOverlapsDay, formatEventDate, formatEventTime, formatTimeRange, isSameDay, organizationCalendarEventSelect, startOfDay, teamCalendarEventSelect, weekDays } from '../utils';
 import { createLegacyteamcalendarpagePart1 } from './actions/legacy-team-calendar-page/part-1';

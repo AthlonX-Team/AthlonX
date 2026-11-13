@@ -7,7 +7,8 @@ import { teamPositionOptions } from '../../../lib/team-positions'
 import { InvitePanel } from '../invite-panel'
 import { MemberRoleEditor, RemoveConfirm } from '../member-role-editor'
 import { Button, Card, CardHeader, EmptyState, IconButton, MenuItem, Notice, RowMenu, SearchField, Segment, SkeletonRows, cx } from '../ui';
-import { RosterPlayer, TeamDivision, TeamMember, announceTeamChange, sortPlayers } from '../use-team-roster';
+import { RosterPlayer, TeamDivision, TeamMember } from '../use-team-roster/types';
+import { announceTeamChange, sortPlayers } from '../use-team-roster/utils/utils';
 import { DivisionManager } from './division-manager';
 import { MovePanel } from './move-panel';
 import { PlayerDetailsEditor } from './player-details-editor';

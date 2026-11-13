@@ -2,7 +2,11 @@
 
 import { Info } from 'lucide-react';
 import { Button, ButtonLink, Card, CardHeader, FieldLabel, Notice, PageHeader, Select, inputClass } from '../../../../../mi-equipo/ui';
-import { Chip, LimitMeter, LockedFeature, TeamsTabs, downloadCsv, printReport } from '../../../../plan-ui';
+import { Chip } from '../../../../plan-ui/chip';
+import { LimitMeter } from '../../../../plan-ui/limit-meter';
+import { LockedFeature } from '../../../../plan-ui/locked-feature';
+import { TeamsTabs } from '../../../../plan-ui/teams-tabs';
+import { downloadCsv, printReport } from '../../../../plan-ui/utils';
 import { groups } from '../../../utils';
 import type { OrgteamsviewVm } from '../hooks/org-teams-view-vm';
 

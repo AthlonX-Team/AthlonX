@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect } from 'react';
-import { loadAccountContexts, AccountContext } from '../../../../lib/account-contexts';
+import { loadAccountContexts } from '../../../../lib/account-contexts/utils';
+import { AccountContext } from '../../../../lib/account-contexts/types';
 import { supabase } from '../../../../lib/supabase';
 import { PAGE_SIZE } from '../_components/utils';
 import type { PageVm } from './page-vm';

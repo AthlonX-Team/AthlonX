@@ -3,7 +3,7 @@
 import { AlertTriangle, LogIn, LogOut, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { formatLongDate } from '../../lib/mi-perfil'
+import { formatLongDate } from '../../lib/mi-perfil/utils-2';
 import { Button } from '../mi-equipo/ui'
 import { Card, Field, InlineConfirm } from './ui'
 

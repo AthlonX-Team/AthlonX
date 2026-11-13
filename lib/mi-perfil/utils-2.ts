@@ -1,6 +1,6 @@
 import { supabase } from '../supabase'
 import { AccountMeta, Country, Discipline, OrganizationProfile, Theme } from './types';
-import { empty } from './utils';
+import { empty } from './utils/utils';
 
 export async function loadOrganizationProfile(organizationId: string): Promise<OrganizationProfile | null> {
   if (!supabase) return null

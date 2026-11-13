@@ -1,8 +1,9 @@
 import { supabase } from '../../../../../../lib/supabase';
 import { applyTheme } from '../../../../../../lib/theme';
-import { handlePattern, phoneError } from '../../../../../../lib/mi-perfil';
-import type { Theme } from '../../../../../../lib/mi-perfil';
-import { savePreferences } from '../../../../persona-profile-view';
+import { handlePattern } from '../../../../../../lib/mi-perfil/utils-2';
+import { phoneError } from '../../../../../../lib/phone';
+import type { Theme } from '../../../../../../lib/mi-perfil/types';
+import { savePreferences } from '../../../../persona-profile-view/utils';
 import { descriptionCharLimit, editableSections } from '../../../utils';
 import type { useTeamprofileviewState } from '../../_hooks/use-team-profile-view-state';
 

@@ -1,7 +1,7 @@
 'use client'
 
 export { DivisionWinners } from './standings/division-winners';
-export { StandingsSection } from './standings/standings-section';
+export { StandingsSection } from './standings/standings-section/standings-section';
 export { calculateDivisionRows } from './standings/utils';
 
 

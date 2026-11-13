@@ -1,12 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react';
-import { PersonaProfileView } from '../../../Components/mi-perfil/persona-profile-view';
-import { OrganizationProfileView } from '../../../Components/mi-perfil/organization-profile-view';
-import { TeamProfileView } from '../../../Components/mi-perfil/team-profile-view';
+import { PersonaProfileView } from '../../../Components/mi-perfil/persona-profile-view/persona-profile-view/persona-profile-view';
+import { OrganizationProfileView } from '../../../Components/mi-perfil/organization-profile-view/organization-profile-view/organization-profile-view';
+import { TeamProfileView } from '../../../Components/mi-perfil/team-profile-view/team-profile-view/team-profile-view';
 import { loadManagedTeams } from '../../../lib/team-access';
-import { loadDisciplines, loadOrganizationProfile, loadPersonaProfile, loadPreferences, loadTeamProfile } from '../../../lib/mi-perfil';
-import type { Discipline, Theme } from '../../../lib/mi-perfil';
+import { loadDisciplines, loadOrganizationProfile, loadPreferences } from '../../../lib/mi-perfil/utils-2';
+import { loadPersonaProfile, loadTeamProfile } from '../../../lib/mi-perfil/utils/utils';
+import type { Discipline, Theme } from '../../../lib/mi-perfil/types';
 import { supabase } from '../../../lib/supabase';
 import { applyTheme } from '../../../lib/theme';
 import { ProfileSkeleton } from './_components/profile-skeleton';

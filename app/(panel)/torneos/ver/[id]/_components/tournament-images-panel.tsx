@@ -1,6 +1,6 @@
 'use client'
 
-import { ImageUploadField } from '../../../../../../Components/image-upload-field'
+import { ImageUploadField } from '../../../../../../Components/image-upload-field/image-upload-field/image-upload-field';
 import { imageFolders } from '../../../../../../lib/image-upload'
 import { useState } from 'react';
 import { supabase } from '../../../../../../lib/supabase'

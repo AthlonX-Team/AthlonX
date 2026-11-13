@@ -1,6 +1,6 @@
 'use client'
 
-import { statusNames } from './fixture-helpers';
+import { statusNames } from './fixture-helpers/schedule-builders';
 import { Discipline, EditValues, Modality, TeamSummary } from './types';
 
 export function normalizeDivisionName(value: string) { return value.trim().toLocaleLowerCase('es-PA') }

@@ -1,4 +1,4 @@
-import { downloadCsv, printReport } from '../../organizacion/plan-ui'
+import { downloadCsv, printReport } from '../../organizacion/plan-ui/utils';
 import { money, totals, type Movement } from '../finance-shared'
 
 // Estado de resultados del año por categoría: PDF (impresión) o CSV.

@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../../../lib/supabase'
 import { loadManagedTeams, ManagedTeam } from '../../../../../lib/team-access'
 import { TeamCallupsPanel } from '../../../../../Components/team-callups-panel'
-import { TeamRosterPanel } from '../../../../../Components/team-roster-panel'
+import { TeamRosterPanel } from '../../../../../Components/team-roster-panel/team-roster-panel/team-roster-panel';
 
 type Tab = 'plantilla' | 'convocatorias'
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts'
+import { loadAccountContexts } from '../../../lib/account-contexts/utils';
 import { loadAccountPlan, type AccountPlan } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
 import { ActiveOrganization, OrgUsage } from './types';

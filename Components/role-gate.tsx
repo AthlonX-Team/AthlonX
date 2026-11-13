@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import type { LucideIcon } from 'lucide-react'
 import { Briefcase, Check, ClipboardList, Info, Trophy, Wrench } from 'lucide-react'
-import { loadAccountContexts } from '../lib/account-contexts'
+import { loadAccountContexts } from '../lib/account-contexts/utils';
 import { supabase } from '../lib/supabase'
 import { Button, Card, CardHeader, Notice, cx } from './mi-equipo/ui'
 

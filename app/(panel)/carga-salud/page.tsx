@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AccountContext, loadAccountContexts } from '../../../lib/account-contexts'
+import { AccountContext } from '../../../lib/account-contexts/types';
+import { loadAccountContexts } from '../../../lib/account-contexts/utils';
 import { supabase } from '../../../lib/supabase'
 import { PageHeader, Segment } from '../../../Components/mi-equipo/ui'
 import { PersonaShell } from '../../../Components/persona/persona-ui'
 import { AthleteSurveys } from '../../../Components/persona/athlete-surveys'
 import { CoachLoad } from '../../../Components/persona/coach-load'
-import { InjuriesPanel } from '../../../Components/persona/injuries-panel'
+import { InjuriesPanel } from '../../../Components/persona/injuries-panel/injuries-panel/injuries-panel';
 import { TeamHealth } from '../../../Components/persona/team-health'
 
 type Tab = 'lesiones' | 'encuestas' | 'carga' | 'equipo'

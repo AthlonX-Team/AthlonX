@@ -1,6 +1,6 @@
 import { supabase } from '../../../../lib/supabase';
 import { loadAccountPlan } from '../../../../lib/account-plans';
-import { PersonalType } from '../../personal-types-sheet';
+import { PersonalType } from '../../personal-types-sheet/types';
 import { OrgUsage } from '../types';
 import type { useAthleteCalendarState } from '../use-athlete-calendar-state';
 

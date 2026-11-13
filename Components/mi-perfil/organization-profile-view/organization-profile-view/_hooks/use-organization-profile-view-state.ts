@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react';
-import type { Discipline, OrganizationProfile, Theme } from '../../../../../lib/mi-perfil';
+import type { Discipline, OrganizationProfile, Theme } from '../../../../../lib/mi-perfil/types';
 import { useSaveStatus } from '../../../ui';
 import type { Notice } from '../../../ui';
 import { useAccountMeta } from '../../../use-account-meta';

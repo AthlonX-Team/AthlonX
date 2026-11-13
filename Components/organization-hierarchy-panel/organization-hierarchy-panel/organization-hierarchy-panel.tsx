@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { Button, Card, CardHeader, cx, initialsOf } from '../../mi-equipo/ui';
-import { Chip } from '../../organizacion/plan-ui';
+import { Chip } from '../../organizacion/plan-ui/chip';
 import { OrganizationNode, OrganizationOption } from '../types';
 import { relationshipLabels } from '../utils';
 import { createOrganizationhierarchypanelPart1 } from './organization-hierarchy-panel-modules/actions/part-1';

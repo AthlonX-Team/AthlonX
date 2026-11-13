@@ -1,7 +1,7 @@
 'use client'
 
 import { Card } from '../../mi-perfil/ui'
-import { LockedFeature } from '../../organizacion/plan-ui';
+import { LockedFeature } from '../../organizacion/plan-ui/locked-feature';
 import { teamFlag, useTeamUsage } from './utils';
 
 export function TeamEventPermissionsCard({ teamId }: { teamId: string }) {

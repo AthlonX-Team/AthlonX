@@ -1,6 +1,6 @@
 import { supabase } from '../../../../../../lib/supabase';
-import { phoneError } from '../../../../../../lib/mi-perfil';
-import type { PrivacyField, Visibility } from '../../../../../../lib/mi-perfil';
+import { phoneError } from '../../../../../../lib/phone';
+import type { PrivacyField, Visibility } from '../../../../../../lib/mi-perfil/types';
 import { editableSections } from '../../../utils';
 import type { usePersonaprofileviewState } from '../../_hooks/use-persona-profile-view-state';
 

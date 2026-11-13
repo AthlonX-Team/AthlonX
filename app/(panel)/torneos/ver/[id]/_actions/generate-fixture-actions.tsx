@@ -1,5 +1,6 @@
 import { supabase } from '../../../../../../lib/supabase';
-import { addMinutesToTime, addWeeksToDate, buildFootballDivisionSchedule, buildRugbyDivisionSchedule, orderDivisionSchedules } from '../_lib/fixture-helpers';
+import { addMinutesToTime, buildFootballDivisionSchedule, buildRugbyDivisionSchedule } from '../_lib/fixture-helpers/schedule-builders';
+import { addWeeksToDate, orderDivisionSchedules } from '../_lib/fixture-helpers/schedule-order';
 import { AutomaticDivisionConfig, ManualPairing, Match, PendingOperation, TournamentTeam } from '../_lib/types';
 import { manualPairingError } from '../_lib/manual-pairings';
 import type { useTournamentData } from '../_hooks/use-tournament-data';

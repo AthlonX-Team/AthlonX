@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { TrainingPanel } from '../../../Components/persona/training-panel'
-import { GymRoutines } from '../../../Components/persona/gym-routines'
-import { TeamSessions } from '../../../Components/persona/team-sessions'
+import { GymRoutines } from '../../../Components/persona/gym-routines/gym-routines/gym-routines';
+import { TeamSessions } from '../../../Components/persona/team-sessions/team-sessions/team-sessions';
 import { CatalogoEjercicios } from '../../../Components/persona/exercise-picker'
 import { supabase } from '../../../lib/supabase'
 import type { Ejercicio, Limites } from '../../../lib/exercises'
