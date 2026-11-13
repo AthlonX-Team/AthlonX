@@ -126,6 +126,26 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Lote 15: teams y generador de fixtures del torneo
+
+**Qué se hizo**
+- `app/(panel)/torneos/[torneo]/_components/teams.tsx`: 140 líneas. Estado y acciones en `use-teams.ts` (99 líneas).
+- `Components/tournament-fixture-generator.tsx`: vista principal (66 líneas). Renderiza la llave de fútbol 8 y baloncesto, o el generador de liga.
+- `Components/use-tournament-fixture-generator.tsx`: tipos compartidos del generador, texto de cada modo y estado del modo (83 líneas). Ya no contiene JSX.
+- `Components/tournament-mode-picker.tsx`: selector de modo automático o manual (45 líneas), extraído del hook.
+
+**Archivos clave**
+- `Components/tournament-fixture-generator.tsx`, `Components/use-tournament-fixture-generator.tsx`, `Components/tournament-mode-picker.tsx`, `app/(panel)/torneos/[torneo]/_components/teams.tsx`, `app/(panel)/torneos/[torneo]/_components/use-teams.ts`.
+
+**Verificación**
+- `tsc --noEmit`: 0 errores fuera de `.next`.
+- `npm run build`: sin errores.
+- `node --test tests/*.mjs`: 59/59.
+
+**Pendiente**
+- Resto del lote de 15: `tournament-callups-panel/.../part-1.ts`, `load-tournament.ts`, `personal-types-sheet/.../block-1.tsx` y `standings-section/.../part-3.ts`.
+- Siguientes lotes de archivos grandes.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Ningún archivo pasa de 150 líneas (reparto final)
 
 **Qué se hizo**
