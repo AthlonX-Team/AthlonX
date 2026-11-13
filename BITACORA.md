@@ -143,6 +143,12 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Biblioteca de Mi perfil y finanzas del equipo repartidas
+
+- **Qué se hizo**: `Components/mi-perfil/ui.tsx` (730 → 34) repartido por componente en `Components/mi-perfil/ui/` (shell, field, date-field, phone-field, etc.). `Components/equipo/team-finance-view.tsx` (679 → 4) repartido en `Components/equipo/team-finance-view/` (resumen, movimientos, cuotas, presupuesto, estadísticas, formulario y tipos). El archivo original queda como entrada con re-exportaciones.
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. No se probó en el navegador.
+- **Pendiente**: componentes de una sola función larga todavía sin partir: `legacy-team-calendar-page` (662), `legacy-tournament-knockout-bracket` (647), `standings-section` (636), `tournament-callups-panel` (551), `organization-events-panel` (361), `persona-profile-view` (334), `team-profile-view` (324), `quick-tournament-teams-section` (324), `organization-profile-view` (303), `league-generator` (307), `personal-types-sheet` (300).
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Módulo de torneo público completo bajo 150 líneas
 
 - **Qué se hizo**:
