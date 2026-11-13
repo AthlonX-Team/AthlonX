@@ -8,6 +8,16 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 
 Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y se anota la entrada de bitácora donde se cerró.
 
+**Calidad del código (pendiente)**
+- [ ] Sanitización: revisar cada punto donde se inserta HTML con datos variables (`lib/standings-print`, `Components/organizacion/plan-ui/utils.tsx`, `dangerouslySetInnerHTML`) y confirmar que todo pasa por `escapeHtml` o un valor controlado.
+- [ ] Manejo de errores y validación: revisar los `catch` y las respuestas de Supabase y de APIs externas, para que ningún error se oculte y los datos externos se validen en el límite.
+- [ ] Comentarios innecesarios: quitar los que repiten lo que el código ya dice.
+
+**Código muerto (propuesta, pendiente de aprobación: no se ha borrado nada)**
+- [ ] Archivos sin importar: `Components/affiliation-request-panel.tsx`, `Components/equipo/team-plan/team-season-card.tsx`, `Components/logout-confirmation.tsx`, `Components/organization-relationship-panel.tsx`, `Components/organization-team-request-panel.tsx`, `app/(panel)/torneos/[torneo]/_hooks/use-matches-sync.ts`, `app/(panel)/torneos/ver/[id]/_components/court-count-settings.tsx`, `app/(panel)/torneos/ver/[id]/_components/read-only-fixture-list.tsx`.
+- [ ] Exportaciones sin uso (el nombre aparece solo en su propio archivo): `titles` y `searchNavigation` (`Components/dashboard-header/utils.ts`, `Components/dashboard-sidebar/utils.ts`), `FilterSelect`, `TeamDivisionSettings`, `TeamProfileSettings`, `PersonaPendingPage`, `LegacyTeamCalendarPage`, `TeamSeasonCard`, `AffiliationRequestPanel`, `contextTitle` y `contextDetail` (`lib/account-contexts/utils.ts`), `reminderLabels` (`lib/athlete-calendar-extras.ts`), `normalizePanamaCity` (`lib/location-options.ts`), `completenessOf` (`lib/mi-perfil/utils/utils.ts`) y `ruleLabel` (`lib/reminders.ts`).
+- Método: búsqueda por nombre en `app`, `Components`, `lib` y `tests`. No cubre importaciones dinámicas. Se excluyeron las exportaciones de `page`, `layout`, `route` y `robots`, que Next usa por convención.
+
 **Monetización y planes**
 - [ ] Descuento por tener los cuatro perfiles (atleta, coach, staff, directivo) en vez de pagar cada plan completo. Decidido: planes individuales por ahora.
 - [ ] Plan Free completo del atleta: definición final (lo aprobado está en el calendario).
@@ -125,6 +135,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [x] Google Calendar (sincronización en los dos sentidos, con renovación automática del canal y de feriados): hecho y probado (2026-11-08). Pendiente solo Outlook.
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
+
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Auditoría de código muerto (solo lectura) y pendientes de calidad
+
+- **Qué se hizo**: búsqueda de archivos sin importar y de exportaciones sin uso en `app`, `Components`, `lib` y `tests`. No se modificó ni borró ningún archivo de código. Los candidatos quedaron en la lista de Pendientes, a la espera de aprobación.
+- **Pendientes nuevos**: grupo "Calidad del código" (sanitización, manejo de errores y validación, comentarios) y grupo "Código muerto" con 8 archivos y 16 exportaciones.
+- **Decisión tomada**: las tres líneas de `.select()` de Supabase quedan como excepción aceptada y no son pendiente. El tope de 175 líneas por archivo se mantiene como tope blando aceptado.
+- **Verificación**: búsqueda por nombre y conteo de apariciones por archivo. Se revisó que los candidatos no tuvieran referencias externas ni usos internos.
+- **Archivos clave**: `BITACORA.md`.
+- **Pendiente**: aprobación para borrar los candidatos; después se verifica con `tsc`, `npm run build`, `node --test` y lint.
 
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Quinto lote: globals.css partido, líneas largas y sentencias compactadas
 
