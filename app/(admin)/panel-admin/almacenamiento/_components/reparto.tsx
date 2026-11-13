@@ -1,7 +1,7 @@
 'use client'
 
-import { Linea } from './types';
-import { tamano } from './utils';
+import { Linea } from './types'
+import { tamano } from './utils'
 
 export function Reparto({ titulo, lineas, vacio }: { titulo: string; lineas: Linea[]; vacio: string }) {
   if (lineas.length === 0) return <p className="mt-3 text-sm text-[var(--ax-muted)]">{vacio}</p>
@@ -12,7 +12,9 @@ export function Reparto({ titulo, lineas, vacio }: { titulo: string; lineas: Lin
         {lineas.map((l, i) => (
           <li key={i} className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] px-3 py-2">
             <span className="min-w-0 flex-1 truncate text-sm text-[var(--ax-text)]">{l.bucket ?? l.equipo}</span>
-            <span className="text-xs text-[var(--ax-muted)]">{l.cantidad} archivo{l.cantidad === 1 ? '' : 's'}</span>
+            <span className="text-xs text-[var(--ax-muted)]">
+              {l.cantidad} archivo{l.cantidad === 1 ? '' : 's'}
+            </span>
             <span className="text-sm font-semibold tabular-nums text-[var(--ax-text)]">{tamano(l.bytes)}</span>
           </li>
         ))}

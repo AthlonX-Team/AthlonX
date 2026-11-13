@@ -5,14 +5,10 @@ import { useEffect, useState } from 'react'
 import { Kpi, callPanel, useAdminAccess } from '../../../../Components/admin/admin-shell'
 import { Badge, Card, CardHeader, EmptyState, Notice, PageHeader } from '../../../../Components/mi-equipo/ui'
 import { hasPermission } from '../../../../lib/admin'
-import { Barra } from './_components/barra';
-import { Reparto } from './_components/reparto';
-import { Uso } from './_components/types';
-import { tamano } from './_components/utils';
-
-
-
-
+import { Barra } from './_components/barra'
+import { Reparto } from './_components/reparto'
+import { Uso } from './_components/types'
+import { tamano } from './_components/utils'
 
 export default function AlmacenamientoPage() {
   const access = useAdminAccess()
@@ -36,14 +32,18 @@ export default function AlmacenamientoPage() {
     }
     if (puede) void cargar()
     else setCargando(false)
-    return () => { activo = false }
+    return () => {
+      activo = false
+    }
   }, [puede])
 
   if (!puede) {
     return (
       <>
         <PageHeader title="Almacenamiento" />
-        <Card><EmptyState icon={Info} title="Sin permiso" description="Necesitas el permiso de estadísticas para ver el consumo." /></Card>
+        <Card>
+          <EmptyState icon={Info} title="Sin permiso" description="Necesitas el permiso de estadísticas para ver el consumo." />
+        </Card>
       </>
     )
   }
@@ -55,9 +55,21 @@ export default function AlmacenamientoPage() {
   return (
     <>
       <PageHeader title="Almacenamiento" description="Lo que ocupa AthlonX en Supabase y en Cloudflare R2, y cuánto falta para el límite de cada plan." />
-      {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
-      {excedeAlgo && <Notice tone="danger" icon={Info}>Se superó el límite de al menos un plan. Revisa los bloques marcados abajo.</Notice>}
-      {cargando && <Card><p className="text-sm text-[var(--ax-muted)]">Leyendo el consumo…</p></Card>}
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
+      {excedeAlgo && (
+        <Notice tone="danger" icon={Info}>
+          Se superó el límite de al menos un plan. Revisa los bloques marcados abajo.
+        </Notice>
+      )}
+      {cargando && (
+        <Card>
+          <p className="text-sm text-[var(--ax-muted)]">Leyendo el consumo…</p>
+        </Card>
+      )}
 
       {uso && (
         <>
@@ -100,14 +112,13 @@ export default function AlmacenamientoPage() {
               <Reparto titulo="Por bucket" lineas={cf!.por_bucket} vacio="Todavía no se ha subido nada a R2." />
               <Reparto titulo="Por equipo (los 15 que más ocupan)" lineas={cf!.por_equipo} vacio="Sin consumo por equipo todavía." />
               <p className="mt-4 text-xs text-[var(--ax-muted)]">
-                El consumo de R2 se calcula con el registro propio de subidas, no con la API de Cloudflare: esa no entrega el uso sin un token de facturación. El tráfico de salida de R2 no tiene costo, así que no se vigila.
+                El consumo de R2 se calcula con el registro propio de subidas, no con la API de Cloudflare: esa no entrega el uso sin un token de facturación. El tráfico de salida de R2 no tiene
+                costo, así que no se vigila.
               </p>
             </Card>
           </div>
 
-          <p className="text-xs text-[var(--ax-muted)]">
-            Medido el {new Date(uso.generado).toLocaleString('es-PA', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.
-          </p>
+          <p className="text-xs text-[var(--ax-muted)]">Medido el {new Date(uso.generado).toLocaleString('es-PA', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.</p>
         </>
       )}
     </>

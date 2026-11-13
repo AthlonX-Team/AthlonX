@@ -1,7 +1,7 @@
 'use client'
 
-import { FixtureRecess, ManualPairing } from '../types';
-import { sameTeam, shuffle } from './schedule-builders';
+import { FixtureRecess, ManualPairing } from '../types'
+import { sameTeam, shuffle } from './schedule-builders'
 
 export function orderMatchesWithRest(matches: ManualPairing[]) {
   if (matches.length < 2) return matches
@@ -53,7 +53,7 @@ export function orderDivisionSchedules(schedules: ManualPairing[][][], dateCount
 export function addWeeksToDate(date: string | null, weeks: number) {
   if (!date) return null
   const value = new Date(`${date}T00:00:00Z`)
-  value.setUTCDate(value.getUTCDate() + (weeks * 7))
+  value.setUTCDate(value.getUTCDate() + weeks * 7)
   return value.toISOString().slice(0, 10)
 }
 

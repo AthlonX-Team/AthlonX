@@ -2,15 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { AccountContext } from '../../lib/account-contexts/types';
-import { loadAccountContexts } from '../../lib/account-contexts/utils';
+import { AccountContext } from '../../lib/account-contexts/types'
+import { loadAccountContexts } from '../../lib/account-contexts/utils'
 import { loadManagedTeams } from '../../lib/team-access'
 import { supabase } from '../../lib/supabase'
 import { useThemeMode, type ThemeMode } from '../../lib/theme'
 import { AccountMenu, AccountTrigger, type AccountIdentity } from '../account-menu'
 import { NotificationsMenu } from '../notifications-menu'
 import { announceHeaderMenu, useDismissableMenu } from '../header-menu-dismiss'
-import { loadIdentity } from './utils';
+import { loadIdentity } from './utils'
 
 export function DashboardHeader() {
   const pathname = usePathname()
@@ -53,19 +53,23 @@ export function DashboardHeader() {
       const storedContextId = window.localStorage.getItem('athlonx-active-context-id')
       const accountType = data.user.user_metadata?.account_type
       const storedContext = availableContexts.find((context) => context.id === storedContextId)
-      const storedContextMatchesAccount = accountType === 'equipo'
-        ? storedContext?.contextType === 'team'
-        : accountType === 'organizacion'
-          ? storedContext?.contextType === 'organization'
-          : storedContext?.contextType === 'personal'
+      const storedContextMatchesAccount =
+        accountType === 'equipo' ? storedContext?.contextType === 'team' : accountType === 'organizacion' ? storedContext?.contextType === 'organization' : storedContext?.contextType === 'personal'
       const preferredContextType = accountType === 'equipo' ? 'team' : accountType === 'organizacion' ? 'organization' : 'personal'
-      const selectedContext = (storedContextMatchesAccount ? storedContext : null)
-        ?? (preferredContextType ? availableContexts.find((context) => context.contextType === preferredContextType) : null)
-        ?? availableContexts[0]
+      const selectedContext =
+        (storedContextMatchesAccount ? storedContext : null) ??
+        (preferredContextType ? availableContexts.find((context) => context.contextType === preferredContextType) : null) ??
+        availableContexts[0]
       if (!active) return
       setContexts(availableContexts)
       setActiveContextId(selectedContext?.id ?? '')
-      const accountIdentity = await loadIdentity(accountType, selectedContext, { userId: data.user.id, email: data.user.email ?? '', name: personName, code: profile?.athlonx_code ?? '', imageUrl: profile?.avatar_url ?? null })
+      const accountIdentity = await loadIdentity(accountType, selectedContext, {
+        userId: data.user.id,
+        email: data.user.email ?? '',
+        name: personName,
+        code: profile?.athlonx_code ?? '',
+        imageUrl: profile?.avatar_url ?? null,
+      })
       if (active) setIdentity(accountIdentity)
       if (selectedContext) {
         window.localStorage.setItem('athlonx-active-context-id', selectedContext.id)
@@ -74,7 +78,9 @@ export function DashboardHeader() {
     }
     void loadProfileName()
 
-    const refreshContexts = () => { void loadProfileName() }
+    const refreshContexts = () => {
+      void loadProfileName()
+    }
     window.addEventListener('athlonx-roles-updated', refreshContexts)
     return () => {
       active = false
@@ -103,13 +109,16 @@ export function DashboardHeader() {
       // Foto, escudo o logotipo nuevo: se refleja al momento en el menú de cuenta.
       if (detail && 'avatar_url' in detail) setIdentity((current) => (current.kind === 'Persona' ? { ...current, imageUrl: detail.avatar_url ?? null } : current))
       if (detail && 'logo_url' in detail) setIdentity((current) => (current.kind === detail.kind ? { ...current, imageUrl: detail.logo_url ?? null } : current))
-      if (detail && ('avatar_url' in detail || 'logo_url' in detail)) setContexts((current) => current.map((context) => {
-        if ('avatar_url' in detail && context.contextType === 'personal') return { ...context, imageUrl: detail.avatar_url ?? null }
-        const activeId = window.localStorage.getItem('athlonx-active-context-id')
-        const sameKind = (detail.kind === 'Equipo' && context.contextType === 'team') || (detail.kind === 'Organización' && context.contextType === 'organization')
-        if ('logo_url' in detail && sameKind && context.id === activeId) return { ...context, imageUrl: detail.logo_url ?? null }
-        return context
-      }))
+      if (detail && ('avatar_url' in detail || 'logo_url' in detail))
+        setContexts((current) =>
+          current.map((context) => {
+            if ('avatar_url' in detail && context.contextType === 'personal') return { ...context, imageUrl: detail.avatar_url ?? null }
+            const activeId = window.localStorage.getItem('athlonx-active-context-id')
+            const sameKind = (detail.kind === 'Equipo' && context.contextType === 'team') || (detail.kind === 'Organización' && context.contextType === 'organization')
+            if ('logo_url' in detail && sameKind && context.id === activeId) return { ...context, imageUrl: detail.logo_url ?? null }
+            return context
+          })
+        )
     }
     window.addEventListener('athlonx-profile-updated', syncProfileName)
     return () => window.removeEventListener('athlonx-profile-updated', syncProfileName)
@@ -121,18 +130,27 @@ export function DashboardHeader() {
 
   const key = pathname?.startsWith('/perfil/') ? 'perfil-publico' : pathname?.split('/').filter(Boolean).pop() || 'dashboard'
   const activeContext = contexts.find((context) => context.id === activeContextId)
-  return <header className="relative z-50 px-6 pt-6 text-white print:hidden lg:ml-64 md:px-10 md:pt-10">
-    <div className="flex justify-end">
-      <div ref={menuClusterRef} className="relative flex min-w-0 flex-wrap items-center justify-end gap-4">
-        <NotificationsMenu />
-        <span className="hidden h-7 w-px bg-[#294052] sm:block" />
-        <div className="ax-v2 relative">
-          <AccountTrigger identity={identity} open={profileOpen} onClick={() => { if (!profileOpen) announceHeaderMenu('account'); setProfileOpen(!profileOpen) }} />
-          {profileOpen && <AccountMenu identity={identity} theme={theme} onTheme={changeTheme} onClose={() => setProfileOpen(false)} />}
+  return (
+    <header className="relative z-50 px-6 pt-6 text-white print:hidden lg:ml-64 md:px-10 md:pt-10">
+      <div className="flex justify-end">
+        <div ref={menuClusterRef} className="relative flex min-w-0 flex-wrap items-center justify-end gap-4">
+          <NotificationsMenu />
+          <span className="hidden h-7 w-px bg-[#294052] sm:block" />
+          <div className="ax-v2 relative">
+            <AccountTrigger
+              identity={identity}
+              open={profileOpen}
+              onClick={() => {
+                if (!profileOpen) announceHeaderMenu('account')
+                setProfileOpen(!profileOpen)
+              }}
+            />
+            {profileOpen && <AccountMenu identity={identity} theme={theme} onTheme={changeTheme} onClose={() => setProfileOpen(false)} />}
+          </div>
         </div>
       </div>
-    </div>
-  </header>
+    </header>
+  )
 }
 
 // Datos de la cuenta activa para el menú: la persona, el equipo que administra o su organización.

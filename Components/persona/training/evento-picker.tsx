@@ -9,7 +9,23 @@ type Vista = ReturnType<typeof useTrainingPanel>
 
 // Enlace de la sesión con un evento del calendario: uno existente (con búsqueda) o uno nuevo.
 export function EventoPicker({ vm }: { vm: Vista }) {
-  const { form, setForm, elegido, modoEvento, setModoEvento, nuevoEvento, setNuevoEvento, buscaEvento, setBuscaEvento, filtroEvento, setFiltroEvento, eventosFiltrados, eventos, totalEventos, hayMasEventos } = vm
+  const {
+    form,
+    setForm,
+    elegido,
+    modoEvento,
+    setModoEvento,
+    nuevoEvento,
+    setNuevoEvento,
+    buscaEvento,
+    setBuscaEvento,
+    filtroEvento,
+    setFiltroEvento,
+    eventosFiltrados,
+    eventos,
+    totalEventos,
+    hayMasEventos,
+  } = vm
 
   if (elegido) {
     return (
@@ -20,7 +36,12 @@ export function EventoPicker({ vm }: { vm: Vista }) {
             {elegido.tipo === 'match' ? 'Partido' : 'Entrenamiento'} · {elegido.titulo}
           </span>
           <span className="text-xs text-[var(--ax-muted)]">{fechaEvento(elegido.inicia)}</span>
-          <button type="button" aria-label="Quitar el enlace" onClick={() => setForm({ ...form, evento: '' })} className="cursor-pointer rounded-[8px] p-1 text-[var(--ax-muted)] hover:text-[var(--ax-text)]">
+          <button
+            type="button"
+            aria-label="Quitar el enlace"
+            onClick={() => setForm({ ...form, evento: '' })}
+            className="cursor-pointer rounded-[8px] p-1 text-[var(--ax-muted)] hover:text-[var(--ax-text)]"
+          >
             <X size={14} aria-hidden="true" />
           </button>
         </div>
@@ -41,7 +62,8 @@ export function EventoPicker({ vm }: { vm: Vista }) {
           <div className="grid gap-3 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-3">
             <p className="text-xs text-[var(--ax-muted)]">Se crea la actividad en el calendario del equipo con el título de la sesión, y la sesión queda enlazada.</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block"><FieldLabel>Tipo de actividad</FieldLabel>
+              <label className="block">
+                <FieldLabel>Tipo de actividad</FieldLabel>
                 <select className={inputClass} value={nuevoEvento.tipo} onChange={(e) => setNuevoEvento({ ...nuevoEvento, tipo: e.target.value })}>
                   <option value="training">Entrenamiento</option>
                   <option value="match">Partido</option>
@@ -49,19 +71,24 @@ export function EventoPicker({ vm }: { vm: Vista }) {
                   <option value="other">Otra actividad</option>
                 </select>
               </label>
-              <label className="block"><FieldLabel>Fecha</FieldLabel>
+              <label className="block">
+                <FieldLabel>Fecha</FieldLabel>
                 <input type="date" className={inputClass} value={nuevoEvento.fecha} onChange={(e) => setNuevoEvento({ ...nuevoEvento, fecha: e.target.value })} />
               </label>
-              <label className="block"><FieldLabel>Hora de inicio</FieldLabel>
+              <label className="block">
+                <FieldLabel>Hora de inicio</FieldLabel>
                 <input type="time" className={inputClass} value={nuevoEvento.inicio} onChange={(e) => setNuevoEvento({ ...nuevoEvento, inicio: e.target.value })} />
               </label>
-              <label className="block"><FieldLabel>Hora de fin</FieldLabel>
+              <label className="block">
+                <FieldLabel>Hora de fin</FieldLabel>
                 <input type="time" className={inputClass} value={nuevoEvento.fin} onChange={(e) => setNuevoEvento({ ...nuevoEvento, fin: e.target.value })} />
               </label>
-              <label className="block"><FieldLabel>Lugar (opcional)</FieldLabel>
+              <label className="block">
+                <FieldLabel>Lugar (opcional)</FieldLabel>
                 <input className={inputClass} value={nuevoEvento.lugar} placeholder="Cancha 1, gimnasio…" onChange={(e) => setNuevoEvento({ ...nuevoEvento, lugar: e.target.value })} />
               </label>
-              <label className="block"><FieldLabel>Repetir</FieldLabel>
+              <label className="block">
+                <FieldLabel>Repetir</FieldLabel>
                 <select className={inputClass} value={nuevoEvento.repetir} onChange={(e) => setNuevoEvento({ ...nuevoEvento, repetir: e.target.value })}>
                   <option value="none">No se repite</option>
                   <option value="weekly">Cada semana</option>
@@ -69,7 +96,8 @@ export function EventoPicker({ vm }: { vm: Vista }) {
                 </select>
               </label>
               {nuevoEvento.repetir !== 'none' && (
-                <label className="block"><FieldLabel>Repetir hasta</FieldLabel>
+                <label className="block">
+                  <FieldLabel>Repetir hasta</FieldLabel>
                   <input type="date" className={inputClass} value={nuevoEvento.hasta} onChange={(e) => setNuevoEvento({ ...nuevoEvento, hasta: e.target.value })} />
                 </label>
               )}
@@ -102,7 +130,9 @@ export function EventoPicker({ vm }: { vm: Vista }) {
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-[var(--ax-text)]">{ev.titulo}</span>
-                        <span className="block text-xs text-[var(--ax-muted)]">{ev.tipo === 'match' ? 'Partido' : 'Entrenamiento'} · {fechaEvento(ev.inicia)}</span>
+                        <span className="block text-xs text-[var(--ax-muted)]">
+                          {ev.tipo === 'match' ? 'Partido' : 'Entrenamiento'} · {fechaEvento(ev.inicia)}
+                        </span>
                       </span>
                     </button>
                   </li>
@@ -112,8 +142,8 @@ export function EventoPicker({ vm }: { vm: Vista }) {
             <p className="text-xs text-[var(--ax-muted)]">
               {hayMasEventos
                 ? `Se muestran ${eventos.length} de ${totalEventos}. Escribe el nombre para encontrar el que buscas.`
-                : `${totalEventos} evento${totalEventos === 1 ? '' : 's'}${buscaEvento.trim() ? ' coinciden' : ' próximos'}.`}
-              {' '}Si no enlazas ninguno, pon la fecha a mano.
+                : `${totalEventos} evento${totalEventos === 1 ? '' : 's'}${buscaEvento.trim() ? ' coinciden' : ' próximos'}.`}{' '}
+              Si no enlazas ninguno, pon la fecha a mano.
             </p>
           </>
         )}

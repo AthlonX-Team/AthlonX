@@ -1,11 +1,15 @@
 import { supabase } from '../supabase'
-import { AccountMeta, Country, Discipline, OrganizationProfile, Theme } from './types';
-import { empty } from './utils/utils';
+import { AccountMeta, Country, Discipline, OrganizationProfile, Theme } from './types'
+import { empty } from './utils/utils'
 
 export async function loadOrganizationProfile(organizationId: string): Promise<OrganizationProfile | null> {
   if (!supabase) return null
   const [orgRes, discLinks, disciplineRes, teamRes, memberRes, tournamentRes, managerRes] = await Promise.all([
-    supabase.from('organizations').select('id, name, handle, athlonx_code, type, country, city, description, contact_email, institutional_email, contact_phone, phone, website_url, is_public, social_links, logo_url').eq('id', organizationId).maybeSingle(),
+    supabase
+      .from('organizations')
+      .select('id, name, handle, athlonx_code, type, country, city, description, contact_email, institutional_email, contact_phone, phone, website_url, is_public, social_links, logo_url')
+      .eq('id', organizationId)
+      .maybeSingle(),
     supabase.from('organization_disciplines').select('discipline_id').eq('organization_id', organizationId),
     supabase.from('disciplines').select('id, name').eq('is_active', true),
     supabase.from('teams').select('id, name, athlonx_code, logo_url').eq('organization_id', organizationId).eq('is_official', true).order('name'),
@@ -44,7 +48,12 @@ export async function loadOrganizationProfile(organizationId: string): Promise<O
     socialLinks: (org.social_links ?? {}) as Record<string, string>,
     disciplineNames: disciplineIds.map((id) => names.get(id)).filter((name): name is string => Boolean(name)),
     teams: (teamRes.data ?? []).map((team) => ({ id: team.id, name: team.name, athlonxCode: team.athlonx_code ?? '', logoUrl: (team as { logo_url?: string | null }).logo_url ?? null })),
-    directivos: (memberRes.data ?? []).map((item) => ({ userId: item.user_id, fullName: peopleById.get(item.user_id) ?? 'Directivo', role: item.role, avatarUrl: photoByPerson.get(item.user_id) ?? null })),
+    directivos: (memberRes.data ?? []).map((item) => ({
+      userId: item.user_id,
+      fullName: peopleById.get(item.user_id) ?? 'Directivo',
+      role: item.role,
+      avatarUrl: photoByPerson.get(item.user_id) ?? null,
+    })),
     tournaments: (tournamentRes.data ?? []).map((item) => ({ id: item.id, name: item.name, season: item.season })),
     canEdit: managerRes.data === true,
   }

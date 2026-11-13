@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react';
-import { useAdminAccess } from '../../../../../Components/admin/admin-shell';
-import { StaffRole } from '../../../../../lib/admin';
-import { Member, TempAccount } from '../_components/types';
+import { useState } from 'react'
+import { useAdminAccess } from '../../../../../Components/admin/admin-shell'
+import { StaffRole } from '../../../../../lib/admin'
+import { Member, TempAccount } from '../_components/types'
 
 // Estado y valores derivados de page.
 export function usePageState() {
@@ -18,6 +18,23 @@ export function usePageState() {
   const [confirmText, setConfirmText] = useState('')
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
   return {
-    access, caller, members, setMembers, email, setEmail, newRole, setNewRole, saving, setSaving, temp, setTemp, confirmId, setConfirmId, confirmText, setConfirmText, message, setMessage,
+    access,
+    caller,
+    members,
+    setMembers,
+    email,
+    setEmail,
+    newRole,
+    setNewRole,
+    saving,
+    setSaving,
+    temp,
+    setTemp,
+    confirmId,
+    setConfirmId,
+    confirmText,
+    setConfirmText,
+    message,
+    setMessage,
   }
 }

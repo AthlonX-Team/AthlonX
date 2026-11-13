@@ -1,9 +1,9 @@
 'use client'
 
-import { Edit3 } from 'lucide-react';
-import { MemberEditor } from './member-editor';
-import { MemberRole, RosterMember, RosterPerson } from './types';
-import { memberKey, roleLabel } from './utils';
+import { Edit3 } from 'lucide-react'
+import { MemberEditor } from './member-editor'
+import { MemberRole, RosterMember, RosterPerson } from './types'
+import { memberKey, roleLabel } from './utils'
 
 export function PersonCard({
   person,
@@ -51,15 +51,7 @@ export function PersonCard({
         </button>
       )}
 
-      {editing && (
-        <MemberEditor
-          members={person.roles.filter((member) => member.role !== 'owner')}
-          loading={loading}
-          onCancel={onCancel}
-          onSave={onSave}
-          onRemove={onRemove}
-        />
-      )}
+      {editing && <MemberEditor members={person.roles.filter((member) => member.role !== 'owner')} loading={loading} onCancel={onCancel} onSave={onSave} onRemove={onRemove} />}
     </article>
   )
 }

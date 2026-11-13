@@ -1,6 +1,6 @@
 'use client'
 
-import { Status } from './types';
+import { Status } from './types'
 
 export const statusLabels: Record<Status, string> = { activa: 'Activa', en_recuperacion: 'En recuperación', de_alta: 'De alta' }
 // Una lesión nueva empieza en recuperación. El atleta solo cambia entre recuperación y alta.

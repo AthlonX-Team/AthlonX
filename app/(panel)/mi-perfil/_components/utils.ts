@@ -1,9 +1,9 @@
 'use client'
 
-import { personaSections } from '../../../../Components/mi-perfil/persona-profile-view/utils';
-import { organizationSections } from '../../../../Components/mi-perfil/organization-profile-view/utils';
-import { teamSections } from '../../../../Components/mi-perfil/team-profile-view/utils';
-import { Loaded } from './types';
+import { personaSections } from '../../../../Components/mi-perfil/persona-profile-view/utils'
+import { organizationSections } from '../../../../Components/mi-perfil/organization-profile-view/utils'
+import { teamSections } from '../../../../Components/mi-perfil/team-profile-view/utils'
+import { Loaded } from './types'
 
 export function initialSection(kind: Loaded['kind']) {
   const fallback = kind === 'persona' ? personaSections : kind === 'equipo' ? teamSections : organizationSections

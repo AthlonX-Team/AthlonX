@@ -11,9 +11,7 @@ export const reminderLabels: Record<number, string> = {
 
 // Choques de cancha y horario (calendario de organización, Pro): eventos en el mismo lugar que se cruzan en el tiempo.
 export function findClashes(items: FeedItem[]) {
-  const placed = items
-    .filter((item) => item.location && item.location.trim())
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+  const placed = items.filter((item) => item.location && item.location.trim()).sort((a, b) => a.starts_at.localeCompare(b.starts_at))
   const clashes: Array<{ first: FeedItem; second: FeedItem }> = []
   for (let i = 0; i < placed.length; i++) {
     for (let j = i + 1; j < placed.length; j++) {

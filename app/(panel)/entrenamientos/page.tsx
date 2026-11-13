@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { TrainingPanel } from '../../../Components/persona/training-panel'
-import { GymRoutines } from '../../../Components/persona/gym-routines/gym-routines/gym-routines';
-import { TeamSessions } from '../../../Components/persona/team-sessions/team-sessions/team-sessions';
+import { GymRoutines } from '../../../Components/persona/gym-routines/gym-routines/gym-routines'
+import { TeamSessions } from '../../../Components/persona/team-sessions/team-sessions/team-sessions'
 import { CatalogoEjercicios } from '../../../Components/persona/exercise-picker'
 import { supabase } from '../../../lib/supabase'
 import type { Ejercicio, Limites } from '../../../lib/exercises'
@@ -30,12 +30,16 @@ export default function TrainingPage() {
     setUsados(d.propios_usados)
   }
 
-  useEffect(() => { if (pestana === 'ejercicios') void cargarEjercicios() }, [pestana])
+  useEffect(() => {
+    if (pestana === 'ejercicios') void cargarEjercicios()
+  }, [pestana])
 
   async function crearEjercicio(datos: { nombre: string; grupo: string; equipo: string }) {
     if (!supabase) throw new Error('La conexión no está disponible.')
     const { error } = await supabase.rpc('save_athlete_exercise', {
-      p_nombre: datos.nombre, p_grupo: datos.grupo, p_equipo: datos.equipo || null,
+      p_nombre: datos.nombre,
+      p_grupo: datos.grupo,
+      p_equipo: datos.equipo || null,
     })
     if (error) throw new Error(error.message)
     await cargarEjercicios()
@@ -59,9 +63,7 @@ export default function TrainingPage() {
         </div>
       )}
 
-      {pestana === 'ejercicios' && (
-        <CatalogoEjercicios catalogo={catalogo} propios={propios} limites={limites} usados={usados} onCrear={crearEjercicio} />
-      )}
+      {pestana === 'ejercicios' && <CatalogoEjercicios catalogo={catalogo} propios={propios} limites={limites} usados={usados} onCrear={crearEjercicio} />}
 
       {pestana === 'sesiones' && <TrainingPanel incrustado />}
     </PersonaShell>

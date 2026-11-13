@@ -1,6 +1,6 @@
 'use client'
 
-import { Permission, StaffRole } from '../../../../../lib/admin';
+import { Permission, StaffRole } from '../../../../../lib/admin'
 
 export type Member = {
   user_id: string

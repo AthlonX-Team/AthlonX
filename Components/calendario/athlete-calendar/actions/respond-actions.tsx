@@ -1,11 +1,13 @@
-import { supabase } from '../../../../lib/supabase';
-import { addDays, formatDayLabel, FeedItem } from '../../../../lib/athlete-calendar';
-import type { useAthleteCalendarState } from '../use-athlete-calendar-state';
-import type { createAthleteAccountActions } from './account-actions';
-import type { createAthleteFeedActions } from './feed-actions';
-import type { createAthleteUpcomingActions } from './upcoming-actions';
+import { supabase } from '../../../../lib/supabase'
+import { addDays, formatDayLabel, FeedItem } from '../../../../lib/athlete-calendar'
+import type { useAthleteCalendarState } from '../use-athlete-calendar-state'
+import type { createAthleteAccountActions } from './account-actions'
+import type { createAthleteFeedActions } from './feed-actions'
+import type { createAthleteUpcomingActions } from './upcoming-actions'
 
-export function createAthleteRespondActions(ctx: ReturnType<typeof useAthleteCalendarState> & ReturnType<typeof createAthleteAccountActions> & ReturnType<typeof createAthleteFeedActions> & ReturnType<typeof createAthleteUpcomingActions>) {
+export function createAthleteRespondActions(
+  ctx: ReturnType<typeof useAthleteCalendarState> & ReturnType<typeof createAthleteAccountActions> & ReturnType<typeof createAthleteFeedActions> & ReturnType<typeof createAthleteUpcomingActions>
+) {
   const { anchor, editor, loadAccount, loadFeed, message, setAnchor, setEditor, setMessage, setRefrescoEncuesta, setSelected, view, organization, team } = ctx
 
   function moveAnchor(step: number) {
@@ -33,13 +35,14 @@ export function createAthleteRespondActions(ctx: ReturnType<typeof useAthleteCal
 
   async function removeActivity(item: FeedItem) {
     if (!supabase) return
-    const { error } = item.source === 'organization'
-      ? await supabase.from('organization_calendar_events').delete().eq('id', item.id)
-      : organization && item.source === 'team'
-      ? await supabase.rpc('calendar_org_delete_team_event', { p_org: organization.id, p_id: item.id })
-      : item.source === 'team'
-      ? await supabase.rpc('calendar_delete_team_event', { p_id: item.id })
-      : await supabase.rpc('calendar_delete_personal_activity', { p_id: item.id })
+    const { error } =
+      item.source === 'organization'
+        ? await supabase.from('organization_calendar_events').delete().eq('id', item.id)
+        : organization && item.source === 'team'
+          ? await supabase.rpc('calendar_org_delete_team_event', { p_org: organization.id, p_id: item.id })
+          : item.source === 'team'
+            ? await supabase.rpc('calendar_delete_team_event', { p_id: item.id })
+            : await supabase.rpc('calendar_delete_personal_activity', { p_id: item.id })
     if (error) return setMessage({ tone: 'danger', text: error.message })
     setSelected(null)
     // Solo se cierra el formulario si era justo ese evento; un borrador de otra actividad se conserva.

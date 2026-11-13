@@ -27,7 +27,10 @@ const defaultLabels: Record<ClockPhaseKey, string> = {
 export const sportClocks: Record<SportClockKey, ClockPhase[]> = {
   football8: [{ key: 'first_half' }, { key: 'second_half' }, { key: 'extra_time' }, { key: 'shootout' }],
   rugby: [{ key: 'first_half' }, { key: 'second_half' }, { key: 'overtime' }],
-  basketball: [{ key: 'first_half', label: 'Periodo' }, { key: 'extra_time', label: 'Prórroga' }],
+  basketball: [
+    { key: 'first_half', label: 'Periodo' },
+    { key: 'extra_time', label: 'Prórroga' },
+  ],
 }
 
 export function phaseSteps(phases: ClockPhase[], state: ClockState): PhaseStep[] {

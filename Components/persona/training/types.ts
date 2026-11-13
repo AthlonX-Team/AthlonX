@@ -58,9 +58,20 @@ export type NuevoEvento = {
 export type PlanPlantilla = { path: string; mime: string | null; nombre: string | null } | null
 
 export const formularioVacio = (): FormularioSesion => ({
-  title: '', starts: '', notes: '', division: '', evento: '', exercises: [{ name: '', detail: '' }],
+  title: '',
+  starts: '',
+  notes: '',
+  division: '',
+  evento: '',
+  exercises: [{ name: '', detail: '' }],
 })
 
 export const eventoVacio = (): NuevoEvento => ({
-  tipo: 'training', fecha: '', inicio: '18:00', fin: '19:30', lugar: '', repetir: 'none', hasta: '',
+  tipo: 'training',
+  fecha: '',
+  inicio: '18:00',
+  fin: '19:30',
+  lugar: '',
+  repetir: 'none',
+  hasta: '',
 })

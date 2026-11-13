@@ -1,15 +1,10 @@
 'use client'
 
-import { ManualPairing } from '../types';
+import { ManualPairing } from '../types'
 
 export const statusNames: Record<string, string> = { draft: 'Borrador', published: 'Publicado', in_progress: 'En curso', finished: 'Finalizado' }
 export const statusOptions = Object.entries(statusNames).map(([value, label]) => ({ value, label }))
-export const defaultDivisionOptions = [
-  'Primera división',
-  'Segunda división',
-  'Tercera división',
-  'Femenina',
-]
+export const defaultDivisionOptions = ['Primera división', 'Segunda división', 'Tercera división', 'Femenina']
 
 export function shuffle<T>(items: T[]) {
   const result = [...items]
@@ -84,21 +79,14 @@ export function buildRugbyDivisionSchedule(divisionId: string, teamIds: string[]
       for (let index = 0; index < orderedTeams.length; index += 1) {
         const opponentIndex = (index + offset) % orderedTeams.length
         const ids = [orderedTeams[index], orderedTeams[opponentIndex]].sort()
-        edges.set(ids.join(':'), Math.random() < 0.5
-          ? { localTeamId: ids[0], visitorTeamId: ids[1] }
-          : { localTeamId: ids[1], visitorTeamId: ids[0] })
+        edges.set(ids.join(':'), Math.random() < 0.5 ? { localTeamId: ids[0], visitorTeamId: ids[1] } : { localTeamId: ids[1], visitorTeamId: ids[0] })
       }
     }
-    dates[dateIndex].push(
-      ...shuffle(Array.from(edges.values())).map((edge) => ({ divisionId, ...edge })),
-    )
+    dates[dateIndex].push(...shuffle(Array.from(edges.values())).map((edge) => ({ divisionId, ...edge })))
   }
   return dates
 }
 
 export function sameTeam(left: ManualPairing, right: ManualPairing) {
-  return left.localTeamId === right.localTeamId
-    || left.localTeamId === right.visitorTeamId
-    || left.visitorTeamId === right.localTeamId
-    || left.visitorTeamId === right.visitorTeamId
+  return left.localTeamId === right.localTeamId || left.localTeamId === right.visitorTeamId || left.visitorTeamId === right.localTeamId || left.visitorTeamId === right.visitorTeamId
 }

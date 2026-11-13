@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react'
 import type { CountryCode } from 'libphonenumber-js'
-import { phoneCountries } from '../../../lib/phone';
+import { phoneCountries } from '../../../lib/phone'
 
 export const labelClass = 'block text-[13px] font-semibold text-[var(--ax-text-secondary)]'
 
@@ -35,7 +35,12 @@ export function countryName(iso: CountryCode) {
 export function useSaveStatus() {
   const [state, setState] = useState<string>('idle')
   const timer = useRef<number | null>(null)
-  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current) }, [])
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearTimeout(timer.current)
+    },
+    []
+  )
   async function run(task: () => Promise<string>) {
     if (timer.current) window.clearTimeout(timer.current)
     setState('saving')
@@ -47,5 +52,11 @@ export function useSaveStatus() {
   return { state, run }
 }
 export function initialsOf(text: string) {
-  return text.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+  return text
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase()
 }

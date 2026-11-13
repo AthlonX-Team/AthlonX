@@ -1,7 +1,7 @@
 'use client'
 
-import { dayKey, itemKind, CalendarView, FeedItem } from '../../../lib/athlete-calendar';
-import { Editor } from './types';
+import { dayKey, itemKind, CalendarView, FeedItem } from '../../../lib/athlete-calendar'
+import { Editor } from './types'
 
 export const views: Array<{ id: CalendarView; label: string }> = [
   { id: 'mes', label: 'Mes' },
@@ -53,7 +53,7 @@ export function toEditor(item: FeedItem | null, anchor: Date): Editor {
   return {
     scope: item?.source === 'team' || item?.source === 'organization' ? (item.owner_id ?? 'personal') : 'personal',
     eventType: item?.source === 'team' || item?.source === 'organization' ? item.event_type : 'training',
-    typeId: item?.source === 'personal' ? item.type_id ?? null : null,
+    typeId: item?.source === 'personal' ? (item.type_id ?? null) : null,
     id: item ? item.id : null,
     title: item?.title ?? '',
     description: item?.description ?? '',

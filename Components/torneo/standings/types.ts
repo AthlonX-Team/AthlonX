@@ -1,6 +1,6 @@
 'use client'
 
-import { ResultLetter } from '../../../lib/standings-print';
+import { ResultLetter } from '../../../lib/standings-print'
 
 export type StandingsTeam = { id: string; name: string; logo_url: string | null; division_id: string; division_name: string }
 export type StandingsMatch = {

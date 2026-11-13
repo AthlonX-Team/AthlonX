@@ -13,4 +13,3 @@ export function getEventTypeLabel(eventType: string) {
   }
   return labels[eventType] || eventType
 }
-

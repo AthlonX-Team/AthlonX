@@ -9,13 +9,15 @@ export function useDraftQuestions() {
   const [questions, setQuestions] = useState<DraftQuestion[]>([emptyQuestion()])
 
   function updateQuestion(index: number, patch: Partial<DraftQuestion>) {
-    setQuestions((current) => current.map((q, i) => {
-      if (i !== index) return q
-      const next = { ...q, ...patch }
-      // Al cambiar a un tipo con opciones se arranca con dos vacías, como en un formulario.
-      if (patch.type && choiceTypes.includes(patch.type) && next.options.length === 0) next.options = ['', '']
-      return next
-    }))
+    setQuestions((current) =>
+      current.map((q, i) => {
+        if (i !== index) return q
+        const next = { ...q, ...patch }
+        // Al cambiar a un tipo con opciones se arranca con dos vacías, como en un formulario.
+        if (patch.type && choiceTypes.includes(patch.type) && next.options.length === 0) next.options = ['', '']
+        return next
+      })
+    )
   }
 
   function updateOption(qi: number, oi: number, value: string) {

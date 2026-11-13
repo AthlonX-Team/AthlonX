@@ -2,7 +2,12 @@ import { supabase } from './supabase'
 
 // Sube un archivo a Cloudflare R2 pasando por nuestra ruta, que es la que valida
 // los permisos contra la base de datos. El navegador nunca escribe en R2 directamente.
-export async function subirArchivo({ archivo, tipo, ruta, equipo }: {
+export async function subirArchivo({
+  archivo,
+  tipo,
+  ruta,
+  equipo,
+}: {
   archivo: File
   tipo: 'imagen' | 'salud' | 'finanza' | 'sesion'
   ruta: string

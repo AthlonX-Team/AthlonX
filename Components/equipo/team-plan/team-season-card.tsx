@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Button, FieldLabel, Notice, inputClass } from '../../mi-equipo/ui'
 import { Card } from '../../mi-perfil/ui'
-import { TeamUsage } from './types';
+import { TeamUsage } from './types'
 
 export function TeamSeasonCard({ teamId, canEdit }: { teamId: string; canEdit: boolean }) {
   const [start, setStart] = useState('')
@@ -16,7 +16,10 @@ export function TeamSeasonCard({ teamId, canEdit }: { teamId: string; canEdit: b
     if (!supabase) return
     supabase.rpc('platform_team_usage', { p_team: teamId }).then(({ data }) => {
       const season = (data as TeamUsage | null)?.season
-      if (season) { setStart(season.starts_on); setEnd(season.ends_on) }
+      if (season) {
+        setStart(season.starts_on)
+        setEnd(season.ends_on)
+      }
     })
   }, [teamId])
 
@@ -29,11 +32,27 @@ export function TeamSeasonCard({ teamId, canEdit }: { teamId: string; canEdit: b
   return (
     <Card title="Temporada" description="Define el inicio y el fin de la temporada. Se usa en Estadísticas y Finanzas.">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block"><FieldLabel>Inicio</FieldLabel><input type="date" className={inputClass} value={start} disabled={!canEdit} onChange={(e) => setStart(e.target.value)} /></label>
-        <label className="block"><FieldLabel>Fin</FieldLabel><input type="date" className={inputClass} value={end} disabled={!canEdit} onChange={(e) => setEnd(e.target.value)} /></label>
+        <label className="block">
+          <FieldLabel>Inicio</FieldLabel>
+          <input type="date" className={inputClass} value={start} disabled={!canEdit} onChange={(e) => setStart(e.target.value)} />
+        </label>
+        <label className="block">
+          <FieldLabel>Fin</FieldLabel>
+          <input type="date" className={inputClass} value={end} disabled={!canEdit} onChange={(e) => setEnd(e.target.value)} />
+        </label>
       </div>
-      {canEdit && <div><Button variant="secondary" onClick={() => void save()}>Guardar temporada</Button></div>}
-      {message && <Notice tone={message.tone} icon={Info}>{message.text}</Notice>}
+      {canEdit && (
+        <div>
+          <Button variant="secondary" onClick={() => void save()}>
+            Guardar temporada
+          </Button>
+        </div>
+      )}
+      {message && (
+        <Notice tone={message.tone} icon={Info}>
+          {message.text}
+        </Notice>
+      )}
     </Card>
   )
 }

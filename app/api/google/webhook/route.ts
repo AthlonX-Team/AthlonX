@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { adminClient, loadConfig } from '../../../../lib/server/google-calendar/utils';
-import { connectionByChannel } from '../../../../lib/server/google-calendar/utils-3';
-import { syncFromGoogle } from '../../../../lib/server/google-calendar/utils-2';
+import { adminClient, loadConfig } from '../../../../lib/server/google-calendar/utils'
+import { connectionByChannel } from '../../../../lib/server/google-calendar/utils-3'
+import { syncFromGoogle } from '../../../../lib/server/google-calendar/utils-2'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,6 +17,8 @@ export async function POST(request: Request) {
     const userId = await connectionByChannel(admin, channelId, channelToken)
     if (!userId) return new NextResponse(null, { status: 200 })
     await syncFromGoogle(admin, await loadConfig(admin), userId)
-  } catch { /* La tarea programada recupera lo que no se pudo leer ahora. */ }
+  } catch {
+    /* La tarea programada recupera lo que no se pudo leer ahora. */
+  }
   return new NextResponse(null, { status: 200 })
 }

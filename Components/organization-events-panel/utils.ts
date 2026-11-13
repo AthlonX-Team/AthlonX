@@ -1,7 +1,7 @@
 'use client'
 
-import { CalendarPlus, Dumbbell, Megaphone, Trophy, Zap } from 'lucide-react';
-import { EventOption } from './types';
+import { CalendarPlus, Dumbbell, Megaphone, Trophy, Zap } from 'lucide-react'
+import { EventOption } from './types'
 
 export const eventOptions: EventOption[] = [
   { id: 'torneo', title: 'Torneo', description: 'Competencia oficial con equipos registrados en AthlonX.', icon: Trophy, enabled: true },
@@ -11,5 +11,10 @@ export const eventOptions: EventOption[] = [
   { id: 'convocatoria', title: 'Convocatoria', description: 'Anuncio institucional para tus equipos.', icon: Megaphone, enabled: false },
 ]
 export function slugify(value: string) {
-  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
 }

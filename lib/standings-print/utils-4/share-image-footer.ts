@@ -1,7 +1,7 @@
-import type { PrintDivision, PrintDocument } from '../types';
-import { fitText, roundRect } from '../utils-3';
-import { signed } from '../utils';
-import type { night } from '../utils';
+import type { PrintDivision, PrintDocument } from '../types'
+import { fitText, roundRect } from '../utils-3'
+import { signed } from '../utils'
+import type { night } from '../utils'
 
 // Pie de la imagen: leyenda de zona de clasificación, nota de ajustes y marca.
 export function drawShareFooter(ctx: CanvasRenderingContext2D, doc: PrintDocument, division: PrintDivision, { c, body }: { c: typeof night; body: string }, zone: number) {

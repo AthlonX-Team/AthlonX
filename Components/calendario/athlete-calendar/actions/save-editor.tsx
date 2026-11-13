@@ -1,13 +1,42 @@
-import { supabase } from '../../../../lib/supabase';
-import type { useAthleteCalendarState } from '../use-athlete-calendar-state';
-import type { createAthleteAccountActions } from './account-actions';
-import type { createAthleteFeedActions } from './feed-actions';
-import type { createAthleteUpcomingActions } from './upcoming-actions';
-import type { createAthleteRespondActions } from './respond-actions';
-import { createAthleteSaveTeamEvent } from './save-team-event';
+import { supabase } from '../../../../lib/supabase'
+import type { useAthleteCalendarState } from '../use-athlete-calendar-state'
+import type { createAthleteAccountActions } from './account-actions'
+import type { createAthleteFeedActions } from './feed-actions'
+import type { createAthleteUpcomingActions } from './upcoming-actions'
+import type { createAthleteRespondActions } from './respond-actions'
+import { createAthleteSaveTeamEvent } from './save-team-event'
 
-export function createAthleteSaveEditor(ctx: ReturnType<typeof useAthleteCalendarState> & ReturnType<typeof createAthleteAccountActions> & ReturnType<typeof createAthleteFeedActions> & ReturnType<typeof createAthleteUpcomingActions> & ReturnType<typeof createAthleteRespondActions>) {
-  const { canRepeat, defaultPersonalId, editor, loadAccount, loadFeed, loadUpcoming, message, orgFlag, orgReminderLimit, plan, plantillaElegida, plantillasSesion, setEditor, setMessage, setPlantillaElegida, setSaving, types, unlimited, userId, visible, organization, team } = ctx
+export function createAthleteSaveEditor(
+  ctx: ReturnType<typeof useAthleteCalendarState> &
+    ReturnType<typeof createAthleteAccountActions> &
+    ReturnType<typeof createAthleteFeedActions> &
+    ReturnType<typeof createAthleteUpcomingActions> &
+    ReturnType<typeof createAthleteRespondActions>
+) {
+  const {
+    canRepeat,
+    defaultPersonalId,
+    editor,
+    loadAccount,
+    loadFeed,
+    loadUpcoming,
+    message,
+    orgFlag,
+    orgReminderLimit,
+    plan,
+    plantillaElegida,
+    plantillasSesion,
+    setEditor,
+    setMessage,
+    setPlantillaElegida,
+    setSaving,
+    types,
+    unlimited,
+    userId,
+    visible,
+    organization,
+    team,
+  } = ctx
   const { saveTeamEvent } = createAthleteSaveTeamEvent(ctx)
 
   async function saveEditor() {
@@ -112,7 +141,6 @@ export function createAthleteSaveEditor(ctx: ReturnType<typeof useAthleteCalenda
     await loadAccount()
     await loadFeed()
   }
-
 
   // Exportar (organización, Pro): CSV del periodo visible y PDF por la impresión del navegador.
 

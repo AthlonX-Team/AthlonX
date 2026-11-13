@@ -1,16 +1,25 @@
 'use client'
 
-import { useEffect, useRef, useState, PointerEvent } from 'react';
-import { clampFrameOffset, fitZoom, frameScale, frameSizes, maxMargin, FrameView, ImageKind } from '../../../lib/image-compress';
-import { uploadProfileImage } from '../../../lib/image-upload';
-import { Pending } from './image-upload-field-modules/hooks/use-image-upload-field-state';
-import { readSize } from '../utils';
-import { createImageuploadfieldPart1 } from './image-upload-field-modules/actions/part-1';
-import { useImageuploadfieldState } from './image-upload-field-modules/hooks/use-image-upload-field-state';
-import { useImageuploadfieldSync } from './image-upload-field-modules/hooks/use-image-upload-field-sync';
-import { ImageuploadfieldBlock1 } from './image-upload-field-modules/sections/block-1';
+import { useEffect, useRef, useState, PointerEvent } from 'react'
+import { clampFrameOffset, fitZoom, frameScale, frameSizes, maxMargin, FrameView, ImageKind } from '../../../lib/image-compress'
+import { uploadProfileImage } from '../../../lib/image-upload'
+import { Pending } from './image-upload-field-modules/hooks/use-image-upload-field-state'
+import { readSize } from '../utils'
+import { createImageuploadfieldPart1 } from './image-upload-field-modules/actions/part-1'
+import { useImageuploadfieldState } from './image-upload-field-modules/hooks/use-image-upload-field-state'
+import { useImageuploadfieldSync } from './image-upload-field-modules/hooks/use-image-upload-field-sync'
+import { ImageuploadfieldBlock1 } from './image-upload-field-modules/sections/block-1'
 
-export function ImageUploadField({ label, value, kind, folder, slot, disabled = false, hint, onChange }: {
+export function ImageUploadField({
+  label,
+  value,
+  kind,
+  folder,
+  slot,
+  disabled = false,
+  hint,
+  onChange,
+}: {
   label: string
   value: string | null
   kind: ImageKind
@@ -26,8 +35,8 @@ export function ImageUploadField({ label, value, kind, folder, slot, disabled = 
 
   useImageuploadfieldSync(todo)
   return (
-<div className="space-y-2">
+    <div className="space-y-2">
       <ImageuploadfieldBlock1 vm={todo} />
-      </div>
+    </div>
   )
 }

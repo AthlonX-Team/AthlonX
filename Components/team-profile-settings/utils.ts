@@ -1,6 +1,6 @@
 'use client'
 
-import { TeamForm } from './types';
+import { TeamForm } from './types'
 
 export const emptyForm: TeamForm = {
   name: '',

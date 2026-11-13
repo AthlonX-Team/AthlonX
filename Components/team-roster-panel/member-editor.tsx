@@ -1,9 +1,9 @@
 'use client'
 
-import { Edit3 } from 'lucide-react';
-import { RoleEditorRow } from './role-editor-row';
-import { MemberRole, RosterMember } from './types';
-import { memberKey } from './utils';
+import { Edit3 } from 'lucide-react'
+import { RoleEditorRow } from './role-editor-row'
+import { MemberRole, RosterMember } from './types'
+import { memberKey } from './utils'
 
 export function MemberEditor({
   members,
@@ -31,17 +31,16 @@ export function MemberEditor({
 
       <div className="mt-5 space-y-3">
         {members.map((member) => (
-          <RoleEditorRow
-            key={memberKey(member)}
-            member={member}
-            loading={loading}
-            onSave={onSave}
-            onRemove={onRemove}
-          />
+          <RoleEditorRow key={memberKey(member)} member={member} loading={loading} onSave={onSave} onRemove={onRemove} />
         ))}
       </div>
 
-      <button type="button" onClick={onCancel} disabled={loading} className="mt-4 cursor-pointer rounded-lg border border-[#31556b] px-3 py-2 text-xs font-bold text-slate-300 hover:border-[#b4ff45] hover:text-white">
+      <button
+        type="button"
+        onClick={onCancel}
+        disabled={loading}
+        className="mt-4 cursor-pointer rounded-lg border border-[#31556b] px-3 py-2 text-xs font-bold text-slate-300 hover:border-[#b4ff45] hover:text-white"
+      >
         Cerrar edición
       </button>
     </section>

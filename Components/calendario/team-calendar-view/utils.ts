@@ -1,7 +1,7 @@
 'use client'
 
-import { Dumbbell, Gamepad2, NotebookPen, Trophy, Users } from 'lucide-react';
-import { CalendarEvent, EventOption, EventType } from './types';
+import { Dumbbell, Gamepad2, NotebookPen, Trophy, Users } from 'lucide-react'
+import { CalendarEvent, EventOption, EventType } from './types'
 
 export const eventOptions: EventOption[] = [
   { value: 'training', label: 'Entrenamiento', icon: Dumbbell, color: 'text-cyan-300' },
@@ -54,9 +54,7 @@ export function formatTimeRange(event: CalendarEvent) {
   return `${formatter.format(new Date(event.starts_at))} - ${formatter.format(new Date(event.ends_at))}`
 }
 export function isSameDay(left: Date, right: Date) {
-  return left.getFullYear() === right.getFullYear()
-    && left.getMonth() === right.getMonth()
-    && left.getDate() === right.getDate()
+  return left.getFullYear() === right.getFullYear() && left.getMonth() === right.getMonth() && left.getDate() === right.getDate()
 }
 export function eventOverlapsDay(event: CalendarEvent, day: Date) {
   return new Date(event.ends_at) > startOfDay(day) && new Date(event.starts_at) < endOfDay(day)
@@ -81,7 +79,5 @@ export function eventIndicator(event: Pick<CalendarEvent, 'event_type' | 'source
     return { label: 'Otra actividad', dotClass: 'bg-cyan-300' }
   }
 
-  return event.source_type === 'organization'
-    ? { label: 'Organización', dotClass: 'bg-blue-400' }
-    : { label: 'Equipo', dotClass: 'bg-[#b4ff45]' }
+  return event.source_type === 'organization' ? { label: 'Organización', dotClass: 'bg-blue-400' } : { label: 'Equipo', dotClass: 'bg-[#b4ff45]' }
 }

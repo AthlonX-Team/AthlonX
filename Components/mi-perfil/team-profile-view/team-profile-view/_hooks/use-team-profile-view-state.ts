@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react';
-import type { Discipline, TeamMember, TeamProfile, Theme } from '../../../../../lib/mi-perfil/types';
-import { initialsOf, useSaveStatus } from '../../../ui';
-import type { Notice } from '../../../ui';
-import { useAccountMeta } from '../../../use-account-meta';
-import { useCountries } from '../../../use-countries';
-import { useTeamUsage } from '../../../../equipo/team-plan/utils';
+import { useState } from 'react'
+import type { Discipline, TeamMember, TeamProfile, Theme } from '../../../../../lib/mi-perfil/types'
+import { initialsOf, useSaveStatus } from '../../../ui'
+import type { Notice } from '../../../ui'
+import { useAccountMeta } from '../../../use-account-meta'
+import { useCountries } from '../../../use-countries'
+import { useTeamUsage } from '../../../../equipo/team-plan/utils'
 
 // Estado y valores derivados de team-profile-view.
 export function useTeamprofileviewState({
@@ -52,7 +52,7 @@ export function useTeamprofileviewState({
   const [isPublic, setIsPublic] = useState(team.isPublic)
   const [logoUrl, setLogoUrl] = useState(team.logoUrl)
   // Gestión de directivos (solo propietario y directivos), con confirmación en la misma fila.
-    const [roleEdit, setRoleEdit] = useState<{ key: string; role: string } | null>(null)
+  const [roleEdit, setRoleEdit] = useState<{ key: string; role: string } | null>(null)
   const [pending, setPending] = useState<{ kind: 'role' | 'expel'; member: TeamMember; newRole?: string } | null>(null)
   const [memberBusy, setMemberBusy] = useState(false)
   const [memberError, setMemberError] = useState('')
@@ -61,10 +61,70 @@ export function useTeamprofileviewState({
   const disciplineName = disciplines.find((item) => item.id === disciplineId)?.name ?? team.disciplineName
   const disabled = !editing
   // Cambios sin guardar: se compara con la versión que había al empezar a editar.
-    const [baseline, setBaseline] = useState('')
+  const [baseline, setBaseline] = useState('')
   const currentSnapshot = JSON.stringify([name, handle, description, city, country, disciplineId, contactEmail, contactPhone, websiteUrl, logoUrl])
   const unsaved = editing && currentSnapshot !== baseline
   return {
-    team, disciplines, theme, onTheme, section, onSection, noticesEnabled, onNotices, onSaved, meta, usage, countries, canEdit, editing, setEditing, busy, setBusy, saveError, setSaveError, notice, setNotice, visibilityStatus, preferenceStatus, name, setName, handle, setHandle, description, setDescription, city, setCity, country, setCountry, disciplineId, setDisciplineId, contactEmail, setContactEmail, contactPhone, setContactPhone, websiteUrl, setWebsiteUrl, isPublic, setIsPublic, logoUrl, setLogoUrl, roleEdit, setRoleEdit, pending, setPending, memberBusy, setMemberBusy, memberError, setMemberError, initials, directors, disciplineName, disabled, baseline, setBaseline, currentSnapshot, unsaved,
+    team,
+    disciplines,
+    theme,
+    onTheme,
+    section,
+    onSection,
+    noticesEnabled,
+    onNotices,
+    onSaved,
+    meta,
+    usage,
+    countries,
+    canEdit,
+    editing,
+    setEditing,
+    busy,
+    setBusy,
+    saveError,
+    setSaveError,
+    notice,
+    setNotice,
+    visibilityStatus,
+    preferenceStatus,
+    name,
+    setName,
+    handle,
+    setHandle,
+    description,
+    setDescription,
+    city,
+    setCity,
+    country,
+    setCountry,
+    disciplineId,
+    setDisciplineId,
+    contactEmail,
+    setContactEmail,
+    contactPhone,
+    setContactPhone,
+    websiteUrl,
+    setWebsiteUrl,
+    isPublic,
+    setIsPublic,
+    logoUrl,
+    setLogoUrl,
+    roleEdit,
+    setRoleEdit,
+    pending,
+    setPending,
+    memberBusy,
+    setMemberBusy,
+    memberError,
+    setMemberError,
+    initials,
+    directors,
+    disciplineName,
+    disabled,
+    baseline,
+    setBaseline,
+    currentSnapshot,
+    unsaved,
   }
 }

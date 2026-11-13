@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { type AccountPlan } from '../../../lib/account-plans';
-import { PersonalType } from '../personal-types-sheet/types';
-import { AudienceOptions, Editor, ManagedTeam, OrgUsage } from '../athlete-calendar/types';
-import { groupByDay, startOfDay, type CalendarView, type FeedItem } from '../../../lib/athlete-calendar';
-import { teamEventTypes } from './utils';
+import { useEffect, useMemo, useState } from 'react'
+import { type AccountPlan } from '../../../lib/account-plans'
+import { PersonalType } from '../personal-types-sheet/types'
+import { AudienceOptions, Editor, ManagedTeam, OrgUsage } from '../athlete-calendar/types'
+import { groupByDay, startOfDay, type CalendarView, type FeedItem } from '../../../lib/athlete-calendar'
+import { teamEventTypes } from './utils'
 // Estado y valores derivados del calendario del atleta: se elige por organización, equipo o persona.
 export function useAthleteCalendarState({ organization = null, team = null }: { organization?: { id: string; name: string } | null; team?: { id: string; name: string } | null } = {}) {
   const isOrg = organization !== null
@@ -40,7 +40,9 @@ export function useAthleteCalendarState({ organization = null, team = null }: { 
   const defaultPersonalId = types.find((type) => type.default_key === 'personal')?.id ?? null
   // Al abrir el formulario (nuevo o editar) siempre aparece completo.
   const editorOpen = editor !== null
-  useEffect(() => { if (editorOpen) setEditorMinimized(false) }, [editorOpen, editor?.id])
+  useEffect(() => {
+    if (editorOpen) setEditorMinimized(false)
+  }, [editorOpen, editor?.id])
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
   const [upcoming, setUpcoming] = useState<FeedItem[]>([])
@@ -76,24 +78,89 @@ export function useAthleteCalendarState({ organization = null, team = null }: { 
   const visible = useMemo(
     () => items.filter((item) => filter === 'todos' || (filter === 'feriados' ? item.source === 'holiday' : filter === 'equipos' ? item.source === 'team' : keyOf(item) === filter)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [items, filter, types, isMgmt],
+    [items, filter, types, isMgmt]
   )
   const byDay = useMemo(() => groupByDay(visible), [visible])
 
   return {
-    defaultTypeId, typeIdOf, keyOf, validFilters, visible, byDay,
-    organization, team, plantillasSesion, plantillaElegida, refrescoEncuesta, setPlantillasSesion,
-    setPlantillaElegida, setRefrescoEncuesta, isOrg, isTeam, isMgmt, mgmtId,
-    userId, setUserId, reminderDefaults, setReminderDefaults, plan, setPlan,
-    orgUsage, setOrgUsage, orgTeams, setOrgTeams, divisions, setDivisions,
-    googleConnected, setGoogleConnected, usage, setUsage, view, setView,
-    filter, setFilter, anchor, setAnchor, items, setItems,
-    audienceOptions, setAudienceOptions, personQuery, setPersonQuery, pendingPersonId, setPendingPersonId,
-    selected, setSelected, editor, setEditor, parkedDraft, setParkedDraft,
-    editorMinimized, setEditorMinimized, types, setTypes, typesOpen, setTypesOpen,
-    defaultPersonalId, editorOpen, saving, setSaving, message, setMessage,
-    upcoming, setUpcoming, managedTeams, setManagedTeams, unlimited, limit,
-    orgEventLimit, orgEventsUsed, orgFlag, orgReminderLimit, personalRepeatLimit, personalRepeatAllowed,
+    defaultTypeId,
+    typeIdOf,
+    keyOf,
+    validFilters,
+    visible,
+    byDay,
+    organization,
+    team,
+    plantillasSesion,
+    plantillaElegida,
+    refrescoEncuesta,
+    setPlantillasSesion,
+    setPlantillaElegida,
+    setRefrescoEncuesta,
+    isOrg,
+    isTeam,
+    isMgmt,
+    mgmtId,
+    userId,
+    setUserId,
+    reminderDefaults,
+    setReminderDefaults,
+    plan,
+    setPlan,
+    orgUsage,
+    setOrgUsage,
+    orgTeams,
+    setOrgTeams,
+    divisions,
+    setDivisions,
+    googleConnected,
+    setGoogleConnected,
+    usage,
+    setUsage,
+    view,
+    setView,
+    filter,
+    setFilter,
+    anchor,
+    setAnchor,
+    items,
+    setItems,
+    audienceOptions,
+    setAudienceOptions,
+    personQuery,
+    setPersonQuery,
+    pendingPersonId,
+    setPendingPersonId,
+    selected,
+    setSelected,
+    editor,
+    setEditor,
+    parkedDraft,
+    setParkedDraft,
+    editorMinimized,
+    setEditorMinimized,
+    types,
+    setTypes,
+    typesOpen,
+    setTypesOpen,
+    defaultPersonalId,
+    editorOpen,
+    saving,
+    setSaving,
+    message,
+    setMessage,
+    upcoming,
+    setUpcoming,
+    managedTeams,
+    setManagedTeams,
+    unlimited,
+    limit,
+    orgEventLimit,
+    orgEventsUsed,
+    orgFlag,
+    orgReminderLimit,
+    personalRepeatLimit,
+    personalRepeatAllowed,
     canRepeat,
   }
 }

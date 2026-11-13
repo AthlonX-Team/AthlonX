@@ -1,7 +1,7 @@
 'use client'
 
-import { TeamLimitMeters } from './team-limit-meters';
-import { useTeamUsage } from './utils';
+import { TeamLimitMeters } from './team-limit-meters'
+import { useTeamUsage } from './utils'
 
 export function TeamTournamentsCard({ teamId }: { teamId: string }) {
   const { usage } = useTeamUsage(teamId)

@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { AccountRole } from '../lib/account-contexts/types';
-import { loadAccountContexts } from '../lib/account-contexts/utils';
+import { AccountRole } from '../lib/account-contexts/types'
+import { loadAccountContexts } from '../lib/account-contexts/utils'
 import { supabase } from '../lib/supabase'
 
 const views: { role: AccountRole; label: string; href: string }[] = [
@@ -28,21 +28,25 @@ export function PersonaViewSwitcher({ active }: { active: AccountRole }) {
       setRoles(Array.from(new Set<AccountRole>([...contexts.map((context) => context.role), active])))
     }
     void load()
-    return () => { mounted = false }
+    return () => {
+      mounted = false
+    }
   }, [active])
 
   return (
     <nav aria-label="Vistas de mi cuenta" className="flex flex-wrap gap-2">
-      {views.filter((view) => roles.includes(view.role)).map((view) => (
-        <Link
-          key={view.role}
-          href={view.href}
-          aria-current={view.role === active ? 'page' : undefined}
-          className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-bold transition duration-200 ${view.role === active ? 'border-[#b4ff45] bg-[#b4ff45] text-[#07131e]' : 'border-[#31556b] text-slate-300 hover:border-[#b4ff45] hover:text-[#b4ff45]'}`}
-        >
-          {view.label}
-        </Link>
-      ))}
+      {views
+        .filter((view) => roles.includes(view.role))
+        .map((view) => (
+          <Link
+            key={view.role}
+            href={view.href}
+            aria-current={view.role === active ? 'page' : undefined}
+            className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-bold transition duration-200 ${view.role === active ? 'border-[#b4ff45] bg-[#b4ff45] text-[#07131e]' : 'border-[#31556b] text-slate-300 hover:border-[#b4ff45] hover:text-[#b4ff45]'}`}
+          >
+            {view.label}
+          </Link>
+        ))}
     </nav>
   )
 }

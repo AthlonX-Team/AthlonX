@@ -1,6 +1,6 @@
 'use client'
 
-import { Mail, Smartphone } from 'lucide-react';
+import { Mail, Smartphone } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 
 export const channelOptions: Array<{ value: Channel; label: string; icon: typeof Smartphone }> = [

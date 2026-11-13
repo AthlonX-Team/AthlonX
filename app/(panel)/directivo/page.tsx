@@ -3,8 +3,8 @@
 import { ArrowUpRight, Building2, Shield } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { AccountContext } from '../../../lib/account-contexts/types';
-import { loadAccountContexts } from '../../../lib/account-contexts/utils';
+import { AccountContext } from '../../../lib/account-contexts/types'
+import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { supabase } from '../../../lib/supabase'
 import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
 
@@ -34,7 +34,9 @@ export default function DirectorDashboard() {
       setLoading(false)
     }
     void load()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [])
 
   return (
@@ -49,7 +51,11 @@ export default function DirectorDashboard() {
           </div>
         </header>
 
-        {error && <p role="alert" className="rounded-2xl border border-[#ff7d88]/40 bg-[#ff7d88]/10 p-4 text-sm text-[#ffb0b7]">{error}</p>}
+        {error && (
+          <p role="alert" className="rounded-2xl border border-[#ff7d88]/40 bg-[#ff7d88]/10 p-4 text-sm text-[#ffb0b7]">
+            {error}
+          </p>
+        )}
 
         <section className="grid gap-4 md:grid-cols-2">
           {linked.map((context) => {
@@ -59,14 +65,21 @@ export default function DirectorDashboard() {
             return (
               <article key={context.id} className="flex flex-col justify-between gap-6 rounded-3xl border border-[#29485d] bg-[#0b1d2c] p-6">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#b4ff45] text-[#07131e]"><Icon size={24} /></div>
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#b4ff45] text-[#07131e]">
+                    <Icon size={24} />
+                  </div>
                   <div>
                     <h2 className="font-display text-3xl uppercase">{context.name}</h2>
-                    <p className="mt-1 text-sm text-slate-400">{isOrganization ? 'Organización' : 'Equipo'}{context.discipline ? ` · ${context.discipline}` : ''}{context.roleLabel ? ` · ${context.roleLabel}` : ''}</p>
+                    <p className="mt-1 text-sm text-slate-400">
+                      {isOrganization ? 'Organización' : 'Equipo'}
+                      {context.discipline ? ` · ${context.discipline}` : ''}
+                      {context.roleLabel ? ` · ${context.roleLabel}` : ''}
+                    </p>
                   </div>
                 </div>
                 <Link href={href} className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-[#b4ff45] px-5 py-3 font-bold text-[#07131e] transition hover:brightness-110">
-                  {isOrganization ? 'Abrir panel de organización' : 'Abrir panel de equipo'}<ArrowUpRight size={18} />
+                  {isOrganization ? 'Abrir panel de organización' : 'Abrir panel de equipo'}
+                  <ArrowUpRight size={18} />
                 </Link>
               </article>
             )

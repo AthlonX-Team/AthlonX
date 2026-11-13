@@ -1,9 +1,17 @@
 'use client'
 
 import { FaFacebook, FaInstagram, FaLinkedin, FaTiktok, FaWhatsapp, FaXTwitter, FaYoutube } from 'react-icons/fa6'
-import { SocialIcon, Tournament, TournamentFilter } from './types';
+import { SocialIcon, Tournament, TournamentFilter } from './types'
 
-export const organizationTypes: Record<string, string> = { organizacion_deportiva: 'Organización deportiva', comite_olimpico: 'Comité olímpico', institucion_gubernamental: 'Institución gubernamental', federacion: 'Federación', union: 'Unión', liga: 'Liga', otro: 'Organización' }
+export const organizationTypes: Record<string, string> = {
+  organizacion_deportiva: 'Organización deportiva',
+  comite_olimpico: 'Comité olímpico',
+  institucion_gubernamental: 'Institución gubernamental',
+  federacion: 'Federación',
+  union: 'Unión',
+  liga: 'Liga',
+  otro: 'Organización',
+}
 export const relationshipNames: Record<string, string> = { supervisa: 'Supervisa', reconoce: 'Reconoce', afiliada_a: 'Afiliada a', avala: 'Avala', coordina: 'Coordina' }
 export const socialNetworks: { key: string; label: string; Icon: SocialIcon }[] = [
   { key: 'instagram', label: 'Instagram', Icon: FaInstagram },
@@ -15,7 +23,11 @@ export const socialNetworks: { key: string; label: string; Icon: SocialIcon }[] 
   { key: 'whatsapp', label: 'WhatsApp', Icon: FaWhatsapp },
 ]
 export const statusNames: Record<string, string> = { in_progress: 'En curso', finished: 'Finalizado' }
-export const participationNames: Record<Tournament['participation_type'], string> = { created: 'Creado por la organización', participated: 'Participó con sus equipos', created_and_participated: 'Creado y disputado' }
+export const participationNames: Record<Tournament['participation_type'], string> = {
+  created: 'Creado por la organización',
+  participated: 'Participó con sus equipos',
+  created_and_participated: 'Creado y disputado',
+}
 export const filterLabels: Record<TournamentFilter, string> = { all: 'Todos', created: 'Creados', participated: 'Participó' }
 export function monthYear(value: string) {
   const date = new Date(`${value}T00:00:00`)

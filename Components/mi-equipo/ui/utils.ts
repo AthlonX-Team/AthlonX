@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, KeyboardEvent } from 'react';
+import { useEffect, KeyboardEvent } from 'react'
 
 export function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(' ')
@@ -23,7 +23,7 @@ export function buttonClass(variant: keyof typeof buttonVariants = 'secondary', 
     'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform,filter] duration-150 ease-out active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100',
     focusRing,
     buttonVariants[variant],
-    buttonSizes[size],
+    buttonSizes[size]
   )
 }
 export const badgeTones = {
@@ -33,10 +33,18 @@ export const badgeTones = {
   neutral: 'border border-[var(--ax-line-strong)] text-[var(--ax-text-secondary)]',
 }
 export function initialsOf(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'AX'
+  return (
+    name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase() || 'AX'
+  )
 }
 export const inputClass = cx(
-  'h-10 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 text-sm text-[var(--ax-text)] transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--ax-muted)] hover:border-[var(--ax-muted)] focus:border-[var(--ax-accent-text)] focus:shadow-[0_0_0_3px_var(--ax-accent-soft)] focus:outline-none disabled:opacity-60',
+  'h-10 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 text-sm text-[var(--ax-text)] transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--ax-muted)] hover:border-[var(--ax-muted)] focus:border-[var(--ax-accent-text)] focus:shadow-[0_0_0_3px_var(--ax-accent-soft)] focus:outline-none disabled:opacity-60'
 )
 export function useDismiss(ref: React.RefObject<HTMLElement | null>, active: boolean, onDismiss: () => void) {
   useEffect(() => {

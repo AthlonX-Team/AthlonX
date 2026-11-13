@@ -1,12 +1,26 @@
-import { getEventTypeLabel } from '../_lib/match-event-labels';
-import { useEffect, useRef, useState } from 'react';
-import { isHalftime, isHalftime as isHalftimeState, sportClocks } from '../../../../../../lib/match-clock';
-import { basketball } from '../../../../../../lib/basketball';
-import { supabase } from '../../../../../../lib/supabase';
-import { Match, MatchEvent, MatchEventCorrection, MatchRules, RosterEntry, ShootoutKick } from '../_lib/types';
+import { getEventTypeLabel } from '../_lib/match-event-labels'
+import { useEffect, useRef, useState } from 'react'
+import { isHalftime, isHalftime as isHalftimeState, sportClocks } from '../../../../../../lib/match-clock'
+import { basketball } from '../../../../../../lib/basketball'
+import { supabase } from '../../../../../../lib/supabase'
+import { Match, MatchEvent, MatchEventCorrection, MatchRules, RosterEntry, ShootoutKick } from '../_lib/types'
 
 // Estado, reloj y efectos del partido destacado. Devuelve todo lo que declara el bloque.
-export function useMatchHighlightState({ match, initialEvents, corrections, rosters, canManage, rules }: { match: Match; initialEvents: MatchEvent[]; corrections: MatchEventCorrection[]; rosters: RosterEntry[]; canManage: boolean; rules: MatchRules | null }) {
+export function useMatchHighlightState({
+  match,
+  initialEvents,
+  corrections,
+  rosters,
+  canManage,
+  rules,
+}: {
+  match: Match
+  initialEvents: MatchEvent[]
+  corrections: MatchEventCorrection[]
+  rosters: RosterEntry[]
+  canManage: boolean
+  rules: MatchRules | null
+}) {
   const [seconds, setSeconds] = useState(match.elapsed_seconds || 0)
   const [loadedRules, setLoadedRules] = useState<MatchRules | null>(rules)
   const [isFootball, setIsFootball] = useState(false)
@@ -22,7 +36,7 @@ export function useMatchHighlightState({ match, initialEvents, corrections, rost
   const [shootoutKicks, setShootoutKicks] = useState<ShootoutKick[]>([])
   const [showShootout, setShowShootout] = useState(false)
   const isRugbyDiscipline = disciplineCode === 'rugby'
-  const regularPeriodLimit = (isBasketball ? basketballTimes.period : (loadedRules?.half_duration_minutes || competitionTimes.half || 7)) * 60
+  const regularPeriodLimit = (isBasketball ? basketballTimes.period : loadedRules?.half_duration_minutes || competitionTimes.half || 7) * 60
   const extraPeriodLimit = isBasketball ? basketballTimes.overtime * 60 : isFootball8 ? 600 : (loadedRules?.extra_time_half_minutes || 5) * 60
   const periodLimit = String(match.period).startsWith('extra_') ? extraPeriodLimit : regularPeriodLimit
   const [saving, setSaving] = useState(false)
@@ -49,23 +63,18 @@ export function useMatchHighlightState({ match, initialEvents, corrections, rost
   // Tarjeta o incidencia que se está registrando: abre el panel inline del equipo.
   const [cardDraft, setCardDraft] = useState<{ teamId: string; type: 'yellow_card' | 'red_card' | 'injured' | 'concussion'; playerId: string } | null>(null)
   const [overtimeFinished, setOvertimeFinished] = useState(false)
-  const scoringEventTypes = isFootball
-    ? ['goal', 'penalty_kick']
-    : isBasketball ? ['basket_inside', 'basket_outside', 'basket_free_throw']
-    : ['try', 'conversion', 'penalty']
+  const scoringEventTypes = isFootball ? ['goal', 'penalty_kick'] : isBasketball ? ['basket_inside', 'basket_outside', 'basket_free_throw'] : ['try', 'conversion', 'penalty']
 
   // Mantiene los eventos de puntuación separados por disciplina.
   function isScoringEvent(eventType: string) {
     return scoringEventTypes.includes(eventType)
   }
 
-
   const secondsRef = useRef(0)
   const halftimeSeconds = (loadedRules?.halftime_duration_minutes || competitionTimes.halftime || 5) * 60
   // Fútbol 8 y rugby comparten barra de fases y descanso con reloj.
   const clockPhases = isFootball8 ? sportClocks.football8 : isRugbyDiscipline ? sportClocks.rugby : isBasketball ? sportClocks.basketball : null
-  const isHalftime = Boolean(clockPhases)
-    && isHalftimeState({ status: match.status, period: match.period, isPaused: match.is_paused })
+  const isHalftime = Boolean(clockPhases) && isHalftimeState({ status: match.status, period: match.period, isPaused: match.is_paused })
   // Actualiza el reloj del descanso usando la hora en que terminó el primer tiempo.
   // Básquet valida reloj, periodo y ganador en el servidor; cada acción lleva la versión del partido.
   return {
@@ -143,4 +152,3 @@ export function useMatchHighlightState({ match, initialEvents, corrections, rost
     isHalftime,
   }
 }
-

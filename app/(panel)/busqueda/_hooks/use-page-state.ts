@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useState } from 'react';
-import { SearchResult } from '../../../../Components/busqueda/search-results';
-import { Filters, TypeFilter } from '../_components/types';
-import { PAGE_SIZE, defaultFilters } from '../_components/utils';
+import { useRef, useState } from 'react'
+import { SearchResult } from '../../../../Components/busqueda/search-results'
+import { Filters, TypeFilter } from '../_components/types'
+import { PAGE_SIZE, defaultFilters } from '../_components/utils'
 
 // Estado y valores derivados de page.
 export function usePageState() {
@@ -18,6 +18,24 @@ export function usePageState() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   return {
-    inputRef, query, setQuery, searchedQuery, setSearchedQuery, filters, setFilters, typeFilter, setTypeFilter, results, setResults, visible, setVisible, filtersOpen, setFiltersOpen, loading, setLoading, error, setError,
+    inputRef,
+    query,
+    setQuery,
+    searchedQuery,
+    setSearchedQuery,
+    filters,
+    setFilters,
+    typeFilter,
+    setTypeFilter,
+    results,
+    setResults,
+    visible,
+    setVisible,
+    filtersOpen,
+    setFiltersOpen,
+    loading,
+    setLoading,
+    error,
+    setError,
   }
 }

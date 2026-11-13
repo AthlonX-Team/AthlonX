@@ -11,11 +11,7 @@ export type PersonaVoto = { user_id: string; nombre: string; foto: string | null
 export type OpcionEncuesta = { valor: string; etiqueta: string; cantidad: number; porcentaje: number; personas: PersonaVoto[] }
 export type Encuesta = { total: number; plantilla: number; sin_responder: number; opciones: OpcionEncuesta[] }
 
-export function AttendancePoll({ encuesta, miRespuesta, compacto = false }: {
-  encuesta: Encuesta | null
-  miRespuesta?: string | null
-  compacto?: boolean
-}) {
+export function AttendancePoll({ encuesta, miRespuesta, compacto = false }: { encuesta: Encuesta | null; miRespuesta?: string | null; compacto?: boolean }) {
   const [verVotos, setVerVotos] = useState(false)
   if (!encuesta) return null
 
@@ -71,14 +67,23 @@ export function useEncuesta(eventId: string | null, refresco = 0) {
   useEffect(() => {
     let activo = true
     void (async () => {
-      if (!supabase || !eventId) { setEncuesta(null); return }
+      if (!supabase || !eventId) {
+        setEncuesta(null)
+        return
+      }
       const { data, error: fallo } = await supabase.rpc('calendar_event_poll', { p_event: eventId })
       if (!activo) return
-      if (fallo) { setError(fallo.message); setEncuesta(null); return }
+      if (fallo) {
+        setError(fallo.message)
+        setEncuesta(null)
+        return
+      }
       setError(null)
       setEncuesta(data as Encuesta)
     })()
-    return () => { activo = false }
+    return () => {
+      activo = false
+    }
   }, [eventId, refresco])
 
   return { encuesta, error }

@@ -37,7 +37,9 @@ export default function TrainerCallupPage() {
       setLoading(false)
     }
     void load()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [])
 
   const selected = teams.find((team) => team.id === selectedId) ?? null
@@ -47,16 +49,32 @@ export default function TrainerCallupPage() {
       <PageHeader
         title="Convocatoria"
         description="Convoca a los jugadores de cada fecha. Las respuestas se ven en Mi equipo."
-        actions={<Link href="/entrenador" className="text-sm font-semibold text-[var(--ax-accent-text)] underline underline-offset-4">Volver a Mi equipo</Link>}
+        actions={
+          <Link href="/entrenador" className="text-sm font-semibold text-[var(--ax-accent-text)] underline underline-offset-4">
+            Volver a Mi equipo
+          </Link>
+        }
       />
-      {error && <Notice tone="danger" icon={Megaphone}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Megaphone}>
+          {error}
+        </Notice>
+      )}
       {teams.length > 1 && (
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Equipo a convocar">
-          {teams.map((team) => <Segment key={team.id} active={team.id === selected?.id} label={team.name} onClick={() => setSelectedId(team.id)} />)}
+          {teams.map((team) => (
+            <Segment key={team.id} active={team.id === selected?.id} label={team.name} onClick={() => setSelectedId(team.id)} />
+          ))}
         </div>
       )}
-      {selected ? <TeamCallupsCard teamId={selected.id} teamName={selected.name} /> : !loading && (
-        <Card labelledBy="sin-equipo"><CardHeader id="sin-equipo" title="Sin equipos a cargo" subtitle="Necesitas un equipo donde tengas el cargo de entrenador." /></Card>
+      {selected ? (
+        <TeamCallupsCard teamId={selected.id} teamName={selected.name} />
+      ) : (
+        !loading && (
+          <Card labelledBy="sin-equipo">
+            <CardHeader id="sin-equipo" title="Sin equipos a cargo" subtitle="Necesitas un equipo donde tengas el cargo de entrenador." />
+          </Card>
+        )
       )}
     </PersonaShell>
   )

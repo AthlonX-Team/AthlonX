@@ -1,7 +1,7 @@
-import { supabase } from '../../../../../../lib/supabase';
-import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order';
-import type { useFixtureListState } from '../_hooks/use-fixture-list-state';
-import type { createFixtureDerived } from './fixture-list-derived';
+import { supabase } from '../../../../../../lib/supabase'
+import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order'
+import type { useFixtureListState } from '../_hooks/use-fixture-list-state'
+import type { createFixtureDerived } from './fixture-list-derived'
 
 export function createFixtureRecessActions(ctx: ReturnType<typeof useFixtureListState> & ReturnType<typeof createFixtureDerived>) {
   const { fixtureRecords, message, newMatch, setAddingDate, setDraftRecesses, setMessage, setNewMatch, tournament, teams, matches } = ctx
@@ -40,10 +40,25 @@ export function createFixtureRecessActions(ctx: ReturnType<typeof useFixtureList
     const localDivisionId = teams.find((team) => team.id === newMatch.localTeamId)?.division_id
     const visitorDivisionId = teams.find((team) => team.id === newMatch.visitorTeamId)?.division_id
     if (localDivisionId !== newMatch.divisionId || visitorDivisionId !== newMatch.divisionId) return setMessage('Los dos equipos deben pertenecer a la división seleccionada.')
-    const { data: lastMatch, error: orderError } = await supabase.from('matches').select('fixture_order').eq('fixture_id', fixtureId).order('fixture_order', { ascending: false, nullsFirst: false }).limit(1).maybeSingle()
+    const { data: lastMatch, error: orderError } = await supabase
+      .from('matches')
+      .select('fixture_order')
+      .eq('fixture_id', fixtureId)
+      .order('fixture_order', { ascending: false, nullsFirst: false })
+      .limit(1)
+      .maybeSingle()
     if (orderError) return setMessage(orderError.message)
     const nextOrder = typeof lastMatch?.fixture_order === 'number' ? lastMatch.fixture_order + 1 : matches.filter((match) => match.date_number === date).length
-    const { error } = await supabase.from('matches').insert({ fixture_id: fixtureId, division_id: newMatch.divisionId, fixture_order: nextOrder, local_team_id: newMatch.localTeamId, visitor_team_id: newMatch.visitorTeamId, scheduled_time: newMatch.scheduledTime || null })
+    const { error } = await supabase
+      .from('matches')
+      .insert({
+        fixture_id: fixtureId,
+        division_id: newMatch.divisionId,
+        fixture_order: nextOrder,
+        local_team_id: newMatch.localTeamId,
+        visitor_team_id: newMatch.visitorTeamId,
+        scheduled_time: newMatch.scheduledTime || null,
+      })
     if (error) return setMessage(error.message)
     setMessage(`Enfrentamiento añadido a la Fecha ${date}.`)
     setAddingDate(null)

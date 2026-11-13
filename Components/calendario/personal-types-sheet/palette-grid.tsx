@@ -1,6 +1,6 @@
 'use client'
 
-import { palette } from './utils';
+import { palette } from './utils'
 
 export function PaletteGrid({ value, onPick, label }: { value: string; onPick: (color: string) => void; label: string }) {
   return (

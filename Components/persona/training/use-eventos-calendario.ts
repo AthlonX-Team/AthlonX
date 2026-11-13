@@ -19,18 +19,21 @@ export function useEventosCalendario(teamId: string, buscaEvento: string) {
       return
     }
     // Esperar un poco al teclear evita una consulta por cada letra.
-    const espera = window.setTimeout(() => {
-      void (async () => {
-        const { data } = await supabase.rpc('team_calendar_options', {
-          p_team: teamId,
-          p_busca: buscaEvento.trim() || null,
-        })
-        const r = (data ?? {}) as { opciones?: OpcionEvento[]; total?: number; hay_mas?: boolean }
-        setEventos(r.opciones ?? [])
-        setTotalEventos(r.total ?? 0)
-        setHayMasEventos(Boolean(r.hay_mas))
-      })()
-    }, buscaEvento ? 250 : 0)
+    const espera = window.setTimeout(
+      () => {
+        void (async () => {
+          const { data } = await supabase.rpc('team_calendar_options', {
+            p_team: teamId,
+            p_busca: buscaEvento.trim() || null,
+          })
+          const r = (data ?? {}) as { opciones?: OpcionEvento[]; total?: number; hay_mas?: boolean }
+          setEventos(r.opciones ?? [])
+          setTotalEventos(r.total ?? 0)
+          setHayMasEventos(Boolean(r.hay_mas))
+        })()
+      },
+      buscaEvento ? 250 : 0
+    )
     return () => window.clearTimeout(espera)
   }, [teamId, buscaEvento])
 

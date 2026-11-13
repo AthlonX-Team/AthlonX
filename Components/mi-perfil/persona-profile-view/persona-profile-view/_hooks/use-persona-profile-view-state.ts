@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react';
-import type { PersonaProfile, PrivacyField, Theme, Visibility } from '../../../../../lib/mi-perfil/types';
-import { useSaveStatus } from '../../../ui';
-import type { Notice } from '../../../ui';
-import { useAccountMeta } from '../../../use-account-meta';
-import { useCountries } from '../../../use-countries';
-import { ageFrom } from '../../utils';
+import { useState } from 'react'
+import type { PersonaProfile, PrivacyField, Theme, Visibility } from '../../../../../lib/mi-perfil/types'
+import { useSaveStatus } from '../../../ui'
+import type { Notice } from '../../../ui'
+import { useAccountMeta } from '../../../use-account-meta'
+import { useCountries } from '../../../use-countries'
+import { ageFrom } from '../../utils'
 
 // Estado y valores derivados de persona-profile-view.
 export function usePersonaprofileviewState({
@@ -52,10 +52,60 @@ export function usePersonaprofileviewState({
   const displayName = `${firstName} ${lastName}`.trim() || profile.fullName || 'Persona pendiente'
   const disabled = !editing
   // Cambios sin guardar: se compara con la versión que había al empezar a editar.
-    const [baseline, setBaseline] = useState('')
+  const [baseline, setBaseline] = useState('')
   const currentSnapshot = JSON.stringify([firstName, lastName, phone, bloodType, birthDate, tournaments, [...roles].sort()])
   const unsaved = editing && currentSnapshot !== baseline
   return {
-    profile, theme, onTheme, section, onSection, noticesEnabled, onNotices, onProfileSaved, avatarUrl, setAvatarUrl, photoError, setPhotoError, meta, countries, editing, setEditing, busy, setBusy, saveError, setSaveError, notice, setNotice, privacyStatus, preferenceStatus, firstName, setFirstName, lastName, setLastName, phone, setPhone, bloodType, setBloodType, birthDate, setBirthDate, allowInvitations, setAllowInvitations, shareInjuries, setShareInjuries, privacy, setPrivacy, tournaments, setTournaments, roles, setRoles, age, displayName, disabled, baseline, setBaseline, currentSnapshot, unsaved,
+    profile,
+    theme,
+    onTheme,
+    section,
+    onSection,
+    noticesEnabled,
+    onNotices,
+    onProfileSaved,
+    avatarUrl,
+    setAvatarUrl,
+    photoError,
+    setPhotoError,
+    meta,
+    countries,
+    editing,
+    setEditing,
+    busy,
+    setBusy,
+    saveError,
+    setSaveError,
+    notice,
+    setNotice,
+    privacyStatus,
+    preferenceStatus,
+    firstName,
+    setFirstName,
+    lastName,
+    setLastName,
+    phone,
+    setPhone,
+    bloodType,
+    setBloodType,
+    birthDate,
+    setBirthDate,
+    allowInvitations,
+    setAllowInvitations,
+    shareInjuries,
+    setShareInjuries,
+    privacy,
+    setPrivacy,
+    tournaments,
+    setTournaments,
+    roles,
+    setRoles,
+    age,
+    displayName,
+    disabled,
+    baseline,
+    setBaseline,
+    currentSnapshot,
+    unsaved,
   }
 }

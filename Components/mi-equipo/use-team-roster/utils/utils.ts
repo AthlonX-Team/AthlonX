@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../../lib/supabase'
-import { MemberRole, PendingInvitation, PlayerRow, ProfileRow, RosterPlayer, TeamDivision, TeamMember } from '../types';
+import { MemberRole, PendingInvitation, PlayerRow, ProfileRow, RosterPlayer, TeamDivision, TeamMember } from '../types'
 
 import { DIVISION_OPTIONS, roleNames } from './roster-constants'
 import { announceTeamChange, sortPlayers } from './roster-helpers'
@@ -17,7 +17,10 @@ export function useTeamRoster(teamId: string | undefined) {
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
-    if (!supabase || !teamId) { setLoading(false); return }
+    if (!supabase || !teamId) {
+      setLoading(false)
+      return
+    }
     const [divisionResult, playerResult, memberResult, invitationResult] = await Promise.all([
       supabase.from('team_division_catalog').select('id, name').eq('team_id', teamId).order('name'),
       supabase.from('team_players').select('player_id, division_id, players(id, user_id, full_name, shirt_number, position, photo_url)').eq('team_id', teamId),
@@ -42,9 +45,13 @@ export function useTeamRoster(teamId: string | undefined) {
     const allowed = new Set(DIVISION_OPTIONS.map((name) => name.toLowerCase()))
     const nextDivisions = ((divisionResult.data ?? []) as TeamDivision[])
       .filter((division) => allowed.has(division.name.trim().toLowerCase()))
-      .sort((a, b) => DIVISION_OPTIONS.findIndex((name) => name.toLowerCase() === a.name.trim().toLowerCase()) - DIVISION_OPTIONS.findIndex((name) => name.toLowerCase() === b.name.trim().toLowerCase()))
+      .sort(
+        (a, b) => DIVISION_OPTIONS.findIndex((name) => name.toLowerCase() === a.name.trim().toLowerCase()) - DIVISION_OPTIONS.findIndex((name) => name.toLowerCase() === b.name.trim().toLowerCase())
+      )
     const nextMembers = memberResult.error ? [] : ((memberResult.data ?? []) as TeamMember[])
-    const pendingRows = invitationResult.error ? [] : ((invitationResult.data ?? []) as Array<{ id: string; target_user_id: string; role: MemberRole; role_label: string | null; division_id: string | null }>)
+    const pendingRows = invitationResult.error
+      ? []
+      : ((invitationResult.data ?? []) as Array<{ id: string; target_user_id: string; role: MemberRole; role_label: string | null; division_id: string | null }>)
 
     const roster = (playerRows ?? []).map((row) => ({ divisionId: row.division_id, player: Array.isArray(row.players) ? row.players[0] : row.players })).filter((row) => Boolean(row.player))
     const rosterUserIds = new Set(roster.map((row) => row.player!.user_id).filter((id): id is string => Boolean(id)))
@@ -71,55 +78,72 @@ export function useTeamRoster(teamId: string | undefined) {
           shirtNumber: player!.shirt_number,
           position: player!.position,
           pending: false,
-          member: player!.user_id ? memberByUser.get(player!.user_id) ?? null : null,
+          member: player!.user_id ? (memberByUser.get(player!.user_id) ?? null) : null,
           invitationId: null,
         }
       }),
       // Atletas con membresía que todavía no tienen fila en team_players.
-      ...nextMembers.filter((member) => member.role === 'atleta' && !rosterUserIds.has(member.user_id)).map((member) => ({
-        key: `member-${member.user_id}-${member.division_id || 'global'}`,
-        source: 'member' as const,
-        playerId: null,
-        userId: member.user_id,
-        profileId: member.user_id,
-        divisionId: member.division_id,
-        fullName: member.full_name,
-        username: member.username,
-        avatarUrl: member.avatar_url,
-        shirtNumber: null,
-        position: null,
-        pending: false,
-        member,
-        invitationId: null,
-      })),
-      ...pendingRows.filter((row) => row.role === 'atleta').map((row) => {
-        const profile = profiles.get(row.target_user_id)
-        return {
-          key: `invitation-${row.id}`,
-          source: 'invitation' as const,
+      ...nextMembers
+        .filter((member) => member.role === 'atleta' && !rosterUserIds.has(member.user_id))
+        .map((member) => ({
+          key: `member-${member.user_id}-${member.division_id || 'global'}`,
+          source: 'member' as const,
           playerId: null,
-          userId: row.target_user_id,
-          profileId: row.target_user_id,
-          divisionId: row.division_id,
-          fullName: profile?.full_name || 'Persona invitada',
-          username: profile?.username ?? null,
-          avatarUrl: profile?.avatar_url ?? null,
+          userId: member.user_id,
+          profileId: member.user_id,
+          divisionId: member.division_id,
+          fullName: member.full_name,
+          username: member.username,
+          avatarUrl: member.avatar_url,
           shirtNumber: null,
           position: null,
-          pending: true,
-          member: null,
-          invitationId: row.id,
-        }
-      }),
+          pending: false,
+          member,
+          invitationId: null,
+        })),
+      ...pendingRows
+        .filter((row) => row.role === 'atleta')
+        .map((row) => {
+          const profile = profiles.get(row.target_user_id)
+          return {
+            key: `invitation-${row.id}`,
+            source: 'invitation' as const,
+            playerId: null,
+            userId: row.target_user_id,
+            profileId: row.target_user_id,
+            divisionId: row.division_id,
+            fullName: profile?.full_name || 'Persona invitada',
+            username: profile?.username ?? null,
+            avatarUrl: profile?.avatar_url ?? null,
+            shirtNumber: null,
+            position: null,
+            pending: true,
+            member: null,
+            invitationId: row.id,
+          }
+        }),
     ]
 
     setDivisions(nextDivisions)
     setPlayers(nextPlayers)
     setMembers(nextMembers)
-    setInvitations(pendingRows.filter((row) => row.role !== 'atleta').map((row) => {
-      const profile = profiles.get(row.target_user_id)
-      return { id: row.id, userId: row.target_user_id, fullName: profile?.full_name || 'Persona invitada', username: profile?.username ?? null, avatarUrl: profile?.avatar_url ?? null, role: row.role, roleLabel: row.role_label, divisionId: row.division_id }
-    }))
+    setInvitations(
+      pendingRows
+        .filter((row) => row.role !== 'atleta')
+        .map((row) => {
+          const profile = profiles.get(row.target_user_id)
+          return {
+            id: row.id,
+            userId: row.target_user_id,
+            fullName: profile?.full_name || 'Persona invitada',
+            username: profile?.username ?? null,
+            avatarUrl: profile?.avatar_url ?? null,
+            role: row.role,
+            roleLabel: row.role_label,
+            divisionId: row.division_id,
+          }
+        })
+    )
     setError(memberResult.error?.message || '')
     setLoading(false)
   }, [teamId])
@@ -133,4 +157,3 @@ export function useTeamRoster(teamId: string | undefined) {
 
   return { divisions, players, members, invitations, loading, error, reload: load }
 }
-

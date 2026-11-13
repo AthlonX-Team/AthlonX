@@ -21,7 +21,9 @@ export function TeamSummary({ load }: { load: LoadSummary }) {
             {load.athletes.map((a) => (
               <li key={a.athlete_id} className="flex flex-wrap items-center gap-3 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-3">
                 <span className="min-w-0 flex-1 text-sm font-semibold text-[var(--ax-text)]">{a.name}</span>
-                <span className="text-sm text-[var(--ax-text-secondary)]">Promedio: <span className="font-semibold text-[var(--ax-text)]">{a.average ?? '—'}</span></span>
+                <span className="text-sm text-[var(--ax-text-secondary)]">
+                  Promedio: <span className="font-semibold text-[var(--ax-text)]">{a.average ?? '—'}</span>
+                </span>
                 <span className="text-sm text-[var(--ax-muted)]">Respuestas: {a.responses}</span>
                 <span className="text-sm text-[var(--ax-muted)]">Última: {a.last_value ?? '—'}</span>
               </li>

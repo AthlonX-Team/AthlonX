@@ -1,6 +1,6 @@
 'use client'
 
-import { AccountType } from './types';
+import { AccountType } from './types'
 
 export const ACCOUNT_LABEL: Record<AccountType, string> = { persona: 'Persona', equipo: 'Equipo', organizacion: 'Organización' }
 export const STEP_MS = 240

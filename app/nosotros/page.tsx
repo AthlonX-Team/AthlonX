@@ -1,17 +1,11 @@
 import SiteFooter from '../../Components/site-footer'
 import Link from 'next/link'
-import { SectionHead } from './_components/section-head';
-import { disciplines, formats, pillars, problems, roadmap } from './_components/utils';
-
-
-
-
-
+import { SectionHead } from './_components/section-head'
+import { disciplines, formats, pillars, problems, roadmap } from './_components/utils'
 
 export default function NosotrosPage() {
   return (
     <main className="text-white">
-
       <section className="px-6 pb-20 pt-16 md:px-14 lg:px-24">
         <div className="mx-auto max-w-7xl">
           <p className="font-heading mb-6 text-xs font-semibold uppercase tracking-[.30em] text-slate-300">Nosotros</p>
@@ -20,9 +14,8 @@ export default function NosotrosPage() {
             <span className="block text-[#B4FF45]">deportiva</span>
           </h1>
           <p className="mt-7 max-w-xl text-base leading-7 text-slate-300 md:text-lg">
-            AthlonX es una plataforma tecnológica creada para organizar y administrar torneos de diferentes
-            disciplinas y modalidades. Conecta la planificación, la operación y el seguimiento de una competencia
-            en un mismo sistema.
+            AthlonX es una plataforma tecnológica creada para organizar y administrar torneos de diferentes disciplinas y modalidades. Conecta la planificación, la operación y el seguimiento de una
+            competencia en un mismo sistema.
           </p>
         </div>
       </section>
@@ -82,9 +75,7 @@ export default function NosotrosPage() {
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {disciplines.map(({ name, detail, status, Icon }) => (
               <article key={name} className="rounded-[10px] border border-white/15 bg-[#0b1d2c]/85 p-6 backdrop-blur-sm">
-                <p className={`font-heading text-sm font-bold uppercase tracking-[.2em] ${status === 'Disponible' ? 'text-[#B4FF45]' : 'text-slate-400'}`}>
-                  {status}
-                </p>
+                <p className={`font-heading text-sm font-bold uppercase tracking-[.2em] ${status === 'Disponible' ? 'text-[#B4FF45]' : 'text-slate-400'}`}>{status}</p>
                 <h3 className="font-display mt-4 flex items-center gap-3 text-5xl uppercase leading-none">
                   <Icon className="h-[0.72em] w-auto shrink-0" />
                   <span>{name}</span>
@@ -104,7 +95,9 @@ export default function NosotrosPage() {
               <article key={stage.title} className="rounded-[10px] border border-white/15 bg-[#0b1d2c]/85 p-7 backdrop-blur-sm">
                 <h3 className="font-display text-4xl uppercase text-[#B4FF45]">{stage.title}</h3>
                 <ul className="mt-5 space-y-3 text-slate-300">
-                  {stage.items.map((item) => <li key={item}>• {item}</li>)}
+                  {stage.items.map((item) => (
+                    <li key={item}>• {item}</li>
+                  ))}
                 </ul>
               </article>
             ))}
@@ -115,7 +108,10 @@ export default function NosotrosPage() {
       <section className="px-6 pb-24 md:px-14 lg:px-24">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-[10px] border border-[#B4FF45]/30 bg-[#061019]/80 p-10 backdrop-blur-sm md:flex-row md:items-center">
           <h2 className="font-display text-5xl uppercase leading-none md:text-6xl">¿Quieres organizar tu próximo torneo?</h2>
-          <Link href="/contactanos" className="font-heading inline-flex items-center rounded-[5px] bg-[#B4FF45] px-8 py-4 text-lg font-bold uppercase tracking-wide text-[#07131e] transition hover:bg-[#c8ff7a]">
+          <Link
+            href="/contactanos"
+            className="font-heading inline-flex items-center rounded-[5px] bg-[#B4FF45] px-8 py-4 text-lg font-bold uppercase tracking-wide text-[#07131e] transition hover:bg-[#c8ff7a]"
+          >
             Contáctanos
           </Link>
         </div>

@@ -25,7 +25,9 @@ export function useTeamSessions(teamId?: string) {
     setDatos(data as Datos)
   }
 
-  useEffect(() => { void cargar() }, [teamId])
+  useEffect(() => {
+    void cargar()
+  }, [teamId])
 
   async function cargarEncuesta(evento: string) {
     if (!supabase) return
@@ -77,8 +79,22 @@ export function useTeamSessions(teamId?: string) {
   }
 
   return {
-    datos, companeros, error, mensaje, comentando, setComentando, destino, setDestino,
-    persona, setPersona, texto, setTexto, enviando, encuesta, responder, comentar,
+    datos,
+    companeros,
+    error,
+    mensaje,
+    comentando,
+    setComentando,
+    destino,
+    setDestino,
+    persona,
+    setPersona,
+    texto,
+    setTexto,
+    enviando,
+    encuesta,
+    responder,
+    comentar,
   }
 }
 

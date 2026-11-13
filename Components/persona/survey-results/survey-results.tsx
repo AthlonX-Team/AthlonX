@@ -4,9 +4,9 @@ import { BarChart3, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Badge, Card, CardHeader, EmptyState, Notice, Segment } from '../../mi-equipo/ui'
-import { QuestionSummary } from './question-summary';
-import { Results } from './types';
-import { answerText, formatDateTime, formatDay } from './utils';
+import { QuestionSummary } from './question-summary'
+import { Results } from './types'
+import { answerText, formatDateTime, formatDay } from './utils'
 
 export function SurveyResults({ surveyId }: { surveyId: string }) {
   const [results, setResults] = useState<Results | null>(null)
@@ -29,7 +29,14 @@ export function SurveyResults({ surveyId }: { surveyId: string }) {
     })()
   }, [surveyId])
 
-  if (error) return <Card><Notice tone="danger" icon={Info}>{error}</Notice></Card>
+  if (error)
+    return (
+      <Card>
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      </Card>
+    )
   if (!results) return null
 
   const { survey, questions, occurrences, athletes } = results
@@ -40,23 +47,39 @@ export function SurveyResults({ surveyId }: { surveyId: string }) {
 
   return (
     <Card>
-      <CardHeader
-        id="resultados"
-        title={survey.title}
-        subtitle={`${shown.length} respuesta${shown.length === 1 ? '' : 's'}${expected ? ` de ${expected} atleta${expected === 1 ? '' : 's'}` : ''}`}
-      />
+      <CardHeader id="resultados" title={survey.title} subtitle={`${shown.length} respuesta${shown.length === 1 ? '' : 's'}${expected ? ` de ${expected} atleta${expected === 1 ? '' : 's'}` : ''}`} />
 
       {survey.anonymous && (
-        <div className="mt-4"><Notice tone="neutral" icon={Info}>Encuesta anónima: se ven las respuestas, pero no quién las envió.</Notice></div>
+        <div className="mt-4">
+          <Notice tone="neutral" icon={Info}>
+            Encuesta anónima: se ven las respuestas, pero no quién las envió.
+          </Notice>
+        </div>
       )}
 
       {occurrences.length > 1 && (
         <div className="mt-4">
           <p className="mb-2 text-xs uppercase tracking-[0.12em] text-[var(--ax-muted)]">Periodo</p>
           <div className="flex flex-wrap gap-2">
-            <Segment active={occurrenceId === 'todos'} label="Todos" onClick={() => { setOccurrenceId('todos'); setPerson(0) }} />
+            <Segment
+              active={occurrenceId === 'todos'}
+              label="Todos"
+              onClick={() => {
+                setOccurrenceId('todos')
+                setPerson(0)
+              }}
+            />
             {occurrences.map((o) => (
-              <Segment key={o.id} active={occurrenceId === o.id} label={formatDay(o.opens_at)} count={o.responded} onClick={() => { setOccurrenceId(o.id); setPerson(0) }} />
+              <Segment
+                key={o.id}
+                active={occurrenceId === o.id}
+                label={formatDay(o.opens_at)}
+                count={o.responded}
+                onClick={() => {
+                  setOccurrenceId(o.id)
+                  setPerson(0)
+                }}
+              />
             ))}
           </div>
         </div>
@@ -68,13 +91,17 @@ export function SurveyResults({ surveyId }: { surveyId: string }) {
       </div>
 
       {shown.length === 0 ? (
-        <div className="mt-4"><EmptyState icon={BarChart3} title="Sin respuestas todavía" description="Aquí aparecen las respuestas cuando los atletas contesten." /></div>
+        <div className="mt-4">
+          <EmptyState icon={BarChart3} title="Sin respuestas todavía" description="Aquí aparecen las respuestas cuando los atletas contesten." />
+        </div>
       ) : view === 'equipo' ? (
         <div className="mt-5 grid gap-5">
           {questions.map((q) => (
             <div key={q.id} className="rounded-[14px] border border-[var(--ax-line)] p-4">
               <p className="text-sm font-semibold text-[var(--ax-text)]">{q.label}</p>
-              <div className="mt-3"><QuestionSummary question={q} responses={shown} anonymous={survey.anonymous} /></div>
+              <div className="mt-3">
+                <QuestionSummary question={q} responses={shown} anonymous={survey.anonymous} />
+              </div>
             </div>
           ))}
         </div>
@@ -82,12 +109,7 @@ export function SurveyResults({ surveyId }: { surveyId: string }) {
         <div className="mt-5 grid gap-4">
           <div className="flex flex-wrap gap-2">
             {shown.map((r, i) => (
-              <Segment
-                key={r.id}
-                active={current?.id === r.id}
-                label={survey.anonymous ? `Respuesta ${i + 1}` : (r.name ?? 'Atleta')}
-                onClick={() => setPerson(i)}
-              />
+              <Segment key={r.id} active={current?.id === r.id} label={survey.anonymous ? `Respuesta ${i + 1}` : (r.name ?? 'Atleta')} onClick={() => setPerson(i)} />
             ))}
           </div>
           {current && (

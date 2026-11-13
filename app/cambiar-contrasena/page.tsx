@@ -71,12 +71,14 @@ export default function CambiarContrasenaPage() {
     <div className="athlonx-dashboard flex min-h-screen items-center justify-center p-6">
       <ThemeSync />
       <div className="ax-v2 w-full max-w-md space-y-6">
-        {message && <Notice tone="danger" icon={Info}>{message}</Notice>}
+        {message && (
+          <Notice tone="danger" icon={Info}>
+            {message}
+          </Notice>
+        )}
         <Card>
           <CardHeader id="cambiar-titulo" title="Cambia tu contraseña" />
-          <p className="mt-3 text-sm text-[var(--ax-muted)]">
-            Tu cuenta tiene una contraseña temporal. Define una nueva para entrar al panel.
-          </p>
+          <p className="mt-3 text-sm text-[var(--ax-muted)]">Tu cuenta tiene una contraseña temporal. Define una nueva para entrar al panel.</p>
           <form className="mt-6 space-y-5" onSubmit={submit}>
             <label className="block">
               <FieldLabel>Nueva contraseña</FieldLabel>

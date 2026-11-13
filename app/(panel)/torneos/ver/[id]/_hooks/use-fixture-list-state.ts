@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '../../../../../../lib/supabase';
-import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order';
-import type { DraftNewFixtureMatch, FixtureRecess, FixtureRecord, Match, Tournament, TournamentTeam } from '../_lib/types';
+import { useEffect, useState } from 'react'
+import { supabase } from '../../../../../../lib/supabase'
+import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order'
+import type { DraftNewFixtureMatch, FixtureRecess, FixtureRecord, Match, Tournament, TournamentTeam } from '../_lib/types'
 
 // Estado de la lista de fixtures: fechas, borradores de edición y partidos nuevos.
 export function useFixtureListState({ tournament, teams, dates, matches }: { tournament: Tournament; teams: TournamentTeam[]; dates: number[]; matches: Match[] }) {
@@ -20,10 +20,7 @@ export function useFixtureListState({ tournament, teams, dates, matches }: { tou
   const [message, setMessage] = useState('')
   const [printTarget, setPrintTarget] = useState<number | null>(null)
   const [activeDate, setActiveDate] = useState<number | null>(null)
-  const fixtureDateNumbers = Array.from(new Set([
-    ...dates,
-    ...fixtureRecords.map((fixture) => fixture.date_number),
-  ])).sort((left, right) => left - right)
+  const fixtureDateNumbers = Array.from(new Set([...dates, ...fixtureRecords.map((fixture) => fixture.date_number)])).sort((left, right) => left - right)
 
   useEffect(() => {
     let active = true
@@ -40,25 +37,37 @@ export function useFixtureListState({ tournament, teams, dates, matches }: { tou
       setFixtureRecords((rows ?? []) as FixtureRecord[])
       setCourtsCount(Math.max(1, Number(settings?.courts_count || 1)))
     })()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [tournament.id])
 
   useEffect(() => {
-    setDraftDates(Object.fromEntries(fixtureDateNumbers.map((date) => [
-      String(date),
-      matches.find((match) => match.date_number === date)?.calendar_date
-        || fixtureRecords.find((fixture) => fixture.date_number === date)?.calendar_date
-        || tournament.start_date
-        || '',
-    ])))
+    setDraftDates(
+      Object.fromEntries(
+        fixtureDateNumbers.map((date) => [
+          String(date),
+          matches.find((match) => match.date_number === date)?.calendar_date || fixtureRecords.find((fixture) => fixture.date_number === date)?.calendar_date || tournament.start_date || '',
+        ])
+      )
+    )
     setDraftTimes(Object.fromEntries(matches.map((match) => [match.id, match.scheduled_time || ''])))
     setDraftCourts(Object.fromEntries(matches.map((match) => [match.id, String(match.court_number || '')])))
     setDraftPairs(Object.fromEntries(matches.map((match) => [match.id, { localTeamId: match.local_team_id, visitorTeamId: match.visitor_team_id }])))
-    setDraftRecesses(Object.fromEntries(fixtureDateNumbers.map((date) => {
-      const fixture = fixtureRecords.find((item) => item.date_number === date)
-      return [String(date), normalizeFixtureRecesses(fixture?.recesses, fixture?.id || `date-${date}`)]
-    })))
-  }, [fixtureDateNumbers.join(','), matches.map((match) => `${match.id}:${match.calendar_date || ''}:${match.scheduled_time || ''}:${match.local_team_id}:${match.visitor_team_id}`).join('|'), fixtureRecords.map((fixture) => `${fixture.id}:${fixture.date_number}:${JSON.stringify(fixture.recesses)}`).join('|'), tournament.start_date])
+    setDraftRecesses(
+      Object.fromEntries(
+        fixtureDateNumbers.map((date) => {
+          const fixture = fixtureRecords.find((item) => item.date_number === date)
+          return [String(date), normalizeFixtureRecesses(fixture?.recesses, fixture?.id || `date-${date}`)]
+        })
+      )
+    )
+  }, [
+    fixtureDateNumbers.join(','),
+    matches.map((match) => `${match.id}:${match.calendar_date || ''}:${match.scheduled_time || ''}:${match.local_team_id}:${match.visitor_team_id}`).join('|'),
+    fixtureRecords.map((fixture) => `${fixture.id}:${fixture.date_number}:${JSON.stringify(fixture.recesses)}`).join('|'),
+    tournament.start_date,
+  ])
 
   return {
     fixtureRecords,

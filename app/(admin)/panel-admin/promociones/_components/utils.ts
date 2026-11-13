@@ -1,6 +1,6 @@
 'use client'
 
-import { PromoStatus } from '../../../../../lib/admin';
+import { PromoStatus } from '../../../../../lib/admin'
 
 export const planOptions = [
   { code: 'atleta_pro', name: 'Atleta Pro' },

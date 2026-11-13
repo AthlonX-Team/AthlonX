@@ -1,8 +1,8 @@
-import { supabase } from '../../../../lib/supabase';
-import { loadAccountPlan } from '../../../../lib/account-plans';
-import { PersonalType } from '../../personal-types-sheet/types';
-import { OrgUsage } from '../types';
-import type { useAthleteCalendarState } from '../use-athlete-calendar-state';
+import { supabase } from '../../../../lib/supabase'
+import { loadAccountPlan } from '../../../../lib/account-plans'
+import { PersonalType } from '../../personal-types-sheet/types'
+import { OrgUsage } from '../types'
+import type { useAthleteCalendarState } from '../use-athlete-calendar-state'
 
 export function createAthleteAccountActions(ctx: ReturnType<typeof useAthleteCalendarState>) {
   const { filter, setDivisions, setManagedTeams, setOrgTeams, setOrgUsage, setPlan, setReminderDefaults, setTypes, setUsage, setUserId, organization, team } = ctx
@@ -34,9 +34,11 @@ export function createAthleteAccountActions(ctx: ReturnType<typeof useAthleteCal
       const { data: usageData } = await supabase.rpc('platform_org_usage', { p_org: organization.id })
       setOrgUsage((usageData ?? null) as OrgUsage | null)
       const { data: teamRows } = await supabase.rpc('platform_org_teams', { p_org: organization.id })
-      setOrgTeams(((teamRows ?? []) as Array<{ team_id: string; team_name: string; team_group: string }>)
-        .filter((team) => team.team_group !== 'vinculado')
-        .map((team) => ({ id: team.team_id, name: team.team_name })))
+      setOrgTeams(
+        ((teamRows ?? []) as Array<{ team_id: string; team_name: string; team_group: string }>)
+          .filter((team) => team.team_group !== 'vinculado')
+          .map((team) => ({ id: team.team_id, name: team.team_name }))
+      )
       return
     }
     setPlan(await loadAccountPlan('persona', data.user.id))
@@ -46,11 +48,13 @@ export function createAthleteAccountActions(ctx: ReturnType<typeof useAthleteCal
       .eq('user_id', data.user.id)
       .eq('status', 'active')
       .in('role', ['owner', 'directivo', 'entrenador', 'staff'])
-    setManagedTeams(((memberships ?? []) as unknown as Array<{ team_id: string; role: string; teams: { name: string } | Array<{ name: string }> | null }>).map((m) => ({
-      id: m.team_id,
-      role: m.role,
-      name: (Array.isArray(m.teams) ? m.teams[0]?.name : m.teams?.name) ?? 'Equipo',
-    })))
+    setManagedTeams(
+      ((memberships ?? []) as unknown as Array<{ team_id: string; role: string; teams: { name: string } | Array<{ name: string }> | null }>).map((m) => ({
+        id: m.team_id,
+        role: m.role,
+        name: (Array.isArray(m.teams) ? m.teams[0]?.name : m.teams?.name) ?? 'Equipo',
+      }))
+    )
     const { data: count } = await supabase.rpc('calendar_personal_usage')
     setUsage(typeof count === 'number' ? count : 0)
   }

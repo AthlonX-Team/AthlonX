@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react';
-import { OrganizationNode, OrganizationOption } from '../../../types';
-import type { createOrganizationhierarchypanelPart1 } from '../actions/part-1';
+import { useState } from 'react'
+import { OrganizationNode, OrganizationOption } from '../../../types'
+import type { createOrganizationhierarchypanelPart1 } from '../actions/part-1'
 
 // Estado y valores derivados de organization-hierarchy-panel.
 export function useOrganizationhierarchypanelState({ rootOrganizationId }: { rootOrganizationId: string }) {
@@ -14,7 +14,21 @@ export function useOrganizationhierarchypanelState({ rootOrganizationId }: { roo
   const [searching, setSearching] = useState(false)
   const [message, setMessage] = useState('')
   return {
-    rootOrganizationId, nodes, setNodes, query, setQuery, options, setOptions, selectedOrganization, setSelectedOrganization, loading, setLoading, searching, setSearching, message, setMessage,
+    rootOrganizationId,
+    nodes,
+    setNodes,
+    query,
+    setQuery,
+    options,
+    setOptions,
+    selectedOrganization,
+    setSelectedOrganization,
+    loading,
+    setLoading,
+    searching,
+    setSearching,
+    message,
+    setMessage,
   }
 }
 

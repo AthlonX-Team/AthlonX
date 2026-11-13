@@ -1,5 +1,5 @@
 import './globals.css'
-import type { ReactNode  } from 'react'
+import type { ReactNode } from 'react'
 import localFont from 'next/font/local'
 import SiteChrome from '../Components/site-chrome'
 
@@ -41,19 +41,24 @@ export const metadata = {
   },
 }
 
-export default function RootLayout({children}: {children: ReactNode}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
       <body className={`${inter.variable} ${bebasNeue.variable} ${oswald.variable} ${barlowCondensed.variable}`}>
         <div className="ax-boot ax-tokens" role="status" aria-live="polite">
           <span>Cargando</span>
-          <span className="ax-boot-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+          <span className="ax-boot-dots" aria-hidden="true">
+            <i>.</i>
+            <i>.</i>
+            <i>.</i>
+          </span>
         </div>
         <SiteChrome>{children}</SiteChrome>
         {/* Oculta el indicador cuando la página termina de cargar (un instante después del evento load). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: "(function(){var d=document.documentElement;function done(){setTimeout(function(){d.classList.add('ax-ready')},300)}if(document.readyState==='complete')done();else window.addEventListener('load',done)})();",
+            __html:
+              "(function(){var d=document.documentElement;function done(){setTimeout(function(){d.classList.add('ax-ready')},300)}if(document.readyState==='complete')done();else window.addEventListener('load',done)})();",
           }}
         />
       </body>

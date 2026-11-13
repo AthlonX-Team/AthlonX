@@ -1,8 +1,8 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { PersonaPayload } from '../_components/types';
+import { useParams, useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { PersonaPayload } from '../_components/types'
 
 // Estado y valores derivados de page.
 export function usePageState() {
@@ -13,6 +13,15 @@ export function usePageState() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   return {
-    params, router, data, setData, watermark, setWatermark, loading, setLoading, error, setError,
+    params,
+    router,
+    data,
+    setData,
+    watermark,
+    setWatermark,
+    loading,
+    setLoading,
+    error,
+    setError,
   }
 }

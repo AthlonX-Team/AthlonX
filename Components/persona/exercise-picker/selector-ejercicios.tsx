@@ -2,11 +2,18 @@
 
 import { Dumbbell, Info, Plus, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { GRUPO_LABEL, GRUPOS, Ejercicio, Limites } from '../../../lib/exercises';
-import { Badge, Button, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../../mi-equipo/ui';
-import { TarjetaEjercicio } from './tarjeta-ejercicio';
+import { GRUPO_LABEL, GRUPOS, Ejercicio, Limites } from '../../../lib/exercises'
+import { Badge, Button, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../../mi-equipo/ui'
+import { TarjetaEjercicio } from './tarjeta-ejercicio'
 
-export function SelectorEjercicios({ catalogo, propios, limites, usados, onElegir, onCrear }: {
+export function SelectorEjercicios({
+  catalogo,
+  propios,
+  limites,
+  usados,
+  onElegir,
+  onCrear,
+}: {
   catalogo: Ejercicio[]
   propios: Ejercicio[]
   limites: Limites | null
@@ -52,7 +59,11 @@ export function SelectorEjercicios({ catalogo, propios, limites, usados, onElegi
 
   return (
     <div className="grid gap-4">
-      {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-2 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-1">
@@ -60,7 +71,11 @@ export function SelectorEjercicios({ catalogo, propios, limites, usados, onElegi
           <Segment active={origen === 'propios'} label="Mis ejercicios" count={propios.length} onClick={() => setOrigen('propios')} />
         </div>
         <span className="flex-1" />
-        {limites && <Badge tone="success">{usados} de {limites.pro ? '∞' : limites.propios} propios</Badge>}
+        {limites && (
+          <Badge tone="success">
+            {usados} de {limites.pro ? '∞' : limites.propios} propios
+          </Badge>
+        )}
         <Button variant="primary" onClick={() => setCreando((c) => !c)}>
           <Plus size={14} /> {creando ? 'Cerrar' : 'Crear ejercicio propio'}
         </Button>
@@ -68,7 +83,11 @@ export function SelectorEjercicios({ catalogo, propios, limites, usados, onElegi
 
       {creando && (
         <div className="grid gap-3 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4">
-          {sinCupo && <Notice tone="neutral" icon={Info}>Llegaste al límite de {limites?.propios} ejercicios propios del plan Free. Con Atleta Pro no hay límite.</Notice>}
+          {sinCupo && (
+            <Notice tone="neutral" icon={Info}>
+              Llegaste al límite de {limites?.propios} ejercicios propios del plan Free. Con Atleta Pro no hay límite.
+            </Notice>
+          )}
           <div className="grid gap-3 sm:grid-cols-[1fr_180px_180px]">
             <label className="block">
               <FieldLabel>Nombre *</FieldLabel>
@@ -77,7 +96,11 @@ export function SelectorEjercicios({ catalogo, propios, limites, usados, onElegi
             <label className="block">
               <FieldLabel>Grupo</FieldLabel>
               <select className={inputClass} value={nuevo.grupo} onChange={(e) => setNuevo({ ...nuevo, grupo: e.target.value })}>
-                {GRUPOS.map((g) => <option key={g} value={g}>{GRUPO_LABEL[g]}</option>)}
+                {GRUPOS.map((g) => (
+                  <option key={g} value={g}>
+                    {GRUPO_LABEL[g]}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="block">
@@ -87,7 +110,9 @@ export function SelectorEjercicios({ catalogo, propios, limites, usados, onElegi
           </div>
           <p className="text-xs text-[var(--ax-muted)]">Aquí solo defines el movimiento. Las series y repeticiones van en la rutina.</p>
           <div className="flex justify-end">
-            <Button variant="primary" disabled={guardando || sinCupo} onClick={() => void crear()}>{guardando ? 'Guardando…' : 'Guardar ejercicio'}</Button>
+            <Button variant="primary" disabled={guardando || sinCupo} onClick={() => void crear()}>
+              {guardando ? 'Guardando…' : 'Guardar ejercicio'}
+            </Button>
           </div>
         </div>
       )}
@@ -97,28 +122,34 @@ export function SelectorEjercicios({ catalogo, propios, limites, usados, onElegi
         <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ax-muted)]" />
         <input className={`${inputClass} pl-9`} value={busqueda} placeholder="Buscar ejercicio…" onChange={(e) => setBusqueda(e.target.value)} />
         {busqueda && (
-          <button type="button" aria-label="Limpiar" onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--ax-muted)] hover:text-[var(--ax-text)]"><X size={14} /></button>
+          <button
+            type="button"
+            aria-label="Limpiar"
+            onClick={() => setBusqueda('')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--ax-muted)] hover:text-[var(--ax-text)]"
+          >
+            <X size={14} />
+          </button>
         )}
       </label>
 
       <div className="flex flex-wrap gap-2">
         <Segment active={grupo === 'todos'} label="Todos" onClick={() => setGrupo('todos')} />
-        {GRUPOS.map((g) => <Segment key={g} active={grupo === g} label={GRUPO_LABEL[g]} onClick={() => setGrupo(g)} />)}
+        {GRUPOS.map((g) => (
+          <Segment key={g} active={grupo === g} label={GRUPO_LABEL[g]} onClick={() => setGrupo(g)} />
+        ))}
       </div>
 
       {filtrados.length === 0 ? (
         <EmptyState icon={Dumbbell} title="Sin resultados" description={origen === 'propios' ? 'Todavía no has creado ejercicios propios.' : 'Prueba con otro nombre o cambia el filtro.'} />
       ) : (
         <>
-          <p className="text-xs text-[var(--ax-muted)]">{filtrados.length} ejercicio{filtrados.length === 1 ? '' : 's'}</p>
+          <p className="text-xs text-[var(--ax-muted)]">
+            {filtrados.length} ejercicio{filtrados.length === 1 ? '' : 's'}
+          </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtrados.map((e) => (
-              <TarjetaEjercicio
-                key={e.slug ?? e.id}
-                ejercicio={e}
-                propio={origen === 'propios'}
-                accion={onElegir ? () => onElegir(e, origen === 'propios') : undefined}
-              />
+              <TarjetaEjercicio key={e.slug ?? e.id} ejercicio={e} propio={origen === 'propios'} accion={onElegir ? () => onElegir(e, origen === 'propios') : undefined} />
             ))}
           </div>
         </>

@@ -1,6 +1,6 @@
 'use client'
 
-import { Badge } from '../../mi-equipo/ui';
+import { Badge } from '../../mi-equipo/ui'
 
 export function StatusBadge({ status }: { status: string }) {
   const labels: Record<string, string> = { draft: 'Borrador', published: 'Publicado', in_progress: 'En curso', finished: 'Finalizado' }

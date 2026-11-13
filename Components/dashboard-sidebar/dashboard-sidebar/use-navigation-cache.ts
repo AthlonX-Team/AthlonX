@@ -6,7 +6,13 @@ import { personaNavigation } from '../utils'
 import { knownNavigation, updatesItem } from './dashboard-navigation'
 
 // Guarda cómo se arma el menú cuando ya está listo, y lo lee antes de pintar la siguiente visita.
-export function useNavigationCache({ navReady, navigation, isPersonaAccount, personRoles, isPlatformAdmin }: {
+export function useNavigationCache({
+  navReady,
+  navigation,
+  isPersonaAccount,
+  personRoles,
+  isPlatformAdmin,
+}: {
   navReady: boolean
   navigation: NavigationItem[]
   isPersonaAccount: boolean
@@ -18,7 +24,11 @@ export function useNavigationCache({ navReady, navigation, isPersonaAccount, per
   useEffect(() => {
     if (!navReady) return
     const cache = { v: 2, persona: isPersonaAccount, roles: personRoles, admin: isPlatformAdmin, hrefs: navigation.filter((item) => item.href).map((item) => item.href) }
-    try { window.localStorage.setItem('athlonx-nav-cache', JSON.stringify(cache)) } catch { /* sin almacenamiento */ }
+    try {
+      window.localStorage.setItem('athlonx-nav-cache', JSON.stringify(cache))
+    } catch {
+      /* sin almacenamiento */
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navReady, navSnapshot])
 
@@ -29,12 +39,16 @@ export function useNavigationCache({ navReady, navigation, isPersonaAccount, per
     try {
       const raw = JSON.parse(window.localStorage.getItem('athlonx-nav-cache') ?? 'null')
       if (raw && raw.v === 2) {
-        const base = raw.persona ? personaNavigation(Array.isArray(raw.roles) ? raw.roles : []) : (raw.hrefs as string[]).map((href) => knownNavigation.find((item) => item.href === href)).filter((item): item is NavigationItem => Boolean(item))
+        const base = raw.persona
+          ? personaNavigation(Array.isArray(raw.roles) ? raw.roles : [])
+          : (raw.hrefs as string[]).map((href) => knownNavigation.find((item) => item.href === href)).filter((item): item is NavigationItem => Boolean(item))
         setCachedNavigation(raw.admin ? [...base, updatesItem] : base)
       } else if (Array.isArray(raw)) {
         setCachedNavigation(raw.map((href: string) => knownNavigation.find((item) => item.href === href)).filter((item): item is NavigationItem => Boolean(item)))
       }
-    } catch { /* sin copia guardada */ }
+    } catch {
+      /* sin copia guardada */
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

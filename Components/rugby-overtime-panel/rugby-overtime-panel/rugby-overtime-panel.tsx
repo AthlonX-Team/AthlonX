@@ -1,6 +1,6 @@
 'use client'
 
-import { OvertimePanelProps } from '../types';
+import { OvertimePanelProps } from '../types'
 import { OvertimeCheck, OvertimeFinished, OvertimeInput, OvertimeRunning } from './rugby-overtime-views'
 import { useRugbyOvertime } from './use-rugby-overtime'
 

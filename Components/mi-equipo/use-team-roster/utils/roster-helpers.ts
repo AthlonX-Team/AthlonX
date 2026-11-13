@@ -1,4 +1,4 @@
-import { RosterPlayer } from '../types';
+import { RosterPlayer } from '../types'
 
 export function announceTeamChange() {
   window.dispatchEvent(new CustomEvent('athlonx-team-members-change'))

@@ -1,6 +1,6 @@
 'use client'
 
-import { permissionLabels, Permission } from '../../../../../lib/admin';
+import { permissionLabels, Permission } from '../../../../../lib/admin'
 
 export const allPermissions = Object.keys(permissionLabels) as Permission[]
 

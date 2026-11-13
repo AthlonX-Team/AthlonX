@@ -1,6 +1,6 @@
 'use client'
 
-import { MemberRole, RosterMember, RosterPerson } from './types';
+import { MemberRole, RosterMember, RosterPerson } from './types'
 
 export const roleNames: Record<MemberRole, string> = {
   owner: 'Propietario',

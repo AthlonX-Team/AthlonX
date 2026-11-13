@@ -4,9 +4,30 @@ export type Division = { id: string; name: string; sort_order: number }
 export type Modality = { code: string; name: string }
 export type ModalityRule = { max_roster_size: number; players_on_field: number }
 export type TeamSummary = { id: string; name: string; athlonx_code: string | null; handle: string | null; divisionNames?: string[] }
-export type TournamentTeam = { id: string; name: string; logo_url: string | null; city: string | null; division_id: string; division_name: string; athlonx_code: string | null; handle: string | null; is_official: boolean; contact_phone: string | null }
+export type TournamentTeam = {
+  id: string
+  name: string
+  logo_url: string | null
+  city: string | null
+  division_id: string
+  division_name: string
+  athlonx_code: string | null
+  handle: string | null
+  is_official: boolean
+  contact_phone: string | null
+}
 export type PlayerSummary = { id: string; full_name: string; shirt_number: number | null; position: string | null; user_id: string | null }
-export type RosterEntry = { team_id: string; player_id: string; user_id: string | null; full_name: string; shirt_number: number | null; position: string | null; is_substitute: boolean; is_official: boolean; claimed_player_id: string | null }
+export type RosterEntry = {
+  team_id: string
+  player_id: string
+  user_id: string | null
+  full_name: string
+  shirt_number: number | null
+  position: string | null
+  is_substitute: boolean
+  is_official: boolean
+  claimed_player_id: string | null
+}
 export type PendingInvitation = { team_id: string; team_name: string; division_id: string; division_name: string; sent_at: string; status: string }
 export type Props = {
   teams: TournamentTeam[]

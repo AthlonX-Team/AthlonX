@@ -17,18 +17,35 @@ export function SessionForm({ vm }: { vm: Vista }) {
         id="nueva-sesion"
         title={editando ? 'Editar sesión' : 'Nueva sesión'}
         subtitle="La sesión es tu plan de entrenamiento. Puedes subir un documento o escribirlo aquí."
-        actions={editando ? <Button variant="secondary" onClick={limpiar}>Cancelar edición</Button> : undefined}
+        actions={
+          editando ? (
+            <Button variant="secondary" onClick={limpiar}>
+              Cancelar edición
+            </Button>
+          ) : undefined
+        }
       />
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <label className="block"><FieldLabel>Título</FieldLabel><input className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Fuerza tren inferior" /></label>
+        <label className="block">
+          <FieldLabel>Título</FieldLabel>
+          <input className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Fuerza tren inferior" />
+        </label>
         <EventoPicker vm={vm} />
         {!form.evento && modoEvento === 'buscar' && (
-          <label className="block"><FieldLabel>Fecha y hora</FieldLabel><input type="datetime-local" className={inputClass} value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} /></label>
+          <label className="block">
+            <FieldLabel>Fecha y hora</FieldLabel>
+            <input type="datetime-local" className={inputClass} value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} />
+          </label>
         )}
-        <label className="block"><FieldLabel>Asignar a</FieldLabel>
+        <label className="block">
+          <FieldLabel>Asignar a</FieldLabel>
           <select className={inputClass} value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })}>
             <option value="">Todo el equipo</option>
-            {divisions.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            {divisions.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
           </select>
         </label>
       </div>
@@ -58,12 +75,24 @@ export function SessionForm({ vm }: { vm: Vista }) {
           <FieldLabel>Ejercicios</FieldLabel>
           {form.exercises.map((ex, index) => (
             <div key={index} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-              <input className={inputClass} placeholder="Ejercicio" value={ex.name} onChange={(e) => setForm({ ...form, exercises: form.exercises.map((x, i) => i === index ? { ...x, name: e.target.value } : x) })} />
-              <input className={inputClass} placeholder="Series y descanso" value={ex.detail} onChange={(e) => setForm({ ...form, exercises: form.exercises.map((x, i) => i === index ? { ...x, detail: e.target.value } : x) })} />
+              <input
+                className={inputClass}
+                placeholder="Ejercicio"
+                value={ex.name}
+                onChange={(e) => setForm({ ...form, exercises: form.exercises.map((x, i) => (i === index ? { ...x, name: e.target.value } : x)) })}
+              />
+              <input
+                className={inputClass}
+                placeholder="Series y descanso"
+                value={ex.detail}
+                onChange={(e) => setForm({ ...form, exercises: form.exercises.map((x, i) => (i === index ? { ...x, detail: e.target.value } : x)) })}
+              />
               <Button variant="ghost" icon={Trash2} aria-label="Quitar ejercicio" onClick={() => setForm({ ...form, exercises: form.exercises.filter((_, i) => i !== index) })} />
             </div>
           ))}
-          <Button variant="secondary" icon={Plus} onClick={() => setForm({ ...form, exercises: [...form.exercises, { name: '', detail: '' }] })}>Agregar ejercicio</Button>
+          <Button variant="secondary" icon={Plus} onClick={() => setForm({ ...form, exercises: [...form.exercises, { name: '', detail: '' }] })}>
+            Agregar ejercicio
+          </Button>
         </div>
       )}
 
@@ -73,7 +102,8 @@ export function SessionForm({ vm }: { vm: Vista }) {
           <div className="mt-1.5 flex flex-wrap gap-2">
             {templates.map((t) => (
               <Button key={t.id} variant="secondary" onClick={() => usarPlantilla(t)}>
-                {t.plan_path ? '📄 ' : ''}{t.name}
+                {t.plan_path ? '📄 ' : ''}
+                {t.name}
               </Button>
             ))}
           </div>
@@ -82,8 +112,12 @@ export function SessionForm({ vm }: { vm: Vista }) {
 
       {modo !== 'elegir' && (
         <div className="mt-5 flex flex-wrap gap-2.5">
-          <Button variant="primary" disabled={guardando} onClick={() => void saveSession()}>{guardando ? 'Guardando…' : editando ? 'Guardar cambios' : 'Asignar sesión'}</Button>
-          <Button variant="secondary" disabled={guardando} onClick={() => void saveTemplate()}>Guardar como plantilla</Button>
+          <Button variant="primary" disabled={guardando} onClick={() => void saveSession()}>
+            {guardando ? 'Guardando…' : editando ? 'Guardar cambios' : 'Asignar sesión'}
+          </Button>
+          <Button variant="secondary" disabled={guardando} onClick={() => void saveTemplate()}>
+            Guardar como plantilla
+          </Button>
         </div>
       )}
     </Card>

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { adminClient, isInternalCall, loadConfig } from '../../../../lib/server/google-calendar/utils';
+import { adminClient, isInternalCall, loadConfig } from '../../../../lib/server/google-calendar/utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     if (!config.geonames_username) return NextResponse.json({ error: 'Falta geonames_username en el Vault.' }, { status: 503 })
 
     // Cada país corre en su propia ejecución (la base lo dispara así): una sola ejecución no alcanza el límite de llamadas de Cloudflare.
-    const body = await request.json().catch(() => ({})) as { country?: string }
+    const body = (await request.json().catch(() => ({}))) as { country?: string }
     let countries: Array<{ country_code: string }> = []
     if (body.country) {
       countries = [{ country_code: body.country.toUpperCase() }]
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
           username: config.geonames_username,
         })
         const response = await fetch(`http://api.geonames.org/searchJSON?${params}`)
-        const body = await response.json().catch(() => ({})) as { geonames?: GeoPlace[]; status?: { message?: string } }
+        const body = (await response.json().catch(() => ({}))) as { geonames?: GeoPlace[]; status?: { message?: string } }
         if (!response.ok || body.status) {
           results[country_code] = body.status?.message ?? `GeoNames respondió ${response.status}.`
           break

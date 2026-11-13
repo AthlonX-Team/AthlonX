@@ -29,14 +29,23 @@ export default function CuentasPage() {
       .catch((err: Error) => setError(err.message))
   }, [allowed])
 
-  if (!allowed) return <Notice tone="warning" icon={Info}>No tienes permiso para ver las estadísticas de cuentas.</Notice>
+  if (!allowed)
+    return (
+      <Notice tone="warning" icon={Info}>
+        No tienes permiso para ver las estadísticas de cuentas.
+      </Notice>
+    )
 
   const total = stats ? stats.personas + stats.equipos + stats.organizaciones : 0
 
   return (
     <>
       <PageHeader title="Cuentas" />
-      {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Personas" value={String(stats?.personas ?? 0)} />
         <Kpi label="Equipos" value={String(stats?.equipos ?? 0)} />

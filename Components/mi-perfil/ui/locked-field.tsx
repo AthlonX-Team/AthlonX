@@ -1,7 +1,7 @@
 'use client'
 
-import { Lock } from 'lucide-react';
-import { labelClass } from './utils';
+import { Lock } from 'lucide-react'
+import { labelClass } from './utils'
 
 export function LockedField({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (

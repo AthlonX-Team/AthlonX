@@ -1,8 +1,8 @@
 'use client'
 
-import { cx } from '../../mi-equipo/ui';
-import { CopyCodeButton } from './copy-code-button';
-import { labelClass } from './utils';
+import { cx } from '../../mi-equipo/ui'
+import { CopyCodeButton } from './copy-code-button'
+import { labelClass } from './utils'
 
 export function ReadValue({ label, value, copyable = false, hint, empty = 'Sin registrar' }: { label: string; value: string; copyable?: boolean; hint?: string; empty?: string }) {
   return (

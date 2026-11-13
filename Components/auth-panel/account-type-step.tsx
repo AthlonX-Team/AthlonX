@@ -1,7 +1,7 @@
 'use client'
 
-import { Building2, ChevronLeft, UserRound, Users } from 'lucide-react';
-import { AccountType } from './types';
+import { Building2, ChevronLeft, UserRound, Users } from 'lucide-react'
+import { AccountType } from './types'
 
 export function AccountTypeStep({ onSelect, direction, disabled }: { onSelect: (type: AccountType) => void; direction: 'forward' | 'back'; disabled: boolean }) {
   const options: { type: AccountType; title: string; text: string; Icon: typeof UserRound }[] = [
@@ -28,7 +28,11 @@ export function AccountTypeStep({ onSelect, direction, disabled }: { onSelect: (
               <span className="block text-[15px] font-semibold text-[var(--ax-text)]">{title}</span>
               <span className="mt-0.5 block text-[13px] leading-[18px] text-[var(--ax-muted)]">{text}</span>
             </span>
-            <ChevronLeft size={18} aria-hidden="true" className="shrink-0 rotate-180 text-[var(--ax-muted)] transition duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--ax-accent-text)]" />
+            <ChevronLeft
+              size={18}
+              aria-hidden="true"
+              className="shrink-0 rotate-180 text-[var(--ax-muted)] transition duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--ax-accent-text)]"
+            />
           </button>
         ))}
       </div>

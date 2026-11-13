@@ -1,5 +1,5 @@
-import { PrintDocument } from './types';
-import { crestMarkup, escapeHtml, footerMarkup, headerMarkup, notesMarkup, pageFonts, paper, signed, tableMarkup } from './utils';
+import { PrintDocument } from './types'
+import { crestMarkup, escapeHtml, footerMarkup, headerMarkup, notesMarkup, pageFonts, paper, signed, tableMarkup } from './utils'
 
 export function baseCss(fonts: ReturnType<typeof pageFonts>) {
   const c = paper
@@ -77,7 +77,9 @@ export function wrap(title: string, css: string, body: string) {
 
 // PDF oficial: una hoja A4 por división con cabecera completa.
 export function officialHtml(doc: PrintDocument, fonts = pageFonts()) {
-  const pages = doc.divisions.map((division, index) => `<section class="page">
+  const pages = doc.divisions
+    .map(
+      (division, index) => `<section class="page">
     ${headerMarkup(doc)}
     <div class="band">
       <div><p class="eyebrow">${escapeHtml(division.name)}</p><h2>TABLA DE POSICIONES</h2></div>
@@ -87,13 +89,17 @@ export function officialHtml(doc: PrintDocument, fonts = pageFonts()) {
         <p>Actualizado<b>${escapeHtml(doc.updatedLabel)}</b></p>
       </div>
     </div>
-    ${division.started
-      ? `<div class="rules"><span class="label">PUNTUACIÓN</span>${doc.scoring.map(([label, value]) => `<span class="chip">${escapeHtml(label)} ${escapeHtml(value)}</span>`).join('')}${doc.options.zone && division.zone ? `<span class="legend"><i></i>${escapeHtml(division.zoneLabel)}</span>` : ''}</div>`
-      : '<div class="notice">Tabla inicial: todavía no hay partidos jugados. Los equipos aparecen en orden alfabético y la zona de clasificación se marca desde la primera fecha.</div>'}
+    ${
+      division.started
+        ? `<div class="rules"><span class="label">PUNTUACIÓN</span>${doc.scoring.map(([label, value]) => `<span class="chip">${escapeHtml(label)} ${escapeHtml(value)}</span>`).join('')}${doc.options.zone && division.zone ? `<span class="legend"><i></i>${escapeHtml(division.zoneLabel)}</span>` : ''}</div>`
+        : '<div class="notice">Tabla inicial: todavía no hay partidos jugados. Los equipos aparecen en orden alfabético y la zona de clasificación se marca desde la primera fecha.</div>'
+    }
     ${tableMarkup(doc, division, false)}
     ${notesMarkup(doc, division)}
     ${footerMarkup(doc, ` · Página ${index + 1} de ${doc.divisions.length}`)}
-  </section>`).join('')
+  </section>`
+    )
+    .join('')
   return wrap(`${doc.tournamentName} · Tabla de posiciones`, baseCss(fonts), pages)
 }
 
@@ -113,11 +119,23 @@ export function compactHtml(doc: PrintDocument, fonts = pageFonts()) {
   .strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 14px; border-radius: 10px; background: ${paper.raised}; font-size: 9px; color: ${paper.muted}; }
   .strip i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: ${paper.accent}; }
   .strip .danger { color: ${paper.dangerText}; } .strip .plus { color: ${paper.accentText}; }`
-  const blocks = doc.divisions.map((division) => `<div class="division">
+  const blocks = doc.divisions
+    .map(
+      (division) => `<div class="division">
     <div class="division-title"><i></i><h2>${escapeHtml(division.name)}</h2><span>${division.rows.length} equipos${division.zone && doc.options.zone ? ` · ${escapeHtml(division.zoneLabel.toLowerCase())}: ${division.zone}` : ''} · ${escapeHtml(division.cutLabel.toLowerCase())}</span></div>
     ${tableMarkup(doc, division, true)}
-  </div>`).join('')
-  const adjustments = doc.options.notes ? doc.divisions.flatMap((division) => division.adjustments).map((item) => `<span class="${item.amount < 0 ? 'danger' : 'plus'}">Ajuste a ${escapeHtml(item.team)}: ${escapeHtml(signed(item.amount))}${item.reason ? ` · ${escapeHtml(item.reason)}` : ''}</span>`).join('') : ''
+  </div>`
+    )
+    .join('')
+  const adjustments = doc.options.notes
+    ? doc.divisions
+        .flatMap((division) => division.adjustments)
+        .map(
+          (item) =>
+            `<span class="${item.amount < 0 ? 'danger' : 'plus'}">Ajuste a ${escapeHtml(item.team)}: ${escapeHtml(signed(item.amount))}${item.reason ? ` · ${escapeHtml(item.reason)}` : ''}</span>`
+        )
+        .join('')
+    : ''
   const body = `<section class="page">
     <header class="head small">
       ${crestMarkup(doc, 'sm')}

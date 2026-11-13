@@ -1,12 +1,8 @@
 'use client'
 
-import { MemberRole } from './types';
+import { MemberRole } from './types'
 
-export const DIVISION_OPTIONS = [
-  { value: 'Primera división' },
-  { value: 'Segunda división' },
-  { value: 'Femenina' },
-]
+export const DIVISION_OPTIONS = [{ value: 'Primera división' }, { value: 'Segunda división' }, { value: 'Femenina' }]
 export const roleNames: Record<MemberRole, string> = {
   owner: 'Propietario',
   atleta: 'Jugador',

@@ -2,7 +2,7 @@
 
 import { HeartPulse, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { AccountContext } from '../../lib/account-contexts/types';
+import { AccountContext } from '../../lib/account-contexts/types'
 import { supabase } from '../../lib/supabase'
 import { abrirDocumentoSalud } from '../../lib/file-upload'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment } from '../mi-equipo/ui'
@@ -29,7 +29,11 @@ export function TeamHealth({ teams }: { teams: AccountContext[] }) {
     setPlayers((data ?? []) as PlayerHealth[])
   }
 
-  useEffect(() => { setOpenPlayer(null); setInjuries([]); void loadPlayers(teamId) }, [teamId])
+  useEffect(() => {
+    setOpenPlayer(null)
+    setInjuries([])
+    void loadPlayers(teamId)
+  }, [teamId])
 
   async function setAvailability(athleteId: string, status: PlayerHealth['availability']) {
     if (!supabase) return
@@ -59,19 +63,32 @@ export function TeamHealth({ teams }: { teams: AccountContext[] }) {
     }
   }
 
-  if (teams.length === 0) return <Card><EmptyState icon={HeartPulse} title="Sin equipos" description="Aquí aparecen los jugadores de los equipos donde formas parte del cuerpo técnico." /></Card>
+  if (teams.length === 0)
+    return (
+      <Card>
+        <EmptyState icon={HeartPulse} title="Sin equipos" description="Aquí aparecen los jugadores de los equipos donde formas parte del cuerpo técnico." />
+      </Card>
+    )
 
   return (
     <div className="grid gap-4">
-      {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
       <div className="flex flex-wrap gap-2">
-        {teams.map((t) => <Segment key={t.teamId} active={t.teamId === teamId} label={t.name} onClick={() => setTeamId(t.teamId as string)} />)}
+        {teams.map((t) => (
+          <Segment key={t.teamId} active={t.teamId === teamId} label={t.name} onClick={() => setTeamId(t.teamId as string)} />
+        ))}
       </div>
 
       <Card>
         <CardHeader id="jugadores" title="Jugadores" subtitle="La disponibilidad la define el cuerpo técnico. El historial solo se ve si el jugador lo comparte." />
         {players.length === 0 ? (
-          <div className="mt-4"><EmptyState icon={HeartPulse} title="Sin jugadores activos" description="Aparecen cuando el equipo tiene atletas activos." /></div>
+          <div className="mt-4">
+            <EmptyState icon={HeartPulse} title="Sin jugadores activos" description="Aparecen cuando el equipo tiene atletas activos." />
+          </div>
         ) : (
           <ul className="mt-4 grid gap-3">
             {players.map((p) => (
@@ -86,7 +103,11 @@ export function TeamHealth({ teams }: { teams: AccountContext[] }) {
                   {(['disponible', 'limitado', 'no_disponible'] as const).map((s) => (
                     <Segment key={s} active={p.availability === s} label={availabilityLabels[s]} onClick={() => void setAvailability(p.athlete_id, s)} />
                   ))}
-                  {p.shared && <Button variant="secondary" onClick={() => void openHistory(p.athlete_id)}>Ver historial</Button>}
+                  {p.shared && (
+                    <Button variant="secondary" onClick={() => void openHistory(p.athlete_id)}>
+                      Ver historial
+                    </Button>
+                  )}
                 </div>
                 {openPlayer === p.athlete_id && (
                   <ul className="mt-4 grid gap-3">
@@ -98,10 +119,20 @@ export function TeamHealth({ teams }: { teams: AccountContext[] }) {
                           <Badge tone={i.status === 'de_alta' ? 'success' : 'warning'}>{i.status === 'de_alta' ? 'De alta' : i.status === 'activa' ? 'Activa' : 'En recuperación'}</Badge>
                         </div>
                         <p className="mt-2 text-sm text-[var(--ax-text-secondary)]">{i.description}</p>
-                        <p className="mt-1 text-sm text-[var(--ax-text-secondary)]"><span className="font-semibold">Recuperación:</span> {i.recovery}</p>
+                        <p className="mt-1 text-sm text-[var(--ax-text-secondary)]">
+                          <span className="font-semibold">Recuperación:</span> {i.recovery}
+                        </p>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          {i.diagnosis_path && <Button variant="secondary" onClick={() => void openDocument(i.diagnosis_path!)}>Ver diagnóstico</Button>}
-                          {i.discharge_path && <Button variant="secondary" onClick={() => void openDocument(i.discharge_path!)}>Ver alta médica</Button>}
+                          {i.diagnosis_path && (
+                            <Button variant="secondary" onClick={() => void openDocument(i.diagnosis_path!)}>
+                              Ver diagnóstico
+                            </Button>
+                          )}
+                          {i.discharge_path && (
+                            <Button variant="secondary" onClick={() => void openDocument(i.discharge_path!)}>
+                              Ver alta médica
+                            </Button>
+                          )}
                         </div>
                       </li>
                     ))}

@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react';
-import { Discipline, TeamForm } from '../../../types';
-import { emptyForm } from '../../../utils';
-import type { createTeamprofilesettingsPart1 } from '../actions/part-1';
+import { useState } from 'react'
+import { Discipline, TeamForm } from '../../../types'
+import { emptyForm } from '../../../utils'
+import type { createTeamprofilesettingsPart1 } from '../actions/part-1'
 
 // Estado y valores derivados de team-profile-settings.
 export function useTeamprofilesettingsState({ teamId }: { teamId?: string }) {
@@ -13,7 +13,17 @@ export function useTeamprofilesettingsState({ teamId }: { teamId?: string }) {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   return {
-    teamId, form, setForm, disciplines, setDisciplines, loading, setLoading, saving, setSaving, message, setMessage,
+    teamId,
+    form,
+    setForm,
+    disciplines,
+    setDisciplines,
+    loading,
+    setLoading,
+    saving,
+    setSaving,
+    message,
+    setMessage,
   }
 }
 

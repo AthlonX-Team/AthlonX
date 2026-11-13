@@ -90,15 +90,18 @@ export async function POST(request: Request) {
   }
 
   // Registro propio del consumo: Cloudflare no entrega el uso de R2 sin token de facturación.
-  await client.from('storage_uploads').upsert({
-    bucket,
-    path: ruta,
-    bytes: archivo.size,
-    content_type: archivo.type,
-    team_id: equipo,
-    owner_id: user.id,
-    deleted_at: null,
-  }, { onConflict: 'bucket,path' })
+  await client.from('storage_uploads').upsert(
+    {
+      bucket,
+      path: ruta,
+      bytes: archivo.size,
+      content_type: archivo.type,
+      team_id: equipo,
+      owner_id: user.id,
+      deleted_at: null,
+    },
+    { onConflict: 'bucket,path' }
+  )
 
   return NextResponse.json({
     ruta,

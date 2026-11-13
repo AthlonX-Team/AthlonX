@@ -26,7 +26,10 @@ function cuando(iso: string) {
 // y no con la zona del navegador: desde otra zona no coincidiría y no se vería nada.
 function fechaPanama(iso: string) {
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Panama', year: 'numeric', month: '2-digit', day: '2-digit',
+    timeZone: 'America/Panama',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).format(new Date(iso))
 }
 
@@ -42,11 +45,17 @@ export function EventComments({ eventId, inicia }: { eventId: string; inicia: st
       if (!supabase) return
       const { data, error: fallo } = await supabase.rpc('calendar_event_comments_list', { p_event: eventId, p_fecha: fecha })
       if (!activo) return
-      if (fallo) { setError(fallo.message); setComentarios([]); return }
+      if (fallo) {
+        setError(fallo.message)
+        setComentarios([])
+        return
+      }
       const r = (data ?? {}) as { comentarios?: Comentario[] }
       setComentarios(r.comentarios ?? [])
     })()
-    return () => { activo = false }
+    return () => {
+      activo = false
+    }
   }, [eventId, fecha])
 
   // Mientras carga, o si no hay ninguno, no se muestra nada: no hay por qué ocupar sitio.
@@ -54,19 +63,12 @@ export function EventComments({ eventId, inicia }: { eventId: string; inicia: st
 
   return (
     <div className="mt-5">
-      <button
-        type="button"
-        aria-expanded={abierto}
-        onClick={() => setAbierto((v) => !v)}
-        className="flex w-full cursor-pointer items-center gap-2 text-left"
-      >
+      <button type="button" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)} className="flex w-full cursor-pointer items-center gap-2 text-left">
         <MessageSquare size={15} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" />
         <FieldLabel>Comentarios del entrenador</FieldLabel>
         <Badge tone="neutral">{comentarios.length}</Badge>
         <span className="flex-1" />
-        {abierto
-          ? <ChevronUp size={16} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" />
-          : <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" />}
+        {abierto ? <ChevronUp size={16} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" /> : <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" />}
       </button>
 
       <div
@@ -80,11 +82,11 @@ export function EventComments({ eventId, inicia }: { eventId: string; inicia: st
             {comentarios.map((c) => (
               <li key={c.id} className={`grid gap-2 rounded-[10px] border p-3 ${c.para_mi ? 'border-[var(--ax-accent-line)]' : 'border-[var(--ax-line)]'} bg-[var(--ax-surface-sunken)]`}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={c.para_mi ? 'success' : 'neutral'}>
-                    {c.para_mi ? 'Para ti' : c.para_equipo ? 'Para el equipo' : `Para ${c.destinatario}`}
-                  </Badge>
+                  <Badge tone={c.para_mi ? 'success' : 'neutral'}>{c.para_mi ? 'Para ti' : c.para_equipo ? 'Para el equipo' : `Para ${c.destinatario}`}</Badge>
                   <span className="flex-1" />
-                  <span className="text-[11px] text-[var(--ax-muted)]">{c.autor} · {cuando(c.creado)}</span>
+                  <span className="text-[11px] text-[var(--ax-muted)]">
+                    {c.autor} · {cuando(c.creado)}
+                  </span>
                 </div>
                 <p className="text-sm text-[var(--ax-text-secondary)]">{c.cuerpo}</p>
               </li>

@@ -22,7 +22,10 @@ export function usePendingLoadCount() {
     }
     void refresh()
     window.addEventListener(PENDING_LOAD_EVENT, refresh)
-    return () => { active = false; window.removeEventListener(PENDING_LOAD_EVENT, refresh) }
+    return () => {
+      active = false
+      window.removeEventListener(PENDING_LOAD_EVENT, refresh)
+    }
   }, [])
 
   return count

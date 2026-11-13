@@ -6,10 +6,7 @@
 export const UNTIL_CONFIRMED = 200000000
 const DAY_BEFORE_BASE = 100000000
 
-export type ReminderRule =
-  | { kind: 'offset'; amount: number; unit: 'minutes' | 'hours' | 'days' | 'weeks' }
-  | { kind: 'day_before'; days: number; time: string }
-  | { kind: 'until_confirmed' }
+export type ReminderRule = { kind: 'offset'; amount: number; unit: 'minutes' | 'hours' | 'days' | 'weeks' } | { kind: 'day_before'; days: number; time: string } | { kind: 'until_confirmed' }
 
 const UNIT_MINUTES = { minutes: 1, hours: 60, days: 1440, weeks: 10080 } as const
 

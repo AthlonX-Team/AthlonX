@@ -23,9 +23,22 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
   return (
     <Marco>
       {!incrustado && <PersonaViewSwitcher active={vm.role === 'entrenador' ? 'entrenador' : 'atleta'} />}
-      {!incrustado && <PageHeader title="Entrenamientos" description={vm.isCoach ? 'Planifica sesiones, ejercicios y plantillas, y asígnalas a tu división.' : 'Los entrenamientos que te asigna tu entrenador. Confirma si vas a cada uno.'} />}
-      {vm.error && <Notice tone="danger" icon={Dumbbell}>{vm.error}</Notice>}
-      {vm.message && <Notice tone="success" icon={Dumbbell}>{vm.message}</Notice>}
+      {!incrustado && (
+        <PageHeader
+          title="Entrenamientos"
+          description={vm.isCoach ? 'Planifica sesiones, ejercicios y plantillas, y asígnalas a tu división.' : 'Los entrenamientos que te asigna tu entrenador. Confirma si vas a cada uno.'}
+        />
+      )}
+      {vm.error && (
+        <Notice tone="danger" icon={Dumbbell}>
+          {vm.error}
+        </Notice>
+      )}
+      {vm.message && (
+        <Notice tone="success" icon={Dumbbell}>
+          {vm.message}
+        </Notice>
+      )}
       {vm.teams.length > 1 && (
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Equipo">
           {vm.teams.map((t) => (
@@ -33,7 +46,10 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
               key={t.id}
               active={t.teamId === vm.teamId}
               label={t.name}
-              onClick={() => { vm.setTeamId(t.teamId as string); vm.setRole(t.role === 'entrenador' ? 'entrenador' : 'atleta') }}
+              onClick={() => {
+                vm.setTeamId(t.teamId as string)
+                vm.setRole(t.role === 'entrenador' ? 'entrenador' : 'atleta')
+              }}
             />
           ))}
         </div>

@@ -1,11 +1,11 @@
 'use client'
 
-import { useState } from 'react';
-import type { Discipline, OrganizationProfile, Theme } from '../../../../../lib/mi-perfil/types';
-import { useSaveStatus } from '../../../ui';
-import type { Notice } from '../../../ui';
-import { useAccountMeta } from '../../../use-account-meta';
-import { useCountries } from '../../../use-countries';
+import { useState } from 'react'
+import type { Discipline, OrganizationProfile, Theme } from '../../../../../lib/mi-perfil/types'
+import { useSaveStatus } from '../../../ui'
+import type { Notice } from '../../../ui'
+import { useAccountMeta } from '../../../use-account-meta'
+import { useCountries } from '../../../use-countries'
 
 // Estado y valores derivados de organization-profile-view.
 export function useOrganizationprofileviewState({
@@ -52,10 +52,60 @@ export function useOrganizationprofileviewState({
   const [disciplineIds, setDisciplineIds] = useState<string[]>(organization.disciplineIds)
   const disabled = !editing
   // Cambios sin guardar: se compara con la versión que había al empezar a editar.
-    const [baseline, setBaseline] = useState('')
+  const [baseline, setBaseline] = useState('')
   const currentSnapshot = JSON.stringify([name, type, handle, country, city, description, contactEmail, contactPhone, websiteUrl, disciplineIds, socialLinks])
   const unsaved = editing && currentSnapshot !== baseline
   return {
-    organization, disciplines, theme, onTheme, section, onSection, noticesEnabled, onNotices, onSaved, meta, countries, canEdit, editing, setEditing, busy, setBusy, saveError, setSaveError, notice, setNotice, visibilityStatus, preferenceStatus, name, setName, type, setType, handle, setHandle, country, setCountry, city, setCity, description, setDescription, contactEmail, setContactEmail, contactPhone, setContactPhone, websiteUrl, setWebsiteUrl, socialLinks, setSocialLinks, isPublic, setIsPublic, disciplineIds, setDisciplineIds, disabled, baseline, setBaseline, currentSnapshot, unsaved,
+    organization,
+    disciplines,
+    theme,
+    onTheme,
+    section,
+    onSection,
+    noticesEnabled,
+    onNotices,
+    onSaved,
+    meta,
+    countries,
+    canEdit,
+    editing,
+    setEditing,
+    busy,
+    setBusy,
+    saveError,
+    setSaveError,
+    notice,
+    setNotice,
+    visibilityStatus,
+    preferenceStatus,
+    name,
+    setName,
+    type,
+    setType,
+    handle,
+    setHandle,
+    country,
+    setCountry,
+    city,
+    setCity,
+    description,
+    setDescription,
+    contactEmail,
+    setContactEmail,
+    contactPhone,
+    setContactPhone,
+    websiteUrl,
+    setWebsiteUrl,
+    socialLinks,
+    setSocialLinks,
+    isPublic,
+    setIsPublic,
+    disciplineIds,
+    setDisciplineIds,
+    disabled,
+    baseline,
+    setBaseline,
+    currentSnapshot,
+    unsaved,
   }
 }

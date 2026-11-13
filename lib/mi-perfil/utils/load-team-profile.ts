@@ -1,10 +1,14 @@
 import { supabase } from '../../supabase'
-import { TeamProfile } from '../types';
+import { TeamProfile } from '../types'
 
 export async function loadTeamProfile(teamId: string, myRole: string): Promise<TeamProfile | null> {
   if (!supabase) return null
   const [teamRes, divisionRes, memberRes, disciplineRes] = await Promise.all([
-    supabase.from('teams').select('id, name, handle, athlonx_code, city, country, description, discipline_id, organization_id, is_public, contact_email, contact_phone, website_url, logo_url').eq('id', teamId).maybeSingle(),
+    supabase
+      .from('teams')
+      .select('id, name, handle, athlonx_code, city, country, description, discipline_id, organization_id, is_public, contact_email, contact_phone, website_url, logo_url')
+      .eq('id', teamId)
+      .maybeSingle(),
     supabase.from('team_division_catalog').select('id, name, athlonx_code, level, age_group, gender').eq('team_id', teamId).order('name'),
     supabase.from('team_user_memberships').select('role').eq('team_id', teamId).eq('status', 'active'),
     supabase.from('disciplines').select('id, name').eq('is_active', true),
@@ -46,15 +50,19 @@ export async function loadTeamProfile(teamId: string, myRole: string): Promise<T
     logoUrl: team.logo_url ?? '',
     myRole,
     memberCounts,
-    members: membersRes.error ? [] : ((membersRes.data ?? []) as Array<{ user_id: string; full_name: string | null; role: string; role_label: string | null; division_id: string | null; division_name: string | null }>).map((row) => ({
-      userId: row.user_id,
-      fullName: row.full_name ?? 'Integrante',
-      role: row.role,
-      roleLabel: row.role_label,
-      divisionId: row.division_id,
-      divisionName: row.division_name,
-      avatarUrl: photoById.get(row.user_id) ?? null,
-    })),
+    members: membersRes.error
+      ? []
+      : ((membersRes.data ?? []) as Array<{ user_id: string; full_name: string | null; role: string; role_label: string | null; division_id: string | null; division_name: string | null }>).map(
+          (row) => ({
+            userId: row.user_id,
+            fullName: row.full_name ?? 'Integrante',
+            role: row.role,
+            roleLabel: row.role_label,
+            divisionId: row.division_id,
+            divisionName: row.division_name,
+            avatarUrl: photoById.get(row.user_id) ?? null,
+          })
+        ),
     divisions: (divisionRes.data ?? []).map((division) => ({
       id: division.id,
       name: division.name,

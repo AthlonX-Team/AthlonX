@@ -1,7 +1,7 @@
 'use client'
 
-import { Building2, Link2, ShieldCheck, SlidersHorizontal, UserCog, Users } from 'lucide-react';
-import type { SectionItem } from '../ui';
+import { Building2, Link2, ShieldCheck, SlidersHorizontal, UserCog, Users } from 'lucide-react'
+import type { SectionItem } from '../ui'
 
 export const organizationSections: SectionItem[] = [
   { id: 'identidad', label: 'Información general', description: 'Datos, logotipo y disciplinas', icon: Building2 },
@@ -38,6 +38,6 @@ export function cleanSocialLinks(links: Record<string, string>) {
   return Object.fromEntries(
     Object.entries(links)
       .map(([key, value]) => [key, value.trim()] as const)
-      .filter(([, value]) => Boolean(value)),
+      .filter(([, value]) => Boolean(value))
   )
 }

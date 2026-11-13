@@ -1,12 +1,16 @@
 'use client'
 
-import { useEffect, useState } from 'react';
-import { Callup, CallupRule, FixtureDate } from './types';
+import { useEffect, useState } from 'react'
+import { Callup, CallupRule, FixtureDate } from './types'
 
 export const defaultRule: CallupRule = { tournament_id: '', max_players: 13, active_players: 12, inactive_players: 1, lock_hours_before: 24 }
 export const statusLabels: Record<string, string> = { pending: 'Pendiente', editing: 'En edición', submitted: 'Enviada', locked: 'Bloqueada', reopened: 'Reabierta' }
 export function normalizeDivisionName(value: string | null | undefined) {
-  return (value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+  return (value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
 }
 export function sameIds(left: string[], right: string[]) {
   if (left.length !== right.length) return false
@@ -38,7 +42,10 @@ export function getFixtureDeadline(fixture: FixtureDate | null, tournamentStartD
   if (override) return override
   const date = fixture.calendarDate || tournamentStartDate
   if (!date) return null
-  const times = fixture.matches.map((match) => match.scheduled_time).filter((time): time is string => Boolean(time)).sort()
+  const times = fixture.matches
+    .map((match) => match.scheduled_time)
+    .filter((time): time is string => Boolean(time))
+    .sort()
   const deadline = new Date(`${date}T${(times[0] || '23:59:59').slice(0, 8)}`)
   if (Number.isNaN(deadline.getTime())) return null
   return new Date(deadline.getTime() - lockHours * 60 * 60 * 1000).toISOString()

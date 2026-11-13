@@ -1,4 +1,4 @@
-import type { useFixtureListState } from '../_hooks/use-fixture-list-state';
+import type { useFixtureListState } from '../_hooks/use-fixture-list-state'
 
 export function createFixtureDerived(ctx: ReturnType<typeof useFixtureListState>) {
   const { activeDate, fixtureDateNumbers, teams, matches } = ctx

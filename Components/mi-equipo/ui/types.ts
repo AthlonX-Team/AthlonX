@@ -1,8 +1,8 @@
 'use client'
 
-import { ButtonHTMLAttributes } from 'react';
+import { ButtonHTMLAttributes } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { badgeTones, buttonSizes, buttonVariants } from './utils';
+import { badgeTones, buttonSizes, buttonVariants } from './utils'
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: keyof typeof buttonVariants

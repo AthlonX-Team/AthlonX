@@ -27,19 +27,11 @@ export function OvertimeRunning({ vm }: { vm: RugbyOvertimeVm }) {
       ) : null}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          onClick={vm.handleFinishOvertime}
-          disabled={vm.pending || vm.isLoading || vm.isTied || !vm.winnerId}
-          className={button}
-        >
+        <button onClick={vm.handleFinishOvertime} disabled={vm.pending || vm.isLoading || vm.isTied || !vm.winnerId} className={button}>
           Finalizar prórroga
         </button>
         {vm.timeUp && (
-          <button
-            onClick={vm.handleStartOvertime}
-            disabled={vm.pending || vm.isLoading}
-            className={secondary}
-          >
+          <button onClick={vm.handleStartOvertime} disabled={vm.pending || vm.isLoading} className={secondary}>
             Continuar prórroga ({vm.overtimeMinutes} min)
           </button>
         )}
@@ -58,14 +50,8 @@ export function OvertimeCheck({ vm }: { vm: RugbyOvertimeVm }) {
       <p className="mt-2 text-sm text-slate-300">
         {vm.localTeam?.name} {vm.match.local_score} - {vm.match.visitor_score} {vm.visitorTeam?.name}
       </p>
-      <p className="mt-3 text-sm text-slate-400">
-        Se requiere prórroga con regla de muerte subida: el primer equipo que anote gana automáticamente.
-      </p>
-      <button
-        onClick={() => vm.setStep('input')}
-        disabled={vm.pending || vm.isLoading}
-        className={`${button} mt-4`}
-      >
+      <p className="mt-3 text-sm text-slate-400">Se requiere prórroga con regla de muerte subida: el primer equipo que anote gana automáticamente.</p>
+      <button onClick={() => vm.setStep('input')} disabled={vm.pending || vm.isLoading} className={`${button} mt-4`}>
         Configurar prórroga
       </button>
       {vm.message && <p className="mt-2 text-sm text-red-200">{vm.message}</p>}
@@ -80,24 +66,11 @@ export function OvertimeInput({ vm }: { vm: RugbyOvertimeVm }) {
       <h3 className="font-bold text-[#b4ff45]">Configurar prórroga</h3>
       <label className="mt-3 block text-sm font-semibold text-slate-300">
         Duración de la prórroga (minutos)
-        <input
-          type="number"
-          min="1"
-          max="60"
-          value={vm.overtimeMinutes}
-          onChange={(e) => vm.setOvertimeMinutes(Number(e.target.value))}
-          className={input}
-        />
+        <input type="number" min="1" max="60" value={vm.overtimeMinutes} onChange={(e) => vm.setOvertimeMinutes(Number(e.target.value))} className={input} />
       </label>
-      <p className="mt-2 text-xs text-slate-400">
-        Durante la prórroga, el primer equipo que anote gana automáticamente (muerte subida).
-      </p>
+      <p className="mt-2 text-xs text-slate-400">Durante la prórroga, el primer equipo que anote gana automáticamente (muerte subida).</p>
       <div className="mt-4 flex gap-2">
-        <button
-          onClick={vm.handleStartOvertime}
-          disabled={vm.pending || vm.isLoading || vm.overtimeMinutes < 1 || vm.overtimeMinutes > 60}
-          className={button}
-        >
+        <button onClick={vm.handleStartOvertime} disabled={vm.pending || vm.isLoading || vm.overtimeMinutes < 1 || vm.overtimeMinutes > 60} className={button}>
           Iniciar prórroga
         </button>
         <button
@@ -130,15 +103,11 @@ export function OvertimeFinished({ vm }: { vm: RugbyOvertimeVm }) {
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="rounded border border-[#31556b] bg-[#0b1d2c] p-3 text-center">
           <p className="text-sm text-slate-300">{localTeam?.name}</p>
-          <p className={`mt-2 text-3xl font-bold ${localWins ? 'text-[#b4ff45]' : 'text-slate-400'}`}>
-            {match.local_score}
-          </p>
+          <p className={`mt-2 text-3xl font-bold ${localWins ? 'text-[#b4ff45]' : 'text-slate-400'}`}>{match.local_score}</p>
         </div>
         <div className="rounded border border-[#31556b] bg-[#0b1d2c] p-3 text-center">
           <p className="text-sm text-slate-300">{visitorTeam?.name}</p>
-          <p className={`mt-2 text-3xl font-bold ${!localWins ? 'text-[#b4ff45]' : 'text-slate-400'}`}>
-            {match.visitor_score}
-          </p>
+          <p className={`mt-2 text-3xl font-bold ${!localWins ? 'text-[#b4ff45]' : 'text-slate-400'}`}>{match.visitor_score}</p>
         </div>
       </div>
       {vm.message && <p className="mt-2 text-sm text-red-200">{vm.message}</p>}

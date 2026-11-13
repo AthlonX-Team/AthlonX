@@ -1,7 +1,7 @@
 'use client'
 
-import { Ejercicio } from '../../../lib/exercises';
-import { BorradorLinea } from '../gym/linea-editable';
+import { Ejercicio } from '../../../lib/exercises'
+import { BorradorLinea } from '../gym/linea-editable'
 
 export function nuevaLinea(e: Ejercicio, propio: boolean): Borrador {
   return {

@@ -1,20 +1,34 @@
-import { reminderTypeKey } from '../../../../lib/reminders';
-import { formatTime } from '../../../../lib/athlete-calendar';
-import { downloadCsv, printReport } from '../../../organizacion/plan-ui/utils';
-import { Editor } from '../types';
-import type { useAthleteCalendarState } from '../use-athlete-calendar-state';
-import type { createAthleteAccountActions } from './account-actions';
-import type { createAthleteFeedActions } from './feed-actions';
-import type { createAthleteUpcomingActions } from './upcoming-actions';
-import type { createAthleteRespondActions } from './respond-actions';
-import type { createAthleteSaveEditor } from './save-editor';
+import { reminderTypeKey } from '../../../../lib/reminders'
+import { formatTime } from '../../../../lib/athlete-calendar'
+import { downloadCsv, printReport } from '../../../organizacion/plan-ui/utils'
+import { Editor } from '../types'
+import type { useAthleteCalendarState } from '../use-athlete-calendar-state'
+import type { createAthleteAccountActions } from './account-actions'
+import type { createAthleteFeedActions } from './feed-actions'
+import type { createAthleteUpcomingActions } from './upcoming-actions'
+import type { createAthleteRespondActions } from './respond-actions'
+import type { createAthleteSaveEditor } from './save-editor'
 
-export function createAthleteDraftActions(ctx: ReturnType<typeof useAthleteCalendarState> & ReturnType<typeof createAthleteAccountActions> & ReturnType<typeof createAthleteFeedActions> & ReturnType<typeof createAthleteUpcomingActions> & ReturnType<typeof createAthleteRespondActions> & ReturnType<typeof createAthleteSaveEditor>) {
+export function createAthleteDraftActions(
+  ctx: ReturnType<typeof useAthleteCalendarState> &
+    ReturnType<typeof createAthleteAccountActions> &
+    ReturnType<typeof createAthleteFeedActions> &
+    ReturnType<typeof createAthleteUpcomingActions> &
+    ReturnType<typeof createAthleteRespondActions> &
+    ReturnType<typeof createAthleteSaveEditor>
+) {
   const { editor, isMgmt, orgReminderLimit, parkedDraft, plan, reminderDefaults, setEditor, setEditorMinimized, setMessage, setParkedDraft, unlimited, visible, organization, team } = ctx
 
   function exportOrg() {
     const header = ['Fecha', 'Inicio', 'Fin', 'Evento', 'Calendario', 'Lugar']
-    const rows = visible.map((item) => [new Date(item.starts_at).toLocaleDateString('es-PA'), formatTime(item.starts_at), formatTime(item.ends_at), item.title, item.owner_name ?? '', item.location ?? ''])
+    const rows = visible.map((item) => [
+      new Date(item.starts_at).toLocaleDateString('es-PA'),
+      formatTime(item.starts_at),
+      formatTime(item.ends_at),
+      item.title,
+      item.owner_name ?? '',
+      item.location ?? '',
+    ])
     downloadCsv('calendario.csv', header, rows)
     printReport(`Calendario · ${organization?.name ?? team?.name ?? ''}`, header, rows)
   }
@@ -36,7 +50,7 @@ export function createAthleteDraftActions(ctx: ReturnType<typeof useAthleteCalen
   // Recordatorios por defecto de Mi perfil para este tipo de evento; el plan limita cuántos se aplican.
   function defaultRemindersFor(eventType: string) {
     const list = reminderDefaults[reminderTypeKey(eventType)] ?? reminderDefaults.general ?? []
-    return list.slice(0, isMgmt ? (orgReminderLimit ?? undefined) : (unlimited ? undefined : 1))
+    return list.slice(0, isMgmt ? (orgReminderLimit ?? undefined) : unlimited ? undefined : 1)
   }
 
   // Plantillas de sesión del entrenador, para enlazar una al crear la actividad.

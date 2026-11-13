@@ -20,7 +20,9 @@ export function createAuthRecovery(s: AuthState) {
         s.setMessage(error.message)
         return
       }
-      s.setMessage(`Te enviaremos un correo a ${address} con el enlace para restablecer tu contraseña. El enlace es de un solo uso: si ya lo usaste o venció, pide uno nuevo. Revisa también tu carpeta de spam.`)
+      s.setMessage(
+        `Te enviaremos un correo a ${address} con el enlace para restablecer tu contraseña. El enlace es de un solo uso: si ya lo usaste o venció, pide uno nuevo. Revisa también tu carpeta de spam.`
+      )
     } catch (error) {
       s.setMessage(error instanceof Error ? error.message : 'No se pudo enviar el correo.')
     } finally {

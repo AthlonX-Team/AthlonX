@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AccountContext } from '../../../lib/account-contexts/types';
-import { loadAccountContexts } from '../../../lib/account-contexts/utils';
+import { AccountContext } from '../../../lib/account-contexts/types'
+import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { supabase } from '../../../lib/supabase'
 import type { Division, Response, Session, Template } from './types'
 
@@ -43,18 +43,26 @@ export function useEquipoEntrenamiento(teamId: string, setTeamId: (id: string) =
       setRole(contexts[0]?.role === 'entrenador' ? 'entrenador' : 'atleta')
     }
     void load()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [])
-
 
   async function refresh() {
     if (!supabase || !teamId) return
     const [{ data: rows, error: sErr }, { data: divs }, { data: tpl }] = await Promise.all([
-      supabase.from('team_training_sessions').select('id, team_id, division_id, title, starts_at, notes, calendar_event_id, occurrence_date, plan_path, plan_mime, plan_nombre, team_training_exercises(id, name, detail, position)').eq('team_id', teamId).order('starts_at', { ascending: false }),
+      supabase
+        .from('team_training_sessions')
+        .select('id, team_id, division_id, title, starts_at, notes, calendar_event_id, occurrence_date, plan_path, plan_mime, plan_nombre, team_training_exercises(id, name, detail, position)')
+        .eq('team_id', teamId)
+        .order('starts_at', { ascending: false }),
       supabase.from('team_division_catalog').select('id, name').eq('team_id', teamId),
       supabase.from('team_training_templates').select('id, name, exercises, plan_path, plan_mime, plan_nombre').eq('team_id', teamId).order('created_at', { ascending: false }),
     ])
-    if (sErr) { setError(sErr.message); return }
+    if (sErr) {
+      setError(sErr.message)
+      return
+    }
     const list = (rows ?? []).map((r: any) => ({ ...r, exercises: [...(r.team_training_exercises ?? [])].sort((a: any, b: any) => a.position - b.position) })) as Session[]
     setSessions(list)
     setDivisions((divs ?? []) as Division[])
@@ -67,7 +75,16 @@ export function useEquipoEntrenamiento(teamId: string, setTeamId: (id: string) =
   }
 
   return {
-    teams, role, setRole, userId, sessions, responses, divisions, templates, error, setError,
+    teams,
+    role,
+    setRole,
+    userId,
+    sessions,
+    responses,
+    divisions,
+    templates,
+    error,
+    setError,
     refresh,
   }
 }

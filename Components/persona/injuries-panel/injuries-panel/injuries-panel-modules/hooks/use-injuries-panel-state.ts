@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react';
-import { Injury, Status } from '../../../types';
-import type { createInjuriespanelPart1 } from '../actions/part-1';
+import { useState } from 'react'
+import { Injury, Status } from '../../../types'
+import type { createInjuriespanelPart1 } from '../actions/part-1'
 
 // Estado y valores derivados de injuries-panel.
 export function useInjuriespanelState() {
@@ -17,7 +17,26 @@ export function useInjuriespanelState() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   return {
-    injuries, setInjuries, userId, setUserId, form, setForm, diagnosis, setDiagnosis, discharge, setDischarge, saving, setSaving, registerOpen, setRegisterOpen, statusOpenFor, setStatusOpenFor, error, setError, message, setMessage,
+    injuries,
+    setInjuries,
+    userId,
+    setUserId,
+    form,
+    setForm,
+    diagnosis,
+    setDiagnosis,
+    discharge,
+    setDischarge,
+    saving,
+    setSaving,
+    registerOpen,
+    setRegisterOpen,
+    statusOpenFor,
+    setStatusOpenFor,
+    error,
+    setError,
+    message,
+    setMessage,
   }
 }
 

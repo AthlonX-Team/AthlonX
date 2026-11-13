@@ -61,7 +61,10 @@ export function leaguePool(divisions: LeagueDivision[], legs: number, existing: 
       for (const pairing of rounds[round] || []) {
         const key = `${pairing.divisionId}|${pairKey(pairing.localTeamId, pairing.visitorTeamId)}`
         const pending = used.get(key) || 0
-        if (pending > 0) { used.set(key, pending - 1); continue }
+        if (pending > 0) {
+          used.set(key, pending - 1)
+          continue
+        }
         pool.push(pairing)
       }
     }
@@ -90,7 +93,10 @@ export function splitIntoDates(pool: LeaguePairing[], matchesPerDate: number, ma
         const local = counts.get(pairing.localTeamId) || 0
         const visitor = counts.get(pairing.visitorTeamId) || 0
         if (local >= maxPerTeam || visitor >= maxPerTeam) return
-        if (local + visitor < bestLoad) { bestLoad = local + visitor; best = index }
+        if (local + visitor < bestLoad) {
+          bestLoad = local + visitor
+          best = index
+        }
       })
       if (best < 0) break
       const [pairing] = rest.splice(best, 1)

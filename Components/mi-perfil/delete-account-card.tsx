@@ -3,7 +3,7 @@
 import { AlertTriangle, LogIn, LogOut, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { formatLongDate } from '../../lib/mi-perfil/utils-2';
+import { formatLongDate } from '../../lib/mi-perfil/utils-2'
 import { Button } from '../mi-equipo/ui'
 import { Card, Field, InlineConfirm } from './ui'
 
@@ -17,7 +17,11 @@ export function SessionCard() {
   }
   return (
     <Card title="Sesión" description="Cierra tu sesión en este dispositivo. Podrás volver a entrar cuando quieras.">
-      <div><Button icon={LogOut} onClick={() => void signOut()} disabled={busy}>{busy ? 'Cerrando sesión…' : 'Cerrar sesión'}</Button></div>
+      <div>
+        <Button icon={LogOut} onClick={() => void signOut()} disabled={busy}>
+          {busy ? 'Cerrando sesión…' : 'Cerrar sesión'}
+        </Button>
+      </div>
     </Card>
   )
 }
@@ -53,7 +57,9 @@ export function DeleteAccountCard({ warning }: { warning?: string } = {}) {
         window.history.replaceState(null, '', `${window.location.pathname}${params.size ? `?${params}` : ''}`)
       }
     })
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [])
 
   async function reauthWithGoogle() {
@@ -103,10 +109,14 @@ export function DeleteAccountCard({ warning }: { warning?: string } = {}) {
             <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--ax-danger-text)]" />
             <div>
               <p className="text-sm font-semibold text-[var(--ax-text)]">Eliminación programada</p>
-              <p className="mt-1 text-[13px] leading-5 text-[var(--ax-text-secondary)]">Tu cuenta quedará eliminada el {formatLongDate(scheduledAt)} si no vuelves a iniciar sesión antes de esa fecha.</p>
+              <p className="mt-1 text-[13px] leading-5 text-[var(--ax-text-secondary)]">
+                Tu cuenta quedará eliminada el {formatLongDate(scheduledAt)} si no vuelves a iniciar sesión antes de esa fecha.
+              </p>
             </div>
           </div>
-          <Button variant="primary" icon={LogOut} onClick={() => void finish()}>Cerrar sesión</Button>
+          <Button variant="primary" icon={LogOut} onClick={() => void finish()}>
+            Cerrar sesión
+          </Button>
         </div>
       ) : open ? (
         <InlineConfirm
@@ -121,19 +131,43 @@ export function DeleteAccountCard({ warning }: { warning?: string } = {}) {
         >
           {googleOnly ? (
             recentGoogle ? (
-              <Field label="Confirma escribiendo el correo de tu cuenta" type="email" value={password} onChange={(value) => { setPassword(value); setError('') }} autoComplete="off" />
+              <Field
+                label="Confirma escribiendo el correo de tu cuenta"
+                type="email"
+                value={password}
+                onChange={(value) => {
+                  setPassword(value)
+                  setError('')
+                }}
+                autoComplete="off"
+              />
             ) : (
               <div className="space-y-2">
                 <p className="text-[13px] leading-5 text-[var(--ax-text-secondary)]">Tu cuenta entra con Google. Por seguridad, vuelve a entrar con Google para confirmar que eres tú.</p>
-                <Button icon={LogIn} onClick={() => void reauthWithGoogle()} disabled={busy}>{busy ? 'Abriendo Google…' : 'Confirmar con Google'}</Button>
+                <Button icon={LogIn} onClick={() => void reauthWithGoogle()} disabled={busy}>
+                  {busy ? 'Abriendo Google…' : 'Confirmar con Google'}
+                </Button>
               </div>
             )
           ) : (
-            <Field label="Confirma con tu contraseña" type="password" value={password} onChange={(value) => { setPassword(value); setError('') }} autoComplete="current-password" />
+            <Field
+              label="Confirma con tu contraseña"
+              type="password"
+              value={password}
+              onChange={(value) => {
+                setPassword(value)
+                setError('')
+              }}
+              autoComplete="current-password"
+            />
           )}
         </InlineConfirm>
       ) : (
-        <div><Button variant="danger" icon={Trash2} onClick={() => setOpen(true)}>Eliminar cuenta</Button></div>
+        <div>
+          <Button variant="danger" icon={Trash2} onClick={() => setOpen(true)}>
+            Eliminar cuenta
+          </Button>
+        </div>
       )}
     </Card>
   )

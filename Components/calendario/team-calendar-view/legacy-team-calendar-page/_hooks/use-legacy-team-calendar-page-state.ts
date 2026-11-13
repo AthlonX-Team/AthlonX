@@ -1,9 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react';
-import { ManagedTeam } from '../../../../../lib/team-access';
-import { CalendarEvent, CalendarScope, Discipline, EventType, OrganizationSource } from '../../types';
-import { startOfDay } from '../../utils';
+import { useMemo, useState } from 'react'
+import { ManagedTeam } from '../../../../../lib/team-access'
+import { CalendarEvent, CalendarScope, Discipline, EventType, OrganizationSource } from '../../types'
+import { startOfDay } from '../../utils'
 
 // Estado y valores derivados de legacy-team-calendar-page.
 export function useLegacyteamcalendarpageState() {
@@ -26,32 +26,66 @@ export function useLegacyteamcalendarpageState() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const visibleEvents = useMemo(() => {
-      return events.filter((event) => {
-        const matchesSource = sourceFilter === 'all' || `${event.source_type}:${event.source_id}` === sourceFilter
-        const matchesDiscipline = disciplineFilter === 'all' || event.discipline_id === disciplineFilter
-        const matchesType = eventTypeFilter === 'all' || event.event_type === eventTypeFilter
-        return matchesSource && matchesDiscipline && matchesType
-      })
-    }, [disciplineFilter, eventTypeFilter, events, sourceFilter])
+    return events.filter((event) => {
+      const matchesSource = sourceFilter === 'all' || `${event.source_type}:${event.source_id}` === sourceFilter
+      const matchesDiscipline = disciplineFilter === 'all' || event.discipline_id === disciplineFilter
+      const matchesType = eventTypeFilter === 'all' || event.event_type === eventTypeFilter
+      return matchesSource && matchesDiscipline && matchesType
+    })
+  }, [disciplineFilter, eventTypeFilter, events, sourceFilter])
   const upcomingEvents = useMemo(() => {
-      const now = new Date()
-      return visibleEvents
-        .filter((event) => new Date(event.ends_at) >= now)
-        .sort((left, right) => new Date(left.starts_at).getTime() - new Date(right.starts_at).getTime())
-        .slice(0, 8)
-    }, [visibleEvents])
+    const now = new Date()
+    return visibleEvents
+      .filter((event) => new Date(event.ends_at) >= now)
+      .sort((left, right) => new Date(left.starts_at).getTime() - new Date(right.starts_at).getTime())
+      .slice(0, 8)
+  }, [visibleEvents])
   const calendarDays = useMemo(() => {
-      const firstDay = new Date(monthCursor.getFullYear(), monthCursor.getMonth(), 1)
-      const mondayOffset = (firstDay.getDay() + 6) % 7
-      return Array.from({ length: 42 }, (_, index) => {
-        return new Date(
-          monthCursor.getFullYear(),
-          monthCursor.getMonth(),
-          index - mondayOffset + 1,
-        )
-      })
-    }, [monthCursor])
+    const firstDay = new Date(monthCursor.getFullYear(), monthCursor.getMonth(), 1)
+    const mondayOffset = (firstDay.getDay() + 6) % 7
+    return Array.from({ length: 42 }, (_, index) => {
+      return new Date(monthCursor.getFullYear(), monthCursor.getMonth(), index - mondayOffset + 1)
+    })
+  }, [monthCursor])
   return {
-    teams, setTeams, organizations, setOrganizations, disciplines, setDisciplines, teamDivisions, setTeamDivisions, events, setEvents, selectedTeamId, setSelectedTeamId, selectedOrganizationId, setSelectedOrganizationId, sourceFilter, setSourceFilter, disciplineFilter, setDisciplineFilter, eventTypeFilter, setEventTypeFilter, calendarScope, setCalendarScope, monthCursor, setMonthCursor, selectedEvent, setSelectedEvent, showComposer, setShowComposer, loading, setLoading, saving, setSaving, error, setError, success, setSuccess, visibleEvents, upcomingEvents, calendarDays,
+    teams,
+    setTeams,
+    organizations,
+    setOrganizations,
+    disciplines,
+    setDisciplines,
+    teamDivisions,
+    setTeamDivisions,
+    events,
+    setEvents,
+    selectedTeamId,
+    setSelectedTeamId,
+    selectedOrganizationId,
+    setSelectedOrganizationId,
+    sourceFilter,
+    setSourceFilter,
+    disciplineFilter,
+    setDisciplineFilter,
+    eventTypeFilter,
+    setEventTypeFilter,
+    calendarScope,
+    setCalendarScope,
+    monthCursor,
+    setMonthCursor,
+    selectedEvent,
+    setSelectedEvent,
+    showComposer,
+    setShowComposer,
+    loading,
+    setLoading,
+    saving,
+    setSaving,
+    error,
+    setError,
+    success,
+    setSuccess,
+    visibleEvents,
+    upcomingEvents,
+    calendarDays,
   }
 }

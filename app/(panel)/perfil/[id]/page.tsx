@@ -1,22 +1,22 @@
 'use client'
 
-import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, Mail, Phone } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { supabase } from '../../../../lib/supabase';
-import { ContactRow } from './_components/contact-row';
-import { Datum } from '../../_components/datum';
-import { SectionTitle } from '../../_components/section-title';
-import { Shell } from '../../_components/shell';
-import { Stat } from '../../_components/stat';
-import { TournamentCard } from './_components/tournament-card';
-import { PersonaPayload, TeamAffiliation } from './_components/types';
-import { initialsOf, normalizePayload, pickRandom, roleNames, visibleRoles } from './_components/utils';
-import { createPagePart1 } from './actions/page/part-1';
-import { usePageState } from './_hooks/use-page-state';
-import { usePageSync } from './_hooks/use-page-sync';
-import { PageBlock1 } from './sections/page/block-1';
+import Link from 'next/link'
+import { useParams, useRouter } from 'next/navigation'
+import { ArrowLeft, ArrowUpRight, Mail, Phone } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { supabase } from '../../../../lib/supabase'
+import { ContactRow } from './_components/contact-row'
+import { Datum } from '../../_components/datum'
+import { SectionTitle } from '../../_components/section-title'
+import { Shell } from '../../_components/shell'
+import { Stat } from '../../_components/stat'
+import { TournamentCard } from './_components/tournament-card'
+import { PersonaPayload, TeamAffiliation } from './_components/types'
+import { initialsOf, normalizePayload, pickRandom, roleNames, visibleRoles } from './_components/utils'
+import { createPagePart1 } from './actions/page/part-1'
+import { usePageState } from './_hooks/use-page-state'
+import { usePageSync } from './_hooks/use-page-sync'
+import { PageBlock1 } from './sections/page/block-1'
 
 export default function PublicPersonaPage() {
   const estado = usePageState()
@@ -24,12 +24,22 @@ export default function PublicPersonaPage() {
   const todo = { ...estado, ...r0 }
   const { data, loading, error } = todo
 
-  if (loading) return <Shell showBack><p className="text-[var(--ax-muted)]">Cargando perfil...</p></Shell>
-  if (error || !data?.profile) return <Shell showBack><div className="rounded-[10px] border border-red-400/30 bg-red-500/10 p-5 text-red-200">{error || 'Este perfil no está disponible.'}</div></Shell>
+  if (loading)
+    return (
+      <Shell showBack>
+        <p className="text-[var(--ax-muted)]">Cargando perfil...</p>
+      </Shell>
+    )
+  if (error || !data?.profile)
+    return (
+      <Shell showBack>
+        <div className="rounded-[10px] border border-red-400/30 bg-red-500/10 p-5 text-red-200">{error || 'Este perfil no está disponible.'}</div>
+      </Shell>
+    )
   usePageSync(todo)
   return (
-<main className="min-h-screen bg-[var(--ax-bg)] pb-16 text-[var(--ax-text)] lg:ml-64">
+    <main className="min-h-screen bg-[var(--ax-bg)] pb-16 text-[var(--ax-text)] lg:ml-64">
       <PageBlock1 vm={todo} />
-      </main>
+    </main>
   )
 }

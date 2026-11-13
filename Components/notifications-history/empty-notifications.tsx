@@ -1,7 +1,7 @@
 'use client'
 
-import { Bell, CheckCircle2, MailOpen } from 'lucide-react';
-import { EmptyState } from '../mi-equipo/ui';
+import { Bell, CheckCircle2, MailOpen } from 'lucide-react'
+import { EmptyState } from '../mi-equipo/ui'
 
 export function EmptyNotifications({ filter }: { filter: Filter }) {
   if (filter === 'pending') return <EmptyState icon={CheckCircle2} title="No tienes nada pendiente" description="Las invitaciones y solicitudes nuevas aparecerán aquí." />

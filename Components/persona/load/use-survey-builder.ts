@@ -99,24 +99,24 @@ export function useSurveyBuilder({ teamId, pro, setError, setMessage, reload, on
     setError('')
     const { error: saveError } = editing
       ? await supabase.rpc('update_load_survey', {
-        p_survey: editing.id,
-        p_title: form.title,
-        p_description: form.description || null,
-        p_frequency: form.kind === 'fija' ? form.frequency : null,
-        p_anonymous: form.anonymous,
-        p_questions: keepQuestions ? null : preguntas.payload,
-        p_schedule: sched.payload,
-      })
+          p_survey: editing.id,
+          p_title: form.title,
+          p_description: form.description || null,
+          p_frequency: form.kind === 'fija' ? form.frequency : null,
+          p_anonymous: form.anonymous,
+          p_questions: keepQuestions ? null : preguntas.payload,
+          p_schedule: sched.payload,
+        })
       : await supabase.rpc('create_load_survey', {
-        p_team: teamId,
-        p_title: form.title,
-        p_description: form.description || null,
-        p_kind: form.kind,
-        p_frequency: form.kind === 'fija' ? form.frequency : null,
-        p_anonymous: form.anonymous,
-        p_questions: preguntas.payload,
-        p_schedule: sched.payload,
-      })
+          p_team: teamId,
+          p_title: form.title,
+          p_description: form.description || null,
+          p_kind: form.kind,
+          p_frequency: form.kind === 'fija' ? form.frequency : null,
+          p_anonymous: form.anonymous,
+          p_questions: preguntas.payload,
+          p_schedule: sched.payload,
+        })
     if (saveError) return setError(saveError.message)
     setMessage(editing ? 'Cambios guardados.' : form.kind === 'no_fija' ? (program.later ? 'Encuesta programada.' : 'Encuesta publicada.') : 'Encuesta creada.')
     closeBuilder()
@@ -124,7 +124,22 @@ export function useSurveyBuilder({ teamId, pro, setError, setMessage, reload, on
   }
 
   return {
-    creating, form, setForm, schedule, setSchedule, program, setProgram, dateDraft, setDateDraft,
-    editing, elapsedHours, addDate, abrirNueva, closeBuilder, startEdit, save, ...drafts,
+    creating,
+    form,
+    setForm,
+    schedule,
+    setSchedule,
+    program,
+    setProgram,
+    dateDraft,
+    setDateDraft,
+    editing,
+    elapsedHours,
+    addDate,
+    abrirNueva,
+    closeBuilder,
+    startEdit,
+    save,
+    ...drafts,
   }
 }

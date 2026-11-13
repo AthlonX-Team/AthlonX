@@ -2,12 +2,12 @@
 
 import { ArrowUpRight, Shield, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { AccountContext } from '../../../lib/account-contexts/types';
-import { loadAccountContexts } from '../../../lib/account-contexts/utils';
+import { AccountContext } from '../../../lib/account-contexts/types'
+import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { loadAccountPlan } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
 import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
-import { Chip } from '../../../Components/organizacion/plan-ui/chip';
+import { Chip } from '../../../Components/organizacion/plan-ui/chip'
 import { PersonaShell } from '../../../Components/persona/persona-ui'
 import { TeamCallupsCard } from '../../../Components/mi-equipo/team-callups-card'
 import { Badge, Card, CardHeader, ButtonLink, EmptyState, EntityMark, Notice, PageHeader } from '../../../Components/mi-equipo/ui'
@@ -38,25 +38,27 @@ export default function AthleteTeamPage() {
         setLoading(false)
         return
       }
-      const [accountContexts, plan] = await Promise.all([
-        loadAccountContexts(data.user.id),
-        loadAccountPlan('persona', data.user.id).catch(() => null),
-      ])
+      const [accountContexts, plan] = await Promise.all([loadAccountContexts(data.user.id), loadAccountPlan('persona', data.user.id).catch(() => null)])
       if (!active) return
       setContexts(accountContexts)
       setPlanName(plan?.name ?? null)
       const persona = accountContexts.filter((context) => context.contextType === 'team' && context.teamId && context.role === 'atleta')
-      const monthStart = new Date(); monthStart.setDate(1)
-      const results = await Promise.all(persona.map(async (context) => {
-        const { data: rows } = await supabase!.rpc('team_my_fee', { p_team: context.teamId, p_month: monthStart.toISOString().slice(0, 10) })
-        const row = (rows as Array<{ fee: number; status: string; pending_months: number }> | null)?.[0]
-        return [context.teamId as string, row ?? { fee: 0, status: 'pendiente', pending_months: 0 }] as const
-      }))
+      const monthStart = new Date()
+      monthStart.setDate(1)
+      const results = await Promise.all(
+        persona.map(async (context) => {
+          const { data: rows } = await supabase!.rpc('team_my_fee', { p_team: context.teamId, p_month: monthStart.toISOString().slice(0, 10) })
+          const row = (rows as Array<{ fee: number; status: string; pending_months: number }> | null)?.[0]
+          return [context.teamId as string, row ?? { fee: 0, status: 'pendiente', pending_months: 0 }] as const
+        })
+      )
       if (active) setFees(Object.fromEntries(results))
       setLoading(false)
     }
     void load()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [])
 
   // Equipos en los que la persona juega (atleta): contextos de equipo con rol atleta.
@@ -65,13 +67,13 @@ export default function AthleteTeamPage() {
   return (
     <PersonaShell>
       <PersonaViewSwitcher active="atleta" />
-      <PageHeader
-        title="Mi equipo"
-        description="Tus equipos, sus convocatorias y tu cuota."
-        actions={planName ? <Chip tone="accent">Plan {planName}</Chip> : undefined}
-      />
+      <PageHeader title="Mi equipo" description="Tus equipos, sus convocatorias y tu cuota." actions={planName ? <Chip tone="accent">Plan {planName}</Chip> : undefined} />
 
-      {error && <Notice tone="danger" icon={Shield}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Shield}>
+          {error}
+        </Notice>
+      )}
 
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2 lg:items-start">
         <Card labelledBy="mis-equipos">
@@ -89,7 +91,9 @@ export default function AthleteTeamPage() {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <Badge tone="success">Activo</Badge>
-                    <ButtonLink href={`/equipos/${team.teamId}`} size="sm" icon={ArrowUpRight}>Ver</ButtonLink>
+                    <ButtonLink href={`/equipos/${team.teamId}`} size="sm" icon={ArrowUpRight}>
+                      Ver
+                    </ButtonLink>
                   </div>
                 </li>
               ))}
@@ -113,9 +117,8 @@ export default function AthleteTeamPage() {
                     <p className="truncate text-sm font-semibold text-[var(--ax-text)]">{team.name}</p>
                     <p className="mt-0.5 text-xs text-[var(--ax-muted)]">{fee ? `${money(fee.fee)} al mes` : 'Cargando cuota…'}</p>
                   </div>
-                  {fee && (fee.status === 'pagado'
-                    ? <Badge tone="success">Pagada este mes</Badge>
-                    : <Badge tone="warning">Pendiente{fee.pending_months > 1 ? ` · ${fee.pending_months} meses` : ''}</Badge>)}
+                  {fee &&
+                    (fee.status === 'pagado' ? <Badge tone="success">Pagada este mes</Badge> : <Badge tone="warning">Pendiente{fee.pending_months > 1 ? ` · ${fee.pending_months} meses` : ''}</Badge>)}
                 </li>
               )
             })}
@@ -125,7 +128,9 @@ export default function AthleteTeamPage() {
 
       {!loading && teams.length > 0 && (
         <section aria-labelledby="convocatorias-atleta" className="space-y-3">
-          <h2 id="convocatorias-atleta" className="sr-only">Convocatorias</h2>
+          <h2 id="convocatorias-atleta" className="sr-only">
+            Convocatorias
+          </h2>
           {teams.map((team) => (
             <TeamCallupsCard key={team.id} teamId={team.teamId as string} teamName={team.name} />
           ))}

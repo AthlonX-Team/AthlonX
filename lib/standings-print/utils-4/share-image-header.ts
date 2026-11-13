@@ -1,19 +1,26 @@
-import type { PrintDivision, PrintDocument } from '../types';
-import { loadImage } from '../utils-2';
-import { drawContained, fitText, roundRect } from '../utils-3';
-import type { night } from '../utils';
+import type { PrintDivision, PrintDocument } from '../types'
+import { loadImage } from '../utils-2'
+import { drawContained, fitText, roundRect } from '../utils-3'
+import type { night } from '../utils'
 
 // Cabecera de la imagen para compartir: escudo, torneo, división y título de la tabla.
-export async function drawShareHeader(ctx: CanvasRenderingContext2D, doc: PrintDocument, division: PrintDivision, { c, body, display, spacing }: {
-  c: typeof night
-  body: string
-  display: string
-  spacing: (value: string) => void
-}) {
-  const [crest, brand] = await Promise.all([
-    doc.crestUrl ? loadImage(doc.crestUrl) : Promise.resolve(null),
-    loadImage(`${window.location.origin}/MarcaAthlonX/MarcaHorizontal.svg`),
-  ])
+export async function drawShareHeader(
+  ctx: CanvasRenderingContext2D,
+  doc: PrintDocument,
+  division: PrintDivision,
+  {
+    c,
+    body,
+    display,
+    spacing,
+  }: {
+    c: typeof night
+    body: string
+    display: string
+    spacing: (value: string) => void
+  }
+) {
+  const [crest, brand] = await Promise.all([doc.crestUrl ? loadImage(doc.crestUrl) : Promise.resolve(null), loadImage(`${window.location.origin}/MarcaAthlonX/MarcaHorizontal.svg`)])
   let left = 72
   if (crest) {
     drawContained(ctx, crest, 72, 72, 158, 88)

@@ -1,15 +1,99 @@
-import { useEffect } from 'react';
-import { useLiveRefresh } from '../../../../../../lib/live-refresh';
-import { useTournamentState } from './use-tournament-state';
-import { createLoadTournament } from '../_actions/load-tournament';
+import { useEffect } from 'react'
+import { useLiveRefresh } from '../../../../../../lib/live-refresh'
+import { useTournamentState } from './use-tournament-state'
+import { createLoadTournament } from '../_actions/load-tournament'
 
 // Estado, carga y efectos del torneo: compone el estado, el cargador y los efectos.
 export function useTournamentData() {
   const estado = useTournamentState()
-  const { params, router, searchParams, data, setData, history, setHistory, rosters, setRosters, fixtureCallups, setFixtureCallups, fixtureCallupPlayers, setFixtureCallupPlayers, matchEvents, setMatchEvents, matchEventCorrections, setMatchEventCorrections, standingAdjustments, setStandingAdjustments, ownerId, setOwnerId, availableDisciplines, setAvailableDisciplines, availableModalities, setAvailableModalities, availablePlayers, setAvailablePlayers, modalityRule, setModalityRule, officialPlayerId, setOfficialPlayerId, section, setSection, editMode, setEditMode, currentUserId, setCurrentUserId, loading, setLoading, loadedRef, matchIdsRef, error, setError, message, setMessage, isFootball, setIsFootball, tiebreakers, setTiebreakers, pendingChanges, setPendingChanges, pendingDivisionNames, setPendingDivisionNames, pendingOperations, setPendingOperations, showOperationSave, setShowOperationSave, savingOperations, setSavingOperations, dirtySection, setDirtySection, pendingSection, setPendingSection, saveDestination, setSaveDestination, availableTeams, setAvailableTeams, tournamentInvitations, setTournamentInvitations, maxTeamsLimit, setMaxTeamsLimit, maxRosterLimit, setMaxRosterLimit, competitionFormat, setCompetitionFormat, pointRules, setPointRules, storedFixtureDates, setStoredFixtureDates, stageByFixture, setStageByFixture, leagueSettings, setLeagueSettings, numberRequest, setNumberRequest } = estado
-  const isFootballEightKnockout = competitionFormat === 'knockout'
-    && data?.tournament?.discipline?.code === 'futbol'
-    && data?.tournament?.modality?.code === 'futbol-8'
+  const {
+    params,
+    router,
+    searchParams,
+    data,
+    setData,
+    history,
+    setHistory,
+    rosters,
+    setRosters,
+    fixtureCallups,
+    setFixtureCallups,
+    fixtureCallupPlayers,
+    setFixtureCallupPlayers,
+    matchEvents,
+    setMatchEvents,
+    matchEventCorrections,
+    setMatchEventCorrections,
+    standingAdjustments,
+    setStandingAdjustments,
+    ownerId,
+    setOwnerId,
+    availableDisciplines,
+    setAvailableDisciplines,
+    availableModalities,
+    setAvailableModalities,
+    availablePlayers,
+    setAvailablePlayers,
+    modalityRule,
+    setModalityRule,
+    officialPlayerId,
+    setOfficialPlayerId,
+    section,
+    setSection,
+    editMode,
+    setEditMode,
+    currentUserId,
+    setCurrentUserId,
+    loading,
+    setLoading,
+    loadedRef,
+    matchIdsRef,
+    error,
+    setError,
+    message,
+    setMessage,
+    isFootball,
+    setIsFootball,
+    tiebreakers,
+    setTiebreakers,
+    pendingChanges,
+    setPendingChanges,
+    pendingDivisionNames,
+    setPendingDivisionNames,
+    pendingOperations,
+    setPendingOperations,
+    showOperationSave,
+    setShowOperationSave,
+    savingOperations,
+    setSavingOperations,
+    dirtySection,
+    setDirtySection,
+    pendingSection,
+    setPendingSection,
+    saveDestination,
+    setSaveDestination,
+    availableTeams,
+    setAvailableTeams,
+    tournamentInvitations,
+    setTournamentInvitations,
+    maxTeamsLimit,
+    setMaxTeamsLimit,
+    maxRosterLimit,
+    setMaxRosterLimit,
+    competitionFormat,
+    setCompetitionFormat,
+    pointRules,
+    setPointRules,
+    storedFixtureDates,
+    setStoredFixtureDates,
+    stageByFixture,
+    setStageByFixture,
+    leagueSettings,
+    setLeagueSettings,
+    numberRequest,
+    setNumberRequest,
+  } = estado
+  const isFootballEightKnockout = competitionFormat === 'knockout' && data?.tournament?.discipline?.code === 'futbol' && data?.tournament?.modality?.code === 'futbol-8'
   const isBasketball = data?.tournament?.discipline?.code === 'baloncesto' && data?.tournament?.modality?.code === '3x3'
 
   const { loadTournament } = createLoadTournament(estado)
@@ -26,7 +110,7 @@ export function useTournamentData() {
       { table: 'matches', belongs: (row) => matchIdsRef.current.has(String(row.id)) },
       { table: 'match_events', belongs: (row) => !row.match_id || matchIdsRef.current.has(String(row.match_id)) },
     ],
-    () => window.dispatchEvent(new CustomEvent('athlonx-tournament-updated')),
+    () => window.dispatchEvent(new CustomEvent('athlonx-tournament-updated'))
   )
 
   // Limpia modales y operaciones temporales al cambiar de torneo o abrir la ruta.

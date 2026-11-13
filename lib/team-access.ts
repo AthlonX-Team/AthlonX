@@ -14,11 +14,7 @@ export type ManagedTeam = {
 export async function loadManagedTeams(userId: string): Promise<ManagedTeam[]> {
   if (!supabase) return []
 
-  const { data: memberships, error: membershipError } = await supabase
-    .from('team_user_memberships')
-    .select('team_id, role')
-    .eq('user_id', userId)
-    .eq('status', 'active')
+  const { data: memberships, error: membershipError } = await supabase.from('team_user_memberships').select('team_id, role').eq('user_id', userId).eq('status', 'active')
 
   if (membershipError || !memberships?.length) return []
 
@@ -32,8 +28,7 @@ export async function loadManagedTeams(userId: string): Promise<ManagedTeam[]> {
   return (teams ?? []).map((team) => {
     const discipline = disciplineById.get(team.discipline_id)
     const teamMemberships = memberships.filter((item) => item.team_id === team.id)
-    const membership = teamMemberships.find((item) => ['owner', 'directivo', 'entrenador', 'staff'].includes(item.role))
-      || teamMemberships[0]
+    const membership = teamMemberships.find((item) => ['owner', 'directivo', 'entrenador', 'staff'].includes(item.role)) || teamMemberships[0]
     return {
       id: team.id,
       name: team.name,

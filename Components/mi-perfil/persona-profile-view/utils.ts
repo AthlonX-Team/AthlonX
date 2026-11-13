@@ -1,9 +1,9 @@
 'use client'
 
-import { Link2, Moon, ShieldCheck, SlidersHorizontal, Sun, UserCog, UserRound, Users } from 'lucide-react';
+import { Link2, Moon, ShieldCheck, SlidersHorizontal, Sun, UserCog, UserRound, Users } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
-import type { Theme, Visibility } from '../../../lib/mi-perfil/types';
-import type { SectionItem } from '../ui';
+import type { Theme, Visibility } from '../../../lib/mi-perfil/types'
+import type { SectionItem } from '../ui'
 
 export const personaSections: SectionItem[] = [
   { id: 'identidad', label: 'Información personal', description: 'Datos, contacto y foto', icon: UserRound },
@@ -41,6 +41,8 @@ export async function savePreferences(theme: Theme, noticesEnabled: boolean): Pr
   if (!supabase) return 'Supabase no está configurado.'
   const { data } = await supabase.auth.getUser()
   if (!data.user) return 'Inicia sesión para guardar tus preferencias.'
-  const { error } = await supabase.from('account_preferences').upsert({ user_id: data.user.id, theme, notices_enabled: noticesEnabled, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+  const { error } = await supabase
+    .from('account_preferences')
+    .upsert({ user_id: data.user.id, theme, notices_enabled: noticesEnabled, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
   return error?.message ?? ''
 }

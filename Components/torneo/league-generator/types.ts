@@ -1,12 +1,31 @@
 'use client'
 
-import { LeagueFormat, LeaguePairing } from '../../../lib/league';
+import { LeagueFormat, LeaguePairing } from '../../../lib/league'
 
 export type Division = { id: string; name: string }
 export type Team = { id: string; name: string; division_id: string }
-export type LeagueMatch = { id: string; fixture_id: string; date_number: number; division_id: string | null; local_team_id: string; visitor_team_id: string; local_score: number; visitor_score: number; status: string; is_paused?: boolean; match_phase?: string; overtime_minutes?: number; overtime_started_at?: string | null }
+export type LeagueMatch = {
+  id: string
+  fixture_id: string
+  date_number: number
+  division_id: string | null
+  local_team_id: string
+  visitor_team_id: string
+  local_score: number
+  visitor_score: number
+  status: string
+  is_paused?: boolean
+  match_phase?: string
+  overtime_minutes?: number
+  overtime_started_at?: string | null
+}
 export type LeagueSettings = { format: LeagueFormat; legs: number; playoffTeams: number; courts: number; halfMinutes: number; halftimeMinutes: number; intervalMinutes: number }
-export type ScheduleDate = { calendarDate: string | null; stage: 'league' | 'quarterfinal' | 'semifinal' | 'final'; recesses: { time: string; minutes: number }[]; matches: (LeaguePairing & { time: string; court: number })[] }
+export type ScheduleDate = {
+  calendarDate: string | null
+  stage: 'league' | 'quarterfinal' | 'semifinal' | 'final'
+  recesses: { time: string; minutes: number }[]
+  matches: (LeaguePairing & { time: string; court: number })[]
+}
 export type Mode = 'automatic' | 'manual'
 
 // El formato se elige al crear la liga; aquí solo se muestra.

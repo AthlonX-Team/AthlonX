@@ -47,10 +47,7 @@ export async function setThemePreference(mode: ThemeMode) {
   if (!supabase) return
   const { data: userData } = await supabase.auth.getUser()
   if (!userData.user) return
-  await supabase.from('account_preferences').upsert(
-    { user_id: userData.user.id, theme: mode === 'light' ? 'claro' : 'oscuro', updated_at: new Date().toISOString() },
-    { onConflict: 'user_id' },
-  )
+  await supabase.from('account_preferences').upsert({ user_id: userData.user.id, theme: mode === 'light' ? 'claro' : 'oscuro', updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
 }
 
 // Tema compartido por el header, el menú de cuenta y Configuración.

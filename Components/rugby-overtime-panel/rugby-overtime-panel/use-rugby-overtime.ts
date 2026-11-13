@@ -5,14 +5,7 @@ import { supabase } from '../../../lib/supabase'
 import { OvertimePanelProps } from '../types'
 
 // Estado, reloj y acciones de la prórroga (muerte subida) de un partido empatado.
-export function useRugbyOvertime({
-  match,
-  localTeam,
-  visitorTeam,
-  onOvertimeStarted,
-  onOvertimeFinished,
-  pending = false,
-}: OvertimePanelProps) {
+export function useRugbyOvertime({ match, localTeam, visitorTeam, onOvertimeStarted, onOvertimeFinished, pending = false }: OvertimePanelProps) {
   const [step, setStep] = useState<'check' | 'input' | 'finished'>('check')
   const [overtimeMinutes, setOvertimeMinutes] = useState(match.overtime_minutes ?? 5)
   const [now, setNow] = useState(Date.now())
@@ -97,10 +90,26 @@ export function useRugbyOvertime({
   }
 
   return {
-    match, localTeam, visitorTeam, pending,
-    step, setStep, overtimeMinutes, setOvertimeMinutes, message, setMessage, isLoading,
-    isTied, isInOvertime, isOvertimeFinished, localWins, winnerId, winnerName, timeUp,
-    handleStartOvertime, handleFinishOvertime,
+    match,
+    localTeam,
+    visitorTeam,
+    pending,
+    step,
+    setStep,
+    overtimeMinutes,
+    setOvertimeMinutes,
+    message,
+    setMessage,
+    isLoading,
+    isTied,
+    isInOvertime,
+    isOvertimeFinished,
+    localWins,
+    winnerId,
+    winnerName,
+    timeUp,
+    handleStartOvertime,
+    handleFinishOvertime,
   }
 }
 

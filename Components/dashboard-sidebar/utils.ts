@@ -1,6 +1,6 @@
 'use client'
 
-import { Activity, BarChart3, Bell, Building2, CalendarDays, Dumbbell, MapIcon, Megaphone, Search, Shield, Trophy, Users, Wallet } from 'lucide-react';
+import { Activity, BarChart3, Bell, Building2, CalendarDays, Dumbbell, MapIcon, Megaphone, Search, Shield, Trophy, Users, Wallet } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export const calendarNotice = 'El calendario llegará próximamente.'
@@ -79,10 +79,7 @@ export function personaNavigation(accountRoles: string[]): NavigationItem[] {
   ]
   if (has('atleta') || has('entrenador')) items.push({ label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' })
   if (has('atleta') || has('entrenador') || has('staff')) items.push({ label: 'Carga y salud', icon: Activity, href: '/carga-salud' })
-  if (has('entrenador')) items.push(
-    { label: 'Formaciones', icon: MapIcon, href: '/formaciones' },
-    { label: 'Anuncios', icon: Megaphone, href: '/anuncios' },
-  )
+  if (has('entrenador')) items.push({ label: 'Formaciones', icon: MapIcon, href: '/formaciones' }, { label: 'Anuncios', icon: Megaphone, href: '/anuncios' })
   if (has('directivo')) items.push({ label: 'Participantes', icon: Shield, href: '/participantes' })
   // Sin repetir rutas (por si una sección viene de dos roles).
   return items.filter((item, index, all) => all.findIndex((other) => other.href === item.href) === index)

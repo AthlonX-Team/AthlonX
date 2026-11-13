@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react';
-import { supabase } from '../../../../../../lib/supabase';
+import { useEffect, useState } from 'react'
+import { supabase } from '../../../../../../lib/supabase'
 
 // Estado, carga y efectos del torneo. Devuelve todo lo que declara el bloque.
 export function useCourtCountSettings(tournamentId: string, footballEight = false) {
@@ -22,7 +22,8 @@ export function useCourtCountSettings(tournamentId: string, footballEight = fals
     let active = true
     async function loadSettings() {
       if (!supabase) return
-      const { data } = await supabase.from('tournament_competition_settings')
+      const { data } = await supabase
+        .from('tournament_competition_settings')
         .select('courts_count, max_teams, half_duration_minutes, halftime_duration_minutes')
         .eq('tournament_id', tournamentId)
         .maybeSingle()
@@ -38,7 +39,9 @@ export function useCourtCountSettings(tournamentId: string, footballEight = fals
       }
     }
     void loadSettings()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [tournamentId])
 
   async function saveSettings() {
@@ -57,28 +60,25 @@ export function useCourtCountSettings(tournamentId: string, footballEight = fals
       setMessage('La duración de cada tiempo debe estar entre 1 y 120 minutos.')
       return
     }
-    if (!Number.isInteger(parsedHalftimeDuration)
-      || parsedHalftimeDuration < 0
-      || parsedHalftimeDuration > 60) {
+    if (!Number.isInteger(parsedHalftimeDuration) || parsedHalftimeDuration < 0 || parsedHalftimeDuration > 60) {
       setMessage('El descanso debe estar entre 0 y 60 minutos.')
       return
     }
     setSaving(true)
-    const { data: current } = await supabase.from('tournament_competition_settings')
-      .select('competition_format, modality_rules_id')
-      .eq('tournament_id', tournamentId)
-      .maybeSingle()
-    const { error } = await supabase.from('tournament_competition_settings').upsert({
-      tournament_id: tournamentId,
-      competition_format: current?.competition_format
-        || (footballEight ? 'knockout' : 'quick_league'),
-      courts_count: Number(count),
-      modality_rules_id: current?.modality_rules_id || null,
-      max_teams: parsedMaxTeams,
-      half_duration_minutes: parsedHalfDuration,
-      halftime_duration_minutes: parsedHalftimeDuration,
-      interval_between_matches_minutes: 10,
-    }, { onConflict: 'tournament_id' })
+    const { data: current } = await supabase.from('tournament_competition_settings').select('competition_format, modality_rules_id').eq('tournament_id', tournamentId).maybeSingle()
+    const { error } = await supabase.from('tournament_competition_settings').upsert(
+      {
+        tournament_id: tournamentId,
+        competition_format: current?.competition_format || (footballEight ? 'knockout' : 'quick_league'),
+        courts_count: Number(count),
+        modality_rules_id: current?.modality_rules_id || null,
+        max_teams: parsedMaxTeams,
+        half_duration_minutes: parsedHalfDuration,
+        halftime_duration_minutes: parsedHalftimeDuration,
+        interval_between_matches_minutes: 10,
+      },
+      { onConflict: 'tournament_id' }
+    )
     if (!error) {
       setSavedCount(count)
       setSavedMaxTeams(maxTeams)
@@ -90,7 +90,6 @@ export function useCourtCountSettings(tournamentId: string, footballEight = fals
     setMessage(error ? error.message : 'Configuración del torneo guardada.')
     setSaving(false)
   }
-
 
   return {
     count,

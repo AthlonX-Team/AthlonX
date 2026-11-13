@@ -3,12 +3,9 @@
 import { useEffect, useState } from 'react'
 import SiteFooter from '../../Components/site-footer'
 import { supabase } from '../../lib/supabase'
-import { PlanCard } from './_components/plan-card';
-import { AccountKind, PublicPlan } from './_components/types';
-import { tabs } from './_components/utils';
-
-
-
+import { PlanCard } from './_components/plan-card'
+import { AccountKind, PublicPlan } from './_components/types'
+import { tabs } from './_components/utils'
 
 export default function PlanesPage() {
   const [plans, setPlans] = useState<PublicPlan[]>([])
@@ -71,7 +68,8 @@ export default function PlanesPage() {
             ))}
           </div>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300">
-            ¿No sabes cuál? Si juegas o entrenas, <strong className="text-white">Para ti</strong>. Si administras un equipo, <strong className="text-white">Para tu equipo</strong>. Si organizas torneos o ligas, <strong className="text-white">Para tu organización</strong>.
+            ¿No sabes cuál? Si juegas o entrenas, <strong className="text-white">Para ti</strong>. Si administras un equipo, <strong className="text-white">Para tu equipo</strong>. Si organizas
+            torneos o ligas, <strong className="text-white">Para tu organización</strong>.
           </p>
         </div>
       </section>
@@ -82,18 +80,20 @@ export default function PlanesPage() {
           {!loading && visible.length === 0 && <p className="text-slate-300">Todavía no hay planes publicados para este tipo de cuenta.</p>}
 
           <div className={`grid gap-6 md:grid-cols-2 ${visible.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
-            {visible.map((plan) => <PlanCard key={plan.code} plan={plan} baseName={nameOf(plan.includes_plan)} />)}
+            {visible.map((plan) => (
+              <PlanCard key={plan.code} plan={plan} baseName={nameOf(plan.includes_plan)} />
+            ))}
           </div>
 
-          {tab === 'persona' && (
-            <p className="text-sm text-slate-300">Staff y directivo son gratis. Sus herramientas vienen del plan de su equipo u organización.</p>
-          )}
+          {tab === 'persona' && <p className="text-sm text-slate-300">Staff y directivo son gratis. Sus herramientas vienen del plan de su equipo u organización.</p>}
 
           {groups.length > 0 && (
             <div>
               <h2 className="font-display mb-6 text-3xl uppercase tracking-wide text-[#B4FF45]">AX Club · planes de grupo</h2>
               <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-                {groups.map((plan) => <PlanCard key={plan.code} plan={plan} baseName={nameOf(plan.includes_plan)} />)}
+                {groups.map((plan) => (
+                  <PlanCard key={plan.code} plan={plan} baseName={nameOf(plan.includes_plan)} />
+                ))}
               </div>
             </div>
           )}

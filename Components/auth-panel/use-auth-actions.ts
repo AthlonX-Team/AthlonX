@@ -34,7 +34,22 @@ export function useAuthActions(s: AuthState) {
       s.setMessage('Falta configurar Supabase en el archivo .env.local.')
       return
     }
-    const { view, isRegister, email, accountType, organizationType, organizationCountry, organizationCity, organizationDisciplines, teamCountry, teamCity, teamDiscipline, acceptedTerms, setMessage, setLoading } = s
+    const {
+      view,
+      isRegister,
+      email,
+      accountType,
+      organizationType,
+      organizationCountry,
+      organizationCity,
+      organizationDisciplines,
+      teamCountry,
+      teamCity,
+      teamDiscipline,
+      acceptedTerms,
+      setMessage,
+      setLoading,
+    } = s
     const form = event.currentTarget
     if (view === 'forgot') {
       await sendResetLink()
@@ -52,8 +67,19 @@ export function useAuthActions(s: AuthState) {
     const organizationName = (form.elements.namedItem('organizationName') as HTMLInputElement | null)?.value.trim() ?? ''
     const teamName = (form.elements.namedItem('teamName') as HTMLInputElement | null)?.value.trim() ?? ''
     const problem = validateAuthForm({
-      isRegister, acceptedTerms, password, confirmation, accountType, firstName, lastName, organizationName,
-      organizationDisciplines, teamName, teamDiscipline, teamCity, publicUsername,
+      isRegister,
+      acceptedTerms,
+      password,
+      confirmation,
+      accountType,
+      firstName,
+      lastName,
+      organizationName,
+      organizationDisciplines,
+      teamName,
+      teamDiscipline,
+      teamCity,
+      publicUsername,
     })
     if (problem) {
       setMessage(problem)
@@ -92,11 +118,13 @@ export function useAuthActions(s: AuthState) {
 
       if (result.error) {
         const errorMessage = result.error.message.toLowerCase()
-        setMessage(errorMessage.includes('database error saving new user')
-          ? 'Supabase rechazó el registro. Revisa que hayas ejecutado las migraciones de registro en el SQL Editor y vuelve a intentarlo.'
-          : errorMessage.includes('already registered')
-          ? 'Este correo ya está registrado. Cambia a Iniciar sesión para entrar a tu cuenta.'
-          : result.error.message)
+        setMessage(
+          errorMessage.includes('database error saving new user')
+            ? 'Supabase rechazó el registro. Revisa que hayas ejecutado las migraciones de registro en el SQL Editor y vuelve a intentarlo.'
+            : errorMessage.includes('already registered')
+              ? 'Este correo ya está registrado. Cambia a Iniciar sesión para entrar a tu cuenta.'
+              : result.error.message
+        )
         return
       }
 

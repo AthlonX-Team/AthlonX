@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react';
-import { useSaveStatus } from '../../../../ui';
-import { Channel, GoogleStatus } from '../../../utils';
-import type { createConnectionssectionPart1 } from '../actions/part-1';
+import { useState } from 'react'
+import { useSaveStatus } from '../../../../ui'
+import { Channel, GoogleStatus } from '../../../utils'
+import type { createConnectionssectionPart1 } from '../actions/part-1'
 
 // Estado y valores derivados de connections-section.
 export function useConnectionssectionState({ accountType = 'persona', accountId }: { accountType?: 'persona' | 'equipo' | 'organizacion'; accountId?: string }) {
@@ -17,7 +17,25 @@ export function useConnectionssectionState({ accountType = 'persona', accountId 
   const [reminderDefaults, setReminderDefaults] = useState<Record<string, number[]>>({})
   const [unlimitedReminders, setUnlimitedReminders] = useState(false)
   return {
-    accountType, accountId, channel, setChannel, syncAllowed, setSyncAllowed, google, setGoogle, googleBusy, setGoogleBusy, googleNotice, setGoogleNotice, confirmDisconnect, setConfirmDisconnect, status, reminderDefaults, setReminderDefaults, unlimitedReminders, setUnlimitedReminders,
+    accountType,
+    accountId,
+    channel,
+    setChannel,
+    syncAllowed,
+    setSyncAllowed,
+    google,
+    setGoogle,
+    googleBusy,
+    setGoogleBusy,
+    googleNotice,
+    setGoogleNotice,
+    confirmDisconnect,
+    setConfirmDisconnect,
+    status,
+    reminderDefaults,
+    setReminderDefaults,
+    unlimitedReminders,
+    setUnlimitedReminders,
   }
 }
 

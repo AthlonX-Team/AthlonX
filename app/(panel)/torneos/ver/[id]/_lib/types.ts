@@ -3,11 +3,50 @@
 export type Discipline = { id: string; code: string; name: string }
 export type Modality = { id: string; code: string; name: string; discipline_id?: string }
 export type OrganizationSummary = { id: string; name: string; athlonx_code: string | null; handle: string | null }
-export type TeamSummary = { id: string; name: string; athlonx_code: string | null; handle: string | null; organization_id?: string | null; discipline_id?: string | null; created_by?: string | null; divisionNames?: string[] }
+export type TeamSummary = {
+  id: string
+  name: string
+  athlonx_code: string | null
+  handle: string | null
+  organization_id?: string | null
+  discipline_id?: string | null
+  created_by?: string | null
+  divisionNames?: string[]
+}
 export type PlayerSummary = { id: string; full_name: string; shirt_number: number | null; position: string | null; user_id: string | null }
-export type Tournament = { id: string; name: string; slug: string; season: string | null; status: string; is_quick: boolean; start_date: string | null; end_date: string | null; location: string | null; country: string | null; cover_url: string | null; logo_url: string | null; athlonx_code: string | null; discipline: Discipline | null; modality: Modality | null; organization: OrganizationSummary | null; organizer_team: TeamSummary | null; fixtureMatches?: Match[] }
+export type Tournament = {
+  id: string
+  name: string
+  slug: string
+  season: string | null
+  status: string
+  is_quick: boolean
+  start_date: string | null
+  end_date: string | null
+  location: string | null
+  country: string | null
+  cover_url: string | null
+  logo_url: string | null
+  athlonx_code: string | null
+  discipline: Discipline | null
+  modality: Modality | null
+  organization: OrganizationSummary | null
+  organizer_team: TeamSummary | null
+  fixtureMatches?: Match[]
+}
 export type Division = { id: string; name: string; sort_order: number }
-export type TournamentTeam = { id: string; name: string; logo_url: string | null; city: string | null; division_id: string; division_name: string; athlonx_code: string | null; handle: string | null; is_official: boolean; contact_phone: string | null }
+export type TournamentTeam = {
+  id: string
+  name: string
+  logo_url: string | null
+  city: string | null
+  division_id: string
+  division_name: string
+  athlonx_code: string | null
+  handle: string | null
+  is_official: boolean
+  contact_phone: string | null
+}
 export type ManualPairing = { divisionId: string; localTeamId: string; visitorTeamId: string }
 export type AutomaticDivisionConfig = { divisionId: string; matchesPerDate: number; matchesPerTeam?: number; restTeamsPerDate?: number }
 export type Match = {
@@ -83,8 +122,27 @@ export type MatchEventCorrection = {
   created_at: string
 }
 export type StandingAdjustment = { tournament_id: string; division_id: string; team_id: string; points_adjustment: number; reason: string }
-export type RosterEntry = { team_id: string; division_id: string | null; division_name?: string | null; player_id: string; user_id: string | null; full_name: string; shirt_number: number | null; position: string | null; is_substitute: boolean; is_official: boolean; claimed_player_id: string | null }
-export type TournamentInvitation = { id: string; team_id: string; division_id: string | null; status: 'pending' | 'accepted' | 'declined' | 'cancelled'; created_at: string; responded_at: string | null }
+export type RosterEntry = {
+  team_id: string
+  division_id: string | null
+  division_name?: string | null
+  player_id: string
+  user_id: string | null
+  full_name: string
+  shirt_number: number | null
+  position: string | null
+  is_substitute: boolean
+  is_official: boolean
+  claimed_player_id: string | null
+}
+export type TournamentInvitation = {
+  id: string
+  team_id: string
+  division_id: string | null
+  status: 'pending' | 'accepted' | 'declined' | 'cancelled'
+  created_at: string
+  responded_at: string | null
+}
 export type EditHistory = { id: string; edited_by: string; changes: Record<string, any>; created_at: string }
 export type TournamentPayload = { tournament: Tournament | null; divisions: Division[]; teams: TournamentTeam[]; matches: Match[] }
 export type ModalityRule = { modality_id: string; players_on_field: number; max_roster_size: number; substitutions_allowed: number; substitutions_unlimited: boolean }
@@ -96,4 +154,10 @@ export type FixtureTimeChange = { matchId: string; scheduledTime: string | null 
 export type FixtureMatchChange = { matchId: string; localTeamId: string; visitorTeamId: string }
 export type FixtureNewMatch = { fixtureId: string; divisionId: string; localTeamId: string; visitorTeamId: string; scheduledTime: string | null }
 export type DraftNewFixtureMatch = { divisionId: string; localTeamId: string; visitorTeamId: string; scheduledTime: string }
-export type PendingOperation = { id: string; title: string; changes: PendingChange[]; kind: 'invite-team' | 'add-team' | 'remove-team' | 'add-quick-team' | 'add-quick-player' | 'add-existing-player' | 'claim-guest-player' | 'generate-fixture' | 'update-fixture'; payload: Record<string, string> }
+export type PendingOperation = {
+  id: string
+  title: string
+  changes: PendingChange[]
+  kind: 'invite-team' | 'add-team' | 'remove-team' | 'add-quick-team' | 'add-quick-player' | 'add-existing-player' | 'claim-guest-player' | 'generate-fixture' | 'update-fixture'
+  payload: Record<string, string>
+}

@@ -1,6 +1,5 @@
-
-import { timeLabel } from '../utils';
-import type { FixturesVm } from '../../_hooks/fixtures-vm';
+import { timeLabel } from '../utils'
+import type { FixturesVm } from '../../_hooks/fixtures-vm'
 
 export function FixturesPrintModal({ vm }: { vm: FixturesVm }) {
   const { divisions, printDate, printableMatches, teams } = vm
@@ -19,15 +18,39 @@ export function FixturesPrintModal({ vm }: { vm: FixturesVm }) {
               <div key={division} className="text-center">
                 <h2 className="text-sm font-black uppercase">{division}</h2>
                 <div className="mt-2 border border-slate-300">
-                  {teams.filter((team) => team.division === division).map((team) => <p key={team.id ?? team.name} className="border-b border-slate-300 p-2 last:border-b-0">{team.name}</p>)}
+                  {teams
+                    .filter((team) => team.division === division)
+                    .map((team) => (
+                      <p key={team.id ?? team.name} className="border-b border-slate-300 p-2 last:border-b-0">
+                        {team.name}
+                      </p>
+                    ))}
                 </div>
               </div>
             ))}
           </div>
           <h2 className="mt-10 border-b-2 border-black pb-2 text-center font-display text-xl uppercase">Cronograma de partidos</h2>
           <table className="mt-5 w-full border-collapse text-sm">
-            <thead><tr><th className="border-b border-slate-400 p-2 text-left">Partido</th><th className="border-b border-slate-400 p-2 text-left">Horario</th><th className="border-b border-slate-400 p-2 text-left">División</th><th className="border-b border-slate-400 p-2 text-left">Enfrentamiento</th></tr></thead>
-            <tbody>{printableMatches.map((match, index) => <tr key={match.id ?? index}><td className="border-b border-slate-300 p-2">Partido {index + 1}</td><td className="border-b border-slate-300 p-2">{timeLabel(match.time)}</td><td className="border-b border-slate-300 p-2">{match.division}</td><td className="border-b border-slate-300 p-2 font-bold">{match.local} vs. {match.visitor}</td></tr>)}</tbody>
+            <thead>
+              <tr>
+                <th className="border-b border-slate-400 p-2 text-left">Partido</th>
+                <th className="border-b border-slate-400 p-2 text-left">Horario</th>
+                <th className="border-b border-slate-400 p-2 text-left">División</th>
+                <th className="border-b border-slate-400 p-2 text-left">Enfrentamiento</th>
+              </tr>
+            </thead>
+            <tbody>
+              {printableMatches.map((match, index) => (
+                <tr key={match.id ?? index}>
+                  <td className="border-b border-slate-300 p-2">Partido {index + 1}</td>
+                  <td className="border-b border-slate-300 p-2">{timeLabel(match.time)}</td>
+                  <td className="border-b border-slate-300 p-2">{match.division}</td>
+                  <td className="border-b border-slate-300 p-2 font-bold">
+                    {match.local} vs. {match.visitor}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </section>
       )}

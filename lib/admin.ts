@@ -40,10 +40,7 @@ export function formatUsd(value: number) {
 
 export type PromoStatus = 'Activo' | 'Programado' | 'Agotado' | 'Vencido' | 'Pausado'
 
-export function promoStatus(
-  promo: { is_active: boolean; starts_at: string; ends_at: string | null; max_uses: number | null; uses_count: number },
-  now: Date = new Date(),
-): PromoStatus {
+export function promoStatus(promo: { is_active: boolean; starts_at: string; ends_at: string | null; max_uses: number | null; uses_count: number }, now: Date = new Date()): PromoStatus {
   if (promo.max_uses !== null && promo.uses_count >= promo.max_uses) return 'Agotado'
   if (promo.ends_at && Date.parse(promo.ends_at) <= now.getTime()) return 'Vencido'
   if (Date.parse(promo.starts_at) > now.getTime()) return 'Programado'
@@ -79,14 +76,7 @@ export function validatePlan(input: {
   return null
 }
 
-export function validatePromo(input: {
-  code: string
-  type: 'percent' | 'fixed'
-  amount: number
-  maxUses: number | null
-  starts: string
-  ends: string | null
-}): string | null {
+export function validatePromo(input: { code: string; type: 'percent' | 'fixed'; amount: number; maxUses: number | null; starts: string; ends: string | null }): string | null {
   const code = normalizePromoCode(input.code)
   if (!/^[A-Z0-9_-]{3,30}$/.test(code)) return 'El código usa de 3 a 30 letras, números, guiones o guiones bajos.'
   if (!Number.isFinite(input.amount) || input.amount <= 0) return 'El descuento debe ser mayor que cero.'

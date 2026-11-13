@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react';
-import { useAdminAccess } from '../../../../../Components/admin/admin-shell';
-import { hasPermission } from '../../../../../lib/admin';
-import { Promo } from '../_components/types';
+import { useState } from 'react'
+import { useAdminAccess } from '../../../../../Components/admin/admin-shell'
+import { hasPermission } from '../../../../../lib/admin'
+import { Promo } from '../_components/types'
 
 // Estado y valores derivados de page.
 export function usePageState() {
@@ -22,6 +22,31 @@ export function usePageState() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
   return {
-    access, canEdit, promos, setPromos, editingId, setEditingId, code, setCode, type, setType, amount, setAmount, plans, setPlans, maxUses, setMaxUses, starts, setStarts, ends, setEnds, active, setActive, saving, setSaving, message, setMessage,
+    access,
+    canEdit,
+    promos,
+    setPromos,
+    editingId,
+    setEditingId,
+    code,
+    setCode,
+    type,
+    setType,
+    amount,
+    setAmount,
+    plans,
+    setPlans,
+    maxUses,
+    setMaxUses,
+    starts,
+    setStarts,
+    ends,
+    setEnds,
+    active,
+    setActive,
+    saving,
+    setSaving,
+    message,
+    setMessage,
   }
 }

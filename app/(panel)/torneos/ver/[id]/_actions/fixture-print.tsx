@@ -1,21 +1,27 @@
-import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order';
-import type { useFixtureListState } from '../_hooks/use-fixture-list-state';
-import type { createFixtureDerived } from './fixture-list-derived';
-import type { createFixtureRecessActions } from './fixture-match-actions';
-import type { createFixtureDateActions } from './fixture-date-actions';
+import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order'
+import type { useFixtureListState } from '../_hooks/use-fixture-list-state'
+import type { createFixtureDerived } from './fixture-list-derived'
+import type { createFixtureRecessActions } from './fixture-match-actions'
+import type { createFixtureDateActions } from './fixture-date-actions'
 
-export function createFixturePrint(ctx: ReturnType<typeof useFixtureListState> & ReturnType<typeof createFixtureDerived> & ReturnType<typeof createFixtureRecessActions> & ReturnType<typeof createFixtureDateActions>) {
+export function createFixturePrint(
+  ctx: ReturnType<typeof useFixtureListState> & ReturnType<typeof createFixtureDerived> & ReturnType<typeof createFixtureRecessActions> & ReturnType<typeof createFixtureDateActions>
+) {
   const { courtsCount, fixtureGroups, fixtureRecords, setMessage, tournament, teams, matches } = ctx
 
   // Escapa valores dinámicos antes de insertarlos en el documento de impresión.
   function escapePrintValue(value: string) {
-    return value.replace(/[&<>"']/g, (character) => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#039;',
-    }[character] || character))
+    return value.replace(
+      /[&<>"']/g,
+      (character) =>
+        ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;',
+        })[character] || character
+    )
   }
 
   // Genera el fixture en una ventana independiente para excluir el layout del torneo.
@@ -23,46 +29,39 @@ export function createFixturePrint(ctx: ReturnType<typeof useFixtureListState> &
     const fixture = fixtureGroups.find((item) => item.date === date)
     if (!fixture) return
     const fixtureRecord = fixtureRecords.find((item) => item.date_number === date)
-    const recesses = normalizeFixtureRecesses(
-      fixtureRecord?.recesses,
-      fixtureRecord?.id || `date-${date}`
-    ).filter((recess) => recess.time)
-    const divisionGroups = Array.from(new Map(
-      fixture.matches.map((match) => [match.division_id, match.division_name || 'General'])
-    ).entries())
-    const divisionMarkup = showListings ? divisionGroups.map(([divisionId, divisionName]) => {
-      const divisionTeams = teams.filter((team) => (
-        team.division_id === divisionId &&
-        fixture.matches.some((match) => (
-          match.local_team_id === team.id || match.visitor_team_id === team.id
-        ))
-      ))
-      const teamMarkup = divisionTeams.map((team) => (
-        `<div class="team">${escapePrintValue(team.name)}</div>`
-      )).join('')
-      return `<div class="division"><h2>${escapePrintValue(divisionName)}</h2>${teamMarkup}</div>`
-    }).join('') : ''
-    const matchMarkup = fixture.matches.map((match, index) => `<tr>
+    const recesses = normalizeFixtureRecesses(fixtureRecord?.recesses, fixtureRecord?.id || `date-${date}`).filter((recess) => recess.time)
+    const divisionGroups = Array.from(new Map(fixture.matches.map((match) => [match.division_id, match.division_name || 'General'])).entries())
+    const divisionMarkup = showListings
+      ? divisionGroups
+          .map(([divisionId, divisionName]) => {
+            const divisionTeams = teams.filter((team) => team.division_id === divisionId && fixture.matches.some((match) => match.local_team_id === team.id || match.visitor_team_id === team.id))
+            const teamMarkup = divisionTeams.map((team) => `<div class="team">${escapePrintValue(team.name)}</div>`).join('')
+            return `<div class="division"><h2>${escapePrintValue(divisionName)}</h2>${teamMarkup}</div>`
+          })
+          .join('')
+      : ''
+    const matchMarkup = fixture.matches
+      .map(
+        (match, index) => `<tr>
       <td>Partido ${index + 1}</td>
       <td>${escapePrintValue(match.scheduled_time?.slice(0, 5) || 'Hora por definir')}</td>
       ${courtsCount > 1 ? `<td>${match.court_number ? `Cancha ${match.court_number}` : 'Sin cancha'}</td>` : ''}
       <td>${escapePrintValue(match.division_name || 'General')}</td>
       <td class="bold">${escapePrintValue(match.local_team_name)} vs. ${escapePrintValue(match.visitor_team_name)}</td>
-    </tr>`).join('')
-    const recessMarkup = recesses.map((recess) => (
-      `<p class="recess">RECESO · ${escapePrintValue(recess.time || '')}</p>`
-    )).join('')
+    </tr>`
+      )
+      .join('')
+    const recessMarkup = recesses.map((recess) => `<p class="recess">RECESO · ${escapePrintValue(recess.time || '')}</p>`).join('')
     const isFootballFixture = tournament.discipline?.code === 'futbol'
     const headerLogoMarkup = isFootballFixture
       ? '<div class="logos football-logo"><img src="/MarcaAthlonX/MarcaNegro.svg" alt="AthlonX" /></div>'
-      : '<div class="logos"><img src="/MarcaAthlonX/MarcaNegro.svg" alt="AthlonX" />'
-        + '<img src="/upr.png" alt="Organización" /></div>'
+      : '<div class="logos"><img src="/MarcaAthlonX/MarcaNegro.svg" alt="AthlonX" />' + '<img src="/upr.png" alt="Organización" /></div>'
     const calendarDate = fixture.matches[0]?.calendar_date
       ? new Date(`${fixture.matches[0].calendar_date}T00:00:00`).toLocaleDateString('es-PA', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
       : 'Fecha por definir'
     const printWindow = window.open('', '_blank', 'width=900,height=1100')
     if (!printWindow) {

@@ -21,7 +21,23 @@ export function yearsFor(isPro: boolean, currentYear: number) {
   return isPro ? Array.from({ length: 5 }, (_, index) => currentYear - index) : [currentYear]
 }
 
-export function PeriodControls({ mode, onMode, anchor, onAnchor, year, onYear, years }: { mode: PeriodMode; onMode: (mode: PeriodMode) => void; anchor: string; onAnchor: (value: string) => void; year: number; onYear: (year: number) => void; years: number[] }) {
+export function PeriodControls({
+  mode,
+  onMode,
+  anchor,
+  onAnchor,
+  year,
+  onYear,
+  years,
+}: {
+  mode: PeriodMode
+  onMode: (mode: PeriodMode) => void
+  anchor: string
+  onAnchor: (value: string) => void
+  year: number
+  onYear: (year: number) => void
+  years: number[]
+}) {
   return (
     <div className="flex flex-wrap items-end gap-3">
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Periodo">
@@ -31,7 +47,9 @@ export function PeriodControls({ mode, onMode, anchor, onAnchor, year, onYear, y
       </div>
       {mode === 'anio' ? (
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Año">
-          {years.map((option) => <Segment key={option} active={year === option} label={String(option)} onClick={() => onYear(option)} />)}
+          {years.map((option) => (
+            <Segment key={option} active={year === option} label={String(option)} onClick={() => onYear(option)} />
+          ))}
         </div>
       ) : (
         <label className="block w-full sm:w-auto">

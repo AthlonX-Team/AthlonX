@@ -88,11 +88,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <ThemeSync />
         <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col gap-6 border-r border-[var(--ax-line)] bg-[var(--ax-surface)] p-5">
           <Link href="/panel-admin" className="block px-2 pt-2">
-            <img
-              src={light ? '/MarcaAthlonX/MarcaHorizontalClara.svg' : '/MarcaAthlonX/MarcaHorizontal.svg'}
-              alt="AthlonX"
-              style={{ width: 180, height: 24, maxWidth: 'none' }}
-            />
+            <img src={light ? '/MarcaAthlonX/MarcaHorizontalClara.svg' : '/MarcaAthlonX/MarcaHorizontal.svg'} alt="AthlonX" style={{ width: 180, height: 24, maxWidth: 'none' }} />
           </Link>
           <p className="px-2 text-[11px] font-semibold uppercase tracking-[.18em] text-[var(--ax-muted)]">Panel administrativo</p>
           <nav className="flex flex-col gap-1" aria-label="Secciones del panel">

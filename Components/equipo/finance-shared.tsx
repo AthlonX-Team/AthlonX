@@ -16,4 +16,3 @@ export async function uploadFile(teamId: string, folder: string, file: File) {
   await subirArchivo({ archivo: file, tipo: 'finanza', ruta: path, equipo: teamId })
   return path
 }
-

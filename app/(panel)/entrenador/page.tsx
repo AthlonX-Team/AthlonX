@@ -9,11 +9,11 @@ import { supabase } from '../../../lib/supabase'
 import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
 import { PersonaShell } from '../../../Components/persona/persona-ui'
 import { TeamCallupsCard } from '../../../Components/mi-equipo/team-callups-card'
-import { TeamRosterCard } from '../../../Components/mi-equipo/team-roster-card/team-roster-card';
-import { useTeamRoster } from '../../../Components/mi-equipo/use-team-roster/utils/utils';
+import { TeamRosterCard } from '../../../Components/mi-equipo/team-roster-card/team-roster-card'
+import { useTeamRoster } from '../../../Components/mi-equipo/use-team-roster/utils/utils'
 import { Badge, ButtonLink, Card, CardHeader, EntityMark, Notice, PageHeader, Segment } from '../../../Components/mi-equipo/ui'
-import { Chip } from '../../../Components/organizacion/plan-ui/chip';
-import { LockedFeature } from '../../../Components/organizacion/plan-ui/locked-feature';
+import { Chip } from '../../../Components/organizacion/plan-ui/chip'
+import { LockedFeature } from '../../../Components/organizacion/plan-ui/locked-feature'
 
 // Equipos que la persona entrena por cargo de entrenador (Figma: Entrenador · Free y Pro · Mi equipo).
 // Equipos a cargo según el plan (límite equipos_entrenador del catálogo): Free 1, Entrenador Pro y Pro Completo 3.
@@ -43,10 +43,7 @@ export default function TrainerTeamPage() {
         setLoading(false)
         return
       }
-      const [managed, accountPlan] = await Promise.all([
-        loadManagedTeams(data.user.id),
-        loadAccountPlan('persona', data.user.id).catch(() => null),
-      ])
+      const [managed, accountPlan] = await Promise.all([loadManagedTeams(data.user.id), loadAccountPlan('persona', data.user.id).catch(() => null)])
       if (!active) return
       const coached = managed.filter((team) => team.role === 'entrenador')
       setTeams(coached)
@@ -55,7 +52,9 @@ export default function TrainerTeamPage() {
       setLoading(false)
     }
     void load()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [])
 
   const limit = teamLimit(plan)
@@ -70,13 +69,23 @@ export default function TrainerTeamPage() {
       <PageHeader
         title="Mi equipo"
         description="Tus equipos a cargo, su plantilla y tus convocatorias."
-        actions={<>
-          {plan && <Chip tone="accent">Plan {plan.name}</Chip>}
-          {selected && <ButtonLink href="/entrenador/convocatoria" icon={Megaphone}>Convocatoria</ButtonLink>}
-        </>}
+        actions={
+          <>
+            {plan && <Chip tone="accent">Plan {plan.name}</Chip>}
+            {selected && (
+              <ButtonLink href="/entrenador/convocatoria" icon={Megaphone}>
+                Convocatoria
+              </ButtonLink>
+            )}
+          </>
+        }
       />
 
-      {error && <Notice tone="danger" icon={ArrowUpRight}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={ArrowUpRight}>
+          {error}
+        </Notice>
+      )}
 
       <Card labelledBy="equipos-a-cargo">
         <CardHeader id="equipos-a-cargo" title="Equipos que entrenas" subtitle={teams.length ? `${teams.length} ${teams.length === 1 ? 'equipo' : 'equipos'}` : undefined} />
@@ -112,7 +121,10 @@ export default function TrainerTeamPage() {
           <TeamRosterCard teamId={selected.id} canManage={false} discipline={selected.discipline} disciplineCode={selected.disciplineCode} {...roster} />
           <TeamCallupsCard teamId={selected.id} teamName={selected.name} />
           <p className="text-xs text-[var(--ax-muted)]">
-            Quién puede editar eventos y administrar personas lo decide el directivo del equipo. <Link href={`/entrenador/equipo/${selected.id}`} className="font-semibold text-[var(--ax-accent-text)] underline underline-offset-4">Ver el equipo completo</Link>
+            Quién puede editar eventos y administrar personas lo decide el directivo del equipo.{' '}
+            <Link href={`/entrenador/equipo/${selected.id}`} className="font-semibold text-[var(--ax-accent-text)] underline underline-offset-4">
+              Ver el equipo completo
+            </Link>
           </p>
         </>
       )}

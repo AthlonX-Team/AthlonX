@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode } from 'react';
+import { ReactNode } from 'react'
 
 export function FormSection({ children }: { children: ReactNode }) {
   return <section className="space-y-3">{children}</section>

@@ -9,8 +9,13 @@ export const GRUPOS = ['pecho', 'espalda', 'pierna', 'hombro', 'brazo', 'core', 
 export type Grupo = (typeof GRUPOS)[number]
 
 export const GRUPO_LABEL: Record<string, string> = {
-  pecho: 'Pecho', espalda: 'Espalda', pierna: 'Pierna',
-  hombro: 'Hombro', brazo: 'Brazo', core: 'Core', cardio: 'Cardio',
+  pecho: 'Pecho',
+  espalda: 'Espalda',
+  pierna: 'Pierna',
+  hombro: 'Hombro',
+  brazo: 'Brazo',
+  core: 'Core',
+  cardio: 'Cardio',
 }
 
 export type Ejercicio = {

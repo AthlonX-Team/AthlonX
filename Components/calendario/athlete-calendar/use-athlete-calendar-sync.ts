@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
-import { useLiveRefresh } from '../../../lib/live-refresh';
-import type { AthleteVm } from './vm';
-import type { AudienceOptions } from './types';
+import { useEffect } from 'react'
+import { supabase } from '../../../lib/supabase'
+import { useLiveRefresh } from '../../../lib/live-refresh'
+import type { AthleteVm } from './vm'
+import type { AudienceOptions } from './types'
 
 // Sincroniza el calendario con la base de datos y con los cambios en vivo.
 export function useAthleteCalendarSync(vm: AthleteVm) {
@@ -41,18 +41,16 @@ export function useAthleteCalendarSync(vm: AthleteVm) {
 
   useEffect(() => {
     void (async () => {
-      if (!supabase || !team?.id) { setPlantillasSesion([]); return }
+      if (!supabase || !team?.id) {
+        setPlantillasSesion([])
+        return
+      }
       const { data } = await supabase.from('team_training_templates').select('id, name, exercises').eq('team_id', team.id).order('created_at', { ascending: false })
       setPlantillasSesion((data ?? []) as Array<{ id: string; name: string; exercises: Array<{ name: string; detail: string }> }>)
     })()
   }, [team?.id])
 
-  useLiveRefresh('calendar-live', [
-    { table: 'personal_activities' },
-    { table: 'team_calendar_events' },
-    { table: 'organization_calendar_events' },
-    { table: 'calendar_attendance' },
-  ], () => {
+  useLiveRefresh('calendar-live', [{ table: 'personal_activities' }, { table: 'team_calendar_events' }, { table: 'organization_calendar_events' }, { table: 'calendar_attendance' }], () => {
     void loadFeed()
     void loadAccount()
   })

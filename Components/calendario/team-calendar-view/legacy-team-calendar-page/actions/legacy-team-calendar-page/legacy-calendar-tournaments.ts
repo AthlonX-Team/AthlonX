@@ -1,5 +1,5 @@
-import type { Discipline, EventSourceType, OrganizationSource } from '../../../types';
-import { dateEnd, dateStart } from '../../../utils';
+import type { Discipline, EventSourceType, OrganizationSource } from '../../../types'
+import { dateEnd, dateStart } from '../../../utils'
 
 type TournamentRow = {
   id: string
@@ -14,19 +14,22 @@ type TournamentRow = {
 }
 
 // Torneos en los que participa o que organiza la cuenta, como eventos de calendario de solo lectura.
-export function mapTournamentEvents(tournaments: TournamentRow[], ctx: {
-  tournamentTeamIds: Set<string>
-  teamById: Map<string, { id: string; name: string }>
-  organizationById: Map<string, OrganizationSource>
-  disciplineById: Map<string, Discipline>
-}) {
+export function mapTournamentEvents(
+  tournaments: TournamentRow[],
+  ctx: {
+    tournamentTeamIds: Set<string>
+    teamById: Map<string, { id: string; name: string }>
+    organizationById: Map<string, OrganizationSource>
+    disciplineById: Map<string, Discipline>
+  }
+) {
   const { tournamentTeamIds, teamById, organizationById, disciplineById } = ctx
   return tournaments
     .filter((tournament) => {
       return Boolean(
-        (tournament.organization_id && organizationById.has(tournament.organization_id))
-        || (tournament.organizer_team_id && teamById.has(tournament.organizer_team_id))
-        || tournamentTeamIds.has(tournament.id),
+        (tournament.organization_id && organizationById.has(tournament.organization_id)) ||
+          (tournament.organizer_team_id && teamById.has(tournament.organizer_team_id)) ||
+          tournamentTeamIds.has(tournament.id)
       )
     })
     .filter((tournament) => Boolean(tournament.start_date))

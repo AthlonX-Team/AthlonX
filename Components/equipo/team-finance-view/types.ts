@@ -1,6 +1,6 @@
 'use client'
 
-import { ActiveTeam } from '../team-plan/types';
+import { ActiveTeam } from '../team-plan/types'
 
 export type FinanceTab = 'resumen' | 'movimientos' | 'cuotas' | 'presupuesto' | 'estadisticas'
 export type Msg = { tone: 'success' | 'danger'; text: string } | null

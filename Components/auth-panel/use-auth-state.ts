@@ -34,11 +34,7 @@ export function useAuthState(initialMode: AuthView) {
   useEffect(() => {
     async function loadDisciplines() {
       if (!supabase) return
-      const { data, error } = await supabase
-        .from('disciplines')
-        .select('id, name, code')
-        .eq('is_active', true)
-        .order('name')
+      const { data, error } = await supabase.from('disciplines').select('id, name, code').eq('is_active', true).order('name')
       setDisciplines(data ?? [])
       if (error) setDisciplineError('No se pudieron cargar las disciplinas disponibles.')
       else if (!data?.length) setDisciplineError('No hay disciplinas activas disponibles. Ejecuta la migración de acceso público en Supabase.')
@@ -69,13 +65,45 @@ export function useAuthState(initialMode: AuthView) {
   }
 
   return {
-    view, setView, registerStep, setRegisterStep, stepLeaving, setStepLeaving, stepDirection,
-    email, setEmail, acceptedTerms, setAcceptedTerms, showPassword, setShowPassword,
-    showConfirmation, setShowConfirmation, message, setMessage, loading, setLoading,
-    accountType, disciplines, disciplineError, organizationDisciplines, setOrganizationDisciplines,
-    organizationCountry, setOrganizationCountry, organizationCity, setOrganizationCity,
-    organizationType, setOrganizationType, teamDiscipline, setTeamDiscipline,
-    teamCountry, setTeamCountry, teamCity, setTeamCity, isRegister, showTypeStep, changeRegisterStep,
+    view,
+    setView,
+    registerStep,
+    setRegisterStep,
+    stepLeaving,
+    setStepLeaving,
+    stepDirection,
+    email,
+    setEmail,
+    acceptedTerms,
+    setAcceptedTerms,
+    showPassword,
+    setShowPassword,
+    showConfirmation,
+    setShowConfirmation,
+    message,
+    setMessage,
+    loading,
+    setLoading,
+    accountType,
+    disciplines,
+    disciplineError,
+    organizationDisciplines,
+    setOrganizationDisciplines,
+    organizationCountry,
+    setOrganizationCountry,
+    organizationCity,
+    setOrganizationCity,
+    organizationType,
+    setOrganizationType,
+    teamDiscipline,
+    setTeamDiscipline,
+    teamCountry,
+    setTeamCountry,
+    teamCity,
+    setTeamCity,
+    isRegister,
+    showTypeStep,
+    changeRegisterStep,
   }
 }
 

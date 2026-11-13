@@ -1,7 +1,7 @@
 'use client'
 
-import { Question, SurveyResponse } from './types';
-import { answerText } from './utils';
+import { Question, SurveyResponse } from './types'
+import { answerText } from './utils'
 
 export function WhoAnswered({ question, responses, anonymous }: { question: Question; responses: SurveyResponse[]; anonymous: boolean }) {
   const given = responses.filter((r) => {

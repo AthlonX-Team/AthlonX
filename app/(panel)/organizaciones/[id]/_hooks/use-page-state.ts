@@ -1,8 +1,8 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { OrganizationPayload, Team, TournamentFilter } from '../_components/types';
+import { useParams, useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { OrganizationPayload, Team, TournamentFilter } from '../_components/types'
 
 // Estado y valores derivados de page.
 export function usePageState() {
@@ -15,6 +15,19 @@ export function usePageState() {
   const [watermark, setWatermark] = useState<string | null>(null)
   const [featuredTeams, setFeaturedTeams] = useState<Team[]>([])
   return {
-    params, router, data, setData, tournamentFilter, setTournamentFilter, loading, setLoading, error, setError, watermark, setWatermark, featuredTeams, setFeaturedTeams,
+    params,
+    router,
+    data,
+    setData,
+    tournamentFilter,
+    setTournamentFilter,
+    loading,
+    setLoading,
+    error,
+    setError,
+    watermark,
+    setWatermark,
+    featuredTeams,
+    setFeaturedTeams,
   }
 }

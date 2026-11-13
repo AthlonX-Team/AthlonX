@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts/utils';
+import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { supabase } from '../../../lib/supabase'
-import { ActiveTeam, TeamUsage } from './types';
+import { ActiveTeam, TeamUsage } from './types'
 
 export function teamFlag(usage: TeamUsage | null, key: string) {
   return usage?.flags?.[key] === true
@@ -46,11 +46,20 @@ export function useActiveTeam(): ActiveTeam {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  return { status, team, usage, reload: async () => { if (team) setUsage(await loadTeamUsage(team.id)) } }
+  return {
+    status,
+    team,
+    usage,
+    reload: async () => {
+      if (team) setUsage(await loadTeamUsage(team.id))
+    },
+  }
 }
 export function useTeamUsage(teamId: string) {
   const [usage, setUsage] = useState<TeamUsage | null>(null)
-  useEffect(() => { void loadTeamUsage(teamId).then(setUsage) }, [teamId])
+  useEffect(() => {
+    void loadTeamUsage(teamId).then(setUsage)
+  }, [teamId])
   return { usage, reload: async () => setUsage(await loadTeamUsage(teamId)) }
 }
 

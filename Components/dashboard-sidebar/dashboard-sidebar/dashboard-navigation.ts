@@ -1,5 +1,5 @@
 import { Megaphone } from 'lucide-react'
-import type { AccountContext } from '../../../lib/account-contexts/types';
+import type { AccountContext } from '../../../lib/account-contexts/types'
 import type { NavigationItem } from '../utils'
 import { athleteNavigation, organizationNavigation, personNavigation, personaNavigation, staffNavigation, teamNavigation, trainerNavigation } from '../utils'
 
@@ -7,12 +7,25 @@ export const updatesItem: NavigationItem = { label: 'Actualizaciones', icon: Meg
 
 // Todas las secciones posibles: sirve para reconstruir el menú guardado en la caché.
 export const knownNavigation: NavigationItem[] = [
-  ...personaNavigation(['atleta', 'entrenador', 'staff', 'directivo']), ...personNavigation, ...athleteNavigation, ...trainerNavigation,
-  ...staffNavigation, ...teamNavigation, ...organizationNavigation, updatesItem,
+  ...personaNavigation(['atleta', 'entrenador', 'staff', 'directivo']),
+  ...personNavigation,
+  ...athleteNavigation,
+  ...trainerNavigation,
+  ...staffNavigation,
+  ...teamNavigation,
+  ...organizationNavigation,
+  updatesItem,
 ]
 
 // Elige el menú según la cuenta y el contexto activo. Persona: vista personal con todos sus roles.
-export function pickBaseNavigation({ navReady, accountType, activeContext, isTrainer, isStaff, personRoles }: {
+export function pickBaseNavigation({
+  navReady,
+  accountType,
+  activeContext,
+  isTrainer,
+  isStaff,
+  personRoles,
+}: {
   navReady: boolean
   accountType: string
   activeContext: AccountContext | undefined

@@ -1,11 +1,17 @@
 'use client'
 
-import { useState } from 'react';
-import { DirectPerson, Profile } from '../../../types';
-import type { createOrganizationdirectpeoplepanelPart1 } from '../actions/part-1';
+import { useState } from 'react'
+import { DirectPerson, Profile } from '../../../types'
+import type { createOrganizationdirectpeoplepanelPart1 } from '../actions/part-1'
 
 // Estado y valores derivados de organization-direct-people-panel.
-export function useOrganizationdirectpeoplepanelState({ organizationId, planName, staffLimit, staffUsed, onChanged }: {
+export function useOrganizationdirectpeoplepanelState({
+  organizationId,
+  planName,
+  staffLimit,
+  staffUsed,
+  onChanged,
+}: {
   organizationId?: string
   planName?: string
   staffLimit?: number | null
@@ -22,7 +28,27 @@ export function useOrganizationdirectpeoplepanelState({ organizationId, planName
   const used = staffUsed ?? 0
   const atLimit = staffLimit !== null && staffLimit !== undefined && used >= staffLimit
   return {
-    organizationId, planName, staffLimit, staffUsed, onChanged, profiles, setProfiles, people, setPeople, query, setQuery, selectedProfile, setSelectedProfile, message, setMessage, loading, setLoading, searching, setSearching, used, atLimit,
+    organizationId,
+    planName,
+    staffLimit,
+    staffUsed,
+    onChanged,
+    profiles,
+    setProfiles,
+    people,
+    setPeople,
+    query,
+    setQuery,
+    selectedProfile,
+    setSelectedProfile,
+    message,
+    setMessage,
+    loading,
+    setLoading,
+    searching,
+    setSearching,
+    used,
+    atLimit,
   }
 }
 

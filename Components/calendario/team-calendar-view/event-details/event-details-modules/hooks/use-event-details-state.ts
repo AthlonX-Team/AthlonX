@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react';
-import { CalendarEvent, EventType, EventUpdateInput } from '../../../types';
-import { eventOption, toDateTimeInputValue } from '../../../utils';
-import type { createEventdetailsPart1 } from '../actions/part-1';
+import { useState } from 'react'
+import { CalendarEvent, EventType, EventUpdateInput } from '../../../types'
+import { eventOption, toDateTimeInputValue } from '../../../utils'
+import type { createEventdetailsPart1 } from '../actions/part-1'
 
 // Estado y valores derivados de event-details.
 export function useEventdetailsState({
@@ -33,7 +33,31 @@ export function useEventdetailsState({
   const [description, setDescription] = useState(event.description || '')
   const [allDay, setAllDay] = useState(event.all_day)
   return {
-    event, canManage, saving, onClose, onSave, onDelete, option, Icon, tournamentId, editing, setEditing, title, setTitle, eventType, setEventType, startsAt, setStartsAt, endsAt, setEndsAt, location, setLocation, description, setDescription, allDay, setAllDay,
+    event,
+    canManage,
+    saving,
+    onClose,
+    onSave,
+    onDelete,
+    option,
+    Icon,
+    tournamentId,
+    editing,
+    setEditing,
+    title,
+    setTitle,
+    eventType,
+    setEventType,
+    startsAt,
+    setStartsAt,
+    endsAt,
+    setEndsAt,
+    location,
+    setLocation,
+    description,
+    setDescription,
+    allDay,
+    setAllDay,
   }
 }
 

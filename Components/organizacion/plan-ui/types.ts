@@ -1,6 +1,6 @@
 'use client'
 
-import { AccountPlan } from '../../../lib/account-plans';
+import { AccountPlan } from '../../../lib/account-plans'
 
 export type OrgUsage = { plan: string; code: string; limits: Record<string, number | null>; usage: Record<string, number> }
 export type ActiveOrganization = {

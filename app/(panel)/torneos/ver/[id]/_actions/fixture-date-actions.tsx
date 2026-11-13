@@ -1,22 +1,25 @@
-import { supabase } from '../../../../../../lib/supabase';
-import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order';
-import type { useFixtureListState } from '../_hooks/use-fixture-list-state';
-import type { createFixtureDerived } from './fixture-list-derived';
-import type { createFixtureRecessActions } from './fixture-match-actions';
+import { supabase } from '../../../../../../lib/supabase'
+import { normalizeFixtureRecesses } from '../_lib/fixture-helpers/schedule-order'
+import type { useFixtureListState } from '../_hooks/use-fixture-list-state'
+import type { createFixtureDerived } from './fixture-list-derived'
+import type { createFixtureRecessActions } from './fixture-match-actions'
 
 export function createFixtureDateActions(ctx: ReturnType<typeof useFixtureListState> & ReturnType<typeof createFixtureDerived> & ReturnType<typeof createFixtureRecessActions>) {
-  const { courtsCount, deletedMatchIds, draftCourts, draftDates, draftPairs, draftRecesses, draftTimes, fixtureRecords, message, setDeletedMatchIds, setEditingDate, setMessage, tournament, matches } = ctx
+  const { courtsCount, deletedMatchIds, draftCourts, draftDates, draftPairs, draftRecesses, draftTimes, fixtureRecords, message, setDeletedMatchIds, setEditingDate, setMessage, tournament, matches } =
+    ctx
 
   async function saveDate(date: number) {
     if (!supabase) return setMessage('Supabase no está disponible.')
     const dateMatches = matches.filter((match) => match.date_number === date && !deletedMatchIds.includes(match.id))
     const source = matches.find((match) => match.date_number === date)
-    const sourceFixture = fixtureRecords.find((fixture) => fixture.date_number === date)
-      || (source ? { id: source.fixture_id } : null)
+    const sourceFixture = fixtureRecords.find((fixture) => fixture.date_number === date) || (source ? { id: source.fixture_id } : null)
     if (!sourceFixture) return setMessage('No se encontró la fecha para guardar.')
     setMessage('')
     const recesses = draftRecesses[String(date)]?.length ? draftRecesses[String(date)] : normalizeFixtureRecesses([], sourceFixture.id)
-    const { error: fixtureError } = await supabase.from('fixtures').update({ calendar_date: draftDates[String(date)] || null, recesses }).eq('id', sourceFixture.id)
+    const { error: fixtureError } = await supabase
+      .from('fixtures')
+      .update({ calendar_date: draftDates[String(date)] || null, recesses })
+      .eq('id', sourceFixture.id)
     if (fixtureError) return setMessage(fixtureError.message)
     const occupiedSlots = new Set<string>()
     for (const match of dateMatches) {
@@ -34,7 +37,10 @@ export function createFixtureDateActions(ctx: ReturnType<typeof useFixtureListSt
       }
       if (nextTime && nextCourt) occupiedSlots.add(slotKey)
       if (nextTime !== match.scheduled_time || nextCourt !== (match.court_number || null) || nextPair.localTeamId !== match.local_team_id || nextPair.visitorTeamId !== match.visitor_team_id) {
-        const { error } = await supabase.from('matches').update({ scheduled_time: nextTime, court_number: nextCourt, local_team_id: nextPair.localTeamId, visitor_team_id: nextPair.visitorTeamId }).eq('id', match.id)
+        const { error } = await supabase
+          .from('matches')
+          .update({ scheduled_time: nextTime, court_number: nextCourt, local_team_id: nextPair.localTeamId, visitor_team_id: nextPair.visitorTeamId })
+          .eq('id', match.id)
         if (error) return setMessage(error.message)
       }
     }
@@ -52,11 +58,7 @@ export function createFixtureDateActions(ctx: ReturnType<typeof useFixtureListSt
   async function deleteDate(date: number) {
     if (!supabase || !window.confirm(`¿Seguro que deseas eliminar la Fecha ${date} completa?`)) return
     // Usa la tabla de fixtures como fuente de verdad, aunque la fecha esté vacía.
-    const { data: fixtureRows, error: fixtureLookupError } = await supabase
-      .from('fixtures')
-      .select('id')
-      .eq('tournament_id', tournament.id)
-      .eq('date_number', date)
+    const { data: fixtureRows, error: fixtureLookupError } = await supabase.from('fixtures').select('id').eq('tournament_id', tournament.id).eq('date_number', date)
     if (fixtureLookupError) return setMessage(fixtureLookupError.message)
     const fixtureIds = (fixtureRows ?? []).map((fixture) => fixture.id)
     if (!fixtureIds.length) {

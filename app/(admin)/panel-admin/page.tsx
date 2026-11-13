@@ -25,7 +25,12 @@ export default function IngresosPage() {
       .catch((err: Error) => setError(err.message))
   }, [allowed])
 
-  if (!allowed) return <Notice tone="warning" icon={Info}>No tienes permiso para ver ingresos.</Notice>
+  if (!allowed)
+    return (
+      <Notice tone="warning" icon={Info}>
+        No tienes permiso para ver ingresos.
+      </Notice>
+    )
 
   const altas = data?.por_plan.reduce((total, plan) => total + plan.altas_mes, 0) ?? 0
   const pagados = data?.por_plan.filter((plan) => plan.code !== 'libre').reduce((total, plan) => total + plan.cuentas, 0) ?? 0
@@ -33,7 +38,11 @@ export default function IngresosPage() {
   return (
     <>
       <PageHeader title="Ingresos" />
-      {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Ingreso mensual" value={formatUsd(data?.ingreso_mensual ?? 0)} hint="Planes pagados, anuales convertidos a mes" />
         <Kpi label="Cuentas totales" value={String(data?.cuentas_totales ?? 0)} hint="Con un plan asignado" />

@@ -1,27 +1,29 @@
-import { PrintDivision, PrintDocument } from '../types';
-import { fitText, roundRect } from '../utils-3';
-import { initialsOf, night, pageFonts, signed } from '../utils';
-import { drawShareFooter } from './share-image-footer';
-import { drawShareHeader } from './share-image-header';
+import { PrintDivision, PrintDocument } from '../types'
+import { fitText, roundRect } from '../utils-3'
+import { initialsOf, night, pageFonts, signed } from '../utils'
+import { drawShareFooter } from './share-image-footer'
+import { drawShareHeader } from './share-image-header'
 
 export async function shareImage(doc: PrintDocument, division: PrintDivision) {
   const { body, display } = pageFonts()
-  await Promise.all([
-    document.fonts.load(`600 30px ${body}`),
-    document.fonts.load(`700 16px ${body}`),
-    document.fonts.load(`400 40px ${display}`),
-  ]).catch(() => undefined)
+  await Promise.all([document.fonts.load(`600 30px ${body}`), document.fonts.load(`700 16px ${body}`), document.fonts.load(`400 40px ${display}`)]).catch(() => undefined)
   const canvas = document.createElement('canvas')
   canvas.width = 1080
   canvas.height = 1350
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   const c = night
-  const spacing = (value: string) => { if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = value }
+  const spacing = (value: string) => {
+    if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = value
+  }
   ctx.fillStyle = c.bg
   ctx.fillRect(0, 0, 1080, 1350)
   // Líneas de cancha decorativas.
-  for (const [x, alpha] of [[760, 0.1], [860, 0.06], [980, 0.12]]) {
+  for (const [x, alpha] of [
+    [760, 0.1],
+    [860, 0.06],
+    [980, 0.12],
+  ]) {
     ctx.globalAlpha = alpha
     ctx.fillStyle = c.accent
     ctx.fillRect(x, 0, 3, 1350)
@@ -112,6 +114,10 @@ export async function shareImage(doc: PrintDocument, division: PrintDivision) {
   drawShareFooter(ctx, doc, division, { c, body }, zone)
 
   return new Promise<Blob | null>((resolve) => {
-    try { canvas.toBlob((blob) => resolve(blob), 'image/png') } catch { resolve(null) }
+    try {
+      canvas.toBlob((blob) => resolve(blob), 'image/png')
+    } catch {
+      resolve(null)
+    }
   })
 }

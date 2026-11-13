@@ -2,7 +2,7 @@
 
 import { Info, Lock } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts/utils';
+import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { loadAccountPlan, type AccountPlan } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
 import { Badge, ButtonLink, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, SkeletonRows } from '../../../Components/mi-equipo/ui'
@@ -69,12 +69,22 @@ export default function ParticipantsPage() {
       <div className="mx-auto max-w-[1184px] space-y-5 px-4 pb-16 pt-5 sm:space-y-6 sm:px-8 sm:pt-8 lg:px-10">
         <PageHeader title="Participantes" />
 
-        {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
+        {error && (
+          <Notice tone="danger" icon={Info}>
+            {error}
+          </Notice>
+        )}
 
-        {state === 'cargando' && !error && <Card><SkeletonRows count={4} /></Card>}
+        {state === 'cargando' && !error && (
+          <Card>
+            <SkeletonRows count={4} />
+          </Card>
+        )}
 
         {state === 'sin-organizacion' && (
-          <Notice tone="neutral" icon={Info}>Participantes es una sección de la cuenta de organización. Cambia a tu organización desde el menú de cuentas.</Notice>
+          <Notice tone="neutral" icon={Info}>
+            Participantes es una sección de la cuenta de organización. Cambia a tu organización desde el menú de cuentas.
+          </Notice>
         )}
 
         {state === 'bloqueado' && (
@@ -88,7 +98,9 @@ export default function ParticipantsPage() {
                   <p className="text-xs text-[var(--ax-muted)]">Disponible en Pro</p>
                 </div>
               </div>
-              <ButtonLink href={upgradeHref} variant="primary">Mejorar plan</ButtonLink>
+              <ButtonLink href={upgradeHref} variant="primary">
+                Mejorar plan
+              </ButtonLink>
             </div>
           </Card>
         )}
@@ -123,7 +135,9 @@ export default function ParticipantsPage() {
                           <td className="py-3 pr-4 font-semibold text-[var(--ax-text)]">{row.person_name}</td>
                           <td className="py-3 pr-4 text-[var(--ax-text)]">{row.role}</td>
                           <td className="py-3 pr-4 text-[var(--ax-text-secondary)]">{row.team_name ? `${row.team_name}${row.via_organization ? ` · vía ${row.via_organization}` : ''}` : '—'}</td>
-                          <td className="py-3"><Badge tone={row.status === 'Activo' ? 'success' : 'warning'}>{row.status}</Badge></td>
+                          <td className="py-3">
+                            <Badge tone={row.status === 'Activo' ? 'success' : 'warning'}>{row.status}</Badge>
+                          </td>
                         </tr>
                       ))}
                     </tbody>

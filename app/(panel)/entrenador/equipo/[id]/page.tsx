@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../../../lib/supabase'
 import { loadManagedTeams, ManagedTeam } from '../../../../../lib/team-access'
 import { TeamCallupsPanel } from '../../../../../Components/team-callups-panel'
-import { TeamRosterPanel } from '../../../../../Components/team-roster-panel/team-roster-panel/team-roster-panel';
+import { TeamRosterPanel } from '../../../../../Components/team-roster-panel/team-roster-panel/team-roster-panel'
 
 type Tab = 'plantilla' | 'convocatorias'
 
@@ -29,9 +29,16 @@ export default function TrainerTeamPage() {
   useEffect(() => {
     let active = true
     async function load() {
-      if (!supabase) { setLoading(false); return }
+      if (!supabase) {
+        setLoading(false)
+        return
+      }
       const { data } = await supabase.auth.getUser()
-      if (!data.user) { setDenied(true); setLoading(false); return }
+      if (!data.user) {
+        setDenied(true)
+        setLoading(false)
+        return
+      }
       const teams = await loadManagedTeams(data.user.id)
       const match = teams.find((item) => item.id === params.id && managerRoles.includes(item.role))
       if (!active) return
@@ -40,16 +47,25 @@ export default function TrainerTeamPage() {
       setLoading(false)
     }
     void load()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [params.id])
 
   return (
     <main className="ax-panel-enter min-h-screen bg-transparent text-white lg:ml-64">
       <section className="mx-auto max-w-6xl space-y-8 px-5 py-8 sm:px-8 sm:py-12 lg:px-10">
-        <Link href="/entrenador" className="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-slate-300 transition hover:text-[#b4ff45]"><ArrowLeft size={16} />Mis equipos</Link>
+        <Link href="/entrenador" className="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-slate-300 transition hover:text-[#b4ff45]">
+          <ArrowLeft size={16} />
+          Mis equipos
+        </Link>
 
         {loading && <p className="text-sm text-slate-400">Cargando equipo…</p>}
-        {!loading && denied && <p role="alert" className="rounded-2xl border border-[#ff7d88]/40 bg-[#ff7d88]/10 p-4 text-sm text-[#ffb0b7]">No tienes permisos para administrar este equipo.</p>}
+        {!loading && denied && (
+          <p role="alert" className="rounded-2xl border border-[#ff7d88]/40 bg-[#ff7d88]/10 p-4 text-sm text-[#ffb0b7]">
+            No tienes permisos para administrar este equipo.
+          </p>
+        )}
 
         {team && (
           <>
@@ -57,10 +73,18 @@ export default function TrainerTeamPage() {
               <div>
                 <p className="text-sm font-bold uppercase tracking-[.24em] text-[#b4ff45]">Administrar equipo</p>
                 <h1 className="mt-3 font-display text-5xl uppercase leading-none sm:text-6xl">{team.name}</h1>
-                <p className="mt-4 text-base text-slate-400">{team.discipline}{team.city ? ` · ${team.city}` : ''}</p>
+                <p className="mt-4 text-base text-slate-400">
+                  {team.discipline}
+                  {team.city ? ` · ${team.city}` : ''}
+                </p>
               </div>
               <div role="tablist" aria-label="Secciones del equipo" className="flex gap-2">
-                {([['plantilla', 'Plantilla', Users], ['convocatorias', 'Convocatorias', Users]] as const).map(([value, label]) => (
+                {(
+                  [
+                    ['plantilla', 'Plantilla', Users],
+                    ['convocatorias', 'Convocatorias', Users],
+                  ] as const
+                ).map(([value, label]) => (
                   <button
                     key={value}
                     type="button"

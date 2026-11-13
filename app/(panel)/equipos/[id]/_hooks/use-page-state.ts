@@ -1,8 +1,8 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { Label, Player, TeamDivision, TeamRecord, Tournament, TournamentFilter } from '../_components/types';
+import { useParams, useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { Label, Player, TeamDivision, TeamRecord, Tournament, TournamentFilter } from '../_components/types'
 
 // Estado y valores derivados de page.
 export function usePageState() {
@@ -19,6 +19,27 @@ export function usePageState() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   return {
-    params, router, team, setTeam, labels, setLabels, players, setPlayers, divisions, setDivisions, tournaments, setTournaments, tournamentFilter, setTournamentFilter, rosterFilter, setRosterFilter, watermark, setWatermark, loading, setLoading, error, setError,
+    params,
+    router,
+    team,
+    setTeam,
+    labels,
+    setLabels,
+    players,
+    setPlayers,
+    divisions,
+    setDivisions,
+    tournaments,
+    setTournaments,
+    tournamentFilter,
+    setTournamentFilter,
+    rosterFilter,
+    setRosterFilter,
+    watermark,
+    setWatermark,
+    loading,
+    setLoading,
+    error,
+    setError,
   }
 }

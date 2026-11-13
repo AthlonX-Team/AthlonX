@@ -32,7 +32,12 @@ export default function NovedadesAdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canEdit])
 
-  if (!canEdit) return <Notice tone="warning" icon={Info}>No tienes permiso para gestionar novedades.</Notice>
+  if (!canEdit)
+    return (
+      <Notice tone="warning" icon={Info}>
+        No tienes permiso para gestionar novedades.
+      </Notice>
+    )
 
   function openRelease(release: Release) {
     setDraft({ id: release.id, version: release.version, title: release.title, sections: release.sections.length ? release.sections : [{ title: '', body: '' }] })
@@ -71,8 +76,19 @@ export default function NovedadesAdminPage() {
 
   return (
     <>
-      <PageHeader title="Novedades" actions={<Button variant="primary" onClick={() => setDraft(emptyDraft)}>Nueva versión</Button>} />
-      {message && <Notice tone={message.tone === 'success' ? 'success' : 'danger'} icon={Info}>{message.text}</Notice>}
+      <PageHeader
+        title="Novedades"
+        actions={
+          <Button variant="primary" onClick={() => setDraft(emptyDraft)}>
+            Nueva versión
+          </Button>
+        }
+      />
+      {message && (
+        <Notice tone={message.tone === 'success' ? 'success' : 'danger'} icon={Info}>
+          {message.text}
+        </Notice>
+      )}
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <Card>
           <CardHeader id="novedades-lista" title="Versiones" />
@@ -136,7 +152,9 @@ export default function NovedadesAdminPage() {
               Agregar sección
             </Button>
             <div className="flex flex-wrap gap-3">
-              <Button variant="secondary" disabled={!canEdit || saving} onClick={() => void save('borrador')}>Guardar borrador</Button>
+              <Button variant="secondary" disabled={!canEdit || saving} onClick={() => void save('borrador')}>
+                Guardar borrador
+              </Button>
               <Button variant="primary" disabled={!canEdit || saving} onClick={() => void save('publicada')}>
                 {status === 'publicada' ? 'Actualizar versión' : 'Publicar versión'}
               </Button>

@@ -1,6 +1,6 @@
 'use client'
 
-import { porcentaje, tamano } from './utils';
+import { porcentaje, tamano } from './utils'
 
 export function Barra({ usado, limite, excede }: { usado: number; limite: number; excede: boolean }) {
   const pct = porcentaje(usado, limite)

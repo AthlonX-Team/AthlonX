@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import type { AccountContext } from '../../../lib/account-contexts/types';
+import type { AccountContext } from '../../../lib/account-contexts/types'
 import { loadAccountPlan, planFlag } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
 import { useSurveyBuilder } from './use-survey-builder'
@@ -55,7 +55,11 @@ export function useCoachLoad(teams: AccountContext[]) {
     onAbrir: () => setOpenSurvey(null),
   })
 
-  useEffect(() => { setOpenSurvey(null); void loadSurveys(teamId); void loadTeamSummary(teamId) }, [teamId, pro])
+  useEffect(() => {
+    setOpenSurvey(null)
+    void loadSurveys(teamId)
+    void loadTeamSummary(teamId)
+  }, [teamId, pro])
 
   function toggleSurvey(id: string) {
     setOpenSurvey((current) => (current === id ? null : id))
@@ -74,8 +78,19 @@ export function useCoachLoad(teams: AccountContext[]) {
   }
 
   return {
-    teamId, setTeamId, pro, surveys, openSurvey, upgrade, load, error, message,
-    confirmDelete, setConfirmDelete, toggleSurvey, removeSurvey,
+    teamId,
+    setTeamId,
+    pro,
+    surveys,
+    openSurvey,
+    upgrade,
+    load,
+    error,
+    message,
+    confirmDelete,
+    setConfirmDelete,
+    toggleSurvey,
+    removeSurvey,
     ...builder,
   }
 }

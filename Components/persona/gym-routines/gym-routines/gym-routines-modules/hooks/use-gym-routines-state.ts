@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react';
-import { Ejercicio, Limites, Rutina } from '../../../../../../lib/exercises';
-import { Borrador } from '../../../utils';
-import type { createGymroutinesPart1 } from '../actions/part-1';
+import { useState } from 'react'
+import { Ejercicio, Limites, Rutina } from '../../../../../../lib/exercises'
+import { Borrador } from '../../../utils'
+import type { createGymroutinesPart1 } from '../actions/part-1'
 
 // Estado y valores derivados de gym-routines.
 export function useGymroutinesState({ unidadPorDefecto = 'kg' }: { unidadPorDefecto?: 'kg' | 'lb' }) {
@@ -22,7 +22,35 @@ export function useGymroutinesState({ unidadPorDefecto = 'kg' }: { unidadPorDefe
   const [mensaje, setMensaje] = useState('')
   const [guardando, setGuardando] = useState(false)
   return {
-    unidadPorDefecto, rutinas, setRutinas, limites, setLimites, catalogo, setCatalogo, propios, setPropios, usados, setUsados, armando, setArmando, editando, setEditando, nombre, setNombre, lineas, setLineas, eligiendo, setEligiendo, confirmar, setConfirmar, error, setError, mensaje, setMensaje, guardando, setGuardando,
+    unidadPorDefecto,
+    rutinas,
+    setRutinas,
+    limites,
+    setLimites,
+    catalogo,
+    setCatalogo,
+    propios,
+    setPropios,
+    usados,
+    setUsados,
+    armando,
+    setArmando,
+    editando,
+    setEditando,
+    nombre,
+    setNombre,
+    lineas,
+    setLineas,
+    eligiendo,
+    setEligiendo,
+    confirmar,
+    setConfirmar,
+    error,
+    setError,
+    mensaje,
+    setMensaje,
+    guardando,
+    setGuardando,
   }
 }
 

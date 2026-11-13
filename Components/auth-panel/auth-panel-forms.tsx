@@ -38,7 +38,16 @@ export function TeamFields({ vm }: { vm: AuthVm }) {
           Nombre del equipo
           <input required name="teamName" className={`${fieldClass} mt-1.5 font-normal`} placeholder="Escribe el nombre" />
         </label>
-        <StyledSelect label="Disciplina" name="teamDiscipline" value={vm.teamDiscipline} onChange={vm.setTeamDiscipline} options={vm.disciplines.map((discipline) => ({ value: discipline.id, label: discipline.name }))} placeholder={vm.disciplineError ? 'Disciplinas no disponibles' : 'Seleccionar disciplina'} required variant="panel" />
+        <StyledSelect
+          label="Disciplina"
+          name="teamDiscipline"
+          value={vm.teamDiscipline}
+          onChange={vm.setTeamDiscipline}
+          options={vm.disciplines.map((discipline) => ({ value: discipline.id, label: discipline.name }))}
+          placeholder={vm.disciplineError ? 'Disciplinas no disponibles' : 'Seleccionar disciplina'}
+          required
+          variant="panel"
+        />
       </div>
       <LocationFields variant="panel" country={vm.teamCountry} city={vm.teamCity} onCountryChange={vm.setTeamCountry} onCityChange={vm.setTeamCity} />
       <AuthIdentityField />
@@ -55,15 +64,22 @@ export function OrganizationFields({ vm }: { vm: AuthVm }) {
           Nombre de la organización
           <input required name="organizationName" className={`${fieldClass} mt-1.5 font-normal`} placeholder="Escribe el nombre" />
         </label>
-        <StyledSelect label="Tipo de organización" name="organizationType" value={vm.organizationType} onChange={vm.setOrganizationType} options={[
-          { value: 'organizacion_deportiva', label: 'Organización deportiva' },
-          { value: 'comite_olimpico', label: 'Comité olímpico' },
-          { value: 'institucion_gubernamental', label: 'Institución gubernamental' },
-          { value: 'federacion', label: 'Federación' },
-          { value: 'union', label: 'Unión' },
-          { value: 'liga', label: 'Liga' },
-          { value: 'otro', label: 'Otro' },
-        ]} variant="panel" />
+        <StyledSelect
+          label="Tipo de organización"
+          name="organizationType"
+          value={vm.organizationType}
+          onChange={vm.setOrganizationType}
+          options={[
+            { value: 'organizacion_deportiva', label: 'Organización deportiva' },
+            { value: 'comite_olimpico', label: 'Comité olímpico' },
+            { value: 'institucion_gubernamental', label: 'Institución gubernamental' },
+            { value: 'federacion', label: 'Federación' },
+            { value: 'union', label: 'Unión' },
+            { value: 'liga', label: 'Liga' },
+            { value: 'otro', label: 'Otro' },
+          ]}
+          variant="panel"
+        />
       </div>
       <LocationFields variant="panel" country={vm.organizationCountry} city={vm.organizationCity} onCountryChange={vm.setOrganizationCountry} onCityChange={vm.setOrganizationCity} />
       <DisciplinePicker disciplines={vm.disciplines} selected={vm.organizationDisciplines} onChange={vm.setOrganizationDisciplines} emptyMessage={vm.disciplineError || 'Cargando disciplinas...'} />

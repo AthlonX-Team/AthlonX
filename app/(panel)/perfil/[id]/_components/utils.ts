@@ -1,6 +1,6 @@
 'use client'
 
-import { PersonaPayload, TeamAffiliation } from './types';
+import { PersonaPayload, TeamAffiliation } from './types'
 
 export const visibleRoles = ['atleta', 'entrenador']
 export const roleNames: Record<string, string> = { atleta: 'Atleta', entrenador: 'Entrenador', staff: 'Staff', directivo: 'Directivo', owner: 'Propietario' }
@@ -22,7 +22,15 @@ export function pickRandom<T>(items: T[]): T | undefined {
   return items.length ? items[Math.floor(Math.random() * items.length)] : undefined
 }
 export function initialsOf(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'AX'
+  return (
+    name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase() || 'AX'
+  )
 }
 export function monthYear(value: string) {
   const date = new Date(`${value}T00:00:00`)

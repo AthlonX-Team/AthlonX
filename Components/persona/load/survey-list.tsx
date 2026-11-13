@@ -12,7 +12,11 @@ export function SurveyList({ vm }: { vm: Vista }) {
   const { surveys, openSurvey, toggleSurvey, startEdit, confirmDelete, setConfirmDelete, removeSurvey } = vm
 
   if (surveys.length === 0) {
-    return <div className="mt-4"><EmptyState icon={ClipboardList} title="Sin encuestas" description="Crea la primera encuesta de esfuerzo del equipo." /></div>
+    return (
+      <div className="mt-4">
+        <EmptyState icon={ClipboardList} title="Sin encuestas" description="Crea la primera encuesta de esfuerzo del equipo." />
+      </div>
+    )
   }
 
   return (
@@ -47,8 +51,12 @@ export function SurveyList({ vm }: { vm: Vista }) {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-3">
               <p className="text-sm text-[var(--ax-text-secondary)]">¿Eliminar «{s.title}»? Se borran también sus periodos y las respuestas enviadas. No se puede deshacer.</p>
               <div className="flex gap-2">
-                <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Cancelar</Button>
-                <Button variant="danger" onClick={() => void removeSurvey(s.id)}>Eliminar</Button>
+                <Button variant="secondary" onClick={() => setConfirmDelete(null)}>
+                  Cancelar
+                </Button>
+                <Button variant="danger" onClick={() => void removeSurvey(s.id)}>
+                  Eliminar
+                </Button>
               </div>
             </div>
           )}

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import { Clock3 } from 'lucide-react'
 import { Card, CardHeader, Notice, PageHeader } from '../mi-equipo/ui'
-import { Chip } from '../organizacion/plan-ui/chip';
+import { Chip } from '../organizacion/plan-ui/chip'
 
 // Contenedor de las pantallas de la cuenta personal (atleta y entrenador), con los tokens del rediseño.
 export function PersonaShell({ children }: { children: ReactNode }) {
@@ -22,7 +22,9 @@ export function PersonaPendingPage({ title, description, reason, items }: { titl
   return (
     <PersonaShell>
       <PageHeader title={title} description={description} />
-      <Notice tone="neutral" icon={Clock3}>{reason}</Notice>
+      <Notice tone="neutral" icon={Clock3}>
+        {reason}
+      </Notice>
       <Card>
         <CardHeader id="funciones" title="Funciones de este módulo" subtitle="Cada una aparece con el plan en el que está incluida." />
         <ul className="mt-4 divide-y divide-[var(--ax-line)]">

@@ -38,16 +38,12 @@ export function useLiveRefresh(channelName: string, sources: LiveSource[], refre
 
     let channel = supabase.channel(channelName)
     for (const source of sourcesRef.current) {
-      channel = channel.on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: source.table },
-        (payload) => {
-          const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as LiveRow | undefined
-          if (!row) return schedule()
-          const belongs = sourcesRef.current.find((item) => item.table === source.table)?.belongs
-          if (!belongs || belongs(row)) schedule()
-        },
-      )
+      channel = channel.on('postgres_changes', { event: '*', schema: 'public', table: source.table }, (payload) => {
+        const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as LiveRow | undefined
+        if (!row) return schedule()
+        const belongs = sourcesRef.current.find((item) => item.table === source.table)?.belongs
+        if (!belongs || belongs(row)) schedule()
+      })
     }
     channel.subscribe()
 

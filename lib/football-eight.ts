@@ -17,17 +17,10 @@ type FootballEightScoringEvent = {
 }
 
 // Calcula el marcador oficial usando únicamente los eventos de fútbol.
-export function footballEightScoreFromEvents(
-  events: FootballEightScoringEvent[],
-  localTeamId: string,
-  visitorTeamId: string,
-) {
+export function footballEightScoreFromEvents(events: FootballEightScoringEvent[], localTeamId: string, visitorTeamId: string) {
   return events.reduce(
     (score, event) => {
-      if (
-        event.isCorrected
-        || !['goal', 'penalty_kick'].includes(event.eventType)
-      ) {
+      if (event.isCorrected || !['goal', 'penalty_kick'].includes(event.eventType)) {
         return score
       }
 
@@ -36,7 +29,7 @@ export function footballEightScoreFromEvents(
       if (event.teamId === visitorTeamId) score.visitor += points
       return score
     },
-    { local: 0, visitor: 0 },
+    { local: 0, visitor: 0 }
   )
 }
 

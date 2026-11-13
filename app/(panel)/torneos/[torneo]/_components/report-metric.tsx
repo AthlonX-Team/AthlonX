@@ -6,5 +6,5 @@ export function ReportMetric({ label, value }: { label: string; value: number })
       <p className="text-xs font-bold uppercase">{label}</p>
       <p className="mt-1 text-xl font-black">{value}</p>
     </div>
-  );
+  )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts/utils';
+import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { supabase } from '../../../lib/supabase'
 import AthleteCalendar from '../../../Components/calendario/athlete-calendar'
 import TeamCalendarView from '../../../Components/calendario/team-calendar-view'

@@ -57,14 +57,23 @@ export default function SugerenciasPage() {
       .catch((err: Error) => setError(err.message))
   }, [allowed, filter])
 
-  if (!allowed) return <Notice tone="warning" icon={Info}>No tienes permiso para ver sugerencias.</Notice>
+  if (!allowed)
+    return (
+      <Notice tone="warning" icon={Info}>
+        No tienes permiso para ver sugerencias.
+      </Notice>
+    )
 
   const resumen = inbox?.resumen
 
   return (
     <>
       <PageHeader title="Sugerencias" />
-      {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Recibidas" value={String(resumen?.recibidas ?? 0)} />
         <Kpi label="En revisión" value={String(resumen?.en_revision ?? 0)} />
@@ -99,7 +108,9 @@ export default function SugerenciasPage() {
                     <span>{new Date(item.created_at).toLocaleDateString('es-PA', { day: '2-digit', month: 'short' })}</span>
                   </span>
                   <span className="mt-2 block text-[15px] font-semibold text-[var(--ax-text)]">{itemName(item)}</span>
-                  <span className="mt-1 block text-xs text-[var(--ax-muted)]">{authorLabel(item)} · {statusLabels[item.status] ?? item.status}</span>
+                  <span className="mt-1 block text-xs text-[var(--ax-muted)]">
+                    {authorLabel(item)} · {statusLabels[item.status] ?? item.status}
+                  </span>
                 </button>
               </li>
             ))}
@@ -113,16 +124,12 @@ export default function SugerenciasPage() {
             <div className="mt-5 space-y-4 text-sm">
               <p className="font-display text-[30px] uppercase leading-none text-[var(--ax-accent-text)]">{itemName(selected)}</p>
               {selected.kind === 'sugerencia' && (
-                <p className="text-[var(--ax-muted)]">
-                  Categoría: {selected.category === 'otra' ? selected.other_category_name : categoryLabels[selected.category ?? ''] ?? '—'}
-                </p>
+                <p className="text-[var(--ax-muted)]">Categoría: {selected.category === 'otra' ? selected.other_category_name : (categoryLabels[selected.category ?? ''] ?? '—')}</p>
               )}
               <p className="text-[var(--ax-muted)]">Autor: {authorLabel(selected)}</p>
               <p className="whitespace-pre-line leading-6 text-[var(--ax-text)]">{selected.body}</p>
               {selected.kind === 'valoracion' && (
-                <p className="text-[var(--ax-muted)]">
-                  {selected.publish_identity ? 'El autor autorizó publicar su valoración con nombre y foto.' : 'La valoración no se publica con identidad.'}
-                </p>
+                <p className="text-[var(--ax-muted)]">{selected.publish_identity ? 'El autor autorizó publicar su valoración con nombre y foto.' : 'La valoración no se publica con identidad.'}</p>
               )}
               <p className="text-[var(--ax-muted)]">Estado: {statusLabels[selected.status] ?? selected.status}</p>
             </div>

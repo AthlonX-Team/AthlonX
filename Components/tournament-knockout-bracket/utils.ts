@@ -1,6 +1,6 @@
 'use client'
 
-import { ManualPairing } from './types';
+import { ManualPairing } from './types'
 
 export const roundNames = ['Final', 'Semifinales', 'Cuartos de final', 'Octavos de final']
 export function nextPowerOfTwo(value: number) {

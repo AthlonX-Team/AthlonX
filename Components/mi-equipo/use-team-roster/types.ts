@@ -42,5 +42,12 @@ export type RosterPlayer = {
   member: TeamMember | null
   invitationId: string | null
 }
-export type PlayerRow = { player_id: string; division_id: string | null; players: { id: string; user_id: string | null; full_name: string; shirt_number: number | null; position: string | null; photo_url: string | null } | Array<{ id: string; user_id: string | null; full_name: string; shirt_number: number | null; position: string | null; photo_url: string | null }> | null }
+export type PlayerRow = {
+  player_id: string
+  division_id: string | null
+  players:
+    | { id: string; user_id: string | null; full_name: string; shirt_number: number | null; position: string | null; photo_url: string | null }
+    | Array<{ id: string; user_id: string | null; full_name: string; shirt_number: number | null; position: string | null; photo_url: string | null }>
+    | null
+}
 export type ProfileRow = { id: string; full_name: string; username: string | null; avatar_url: string | null }

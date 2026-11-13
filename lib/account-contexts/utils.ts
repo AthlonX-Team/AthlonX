@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import { AccountContext, AccountRole } from './types';
+import { AccountContext, AccountRole } from './types'
 
 export const accountRoles: AccountRole[] = ['atleta', 'entrenador', 'staff', 'directivo']
 
@@ -32,15 +32,18 @@ export function contextTitle(context: AccountContext): string {
 // Las vistas personales no tienen entidad, por eso devuelven null.
 export function contextDetail(context: AccountContext): string | null {
   if (context.contextType === 'personal') return null
-  const kind = context.contextType === 'team'
-    ? context.discipline ? `Equipo · ${context.discipline}` : 'Equipo'
-    : context.organizationType ? (organizationTypeLabels[context.organizationType] ?? context.organizationType) : 'Organización'
+  const kind =
+    context.contextType === 'team'
+      ? context.discipline
+        ? `Equipo · ${context.discipline}`
+        : 'Equipo'
+      : context.organizationType
+        ? (organizationTypeLabels[context.organizationType] ?? context.organizationType)
+        : 'Organización'
   return `${context.name} · ${kind}`
 }
 export function normalizeRole(value: unknown): AccountRole | null {
-  return typeof value === 'string' && accountRoles.includes(value as AccountRole)
-    ? value as AccountRole
-    : null
+  return typeof value === 'string' && accountRoles.includes(value as AccountRole) ? (value as AccountRole) : null
 }
 export function roleFromTeamContext(value: unknown): AccountRole {
   if (value === 'owner') return 'directivo'
@@ -52,11 +55,7 @@ export async function loadAccountContexts(userId: string): Promise<AccountContex
   if (!supabase) return []
 
   const [{ data: contextRows }, { data: roleRows }, { data: authData }] = await Promise.all([
-    supabase
-    .from('user_contexts')
-    .select('id, context_type, team_id, organization_id, role, role_label')
-    .eq('user_id', userId)
-    .eq('status', 'active'),
+    supabase.from('user_contexts').select('id, context_type, team_id, organization_id, role, role_label').eq('user_id', userId).eq('status', 'active'),
     supabase.from('user_roles').select('role').eq('user_id', userId),
     supabase.auth.getUser(),
   ])
@@ -69,10 +68,10 @@ export async function loadAccountContexts(userId: string): Promise<AccountContex
   const metadataRoles = authData.user?.user_metadata?.roles
   const fallbackRoles = Array.isArray(metadataRoles)
     ? metadataRoles.map((role: unknown) => normalizeRole(role)).filter((role: AccountRole | null): role is AccountRole => Boolean(role))
-    : normalizeRole(authData.user?.user_metadata?.role) ? [normalizeRole(authData.user?.user_metadata?.role) as AccountRole] : []
-  const databaseRoles = (roleRows ?? [])
-    .map((row) => normalizeRole(row.role))
-    .filter((role): role is AccountRole => Boolean(role))
+    : normalizeRole(authData.user?.user_metadata?.role)
+      ? [normalizeRole(authData.user?.user_metadata?.role) as AccountRole]
+      : []
+  const databaseRoles = (roleRows ?? []).map((row) => normalizeRole(row.role)).filter((role): role is AccountRole => Boolean(role))
   const personalRoles = [...new Set([...contextPersonalRoles, ...databaseRoles, ...fallbackRoles])]
   const existingPersonalRoles = new Set(contextPersonalRoles)
   const generatedPersonalRows = personalRoles
@@ -95,8 +94,8 @@ export async function loadAccountContexts(userId: string): Promise<AccountContex
 
   if (!allRows.length) return []
 
-  const teamIds = allRows.flatMap((row) => row.team_id ? [row.team_id] : [])
-  const organizationIds = allRows.flatMap((row) => row.organization_id ? [row.organization_id] : [])
+  const teamIds = allRows.flatMap((row) => (row.team_id ? [row.team_id] : []))
+  const organizationIds = allRows.flatMap((row) => (row.organization_id ? [row.organization_id] : []))
   const [{ data: teams }, { data: organizations }, { data: disciplines }] = await Promise.all([
     teamIds.length ? supabase.from('teams').select('id, name, discipline_id, logo_url').in('id', teamIds).eq('is_official', true) : Promise.resolve({ data: [] }),
     organizationIds.length ? supabase.from('organizations').select('id, name, type, logo_url').in('id', organizationIds) : Promise.resolve({ data: [] }),
@@ -113,22 +112,18 @@ export async function loadAccountContexts(userId: string): Promise<AccountContex
   const organizationTypes = new Map((organizations ?? []).map((organization) => [organization.id, organization.type as string]))
 
   return allRows.map((row) => {
-    const role = row.context_type === 'personal' ? normalizeRole(row.role) ?? 'atleta' : roleFromTeamContext(row.role)
+    const role = row.context_type === 'personal' ? (normalizeRole(row.role) ?? 'atleta') : roleFromTeamContext(row.role)
     return {
       id: row.id,
       contextType: row.context_type,
       teamId: row.team_id,
       organizationId: row.organization_id,
-      name: row.context_type === 'personal'
-        ? roleTitles[role]
-        : row.team_id ? (teamNames.get(row.team_id) ?? 'Equipo') : (organizationNames.get(row.organization_id ?? '') ?? 'Organización'),
-      discipline: row.team_id ? disciplineNames.get(teamDisciplines.get(row.team_id) ?? '') ?? null : null,
+      name: row.context_type === 'personal' ? roleTitles[role] : row.team_id ? (teamNames.get(row.team_id) ?? 'Equipo') : (organizationNames.get(row.organization_id ?? '') ?? 'Organización'),
+      discipline: row.team_id ? (disciplineNames.get(teamDisciplines.get(row.team_id) ?? '') ?? null) : null,
       organizationType: row.organization_id ? (organizationTypes.get(row.organization_id) ?? null) : null,
       role,
       roleLabel: row.role_label,
-      imageUrl: row.context_type === 'personal'
-        ? ownProfile?.avatar_url ?? null
-        : row.team_id ? teamLogos.get(row.team_id) ?? null : organizationLogos.get(row.organization_id ?? '') ?? null,
+      imageUrl: row.context_type === 'personal' ? (ownProfile?.avatar_url ?? null) : row.team_id ? (teamLogos.get(row.team_id) ?? null) : (organizationLogos.get(row.organization_id ?? '') ?? null),
     }
   })
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { OrgTournament } from './tournament-row';
+import { OrgTournament } from './tournament-row'
 
 export const statusLabels: Record<string, string> = { draft: 'Borrador', published: 'En curso', finished: 'Finalizado' }
 export const formatLabels: Record<string, string> = { league_playoffs: 'Liga con fases', round_robin: 'Liga, todos contra todos', knockout: 'Eliminación directa' }

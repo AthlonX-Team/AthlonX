@@ -30,7 +30,9 @@ export function PlanUpgrade({
   const selectedPlan = plans.find((plan) => plan.code === selected) ?? null
 
   useEffect(() => {
-    loadUpgradePlans(accountType).then(setPlans).catch((err: Error) => setMessage({ tone: 'danger', text: err.message }))
+    loadUpgradePlans(accountType)
+      .then(setPlans)
+      .catch((err: Error) => setMessage({ tone: 'danger', text: err.message }))
   }, [accountType])
 
   // Al pulsar Comprar, el campo del código aparece y se muestra en pantalla.
@@ -59,7 +61,9 @@ export function PlanUpgrade({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Button variant="secondary" onClick={onBack}>← Volver a cuenta</Button>
+        <Button variant="secondary" onClick={onBack}>
+          ← Volver a cuenta
+        </Button>
       </div>
       <p className="font-display text-[44px] uppercase leading-none text-[var(--ax-accent-text)]">Mejorar plan</p>
 
@@ -67,37 +71,66 @@ export function PlanUpgrade({
         {plans.map((plan) => {
           const current = plan.code === currentCode
           return (
-            <article
-              key={plan.code}
-              className={`flex flex-col gap-3 rounded-[20px] border bg-[var(--ax-surface)] p-6 ${current ? 'border-[var(--ax-accent)]' : 'border-[var(--ax-line)]'}`}
-            >
+            <article key={plan.code} className={`flex flex-col gap-3 rounded-[20px] border bg-[var(--ax-surface)] p-6 ${current ? 'border-[var(--ax-accent)]' : 'border-[var(--ax-line)]'}`}>
               <p className="font-display text-[44px] uppercase leading-none text-[var(--ax-accent-text)]">{plan.name}</p>
               <p className="text-[22px] font-semibold text-[var(--ax-text)]">{priceLabel(plan)}</p>
-              {plan.annual_enabled && plan.annual_price !== null && (
-                <p className="text-[13px] text-[var(--ax-muted)]">o {formatUsd(plan.annual_price)} al año</p>
-              )}
+              {plan.annual_enabled && plan.annual_price !== null && <p className="text-[13px] text-[var(--ax-muted)]">o {formatUsd(plan.annual_price)} al año</p>}
               <ul className="flex flex-col gap-1.5 text-[13px] text-[var(--ax-text)]">
-                {plan.features.map((feature) => <li key={feature}>✓ {feature}</li>)}
+                {plan.features.map((feature) => (
+                  <li key={feature}>✓ {feature}</li>
+                ))}
               </ul>
               <div className="mt-auto pt-3">
-                {current
-                  ? <Button variant="secondary" disabled className="w-full">Plan actual</Button>
-                  : <Button variant="primary" className="w-full" onClick={() => { setSelected(plan.code); setMessage(null) }}>Comprar {plan.name}</Button>}
+                {current ? (
+                  <Button variant="secondary" disabled className="w-full">
+                    Plan actual
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    className="w-full"
+                    onClick={() => {
+                      setSelected(plan.code)
+                      setMessage(null)
+                    }}
+                  >
+                    Comprar {plan.name}
+                  </Button>
+                )}
               </div>
             </article>
           )
         })}
       </div>
 
-      {message && !selectedPlan && <Notice tone={message.tone === 'success' ? 'success' : 'danger'} icon={Info}>{message.text}</Notice>}
+      {message && !selectedPlan && (
+        <Notice tone={message.tone === 'success' ? 'success' : 'danger'} icon={Info}>
+          {message.text}
+        </Notice>
+      )}
       {selectedPlan && (
         <section ref={promoRef} className="flex flex-col gap-4 rounded-[20px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-6">
           <p className="font-display text-[30px] uppercase leading-none text-[var(--ax-accent-text)]">Código promocional para {selectedPlan.name}</p>
-          {message && <Notice tone={message.tone === 'success' ? 'success' : 'danger'} icon={Info}>{message.text}</Notice>}
+          {message && (
+            <Notice tone={message.tone === 'success' ? 'success' : 'danger'} icon={Info}>
+              {message.text}
+            </Notice>
+          )}
           <input className={inputClass} placeholder="Ingresa tu código" value={code} onChange={(e) => setCode(e.target.value)} />
           <div className="flex justify-end gap-3">
-            <Button variant="secondary" onClick={() => { setSelected(null); setCode(''); setMessage(null) }}>Cancelar</Button>
-            <Button variant="primary" className="w-[200px]" disabled={saving || !code.trim()} onClick={() => void apply()}>Aplicar código</Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setSelected(null)
+                setCode('')
+                setMessage(null)
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button variant="primary" className="w-[200px]" disabled={saving || !code.trim()} onClick={() => void apply()}>
+              Aplicar código
+            </Button>
           </div>
         </section>
       )}

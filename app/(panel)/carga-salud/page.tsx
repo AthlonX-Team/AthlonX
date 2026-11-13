@@ -1,14 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AccountContext } from '../../../lib/account-contexts/types';
-import { loadAccountContexts } from '../../../lib/account-contexts/utils';
+import { AccountContext } from '../../../lib/account-contexts/types'
+import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { supabase } from '../../../lib/supabase'
 import { PageHeader, Segment } from '../../../Components/mi-equipo/ui'
 import { PersonaShell } from '../../../Components/persona/persona-ui'
 import { AthleteSurveys } from '../../../Components/persona/athlete-surveys'
 import { CoachLoad } from '../../../Components/persona/coach-load'
-import { InjuriesPanel } from '../../../Components/persona/injuries-panel/injuries-panel/injuries-panel';
+import { InjuriesPanel } from '../../../Components/persona/injuries-panel/injuries-panel/injuries-panel'
 import { TeamHealth } from '../../../Components/persona/team-health'
 
 type Tab = 'lesiones' | 'encuestas' | 'carga' | 'equipo'
@@ -39,14 +39,16 @@ export default function LoadHealthPage() {
     ...(coachTeams.length ? [{ key: 'carga' as Tab, label: 'Carga del equipo' }] : []),
     ...(staffTeams.length ? [{ key: 'equipo' as Tab, label: 'Lesiones del equipo' }] : []),
   ]
-  const current = tab && tabs.some((t) => t.key === tab) ? tab : tabs[0]?.key ?? null
+  const current = tab && tabs.some((t) => t.key === tab) ? tab : (tabs[0]?.key ?? null)
 
   return (
     <PersonaShell>
       <PageHeader title="Carga y salud" description="Tu historial de lesiones y tus encuestas. El cuerpo técnico ve lo que tú compartes." />
       {tabs.length > 0 && (
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Secciones">
-          {tabs.map((t) => <Segment key={t.key} active={current === t.key} label={t.label} onClick={() => setTab(t.key)} />)}
+          {tabs.map((t) => (
+            <Segment key={t.key} active={current === t.key} label={t.label} onClick={() => setTab(t.key)} />
+          ))}
         </div>
       )}
       {current === 'lesiones' && <InjuriesPanel />}

@@ -1,7 +1,25 @@
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useRef, useState } from 'react';
-import type { LeagueSettings } from '../../../../../../Components/torneo/league-generator';
-import { Discipline, EditHistory, MatchEvent, MatchEventCorrection, Modality, ModalityRule, PendingChange, PendingOperation, PlayerSummary, PointRules, RosterEntry, StandingAdjustment, TeamSummary, TournamentFixtureCallup, TournamentFixtureCallupPlayer, TournamentInvitation, TournamentPayload } from '../_lib/types';
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useRef, useState } from 'react'
+import type { LeagueSettings } from '../../../../../../Components/torneo/league-generator'
+import {
+  Discipline,
+  EditHistory,
+  MatchEvent,
+  MatchEventCorrection,
+  Modality,
+  ModalityRule,
+  PendingChange,
+  PendingOperation,
+  PlayerSummary,
+  PointRules,
+  RosterEntry,
+  StandingAdjustment,
+  TeamSummary,
+  TournamentFixtureCallup,
+  TournamentFixtureCallupPlayer,
+  TournamentInvitation,
+  TournamentPayload,
+} from '../_lib/types'
 
 // Estado del torneo: parámetros de la ruta, datos, selección de sección y referencias.
 export function useTournamentState() {

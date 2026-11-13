@@ -1,8 +1,8 @@
-import { supabase } from '../../../../lib/supabase';
-import { holidayItems } from '../../../../lib/holidays';
-import { rangeFor, FeedItem } from '../../../../lib/athlete-calendar';
-import type { useAthleteCalendarState } from '../use-athlete-calendar-state';
-import type { createAthleteAccountActions } from './account-actions';
+import { supabase } from '../../../../lib/supabase'
+import { holidayItems } from '../../../../lib/holidays'
+import { rangeFor, FeedItem } from '../../../../lib/athlete-calendar'
+import type { useAthleteCalendarState } from '../use-athlete-calendar-state'
+import type { createAthleteAccountActions } from './account-actions'
 
 export function createAthleteFeedActions(ctx: ReturnType<typeof useAthleteCalendarState> & ReturnType<typeof createAthleteAccountActions>) {
   const { anchor, message, setItems, setMessage, view, organization, team } = ctx

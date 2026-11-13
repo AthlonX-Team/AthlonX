@@ -15,7 +15,13 @@ export const questionTypes = [
 ]
 export const choiceTypes = ['opcion_unica', 'casillas', 'desplegable']
 
-export const frequencyLabels: Record<string, string> = { semanal: 'Semanal', mensual: 'Mensual', por_sesion: 'Por actividad', dias_especificos: 'Días específicos', actividad_y_dias: 'Actividad y días' }
+export const frequencyLabels: Record<string, string> = {
+  semanal: 'Semanal',
+  mensual: 'Mensual',
+  por_sesion: 'Por actividad',
+  dias_especificos: 'Días específicos',
+  actividad_y_dias: 'Actividad y días',
+}
 export const frequencyChoices = Object.entries(frequencyLabels)
 
 export const activityOptions = [
@@ -25,8 +31,13 @@ export const activityOptions = [
 ]
 
 export const weekdayOptions = [
-  { value: 1, label: 'Lun' }, { value: 2, label: 'Mar' }, { value: 3, label: 'Mié' }, { value: 4, label: 'Jue' },
-  { value: 5, label: 'Vie' }, { value: 6, label: 'Sáb' }, { value: 7, label: 'Dom' },
+  { value: 1, label: 'Lun' },
+  { value: 2, label: 'Mar' },
+  { value: 3, label: 'Mié' },
+  { value: 4, label: 'Jue' },
+  { value: 5, label: 'Vie' },
+  { value: 6, label: 'Sáb' },
+  { value: 7, label: 'Dom' },
 ]
 
 // Días 1 a 28 y, al final, el último día del mes (-1), para que todos los meses tengan fecha.

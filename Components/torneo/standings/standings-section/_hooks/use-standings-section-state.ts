@@ -1,11 +1,23 @@
 'use client'
 
-import { useRef, useState } from 'react';
-import { PrintOptions } from '../../../../../lib/standings-print';
-import { AdjustmentHistory, PdfDesign, StandingAdjustment, StandingsMatch, StandingsTeam, StandingsTournament } from '../../types';
+import { useRef, useState } from 'react'
+import { PrintOptions } from '../../../../../lib/standings-print'
+import { AdjustmentHistory, PdfDesign, StandingAdjustment, StandingsMatch, StandingsTeam, StandingsTournament } from '../../types'
 
 // Estado y valores derivados de standings-section.
-export function useStandingssectionState({ tournament, teams, matches, playoffMatches = [], zoneSize }: { tournament: StandingsTournament; teams: StandingsTeam[]; matches: StandingsMatch[]; playoffMatches?: StandingsMatch[]; zoneSize?: number }) {
+export function useStandingssectionState({
+  tournament,
+  teams,
+  matches,
+  playoffMatches = [],
+  zoneSize,
+}: {
+  tournament: StandingsTournament
+  teams: StandingsTeam[]
+  matches: StandingsMatch[]
+  playoffMatches?: StandingsMatch[]
+  zoneSize?: number
+}) {
   const [selectedDivisionId, setSelectedDivisionId] = useState(teams[0]?.division_id || '')
   const [isOwner, setIsOwner] = useState(false)
   const [adjustments, setAdjustments] = useState<StandingAdjustment[]>([])
@@ -30,6 +42,51 @@ export function useStandingssectionState({ tournament, teams, matches, playoffMa
   const zone = zoneSize ?? (isFootball ? qualifyingTeams : 0)
   const pdfScope = divisions.length > 1 ? pdfScopeChoice : 'current'
   return {
-    tournament, teams, matches, playoffMatches, zoneSize, selectedDivisionId, setSelectedDivisionId, isOwner, setIsOwner, adjustments, setAdjustments, adjustmentHistory, setAdjustmentHistory, tiebreakers, setTiebreakers, qualifyingTeams, setQualifyingTeams, pointValues, setPointValues, organizationLogo, setOrganizationLogo, panel, setPanel, draftAdjustments, setDraftAdjustments, reason, setReason, password, setPassword, saving, setSaving, message, setMessage, pdfScopeChoice, setPdfScope, pdfDesign, setPdfDesign, pdfOptions, setPdfOptions, generating, setGenerating, historyRef, isFootball, divisions, zone, pdfScope,
+    tournament,
+    teams,
+    matches,
+    playoffMatches,
+    zoneSize,
+    selectedDivisionId,
+    setSelectedDivisionId,
+    isOwner,
+    setIsOwner,
+    adjustments,
+    setAdjustments,
+    adjustmentHistory,
+    setAdjustmentHistory,
+    tiebreakers,
+    setTiebreakers,
+    qualifyingTeams,
+    setQualifyingTeams,
+    pointValues,
+    setPointValues,
+    organizationLogo,
+    setOrganizationLogo,
+    panel,
+    setPanel,
+    draftAdjustments,
+    setDraftAdjustments,
+    reason,
+    setReason,
+    password,
+    setPassword,
+    saving,
+    setSaving,
+    message,
+    setMessage,
+    pdfScopeChoice,
+    setPdfScope,
+    pdfDesign,
+    setPdfDesign,
+    pdfOptions,
+    setPdfOptions,
+    generating,
+    setGenerating,
+    historyRef,
+    isFootball,
+    divisions,
+    zone,
+    pdfScope,
   }
 }

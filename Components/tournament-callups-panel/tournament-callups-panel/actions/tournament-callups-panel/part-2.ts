@@ -1,56 +1,66 @@
-import type { useTournamentcallupspanelState } from '../../_hooks/use-tournament-callups-panel-state';
-import type { createTournamentcallupspanelPart1 } from './part-1';
+import type { useTournamentcallupspanelState } from '../../_hooks/use-tournament-callups-panel-state'
+import type { createTournamentcallupspanelPart1 } from './part-1'
 
 export function createTournamentcallupspanelPart2(ctx: ReturnType<typeof useTournamentcallupspanelState> & ReturnType<typeof createTournamentcallupspanelPart1>) {
   const { teamStaff, tournamentName, selectedPlayerIds, playerShirtNumbers, setError, selectedFixture, selectedTeam, eligiblePlayers } = ctx
 
   // Genera el PDF oficial de la convocatoria seleccionada.
-    function printCurrentList() {
-      if (!selectedTeam || !selectedFixture) return
-      const selectedPlayers = eligiblePlayers.filter((player) => selectedPlayerIds.includes(player.player_id))
-      if (!selectedPlayers.length) {
-        setError('Selecciona al menos un jugador antes de generar el PDF.')
-        return
-      }
-      const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;',
-      }[character] || character))
-      const generatedDate = new Intl.DateTimeFormat('es-PA', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(new Date())
-      const calendarDate = selectedFixture.calendarDate
-        ? new Intl.DateTimeFormat('es-PA', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          }).format(new Date(`${selectedFixture.calendarDate}T12:00:00`))
-        : 'Fecha por definir'
-      const staffMarkup = teamStaff.length
-        ? teamStaff.map((member) => {
-            const label = member.role_label
-              || (member.role === 'entrenador' ? 'Entrenador' : 'Entrenador asistente')
+  function printCurrentList() {
+    if (!selectedTeam || !selectedFixture) return
+    const selectedPlayers = eligiblePlayers.filter((player) => selectedPlayerIds.includes(player.player_id))
+    if (!selectedPlayers.length) {
+      setError('Selecciona al menos un jugador antes de generar el PDF.')
+      return
+    }
+    const escapeHtml = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (character) =>
+          ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;',
+          })[character] || character
+      )
+    const generatedDate = new Intl.DateTimeFormat('es-PA', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date())
+    const calendarDate = selectedFixture.calendarDate
+      ? new Intl.DateTimeFormat('es-PA', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        }).format(new Date(`${selectedFixture.calendarDate}T12:00:00`))
+      : 'Fecha por definir'
+    const staffMarkup = teamStaff.length
+      ? teamStaff
+          .map((member) => {
+            const label = member.role_label || (member.role === 'entrenador' ? 'Entrenador' : 'Entrenador asistente')
             return `<div class="staff-row"><strong>${escapeHtml(label)}</strong>
               <span>${escapeHtml(member.full_name)}</span></div>`
-          }).join('')
-        : '<p class="empty">Sin cuerpo técnico registrado.</p>'
-      const playersMarkup = selectedPlayers.map((player, index) => `<tr>
+          })
+          .join('')
+      : '<p class="empty">Sin cuerpo técnico registrado.</p>'
+    const playersMarkup = selectedPlayers
+      .map(
+        (player, index) => `<tr>
         <td>${index + 1}</td>
         <td class="player-name">${escapeHtml(player.full_name)}</td>
         <td>${escapeHtml(player.position || 'Jugador')}</td>
         <td class="shirt-number">${escapeHtml(playerShirtNumbers[player.player_id] || '--')}</td>
-      </tr>`).join('')
-      const printWindow = window.open('', '_blank', 'width=900,height=1100')
-      if (!printWindow) {
-        setError('Permite las ventanas emergentes para generar el PDF.')
-        return
-      }
-      printWindow.document.write(`<!doctype html><html lang="es"><head>
+      </tr>`
+      )
+      .join('')
+    const printWindow = window.open('', '_blank', 'width=900,height=1100')
+    if (!printWindow) {
+      setError('Permite las ventanas emergentes para generar el PDF.')
+      return
+    }
+    printWindow.document.write(`<!doctype html><html lang="es"><head>
         <meta charset="utf-8" />
         <title>Lista de convocados - ${escapeHtml(selectedTeam.name)}</title>
         <style>
@@ -99,13 +109,13 @@ export function createTournamentcallupspanelPart2(ctx: ReturnType<typeof useTour
         </table></section>
         <div class="signature">Firma del equipo</div>
       </main></body></html>`)
-      printWindow.document.close()
-      printWindow.focus()
-      window.setTimeout(() => {
-        printWindow.print()
-        printWindow.close()
-      }, 400)
-    }
+    printWindow.document.close()
+    printWindow.focus()
+    window.setTimeout(() => {
+      printWindow.print()
+      printWindow.close()
+    }, 400)
+  }
 
   return {
     printCurrentList,

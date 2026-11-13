@@ -1,7 +1,7 @@
 'use client'
 
 import { PANAMA_CITIES } from '../../../../lib/location-options'
-import { Filters, Officiality, TypeFilter } from './types';
+import { Filters, Officiality, TypeFilter } from './types'
 
 export const PAGE_SIZE = 10
 export const defaultFilters: Filters = { discipline: 'all', location: '', officiality: 'todos' }

@@ -1,4 +1,4 @@
-import { MemberRole } from '../types';
+import { MemberRole } from '../types'
 
 export const DIVISION_OPTIONS = ['Primera división', 'Segunda división', 'Femenina']
 export const roleNames: Record<MemberRole, string> = {

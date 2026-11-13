@@ -7,7 +7,10 @@ export function Row({ title, sub, chip, right }: { title: string; sub?: string; 
         <p className="truncate text-sm font-semibold text-[var(--ax-text)]">{title}</p>
         {sub && <p className="text-xs text-[var(--ax-muted)]">{sub}</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-2.5">{chip}{right}</div>
+      <div className="flex flex-wrap items-center gap-2.5">
+        {chip}
+        {right}
+      </div>
     </div>
   )
 }

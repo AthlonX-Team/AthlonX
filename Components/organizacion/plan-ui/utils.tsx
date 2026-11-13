@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts/utils';
+import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { loadAccountPlan, type AccountPlan } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
-import { ActiveOrganization, OrgUsage } from './types';
+import { ActiveOrganization, OrgUsage } from './types'
 
 export const upgradeHref = '/mi-perfil?seccion=cuenta&mejorar=1'
 export function useActiveOrganization(): ActiveOrganization {
@@ -46,7 +46,15 @@ export function useActiveOrganization(): ActiveOrganization {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  return { status, organization, plan, usage, reload: async () => { if (organization) await loadUsage(organization.id) } }
+  return {
+    status,
+    organization,
+    plan,
+    usage,
+    reload: async () => {
+      if (organization) await loadUsage(organization.id)
+    },
+  }
 }
 export function hasFlag(plan: AccountPlan | null, key: string) {
   return plan?.feature_flags?.[key] === true
@@ -74,7 +82,7 @@ export function downloadCsv(filename: string, header: string[], rows: Array<Arra
 export function printReport(title: string, header: string[], rows: Array<Array<string | number | null>>, logoUrl?: string | null) {
   const win = window.open('', '_blank')
   if (!win) return
-  const esc = (value: string | number | null) => String(value ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string))
+  const esc = (value: string | number | null) => String(value ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string)
   win.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>body{font-family:Inter,Arial,sans-serif;color:#07131e;margin:32px}h1{font-size:22px;margin:0 0 4px}p{color:#4a5d6b;margin:0 0 20px;font-size:12px}
 table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px solid #d5dee6;padding:8px;text-align:left}th{text-transform:uppercase;font-size:10px;letter-spacing:.08em;color:#4a5d6b}img{max-height:48px;margin-bottom:12px}</style></head><body>

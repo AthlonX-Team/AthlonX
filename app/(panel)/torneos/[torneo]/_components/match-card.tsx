@@ -1,8 +1,8 @@
 'use client'
 
-import { TeamLogo } from './team-logo';
-import { FixtureMatch } from './types';
-import { timeLabel } from './utils';
+import { TeamLogo } from './team-logo'
+import { FixtureMatch } from './types'
+import { timeLabel } from './utils'
 
 export function MatchCard({ match }: { match: FixtureMatch }) {
   return (
@@ -15,9 +15,7 @@ export function MatchCard({ match }: { match: FixtureMatch }) {
         </div>
         <div>
           <p className="font-heading text-2xl font-black italic">VS</p>
-          <span className="mt-1 inline-block whitespace-nowrap rounded bg-slate-200 px-3 py-1 text-xs font-bold text-slate-600">
-            {timeLabel(match.time)}
-          </span>
+          <span className="mt-1 inline-block whitespace-nowrap rounded bg-slate-200 px-3 py-1 text-xs font-bold text-slate-600">{timeLabel(match.time)}</span>
         </div>
         <div className="min-w-0 text-center">
           <TeamLogo name={match.visitor} />
@@ -26,5 +24,5 @@ export function MatchCard({ match }: { match: FixtureMatch }) {
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -1,60 +1,32 @@
 'use client'
 
-import { ReportMetric } from './report-metric';
-import { ReportSection } from './report-section';
-import { FixtureMatch, Tournament } from './types';
+import { ReportMetric } from './report-metric'
+import { ReportSection } from './report-section'
+import { FixtureMatch, Tournament } from './types'
 
-export function PrintableTournamentReport({
-  tournament,
-  divisions,
-  matches,
-}: {
-  tournament: Tournament;
-  divisions: string[];
-  matches: FixtureMatch[];
-}) {
-  const completedMatches = matches.filter(
-    (match) => match.status === "finished",
-  ).length;
-  const liveMatches = matches.filter((match) => match.status === "live").length;
-  const scheduledMatches = matches.filter(
-    (match) => match.status !== "finished" && match.status !== "live",
-  ).length;
-  const category = divisions.length === 1 ? divisions[0] : "Todas las divisiones";
-  const reportDate = new Intl.DateTimeFormat("es-PA", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date());
-  const stats = tournament.reportStats;
-  const hasIncidents =
-    stats.yellowCards > 0 ||
-    stats.redCards > 0 ||
-    stats.injuries > 0 ||
-    stats.concussions > 0;
+export function PrintableTournamentReport({ tournament, divisions, matches }: { tournament: Tournament; divisions: string[]; matches: FixtureMatch[] }) {
+  const completedMatches = matches.filter((match) => match.status === 'finished').length
+  const liveMatches = matches.filter((match) => match.status === 'live').length
+  const scheduledMatches = matches.filter((match) => match.status !== 'finished' && match.status !== 'live').length
+  const category = divisions.length === 1 ? divisions[0] : 'Todas las divisiones'
+  const reportDate = new Intl.DateTimeFormat('es-PA', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date())
+  const stats = tournament.reportStats
+  const hasIncidents = stats.yellowCards > 0 || stats.redCards > 0 || stats.injuries > 0 || stats.concussions > 0
 
   return (
     <section className="hidden min-h-screen bg-white p-10 text-black print:block">
       <div className="flex items-start justify-between">
-        <img
-          src="/MarcaAthlonX/MarcaNegro.svg"
-          alt="AthlonX"
-          className="h-16 w-48 object-contain object-left"
-        />
-        <img
-          src="/upr.png"
-          alt="Unión Panameña de Rugby"
-          className="h-20 w-36 object-contain object-right"
-        />
+        <img src="/MarcaAthlonX/MarcaNegro.svg" alt="AthlonX" className="h-16 w-48 object-contain object-left" />
+        <img src="/upr.png" alt="Unión Panameña de Rugby" className="h-20 w-36 object-contain object-right" />
       </div>
 
       <header className="mt-8 border-b-2 border-black pb-5 text-center">
-        <p className="text-sm font-bold uppercase tracking-[.2em]">
-          Reporte oficial para la Unión Panameña de Rugby
-        </p>
-        <h1 className="mt-2 text-3xl font-black uppercase">
-          {tournament.name}
-        </h1>
+        <p className="text-sm font-bold uppercase tracking-[.2em]">Reporte oficial para la Unión Panameña de Rugby</p>
+        <h1 className="mt-2 text-3xl font-black uppercase">{tournament.name}</h1>
         <p className="mt-2 text-sm">
           AthlonX · Rugby 7s · Temporada {tournament.season} · {reportDate}
         </p>
@@ -63,9 +35,7 @@ export function PrintableTournamentReport({
 
       <ReportSection title="1. Objetivo">
         <p>
-          Presentar el estado deportivo y operativo del torneo, centralizando
-          la información de equipos, partidos, resultados e incidencias para
-          facilitar la supervisión de la Unión Panameña de Rugby.
+          Presentar el estado deportivo y operativo del torneo, centralizando la información de equipos, partidos, resultados e incidencias para facilitar la supervisión de la Unión Panameña de Rugby.
         </p>
       </ReportSection>
 
@@ -108,14 +78,10 @@ export function PrintableTournamentReport({
 
       <ReportSection title="5. Conclusión y veredicto sobre el sistema">
         <p>
-          AthlonX permite centralizar la operación del torneo y consultar su
-          información deportiva desde una sola plataforma. Con los datos
-          registrados en esta fecha, el sistema cumple su objetivo principal
-          de organizar equipos, fixtures, partidos y estadísticas. Se
-          recomienda continuar validando la captura de incidencias y los
-          resultados en tiempo real durante las siguientes fechas.
+          AthlonX permite centralizar la operación del torneo y consultar su información deportiva desde una sola plataforma. Con los datos registrados en esta fecha, el sistema cumple su objetivo
+          principal de organizar equipos, fixtures, partidos y estadísticas. Se recomienda continuar validando la captura de incidencias y los resultados en tiempo real durante las siguientes fechas.
         </p>
       </ReportSection>
     </section>
-  );
+  )
 }

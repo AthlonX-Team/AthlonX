@@ -5,9 +5,9 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Button, FieldLabel, Notice, inputClass } from '../../mi-equipo/ui'
 import { Card } from '../../mi-perfil/ui'
-import { LimitMeter } from '../../organizacion/plan-ui/limit-meter';
-import { LockedFeature } from '../../organizacion/plan-ui/locked-feature';
-import { useTeamUsage } from './utils';
+import { LimitMeter } from '../../organizacion/plan-ui/limit-meter'
+import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
+import { useTeamUsage } from './utils'
 
 export function TeamTreasurersCard({ teamId, members, canEdit }: { teamId: string; members: Array<{ userId: string; fullName: string }>; canEdit: boolean }) {
   const { usage, reload } = useTeamUsage(teamId)
@@ -20,19 +20,25 @@ export function TeamTreasurersCard({ teamId, members, canEdit }: { teamId: strin
     const { data } = await supabase.from('team_treasurers').select('user_id').eq('team_id', teamId)
     setRows((data ?? []) as Array<{ user_id: string }>)
   }
-  useEffect(() => { void load() }, [teamId])
+  useEffect(() => {
+    void load()
+  }, [teamId])
 
   async function add() {
     if (!supabase || !selected) return
     const { error: insertError } = await supabase.from('team_treasurers').insert({ team_id: teamId, user_id: selected })
     if (insertError) return setError(insertError.message)
-    setSelected(''); setError(''); await load(); await reload()
+    setSelected('')
+    setError('')
+    await load()
+    await reload()
   }
   async function remove(userId: string) {
     if (!supabase) return
     const { error: deleteError } = await supabase.from('team_treasurers').delete().eq('team_id', teamId).eq('user_id', userId)
     if (deleteError) return setError(deleteError.message)
-    await load(); await reload()
+    await load()
+    await reload()
   }
 
   const nameOf = (id: string) => members.find((m) => m.userId === id)?.fullName ?? 'Persona del equipo'
@@ -47,7 +53,11 @@ export function TeamTreasurersCard({ teamId, members, canEdit }: { teamId: strin
       {rows.map((row) => (
         <div key={row.user_id} className="flex items-center justify-between gap-3 border-t border-[var(--ax-line)] pt-3">
           <span className="text-sm font-semibold text-[var(--ax-text)]">{nameOf(row.user_id)}</span>
-          {canEdit && <Button size="sm" variant="secondary" onClick={() => void remove(row.user_id)}>Quitar</Button>}
+          {canEdit && (
+            <Button size="sm" variant="secondary" onClick={() => void remove(row.user_id)}>
+              Quitar
+            </Button>
+          )}
         </div>
       ))}
       {canEdit && !full && available.length > 0 && (
@@ -56,14 +66,24 @@ export function TeamTreasurersCard({ teamId, members, canEdit }: { teamId: strin
             <FieldLabel>Agregar tesorero</FieldLabel>
             <select className={inputClass} value={selected} onChange={(e) => setSelected(e.target.value)}>
               <option value="">Elige una persona del equipo</option>
-              {available.map((m) => <option key={m.userId} value={m.userId}>{m.fullName}</option>)}
+              {available.map((m) => (
+                <option key={m.userId} value={m.userId}>
+                  {m.fullName}
+                </option>
+              ))}
             </select>
           </label>
-          <Button variant="secondary" disabled={!selected} onClick={() => void add()}>Dar permiso</Button>
+          <Button variant="secondary" disabled={!selected} onClick={() => void add()}>
+            Dar permiso
+          </Button>
         </div>
       )}
       {canEdit && full && <LockedFeature label={`Tu plan permite ${limit} ${limit === 1 ? 'tesorero' : 'tesoreros'}`} />}
-      {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
     </Card>
   )
 }

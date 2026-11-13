@@ -1,6 +1,6 @@
 'use client'
 
-import { Barra } from './barra';
+import { Barra } from './barra'
 
 export function tamano(bytes: number) {
   if (bytes < 1024) return `${bytes} B`

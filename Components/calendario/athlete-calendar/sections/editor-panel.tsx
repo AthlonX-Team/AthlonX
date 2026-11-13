@@ -1,11 +1,10 @@
-
-import { ChevronDown, ChevronUp, X } from 'lucide-react';
-import { EditorScopeFields } from './editor-scope-fields';
-import { EditorPersonalFields } from './editor-personal-fields';
-import { EditorDetailsFields } from './editor-details-fields';
-import { EditorMgmtFields } from './editor-mgmt-fields';
-import { EditorFooter } from './editor-footer';
-import type { AthleteVm } from '../vm';
+import { ChevronDown, ChevronUp, X } from 'lucide-react'
+import { EditorScopeFields } from './editor-scope-fields'
+import { EditorPersonalFields } from './editor-personal-fields'
+import { EditorDetailsFields } from './editor-details-fields'
+import { EditorMgmtFields } from './editor-mgmt-fields'
+import { EditorFooter } from './editor-footer'
+import type { AthleteVm } from '../vm'
 
 export function EditorPanel({ vm }: { vm: AthleteVm }) {
   const { editor, editorMinimized, isMgmt, items, setEditor, setEditorMinimized } = vm
@@ -23,25 +22,35 @@ export function EditorPanel({ vm }: { vm: AthleteVm }) {
           <header className="flex shrink-0 items-center gap-2 border-b border-[var(--ax-line)] bg-[var(--ax-surface-raised)] py-2 pl-4 pr-2">
             <button type="button" onClick={() => setEditorMinimized(!editorMinimized)} aria-expanded={!editorMinimized} className="flex min-w-0 flex-1 cursor-pointer items-center text-left">
               <h2 id="actividad-editor" className="truncate font-display text-[22px] uppercase leading-none tracking-[.02em] text-[var(--ax-text)]">
-                {isMgmt ? (editor.id ? 'Editar evento' : 'Nuevo evento') : (editor.id ? 'Editar actividad' : 'Nueva actividad')}
+                {isMgmt ? (editor.id ? 'Editar evento' : 'Nuevo evento') : editor.id ? 'Editar actividad' : 'Nueva actividad'}
                 {editorMinimized && editor.title.trim() ? <span className="ml-2 font-sans text-sm normal-case tracking-normal text-[var(--ax-muted)]">· {editor.title.trim()}</span> : null}
               </h2>
             </button>
-            <button type="button" onClick={() => setEditorMinimized(!editorMinimized)} aria-label={editorMinimized ? 'Expandir formulario' : 'Minimizar formulario'} className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]">
+            <button
+              type="button"
+              onClick={() => setEditorMinimized(!editorMinimized)}
+              aria-label={editorMinimized ? 'Expandir formulario' : 'Minimizar formulario'}
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]"
+            >
               {editorMinimized ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
             </button>
-            <button type="button" onClick={() => setEditor(null)} aria-label="Cerrar formulario" className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]">
+            <button
+              type="button"
+              onClick={() => setEditor(null)}
+              aria-label="Cerrar formulario"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]"
+            >
               <X size={18} aria-hidden="true" />
             </button>
           </header>
           <div hidden={editorMinimized} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
-          <div className="mt-5 grid gap-5 md:grid-cols-2">
-            <EditorScopeFields vm={vm} />
-            <EditorPersonalFields vm={vm} />
-            <EditorDetailsFields vm={vm} />
-            <EditorMgmtFields vm={vm} />
-            <EditorFooter vm={vm} />
-          </div>
+            <div className="mt-5 grid gap-5 md:grid-cols-2">
+              <EditorScopeFields vm={vm} />
+              <EditorPersonalFields vm={vm} />
+              <EditorDetailsFields vm={vm} />
+              <EditorMgmtFields vm={vm} />
+              <EditorFooter vm={vm} />
+            </div>
           </div>
         </section>
       )}

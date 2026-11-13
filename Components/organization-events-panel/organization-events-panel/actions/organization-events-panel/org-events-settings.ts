@@ -1,14 +1,18 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import { isLeagueFormat } from '../../../../../lib/league';
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { isLeagueFormat } from '../../../../../lib/league'
 
 // Configuración de competencia de rugby (7 o XV). Devuelve el mensaje de error, o null si se guardó.
-export async function insertRugbySettings(db: SupabaseClient, tournamentId: string, values: {
-  sevens: boolean
-  competitionFormat: Parameters<typeof isLeagueFormat>[0]
-  legs: string
-  playoffTeams: string
-  courtsCount: string
-}): Promise<string | null> {
+export async function insertRugbySettings(
+  db: SupabaseClient,
+  tournamentId: string,
+  values: {
+    sevens: boolean
+    competitionFormat: Parameters<typeof isLeagueFormat>[0]
+    legs: string
+    playoffTeams: string
+    courtsCount: string
+  }
+): Promise<string | null> {
   const { error } = await db.from('tournament_competition_settings').insert({
     tournament_id: tournamentId,
     competition_format: isLeagueFormat(values.competitionFormat) ? values.competitionFormat : 'round_robin',
@@ -23,16 +27,20 @@ export async function insertRugbySettings(db: SupabaseClient, tournamentId: stri
 }
 
 // Configuración de competencia de fútbol. Devuelve el mensaje de error, o null si se guardó.
-export async function insertFootballSettings(db: SupabaseClient, tournamentId: string, values: {
-  competitionFormat: string
-  courtsCount: number
-  ruleId: string | null
-  maxTeams: number
-  maxRosterSize: number
-  halfDuration: number
-  halftimeDuration: number
-  intervalDuration: number
-}): Promise<string | null> {
+export async function insertFootballSettings(
+  db: SupabaseClient,
+  tournamentId: string,
+  values: {
+    competitionFormat: string
+    courtsCount: number
+    ruleId: string | null
+    maxTeams: number
+    maxRosterSize: number
+    halfDuration: number
+    halftimeDuration: number
+    intervalDuration: number
+  }
+): Promise<string | null> {
   const { error } = await db.from('tournament_competition_settings').insert({
     tournament_id: tournamentId,
     competition_format: values.competitionFormat,

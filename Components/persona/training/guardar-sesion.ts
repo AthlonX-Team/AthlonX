@@ -28,11 +28,7 @@ async function subirDocumento(teamId: string, archivo: File): Promise<Plan> {
 }
 
 // Crea la actividad del calendario cuando se pidió un evento nuevo. Devuelve su id y fecha, o el error.
-export async function crearEventoNuevo(
-  teamId: string,
-  form: FormularioSesion,
-  nuevo: NuevoEvento,
-): Promise<{ id: string; fecha: string } | string> {
+export async function crearEventoNuevo(teamId: string, form: FormularioSesion, nuevo: NuevoEvento): Promise<{ id: string; fecha: string } | string> {
   if (!supabase) return 'La conexión no está disponible.'
   if (!nuevo.fecha) return 'Elige la fecha del evento nuevo.'
   const inicia = new Date(`${nuevo.fecha}T${nuevo.inicio}`)

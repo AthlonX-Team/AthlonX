@@ -1,9 +1,9 @@
 'use client'
 
-import { Bar } from './bar';
-import { Question, SurveyResponse } from './types';
-import { choiceTypes, numericTypes, round1, textTypes } from './utils';
-import { WhoAnswered } from './who-answered';
+import { Bar } from './bar'
+import { Question, SurveyResponse } from './types'
+import { choiceTypes, numericTypes, round1, textTypes } from './utils'
+import { WhoAnswered } from './who-answered'
 
 export function QuestionSummary({ question, responses, anonymous }: { question: Question; responses: SurveyResponse[]; anonymous: boolean }) {
   const values = responses.map((r) => r.answers[question.id]).filter((v) => v !== null && v !== undefined && v !== '')
@@ -36,7 +36,9 @@ export function QuestionSummary({ question, responses, anonymous }: { question: 
           <div>
             <p className="mb-2 text-xs uppercase tracking-[0.12em] text-[var(--ax-muted)]">Cuántos eligieron cada valor</p>
             <div className="grid gap-2">
-              {buckets.map((b) => <Bar key={b} label={String(b)} count={numbers.filter((n) => n === b).length} total={numbers.length} />)}
+              {buckets.map((b) => (
+                <Bar key={b} label={String(b)} count={numbers.filter((n) => n === b).length} total={numbers.length} />
+              ))}
             </div>
           </div>
         )}
@@ -65,8 +67,12 @@ export function QuestionSummary({ question, responses, anonymous }: { question: 
     return (
       <div className="grid gap-5">
         <div className="grid gap-2">
-          {options.map((o) => <Bar key={o} label={o} count={selected.filter((s) => s === o).length} total={answered} />)}
-          <p className="text-xs text-[var(--ax-muted)]">Porcentaje sobre {answered} persona{answered === 1 ? '' : 's'} que respondieron.</p>
+          {options.map((o) => (
+            <Bar key={o} label={o} count={selected.filter((s) => s === o).length} total={answered} />
+          ))}
+          <p className="text-xs text-[var(--ax-muted)]">
+            Porcentaje sobre {answered} persona{answered === 1 ? '' : 's'} que respondieron.
+          </p>
         </div>
         <WhoAnswered question={question} responses={responses} anonymous={anonymous} />
       </div>
@@ -80,7 +86,9 @@ export function QuestionSummary({ question, responses, anonymous }: { question: 
     return (
       <div className="grid gap-5">
         <div className="grid gap-2">
-          {[...options, ...extras].map((o) => <Bar key={o} label={o} count={picked.filter((p) => p === o).length} total={answered} />)}
+          {[...options, ...extras].map((o) => (
+            <Bar key={o} label={o} count={picked.filter((p) => p === o).length} total={answered} />
+          ))}
         </div>
         <WhoAnswered question={question} responses={responses} anonymous={anonymous} />
       </div>
@@ -91,7 +99,11 @@ export function QuestionSummary({ question, responses, anonymous }: { question: 
     return <WhoAnswered question={question} responses={responses} anonymous={anonymous} />
   }
 
-  return <p className="text-sm text-[var(--ax-muted)]">{answered} respuesta{answered === 1 ? '' : 's'}.</p>
+  return (
+    <p className="text-sm text-[var(--ax-muted)]">
+      {answered} respuesta{answered === 1 ? '' : 's'}.
+    </p>
+  )
 }
 
 // Respuestas de una encuesta: resumen del equipo o respuesta por persona.

@@ -40,8 +40,7 @@ export default function SiteBackground() {
       <div
         className="absolute inset-0"
         style={{
-          background:
-            'linear-gradient(90deg, rgba(3,10,16,.97) 0%, rgba(3,10,16,.82) 38%, rgba(3,10,16,.2) 78%, rgba(3,10,16,.45) 100%)',
+          background: 'linear-gradient(90deg, rgba(3,10,16,.97) 0%, rgba(3,10,16,.82) 38%, rgba(3,10,16,.2) 78%, rgba(3,10,16,.45) 100%)',
         }}
       />
     </div>

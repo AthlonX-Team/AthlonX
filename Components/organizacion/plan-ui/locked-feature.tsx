@@ -1,9 +1,9 @@
 'use client'
 
 import { Lock } from 'lucide-react'
-import { ButtonLink } from '../../mi-equipo/ui';
-import { Chip } from './chip';
-import { upgradeHref } from './utils';
+import { ButtonLink } from '../../mi-equipo/ui'
+import { Chip } from './chip'
+import { upgradeHref } from './utils'
 
 export function LockedFeature({ label, plan = 'Pro' }: { label: string; plan?: 'Pro' | 'Élite' }) {
   return (
@@ -13,7 +13,9 @@ export function LockedFeature({ label, plan = 'Pro' }: { label: string; plan?: '
         <span className="text-[13px] text-[var(--ax-muted)]">{label}</span>
         <Chip tone="accent">Disponible en {plan}</Chip>
       </div>
-      <ButtonLink href={upgradeHref} variant="secondary">Mejorar plan</ButtonLink>
+      <ButtonLink href={upgradeHref} variant="secondary">
+        Mejorar plan
+      </ButtonLink>
     </div>
   )
 }

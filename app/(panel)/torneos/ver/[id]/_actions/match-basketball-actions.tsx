@@ -1,7 +1,7 @@
-import { supabase } from '../../../../../../lib/supabase';
-import type { useMatchHighlightState } from '../_hooks/use-match-highlight-state';
-import type { createMatchStatusDerived } from './match-derived-a';
-import type { createMatchStatsDerived } from './match-derived-b';
+import { supabase } from '../../../../../../lib/supabase'
+import type { useMatchHighlightState } from '../_hooks/use-match-highlight-state'
+import type { createMatchStatusDerived } from './match-derived-a'
+import type { createMatchStatsDerived } from './match-derived-b'
 
 export function createMatchBasketballActions(ctx: ReturnType<typeof useMatchHighlightState> & ReturnType<typeof createMatchStatusDerived> & ReturnType<typeof createMatchStatsDerived>) {
   const { isBasketball, live, localScore, regularPeriodLimit, secondsRef, setActionError, setSaving, status, visitorScore, match, canManage } = ctx
@@ -26,7 +26,10 @@ export function createMatchBasketballActions(ctx: ReturnType<typeof useMatchHigh
     if (!supabase || !canManage) return
     if (isBasketball && status === 'live') return basketballAction('start')
     setSaving(true)
-    const { error } = await supabase.from('matches').update({ status, period: 'first_half', is_paused: status === 'finished', elapsed_seconds: secondsRef.current, started_at: status === 'live' ? new Date().toISOString() : match.started_at }).eq('id', match.id)
+    const { error } = await supabase
+      .from('matches')
+      .update({ status, period: 'first_half', is_paused: status === 'finished', elapsed_seconds: secondsRef.current, started_at: status === 'live' ? new Date().toISOString() : match.started_at })
+      .eq('id', match.id)
     setSaving(false)
     if (error) return setActionError(error.message)
     window.dispatchEvent(new CustomEvent('athlonx-tournament-updated'))

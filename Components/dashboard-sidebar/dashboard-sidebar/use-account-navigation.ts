@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AccountContext } from '../../../lib/account-contexts/types';
-import { loadAccountContexts } from '../../../lib/account-contexts/utils';
+import { AccountContext } from '../../../lib/account-contexts/types'
+import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { loadManagedTeams } from '../../../lib/team-access'
 import { supabase } from '../../../lib/supabase'
 
@@ -47,7 +47,7 @@ export function useAccountNavigation() {
         name: team.name,
         discipline: team.discipline,
         organizationType: null,
-        role: team.role === 'owner' ? 'directivo' : team.role as AccountContext['role'],
+        role: team.role === 'owner' ? 'directivo' : (team.role as AccountContext['role']),
         roleLabel: null,
       }))
       const contextsByKey = new Map<string, AccountContext>()
@@ -57,33 +57,41 @@ export function useAccountNavigation() {
       }
       const availableContexts = [...contextsByKey.values()]
       setContexts(availableContexts)
-      setPersonRoles(Array.from(new Set([
-        ...metadataRoles,
-        ...(storedRoles ?? []).map(({ role }) => role),
-        ...availableContexts.filter((context) => context.contextType !== 'organization').map((context) => context.role),
-      ].filter((role): role is string => ['atleta', 'entrenador', 'staff', 'directivo'].includes(role)))))
+      setPersonRoles(
+        Array.from(
+          new Set(
+            [...metadataRoles, ...(storedRoles ?? []).map(({ role }) => role), ...availableContexts.filter((context) => context.contextType !== 'organization').map((context) => context.role)].filter(
+              (role): role is string => ['atleta', 'entrenador', 'staff', 'directivo'].includes(role)
+            )
+          )
+        )
+      )
       const storedContextId = window.localStorage.getItem('athlonx-active-context-id')
       const storedContext = availableContexts.find((context) => context.id === storedContextId)
       const accountType = data.user.user_metadata?.account_type
-      const storedContextMatchesAccount = accountType === 'equipo'
-        ? storedContext?.contextType === 'team'
-        : accountType === 'organizacion'
-          ? storedContext?.contextType === 'organization'
-          : storedContext?.contextType === 'personal'
+      const storedContextMatchesAccount =
+        accountType === 'equipo' ? storedContext?.contextType === 'team' : accountType === 'organizacion' ? storedContext?.contextType === 'organization' : storedContext?.contextType === 'personal'
       // Persona: la vista es siempre la personal (calendario y secciones unidas de todos sus roles).
       const preferredContextType = accountType === 'equipo' ? 'team' : accountType === 'organizacion' ? 'organization' : 'personal'
-      const selectedContext = (storedContextMatchesAccount ? storedContext : null)
-        ?? (preferredContextType ? availableContexts.find((context) => context.contextType === preferredContextType) : null)
-        ?? availableContexts[0]
+      const selectedContext =
+        (storedContextMatchesAccount ? storedContext : null) ??
+        (preferredContextType ? availableContexts.find((context) => context.contextType === preferredContextType) : null) ??
+        availableContexts[0]
       setActiveContextId(selectedContext?.id ?? '')
       if (selectedContext) {
-        try { window.localStorage.setItem('athlonx-active-context-id', selectedContext.id) } catch { /* sin almacenamiento */ }
+        try {
+          window.localStorage.setItem('athlonx-active-context-id', selectedContext.id)
+        } catch {
+          /* sin almacenamiento */
+        }
       }
       setNavReady(true)
     }
     void loadAccountType()
 
-    const refreshRoles = () => { void loadAccountType() }
+    const refreshRoles = () => {
+      void loadAccountType()
+    }
     window.addEventListener('athlonx-roles-updated', refreshRoles)
     return () => {
       active = false

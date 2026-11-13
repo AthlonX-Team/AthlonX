@@ -1,5 +1,5 @@
 import { supabase } from '../../supabase'
-import { PersonaProfile, PrivacyField, Visibility } from '../types';
+import { PersonaProfile, PrivacyField, Visibility } from '../types'
 
 export const empty = { data: null, error: null }
 export function completenessOf(checks: boolean[]) {
@@ -28,13 +28,21 @@ export async function loadPersonaProfile(userId: string, email: string, emailVer
   const teamIds = [...new Set((membershipRes.data ?? []).map((row) => row.team_id))]
   const orgIds = [...new Set((memberRes.data ?? []).map((row) => row.organization_id))]
   const [teamRes, orgRes, staffNameRes, tournamentRes] = await Promise.all([
-    teamIds.length ? supabase.from('teams').select('id, name, athlonx_code, discipline_id, logo_url').in('id', teamIds) : Promise.resolve({ data: [] as Array<{ id: string; name: string; athlonx_code: string | null; discipline_id: string | null; logo_url: string | null }>, error: null }),
-    orgIds.length ? supabase.from('organizations').select('id, name, athlonx_code, logo_url').in('id', orgIds) : Promise.resolve({ data: [] as Array<{ id: string; name: string; athlonx_code: string | null; logo_url: string | null }>, error: null }),
-    staffRes.data?.[0]?.staff_position_code
-      ? supabase.from('staff_positions').select('name').eq('code', staffRes.data[0].staff_position_code).maybeSingle()
-      : Promise.resolve(empty),
+    teamIds.length
+      ? supabase.from('teams').select('id, name, athlonx_code, discipline_id, logo_url').in('id', teamIds)
+      : Promise.resolve({ data: [] as Array<{ id: string; name: string; athlonx_code: string | null; discipline_id: string | null; logo_url: string | null }>, error: null }),
+    orgIds.length
+      ? supabase.from('organizations').select('id, name, athlonx_code, logo_url').in('id', orgIds)
+      : Promise.resolve({ data: [] as Array<{ id: string; name: string; athlonx_code: string | null; logo_url: string | null }>, error: null }),
+    staffRes.data?.[0]?.staff_position_code ? supabase.from('staff_positions').select('name').eq('code', staffRes.data[0].staff_position_code).maybeSingle() : Promise.resolve(empty),
     visibilityRes.data?.length
-      ? supabase.from('tournaments').select('id, name, season').in('id', visibilityRes.data.map((row) => row.tournament_id))
+      ? supabase
+          .from('tournaments')
+          .select('id, name, season')
+          .in(
+            'id',
+            visibilityRes.data.map((row) => row.tournament_id)
+          )
       : Promise.resolve(empty),
   ])
   const disciplineRes = await supabase.from('disciplines').select('id, name')
@@ -45,10 +53,7 @@ export async function loadPersonaProfile(userId: string, email: string, emailVer
   const tournamentById = new Map<string, { id: string; name: string; season: string | null }>()
   for (const item of [...(tournamentRes.data ?? []), ...(createdTournamentsRes.data ?? [])]) tournamentById.set(item.id, item)
 
-  const roles = [...new Set([
-    ...(roleRes.data ?? []).map((row) => row.role),
-    ...(contextRes.data ?? []).map((row) => row.role),
-  ])]
+  const roles = [...new Set([...(roleRes.data ?? []).map((row) => row.role), ...(contextRes.data ?? []).map((row) => row.role)])]
 
   return {
     userId,

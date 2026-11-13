@@ -21,7 +21,15 @@ export function operatorText() {
 }
 
 // Página legal (Términos, Privacidad): índice lateral en escritorio, secciones numeradas y resumen al inicio.
-export function LegalPage({ eyebrow, title, intro, updated, summary, sections, related }: {
+export function LegalPage({
+  eyebrow,
+  title,
+  intro,
+  updated,
+  summary,
+  sections,
+  related,
+}: {
   eyebrow: string
   title: string
   intro: ReactNode
@@ -64,7 +72,10 @@ export function LegalPage({ eyebrow, title, intro, updated, summary, sections, r
               <p className="font-heading text-xs font-semibold uppercase tracking-[.22em] text-[#B4FF45]">En resumen</p>
               <ul className="mt-4 space-y-2.5 text-[15px] leading-6 text-slate-100">
                 {summary.map((item) => (
-                  <li key={item} className="flex gap-3"><span aria-hidden="true" className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4FF45]" /><span>{item}</span></li>
+                  <li key={item} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4FF45]" />
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -82,9 +93,20 @@ export function LegalPage({ eyebrow, title, intro, updated, summary, sections, r
             <div className="flex flex-col gap-4 rounded-[20px] border border-white/10 bg-white/[0.03] p-6 sm:flex-row sm:items-center sm:justify-between md:p-7">
               <div>
                 <p className="font-display text-2xl uppercase tracking-wide text-white">¿Tienes preguntas?</p>
-                <p className="mt-1 text-sm text-slate-300">Escríbenos a <a className="font-semibold text-[#B4FF45] underline-offset-4 hover:underline" href={`mailto:${LEGAL_ENTITY.email}`}>{LEGAL_ENTITY.email}</a>.</p>
+                <p className="mt-1 text-sm text-slate-300">
+                  Escríbenos a{' '}
+                  <a className="font-semibold text-[#B4FF45] underline-offset-4 hover:underline" href={`mailto:${LEGAL_ENTITY.email}`}>
+                    {LEGAL_ENTITY.email}
+                  </a>
+                  .
+                </p>
               </div>
-              <Link href={related.href} className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-[#B4FF45] hover:text-[#B4FF45]">{related.label}</Link>
+              <Link
+                href={related.href}
+                className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-[#B4FF45] hover:text-[#B4FF45]"
+              >
+                {related.label}
+              </Link>
             </div>
           </div>
         </div>
@@ -100,7 +122,10 @@ export function List({ items }: { items: ReactNode[] }) {
   return (
     <ul className="space-y-2">
       {items.map((item, index) => (
-        <li key={index} className="flex gap-3"><span aria-hidden="true" className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4FF45]" /><span>{item}</span></li>
+        <li key={index} className="flex gap-3">
+          <span aria-hidden="true" className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4FF45]" />
+          <span>{item}</span>
+        </li>
       ))}
     </ul>
   )

@@ -6,7 +6,7 @@ import { AccountPlan, loadAccountPlan, planFlag } from '../../lib/account-plans'
 import { supabase } from '../../lib/supabase'
 import { isoDate, PeriodControls, PeriodMode, rangeFor, yearsFor } from '../estadisticas/periodo'
 import { Card, CardHeader, Notice } from '../mi-equipo/ui'
-import { LockedFeature } from '../organizacion/plan-ui/locked-feature';
+import { LockedFeature } from '../organizacion/plan-ui/locked-feature'
 import { PersonaViewSwitcher } from '../persona-view-switcher'
 import { PersonaShell } from './persona-ui'
 
@@ -41,7 +41,9 @@ export function PersonaStatsView() {
       if (active) setPlan(accountPlan)
     }
     void loadPlan()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [])
 
   useEffect(() => {
@@ -59,13 +61,15 @@ export function PersonaStatsView() {
       }
       setLoading(false)
     })
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [range.from, range.to, locked])
 
   const teams = stats?.teams ?? []
   const totals = teams.reduce(
     (sum, row) => ({ partidos: sum.partidos + row.partidos, anotaciones: sum.anotaciones + row.anotaciones, puntos: sum.puntos + row.puntos, tarjetas: sum.tarjetas + row.tarjetas }),
-    { partidos: 0, anotaciones: 0, puntos: 0, tarjetas: 0 },
+    { partidos: 0, anotaciones: 0, puntos: 0, tarjetas: 0 }
   )
 
   return (
@@ -73,17 +77,30 @@ export function PersonaStatsView() {
       <PersonaViewSwitcher active="atleta" />
       <header className="space-y-1">
         <h1 className="font-display text-[34px] uppercase leading-[36px] tracking-[.02em] text-[var(--ax-text)] sm:text-[40px] sm:leading-[42px]">Estadísticas</h1>
-        <p className="text-sm text-[var(--ax-muted)]">{isPro ? `Plan ${plan?.name ?? 'Pro'}: puedes ver los años anteriores.` : `Plan ${plan?.name ?? 'Free'}: estadísticas del año actual. Los años anteriores son de Atleta Pro.`}</p>
+        <p className="text-sm text-[var(--ax-muted)]">
+          {isPro ? `Plan ${plan?.name ?? 'Pro'}: puedes ver los años anteriores.` : `Plan ${plan?.name ?? 'Free'}: estadísticas del año actual. Los años anteriores son de Atleta Pro.`}
+        </p>
       </header>
 
       <PeriodControls mode={mode} onMode={setMode} anchor={anchor} onAnchor={setAnchor} year={year} onYear={setYear} years={years} />
 
       {!isPro && <LockedFeature label="Ver los años anteriores y comparar tu evolución" />}
       {locked && <p className="text-sm text-[var(--ax-muted)]">Este periodo es de un año anterior. Disponible en Pro.</p>}
-      {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
 
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Totales del periodo">
-        {([['Partidos', totals.partidos], ['Anotaciones', totals.anotaciones], ['Puntos', totals.puntos], ['Tarjetas', totals.tarjetas]] as const).map(([label, value]) => (
+        {(
+          [
+            ['Partidos', totals.partidos],
+            ['Anotaciones', totals.anotaciones],
+            ['Puntos', totals.puntos],
+            ['Tarjetas', totals.tarjetas],
+          ] as const
+        ).map(([label, value]) => (
           <div key={label} className="rounded-[20px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-5">
             <p className="text-[11px] font-semibold uppercase tracking-[.1em] text-[var(--ax-muted)]">{label}</p>
             <p className="mt-1.5 font-display text-[36px] leading-none">{locked ? '—' : value}</p>

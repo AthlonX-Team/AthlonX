@@ -1,15 +1,41 @@
-import type { useMatchHighlightState } from './use-match-highlight-state';
-import { useEffect } from 'react';
-import { isHalftime } from '../../../../../../lib/match-clock';
-import { supabase } from '../../../../../../lib/supabase';
-import { MatchRules, ShootoutKick } from '../_lib/types';
+import type { useMatchHighlightState } from './use-match-highlight-state'
+import { useEffect } from 'react'
+import { isHalftime } from '../../../../../../lib/match-clock'
+import { supabase } from '../../../../../../lib/supabase'
+import { MatchRules, ShootoutKick } from '../_lib/types'
 
 // Efectos del partido destacado: sincronizan props con el estado y el reloj.
 export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighlightState>) {
-  const { match, initialEvents, corrections, rules, setSeconds, setLoadedRules, setIsFootball, setIsFootball8, setDisciplineCode, setBasketballTimes, setCompetitionTimes, setMatchPhase, setShootoutScore, setShootoutKicks, setShowShootout, setBreakElapsedSeconds, setEvents, setEventCorrections, setModalityCode, secondsRef, halftimeSeconds, isHalftime } = estado
+  const {
+    match,
+    initialEvents,
+    corrections,
+    rules,
+    setSeconds,
+    setLoadedRules,
+    setIsFootball,
+    setIsFootball8,
+    setDisciplineCode,
+    setBasketballTimes,
+    setCompetitionTimes,
+    setMatchPhase,
+    setShootoutScore,
+    setShootoutKicks,
+    setShowShootout,
+    setBreakElapsedSeconds,
+    setEvents,
+    setEventCorrections,
+    setModalityCode,
+    secondsRef,
+    halftimeSeconds,
+    isHalftime,
+  } = estado
   useEffect(() => {
     let active = true
-    if (!supabase) return () => { active = false }
+    if (!supabase)
+      return () => {
+        active = false
+      }
     void (async () => {
       setLoadedRules(null)
       setIsFootball8(false)
@@ -19,11 +45,7 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
       setShootoutScore(null)
       setShootoutKicks([])
       setShowShootout(false)
-      const { data } = await supabase
-        .from('matches')
-        .select('match_phase, shootout_local_score, shootout_visitor_score, fixtures!inner(tournament_id)')
-        .eq('id', match.id)
-        .maybeSingle()
+      const { data } = await supabase.from('matches').select('match_phase, shootout_local_score, shootout_visitor_score, fixtures!inner(tournament_id)').eq('id', match.id).maybeSingle()
       const tournamentId = (data?.fixtures as { tournament_id?: string } | null)?.tournament_id
       if (active && data) {
         setMatchPhase(data.match_phase || 'regular')
@@ -37,14 +59,9 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
         .order('created_at', { ascending: true })
       if (active) setShootoutKicks((kickData || []) as ShootoutKick[])
       if (!tournamentId) return
-      const { data: tournament } = await supabase
-        .from('tournaments')
-        .select('modality_id, discipline_id')
-        .eq('id', tournamentId)
-        .maybeSingle()
+      const { data: tournament } = await supabase.from('tournaments').select('modality_id, discipline_id').eq('id', tournamentId).maybeSingle()
       if (tournament?.discipline_id) {
-        const { data: discipline } = await supabase.from('disciplines')
-          .select('code').eq('id', tournament.discipline_id).maybeSingle()
+        const { data: discipline } = await supabase.from('disciplines').select('code').eq('id', tournament.discipline_id).maybeSingle()
         if (active) {
           setIsFootball(discipline?.code === 'futbol')
           setDisciplineCode(discipline?.code || '')
@@ -55,44 +72,52 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
         }
       }
       if (!tournament?.modality_id) return
-      const [{ data: modalityRules }, { data: modality }, { data: settings }] = await Promise.all([supabase
-        .from('sport_modality_rules')
-        .select('half_duration_minutes, extra_time_allowed, extra_time_half_minutes, penalty_shootout_allowed, draws_allowed')
-        .eq('modality_id', tournament.modality_id)
-        .maybeSingle(),
-        supabase.from('sport_modalities').select('code').eq('id', tournament.modality_id).maybeSingle(),
-        supabase.from('tournament_competition_settings')
-          .select('half_duration_minutes, halftime_duration_minutes')
-          .eq('tournament_id', tournamentId)
+      const [{ data: modalityRules }, { data: modality }, { data: settings }] = await Promise.all([
+        supabase
+          .from('sport_modality_rules')
+          .select('half_duration_minutes, extra_time_allowed, extra_time_half_minutes, penalty_shootout_allowed, draws_allowed')
+          .eq('modality_id', tournament.modality_id)
           .maybeSingle(),
+        supabase.from('sport_modalities').select('code').eq('id', tournament.modality_id).maybeSingle(),
+        supabase.from('tournament_competition_settings').select('half_duration_minutes, halftime_duration_minutes').eq('tournament_id', tournamentId).maybeSingle(),
       ])
       if (active) {
         const football8 = modality?.code === 'futbol-8'
         setIsFootball8(football8)
         setModalityCode(modality?.code || '')
         setCompetitionTimes({ half: settings?.half_duration_minutes, halftime: settings?.halftime_duration_minutes })
-        setLoadedRules(modalityRules ? {
-          ...modalityRules,
-          half_duration_minutes: settings?.half_duration_minutes
-            ?? modalityRules.half_duration_minutes,
-          halftime_duration_minutes: settings?.halftime_duration_minutes
-            ?? 5,
-          draws_allowed: football8 ? false : modalityRules.draws_allowed,
-        } as MatchRules : null)
+        setLoadedRules(
+          modalityRules
+            ? ({
+                ...modalityRules,
+                half_duration_minutes: settings?.half_duration_minutes ?? modalityRules.half_duration_minutes,
+                halftime_duration_minutes: settings?.halftime_duration_minutes ?? 5,
+                draws_allowed: football8 ? false : modalityRules.draws_allowed,
+              } as MatchRules)
+            : null
+        )
       }
     })()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [match.id, rules])
-  useEffect(() => { const initialSeconds = match.elapsed_seconds || 0; secondsRef.current = initialSeconds; setSeconds(initialSeconds) }, [match.id, match.elapsed_seconds])
-  useEffect(() => { setEvents(initialEvents) }, [initialEvents, match.id])
-  useEffect(() => { setEventCorrections(corrections) }, [corrections, match.id])
+  useEffect(() => {
+    const initialSeconds = match.elapsed_seconds || 0
+    secondsRef.current = initialSeconds
+    setSeconds(initialSeconds)
+  }, [match.id, match.elapsed_seconds])
+  useEffect(() => {
+    setEvents(initialEvents)
+  }, [initialEvents, match.id])
+  useEffect(() => {
+    setEventCorrections(corrections)
+  }, [corrections, match.id])
   useEffect(() => {
     if (match.status !== 'live' || match.is_paused) return
     const inOvertime = match.match_phase === 'overtime' && Boolean(match.overtime_started_at)
-    const startedAt = inOvertime
-      ? new Date(match.overtime_started_at as string).getTime()
-      : match.started_at ? new Date(match.started_at).getTime() : Date.now()
-    const baseSeconds = inOvertime ? 0 : (match.elapsed_seconds || 0)
+    const startedAt = inOvertime ? new Date(match.overtime_started_at as string).getTime() : match.started_at ? new Date(match.started_at).getTime() : Date.now()
+    const baseSeconds = inOvertime ? 0 : match.elapsed_seconds || 0
     const updateClock = () => {
       const nextSeconds = baseSeconds + Math.max(0, Math.floor((Date.now() - startedAt) / 1000))
       secondsRef.current = nextSeconds

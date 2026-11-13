@@ -1,7 +1,7 @@
 'use client'
 
 import { formatUsd } from '../../../lib/admin'
-import { PublicPlan } from './types';
+import { PublicPlan } from './types'
 
 export function PlanCard({ plan, baseName }: { plan: PublicPlan; baseName: string | null }) {
   const free = !plan.price_pending && plan.monthly_price === 0
@@ -13,16 +13,16 @@ export function PlanCard({ plan, baseName }: { plan: PublicPlan; baseName: strin
         {plan.price_pending ? 'Precio por definir' : free ? 'Gratis' : formatUsd(plan.monthly_price)}
         {!plan.price_pending && !free && <span className="text-base font-normal text-slate-300"> / mes</span>}
       </p>
-      {plan.annual_enabled && plan.annual_price !== null && (
-        <p className="mt-1 text-sm text-slate-300">o {formatUsd(plan.annual_price)} al año</p>
-      )}
+      {plan.annual_enabled && plan.annual_price !== null && <p className="mt-1 text-sm text-slate-300">o {formatUsd(plan.annual_price)} al año</p>}
       {plan.kind === 'grupo' && <p className="mt-1 text-sm text-slate-300">Hasta {plan.seats} cuentas · solo mensual</p>}
       <div className="my-6 h-px bg-white/10" />
       {baseName && <p className="mb-3 text-sm font-semibold text-white">Todo lo de {baseName}, más:</p>}
       <ul className="space-y-2.5 text-sm leading-6 text-slate-200">
         {plan.features.map((feature) => (
           <li key={feature} className="flex gap-2">
-            <span aria-hidden="true" className="text-[#B4FF45]">✓</span>
+            <span aria-hidden="true" className="text-[#B4FF45]">
+              ✓
+            </span>
             <span>{feature}</span>
           </li>
         ))}

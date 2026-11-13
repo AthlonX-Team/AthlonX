@@ -1,17 +1,9 @@
 'use client'
 
-import { Modality } from './types';
+import { Modality } from './types'
 
 export const normalize = (value: string) => value.trim().toLocaleLowerCase('es-PA')
-export const rugbySevensPositions = [
-  'Pilar izquierdo',
-  'Hooker',
-  'Pilar derecho',
-  'Medio scrum',
-  'Apertura',
-  'Centro',
-  'Zaguero',
-]
+export const rugbySevensPositions = ['Pilar izquierdo', 'Hooker', 'Pilar derecho', 'Medio scrum', 'Apertura', 'Centro', 'Zaguero']
 export const rugbyFifteenPositions = [
   'Pilar izquierdo',
   'Hooker',
@@ -29,14 +21,7 @@ export const rugbyFifteenPositions = [
   'Ala derecho',
   'Zaguero',
 ]
-export const footballPositions = [
-  'Portero',
-  'Defensa',
-  'Lateral',
-  'Mediocampista',
-  'Extremo',
-  'Delantero',
-]
+export const footballPositions = ['Portero', 'Defensa', 'Lateral', 'Mediocampista', 'Extremo', 'Delantero']
 export function getPositionOptions(modality: Modality | null) {
   const modalityKey = `${modality?.code || ''} ${modality?.name || ''}`.toLocaleLowerCase('es-PA')
 

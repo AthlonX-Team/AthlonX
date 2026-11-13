@@ -1,6 +1,6 @@
 'use client'
 
-import { Draft, Group, Plan } from './types';
+import { Draft, Group, Plan } from './types'
 
 export const groups: Array<{ id: Group; label: string }> = [
   { id: 'persona', label: 'Para ti' },

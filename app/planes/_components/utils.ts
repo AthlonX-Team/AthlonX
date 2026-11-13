@@ -1,6 +1,6 @@
 'use client'
 
-import { AccountKind } from './types';
+import { AccountKind } from './types'
 
 export const tabs: Array<{ id: AccountKind; label: string; hash: string }> = [
   { id: 'persona', label: 'Para ti', hash: 'personas' },

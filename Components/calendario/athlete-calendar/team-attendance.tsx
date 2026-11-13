@@ -1,7 +1,7 @@
 'use client'
 
 import { AttendancePoll, useEncuesta } from '../attendance-poll'
-import { FieldLabel } from '../../mi-equipo/ui';
+import { FieldLabel } from '../../mi-equipo/ui'
 
 export function TeamAttendance({ eventId, miRespuesta, refresco }: { eventId: string; miRespuesta?: string | null; refresco: number }) {
   const { encuesta, error } = useEncuesta(eventId, refresco)

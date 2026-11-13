@@ -55,36 +55,46 @@ export function PlanCard({ accountType, accountId }: { accountType: AccountType;
 
   return (
     <Card title="Plan actual">
-      {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
       {plan && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="font-display text-[44px] uppercase leading-none text-[var(--ax-accent-text)]">{plan.name}</p>
-            <Button variant="primary" className="w-[180px]" onClick={() => setUpgrading(true)}>Mejorar plan</Button>
+            <Button variant="primary" className="w-[180px]" onClick={() => setUpgrading(true)}>
+              Mejorar plan
+            </Button>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <span className="font-semibold text-[var(--ax-text)]">Precio: {plan.is_free ? 'Gratis' : priceLabel(plan)}</span>
             {accountType === 'organizacion' ? (
               <>
                 <span className="text-[var(--ax-muted)]">{limitLabel(plan.limits?.equipos_afiliados, 'equipos afiliados')}</span>
-                <span className="text-[var(--ax-muted)]">{plan.limits?.eventos_mes === null || plan.limits?.eventos_mes === undefined ? 'Eventos sin límite' : `${plan.limits.eventos_mes} eventos al mes`}</span>
+                <span className="text-[var(--ax-muted)]">
+                  {plan.limits?.eventos_mes === null || plan.limits?.eventos_mes === undefined ? 'Eventos sin límite' : `${plan.limits.eventos_mes} eventos al mes`}
+                </span>
               </>
             ) : accountType === 'equipo' ? (
               <>
-                <span className="text-[var(--ax-muted)]">{plan.limits?.jugadores_division === null || plan.limits?.jugadores_division === undefined ? 'Divisiones y jugadores sin límite' : `Hasta ${plan.limits.jugadores_division} jugadores por división`}</span>
-                <span className="text-[var(--ax-muted)]">{plan.limits?.eventos_mes === null || plan.limits?.eventos_mes === undefined ? 'Eventos sin límite' : `${plan.limits.eventos_mes} eventos al mes`}</span>
+                <span className="text-[var(--ax-muted)]">
+                  {plan.limits?.jugadores_division === null || plan.limits?.jugadores_division === undefined
+                    ? 'Divisiones y jugadores sin límite'
+                    : `Hasta ${plan.limits.jugadores_division} jugadores por división`}
+                </span>
+                <span className="text-[var(--ax-muted)]">
+                  {plan.limits?.eventos_mes === null || plan.limits?.eventos_mes === undefined ? 'Eventos sin límite' : `${plan.limits.eventos_mes} eventos al mes`}
+                </span>
               </>
             ) : (
               <span className="text-[var(--ax-muted)]">
-                {plan.personal_activity_monthly_limit !== null
-                  ? `${plan.personal_activity_monthly_limit} actividades personales por mes`
-                  : 'Actividades personales ilimitadas'}
+                {plan.personal_activity_monthly_limit !== null ? `${plan.personal_activity_monthly_limit} actividades personales por mes` : 'Actividades personales ilimitadas'}
               </span>
             )}
             <span className="text-[var(--ax-muted)]">
-              {plan.ends_at
-                ? `Vence el ${new Date(plan.ends_at).toLocaleDateString('es-PA', { day: 'numeric', month: 'long', year: 'numeric' })}`
-                : 'Sin vencimiento'}
+              {plan.ends_at ? `Vence el ${new Date(plan.ends_at).toLocaleDateString('es-PA', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Sin vencimiento'}
             </span>
           </div>
         </>

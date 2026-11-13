@@ -18,7 +18,16 @@ export type TeamRecord = {
   organization: OrganizationSummary | null
 }
 export type Label = { user_id: string; full_name: string; avatar_url: string | null; username: string | null; role: string; role_label: string | null }
-export type Player = { id: string; profile_id?: string | null; full_name: string; avatar_url?: string | null; shirt_number: number | null; position: string | null; division_id?: string | null; division_name?: string | null }
+export type Player = {
+  id: string
+  profile_id?: string | null
+  full_name: string
+  avatar_url?: string | null
+  shirt_number: number | null
+  position: string | null
+  division_id?: string | null
+  division_name?: string | null
+}
 export type TeamDivision = { id: string; name: string; athlonx_code: string | null; level: string | null; age_group: string | null; gender: string | null; players: Player[] }
 export type Tournament = {
   id: string

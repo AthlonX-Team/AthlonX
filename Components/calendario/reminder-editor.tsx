@@ -64,12 +64,22 @@ export function ReminderEditor({ rules, onChange, limit, limitNote }: ReminderEd
               <Segment active={kind === 'day_before'} label="Día antes a una hora" onClick={() => update(index, { kind: 'day_before', days: 1, time: '20:00' })} />
               <Segment active={kind === 'offset'} label="Antes del evento" onClick={() => update(index, { kind: 'offset', amount: 1, unit: 'hours' })} />
               <Segment active={false} label="Hasta confirmar (próximamente)" disabled onClick={() => undefined} />
-              <button type="button" onClick={() => remove(index)} className="ml-auto cursor-pointer text-[13px] font-semibold text-[var(--ax-muted)] hover:text-[var(--ax-text)]">Quitar</button>
+              <button type="button" onClick={() => remove(index)} className="ml-auto cursor-pointer text-[13px] font-semibold text-[var(--ax-muted)] hover:text-[var(--ax-text)]">
+                Quitar
+              </button>
             </div>
 
             {rule.kind === 'day_before' && (
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[var(--ax-text)]">
-                <input type="number" min={1} max={30} value={rule.days} aria-label="Días antes" onChange={(e) => update(index, { ...rule, days: Math.min(30, Math.max(1, Number(e.target.value) || 1)) })} className={`${inputClass} w-20`} />
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={rule.days}
+                  aria-label="Días antes"
+                  onChange={(e) => update(index, { ...rule, days: Math.min(30, Math.max(1, Number(e.target.value) || 1)) })}
+                  className={`${inputClass} w-20`}
+                />
                 <span>día(s) antes, a las</span>
                 <input type="time" value={rule.time} aria-label="Hora del recordatorio" onChange={(e) => e.target.value && update(index, { ...rule, time: e.target.value })} className={inputClass} />
               </div>
@@ -77,7 +87,14 @@ export function ReminderEditor({ rules, onChange, limit, limitNote }: ReminderEd
 
             {rule.kind === 'offset' && (
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[var(--ax-text)]">
-                <input type="number" min={1} value={rule.amount} aria-label="Cantidad" onChange={(e) => update(index, { ...rule, amount: Math.max(1, Number(e.target.value) || 1) })} className={`${inputClass} w-24`} />
+                <input
+                  type="number"
+                  min={1}
+                  value={rule.amount}
+                  aria-label="Cantidad"
+                  onChange={(e) => update(index, { ...rule, amount: Math.max(1, Number(e.target.value) || 1) })}
+                  className={`${inputClass} w-24`}
+                />
                 <select value={rule.unit} aria-label="Unidad" onChange={(e) => update(index, { ...rule, unit: e.target.value as 'minutes' | 'hours' | 'days' | 'weeks' })} className={inputClass}>
                   <option value="minutes">minutos</option>
                   <option value="hours">horas</option>
@@ -88,21 +105,23 @@ export function ReminderEditor({ rules, onChange, limit, limitNote }: ReminderEd
               </div>
             )}
 
-            {rule.kind === 'until_confirmed' && (
-              <p className="mt-3 text-xs text-[var(--ax-muted)]">Se enviará cuando las asistencias estén disponibles.</p>
-            )}
+            {rule.kind === 'until_confirmed' && <p className="mt-3 text-xs text-[var(--ax-muted)]">Se enviará cuando las asistencias estén disponibles.</p>}
           </div>
         )
       })}
 
       <div className="flex flex-wrap items-center gap-2">
-        {canAdd ? (
-          <Segment active={false} label="+ Agregar recordatorio" onClick={() => onChange([...rules, encodeRule(defaultOn)])} />
-        ) : null}
-        <button type="button" onClick={() => onChange([])} className="cursor-pointer text-[13px] font-semibold text-[var(--ax-muted)] hover:text-[var(--ax-text)]">Desactivar</button>
+        {canAdd ? <Segment active={false} label="+ Agregar recordatorio" onClick={() => onChange([...rules, encodeRule(defaultOn)])} /> : null}
+        <button type="button" onClick={() => onChange([])} className="cursor-pointer text-[13px] font-semibold text-[var(--ax-muted)] hover:text-[var(--ax-text)]">
+          Desactivar
+        </button>
       </div>
       {limitNote && <p className="text-xs text-[var(--ax-muted)]">{limitNote}</p>}
-      {limit !== null && !canAdd && <p className="text-xs text-[var(--ax-muted)]">Tu plan permite {limit} recordatorio{limit === 1 ? '' : 's'} por evento.</p>}
+      {limit !== null && !canAdd && (
+        <p className="text-xs text-[var(--ax-muted)]">
+          Tu plan permite {limit} recordatorio{limit === 1 ? '' : 's'} por evento.
+        </p>
+      )}
     </div>
   )
 }
