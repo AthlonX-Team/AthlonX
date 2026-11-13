@@ -157,7 +157,7 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - Ningún archivo de `app/`, `Components/` ni `lib/` pasa de 150 líneas.
 
 **Qué queda pendiente**
-- 1471 líneas de más de 200 caracteres en cientos de archivos (sobre todo JSX). No se tocaron: requiere un pase de formato aparte, con revisión.
+- Decisión: el límite de 150 líneas por archivo es la regla principal. Las líneas de más de 200 caracteres (1471, sobre todo clases de Tailwind) se quedan como están. Un formateo con prettier a 200 de ancho dejaba ~200 archivos por encima de 150 líneas, así que se revirtió. Si más adelante se quiere bajar esas líneas, hay que sacar las clases repetidas a constantes, no reformatear.
 - `Components/menu` perdió un comentario de una línea ("Rutas públicas del sitio…") al regenerarse. Es solo texto.
 - `knownNavigation` del menú ahora se calcula al cargar el módulo (antes se calculaba en cada render). Es una lista fija; hay que confirmarlo en navegador.
 - Revisión en navegador hecha (servidor de desarrollo, Playwright): páginas públicas `/`, `/planes`, `/privacidad`, `/terminos`, `/nosotros` y `/contactanos` en escritorio (1280px) y móvil (390px), tema claro y oscuro: sin errores de consola, sin desbordamiento horizontal y con ambas mitades de los textos legales. Panel de acceso: abre, pasa por el selector de tipo de cuenta y muestra los formularios de persona, equipo y organización.
