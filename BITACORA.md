@@ -143,6 +143,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Módulo de torneo público completo bajo 150 líneas
+
+- **Qué se hizo**:
+  - `_components/players.tsx` (503 → 77): estado en `_hooks/use-players-state.ts`, efecto en `_hooks/use-players-sync.ts`, acciones en `_actions/players/` (3 fábricas), JSX en `_components/players/` (4 secciones).
+  - `_components/fixtures.tsx` (750 → 72): estado y derivados en `_hooks/use-fixtures-state.ts`, efecto en `_hooks/use-fixtures-sync.ts`, acciones en `_actions/fixtures/` (5 fábricas, máx. 148), JSX en `_components/fixtures/` (4 secciones).
+  - Verificación de no pérdida: todas las líneas del archivo original de la página de ruta siguen presentes, salvo imports (reescritos), el `return` temprano (una línea) y el cargador (`slug`).
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. No se probó en el navegador.
+- **Pendiente**: ningún archivo de `app/(panel)/torneos/[torneo]/` supera 150 líneas. Revisar en navegador: generar fixture automático y manual, editar hora, eliminar partido y fecha, impresión, y la gestión de jugadores (agregar, guardar, quitar).
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Página de torneo público (`[torneo]`) y partidos bajo 150 (parcial)
 
 - **Qué se hizo**:
