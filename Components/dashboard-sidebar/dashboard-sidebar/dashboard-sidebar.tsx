@@ -1,220 +1,43 @@
 'use client'
 
-import { usePendingLoadCount } from '../../../lib/pending-load'
+import { ArrowLeft, Circle, Menu } from 'lucide-react'
 import Link from 'next/link'
-import { ArrowLeft, Circle, Menu, Megaphone } from 'lucide-react';
-import { settingsSectionIcons, useSettingsNavConfig } from '../../settings-nav'
 import { usePathname } from 'next/navigation'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AccountContext, loadAccountContexts } from '../../../lib/account-contexts'
+import { useState } from 'react'
+import { usePendingLoadCount } from '../../../lib/pending-load'
 import { useThemeMode } from '../../../lib/theme'
-import { loadManagedTeams } from '../../../lib/team-access'
-import { supabase } from '../../../lib/supabase'
-import { NavigationItem } from '../types';
-import { athleteNavigation, calendarNotice, organizationNavigation, personNavigation, personaNavigation, staffNavigation, teamNavigation, trainerNavigation } from '../utils';
+import { settingsSectionIcons, useSettingsNavConfig } from '../../settings-nav'
+import { calendarNotice } from '../utils'
+import { pickBaseNavigation, updatesItem } from './dashboard-navigation'
+import { sidebarTokens } from './sidebar-tokens'
+import { useAccountNavigation } from './use-account-navigation'
+import { useNavigationCache } from './use-navigation-cache'
+import { useSidebarIndicator } from './use-sidebar-indicator'
 
 export function DashboardSidebar() {
   const pendingLoad = usePendingLoadCount()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
-  const [accountType, setAccountType] = useState('')
-  const [isTrainer, setIsTrainer] = useState(false)
-  const [isStaff, setIsStaff] = useState(false)
-  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false)
-  // Roles de la cuenta de persona (atleta, entrenador, staff, directivo), de todas las fuentes.
-  const [personRoles, setPersonRoles] = useState<string[]>([])
-  const [contexts, setContexts] = useState<AccountContext[]>([])
-  // Hasta que cargan las vistas de la cuenta, el menú usa la última lista que se mostró (guardada en el navegador).
-  const [navReady, setNavReady] = useState(false)
-  const [activeContextId, setActiveContextId] = useState('')
   const close = () => setOpen(false)
 
-  useEffect(() => {
-    let active = true
-
-    async function loadAccountType() {
-      if (!supabase) return setNavReady(true)
-      const { data } = await supabase.auth.getUser()
-      if (!active) return
-      setAccountType(data.user?.user_metadata?.account_type ?? '')
-      if (!data.user) return setNavReady(true)
-      const metadataRoles = Array.isArray(data.user?.user_metadata?.roles) ? data.user.user_metadata.roles : []
-      const [{ data: storedRoles }, accountContexts, managedTeams] = await Promise.all([
-        supabase.from('user_roles').select('role').eq('user_id', data.user.id),
-        loadAccountContexts(data.user.id),
-        loadManagedTeams(data.user.id),
-      ])
-      setIsTrainer(metadataRoles.includes('entrenador') || Boolean(storedRoles?.some(({ role }) => role === 'entrenador')))
-      setIsStaff(metadataRoles.includes('staff') || Boolean(storedRoles?.some(({ role }) => role === 'staff')))
-      const { data: admin } = await supabase.from('platform_update_admins').select('user_id').eq('user_id', data.user.id).maybeSingle()
-      if (!active) return
-      setIsPlatformAdmin(Boolean(admin))
-      const fallbackContexts: AccountContext[] = managedTeams.map((team) => ({
-        id: `team:${team.id}:${team.role}`,
-        contextType: 'team',
-        teamId: team.id,
-        organizationId: null,
-        name: team.name,
-        discipline: team.discipline,
-        organizationType: null,
-        role: team.role === 'owner' ? 'directivo' : team.role as AccountContext['role'],
-        roleLabel: null,
-      }))
-      const contextsByKey = new Map<string, AccountContext>()
-      for (const context of [...accountContexts, ...fallbackContexts]) {
-        const key = `${context.contextType}:${context.teamId ?? context.organizationId ?? context.role}`
-        if (!contextsByKey.has(key)) contextsByKey.set(key, context)
-      }
-      const availableContexts = [...contextsByKey.values()]
-      setContexts(availableContexts)
-      setPersonRoles(Array.from(new Set([
-        ...metadataRoles,
-        ...(storedRoles ?? []).map(({ role }) => role),
-        ...availableContexts.filter((context) => context.contextType !== 'organization').map((context) => context.role),
-      ].filter((role): role is string => ['atleta', 'entrenador', 'staff', 'directivo'].includes(role)))))
-      const storedContextId = window.localStorage.getItem('athlonx-active-context-id')
-      const storedContext = availableContexts.find((context) => context.id === storedContextId)
-      const accountType = data.user.user_metadata?.account_type
-      const storedContextMatchesAccount = accountType === 'equipo'
-        ? storedContext?.contextType === 'team'
-        : accountType === 'organizacion'
-          ? storedContext?.contextType === 'organization'
-          : storedContext?.contextType === 'personal'
-      // Persona: la vista es siempre la personal (calendario y secciones unidas de todos sus roles).
-      const preferredContextType = accountType === 'equipo' ? 'team' : accountType === 'organizacion' ? 'organization' : 'personal'
-      const selectedContext = (storedContextMatchesAccount ? storedContext : null)
-        ?? (preferredContextType ? availableContexts.find((context) => context.contextType === preferredContextType) : null)
-        ?? availableContexts[0]
-      setActiveContextId(selectedContext?.id ?? '')
-      if (selectedContext) {
-        try { window.localStorage.setItem('athlonx-active-context-id', selectedContext.id) } catch { /* sin almacenamiento */ }
-      }
-      setNavReady(true)
-    }
-    void loadAccountType()
-
-    const refreshRoles = () => { void loadAccountType() }
-    window.addEventListener('athlonx-roles-updated', refreshRoles)
-    return () => {
-      active = false
-      window.removeEventListener('athlonx-roles-updated', refreshRoles)
-    }
-  }, [])
-
-  useEffect(() => {
-    const syncContext = (event: Event) => {
-      const context = (event as CustomEvent<AccountContext>).detail
-      if (context?.id) setActiveContextId(context.id)
-    }
-    window.addEventListener('athlonx-context-change', syncContext)
-    return () => window.removeEventListener('athlonx-context-change', syncContext)
-  }, [])
-
+  const account = useAccountNavigation()
+  const { navReady, accountType, activeContextId, contexts, isPlatformAdmin, personRoles, isTrainer, isStaff } = account
   const activeContext = contexts.find((context) => context.id === activeContextId)
   const isPersonaAccount = navReady && accountType !== 'equipo' && accountType !== 'organizacion'
-  let baseNavigation = personNavigation
-  if (isPersonaAccount) {
-    baseNavigation = personaNavigation(personRoles)
-  } else if (activeContext?.contextType === 'organization') {
-    baseNavigation = organizationNavigation
-  } else if (activeContext?.contextType === 'personal' && activeContext.role === 'atleta') {
-    baseNavigation = athleteNavigation
-  } else if (activeContext?.contextType === 'personal' && activeContext.role === 'entrenador') {
-    baseNavigation = trainerNavigation
-  } else if (activeContext?.contextType === 'personal' && activeContext.role === 'staff') {
-    baseNavigation = staffNavigation
-  } else if (activeContext?.contextType === 'personal' && activeContext.role === 'directivo') {
-    baseNavigation = organizationNavigation
-  } else if (activeContext?.contextType === 'team' && activeContext.role === 'entrenador') {
-    baseNavigation = trainerNavigation
-  } else if (activeContext?.contextType === 'team' && activeContext.role === 'staff') {
-    baseNavigation = staffNavigation
-  } else if (activeContext?.contextType === 'team' && activeContext.role === 'atleta') {
-    baseNavigation = athleteNavigation
-  } else if (activeContext?.contextType === 'team') {
-    baseNavigation = teamNavigation
-  } else if (!activeContext && accountType === 'organizacion') {
-    baseNavigation = organizationNavigation
-  } else if (!activeContext && accountType === 'equipo') {
-    baseNavigation = teamNavigation
-  } else if (!activeContext && isTrainer) {
-    baseNavigation = trainerNavigation
-  } else if (!activeContext && isStaff) {
-    baseNavigation = staffNavigation
-  }
-  const navigation = isPlatformAdmin ? [...baseNavigation, { label: 'Actualizaciones', icon: Megaphone, href: '/actualizaciones' }] : baseNavigation
+  const baseNavigation = pickBaseNavigation({ navReady, accountType, activeContext, isTrainer, isStaff, personRoles })
+  const navigation = isPlatformAdmin ? [...baseNavigation, updatesItem] : baseNavigation
+  const cachedNavigation = useNavigationCache({ navReady, navigation, isPersonaAccount, personRoles, isPlatformAdmin })
 
-  // Guarda cómo se arma el menú cuando ya está listo. En una cuenta de persona se guardan sus roles, para
-  // reconstruir el mismo menú (con Mi equipo y su ruta) mientras carga la cuenta en la siguiente visita.
-  const navSnapshot = navigation.map((item) => item.href ?? item.label).join('|')
-  useEffect(() => {
-    if (!navReady) return
-    const cache = { v: 2, persona: isPersonaAccount, roles: personRoles, admin: isPlatformAdmin, hrefs: navigation.filter((item) => item.href).map((item) => item.href) }
-    try { window.localStorage.setItem('athlonx-nav-cache', JSON.stringify(cache)) } catch { /* sin almacenamiento */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navReady, navSnapshot])
-  const knownNavigation = [...personaNavigation(['atleta', 'entrenador', 'staff', 'directivo']), ...personNavigation, ...athleteNavigation, ...trainerNavigation, ...staffNavigation, ...teamNavigation, ...organizationNavigation, { label: 'Actualizaciones', icon: Megaphone, href: '/actualizaciones' }]
-  // La copia guardada se lee al montar y antes de pintar (useLayoutEffect), para no desajustar el render del servidor
-  // y para que el menú aparezca completo desde el primer cuadro. Sin copia, se muestran barras de carga, no una lista equivocada.
-  const [cachedNavigation, setCachedNavigation] = useState<NavigationItem[] | null>(null)
-  useLayoutEffect(() => {
-    try {
-      const raw = JSON.parse(window.localStorage.getItem('athlonx-nav-cache') ?? 'null')
-      if (raw && raw.v === 2) {
-        const base = raw.persona ? personaNavigation(Array.isArray(raw.roles) ? raw.roles : []) : (raw.hrefs as string[]).map((href) => knownNavigation.find((item) => item.href === href)).filter((item): item is NavigationItem => Boolean(item))
-        setCachedNavigation(raw.admin ? [...base, { label: 'Actualizaciones', icon: Megaphone, href: '/actualizaciones' }] : base)
-      } else if (Array.isArray(raw)) {
-        setCachedNavigation(raw.map((href: string) => knownNavigation.find((item) => item.href === href)).filter((item): item is NavigationItem => Boolean(item)))
-      }
-    } catch { /* sin copia guardada */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-  const shownNavigation: NavigationItem[] | null = navReady ? navigation : cachedNavigation?.length ? cachedNavigation : null
+  const shownNavigation = navReady ? navigation : cachedNavigation?.length ? cachedNavigation : null
+  const navSignature = (shownNavigation ?? []).map((item) => item.href ?? item.label).join('|')
   const activeHref = (shownNavigation ?? []).find((item) => item.href && !item.href.includes('#') && (pathname === item.href.split('#')[0] || item.match?.some((path) => pathname === path || pathname?.startsWith(`${path}/`))))?.href ?? ''
   const settingsNav = useSettingsNavConfig()
   const [themeMode] = useThemeMode()
   const light = themeMode === 'light'
-  const asideSurface = light
-    ? 'border-r border-[#d3dde6] bg-white text-[#0b1d2c] shadow-[14px_0_40px_-28px_rgba(11,29,44,.28)]'
-    : 'border-r border-[#1d3a4d] bg-gradient-to-b from-[#0a1b2a] via-[#081522] to-[#07131e] text-white shadow-2xl'
-  const muted = light ? 'text-[#5b7185]' : 'text-[#5f7d91]'
-  const idleItem = light ? 'text-[#26394a] hover:bg-[#0b1d2c]/[.05] hover:text-[#0b1d2c]' : 'text-[#c9d6e0] hover:bg-white/[.06] hover:text-white'
-  const pronto = light ? 'border-[#bccad6] text-[#3f7d00]' : 'border-[#29485d] text-[#b4ff45]/80'
+  const { asideSurface, muted, idleItem, pronto } = sidebarTokens(light)
   const settingsSections = settingsNav?.sections ?? null
   const activeKey = settingsSections ? `section:${settingsNav?.activeSection ?? ''}` : activeHref
-
-  // Indicador deslizante: se mueve desde el ítem anterior hasta el activo.
-  const navRef = useRef<HTMLElement>(null)
-  const itemRefs = useRef<Record<string, HTMLElement | null>>({})
-  const [indicator, setIndicator] = useState({ top: 0, height: 0, visible: false })
-  const [layoutTick, setLayoutTick] = useState(0)
-  useEffect(() => {
-    const onResize = () => setLayoutTick((tick) => tick + 1)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-  // Las secciones cambian al cargar la cuenta (vista de equipo, personal u organización). Por eso el indicador
-  // se vuelve a medir cuando cambia la lista, cuando el menú cambia de tamaño y en el siguiente cuadro de pantalla.
-  const navSignature = (shownNavigation ?? []).map((item) => item.href ?? item.label).join('|')
-  useEffect(() => {
-    const nav = navRef.current
-    if (!nav || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => setLayoutTick((tick) => tick + 1))
-    observer.observe(nav)
-    return () => observer.disconnect()
-  }, [])
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setLayoutTick((tick) => tick + 1))
-    return () => window.cancelAnimationFrame(frame)
-  }, [navSignature, activeKey])
-  useLayoutEffect(() => {
-    const node = activeKey ? itemRefs.current[activeKey] : null
-    if (!node) {
-      setIndicator((current) => (current.visible ? { ...current, visible: false } : current))
-      return
-    }
-    setIndicator({ top: node.offsetTop, height: node.offsetHeight, visible: true })
-  }, [activeKey, layoutTick, open, navSignature])
+  const { navRef, itemRefs, indicator } = useSidebarIndicator({ activeKey, navSignature, open })
 
   // En móvil el botón, el velo y el menú van por encima de la cabecera (relative z-50), que ocupa todo el ancho.
   return <>

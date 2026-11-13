@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase'
 import { Button, ButtonLink, Card, CardHeader, FieldLabel, inputClass } from '../../mi-equipo/ui';
-import { Chip, LimitMeter, LockedFeature, downloadCsv, printReport } from '../../organizacion/plan-ui'
+import { Chip, LimitMeter, LockedFeature } from '../../organizacion/plan-ui'
 import { accountBalances, money, monthName, monthStart, openFile, shortDate, totals, uploadFile, FinanceAccount, Movement } from '../finance-shared';
+import { downloadSeasonReport } from './resumen-report';
 import { teamFlag } from '../team-plan';
 import { Cuotas } from './cuotas';
 import { Kpis } from './kpis';
@@ -58,12 +59,7 @@ export function Resumen({ teamId, teamName, usage, accounts, monthMovs, seasonMo
     } catch (err) { setMessage({ tone: 'danger', text: (err as Error).message }) }
   }
   function report(pdf: boolean) {
-    const byCat = new Map<string, { ing: number; gas: number }>()
-    for (const m of seasonMovs) { if (m.kind === 'transferencia') continue; const k = m.category ?? 'Otros'; const v = byCat.get(k) ?? { ing: 0, gas: 0 }; if (m.kind === 'ingreso') v.ing += m.amount; else v.gas += m.amount; byCat.set(k, v) }
-    const header = ['Categoría', 'Ingresos', 'Gastos', 'Neto']
-    const rows = [...byCat.entries()].map(([k, v]) => [k, money(v.ing), money(v.gas), money(v.ing - v.gas)])
-    rows.push(['Total', money(season.ingresos), money(season.gastos), money(season.saldo)])
-    if (pdf) printReport(`Estado de resultados · ${teamName}`, header, rows); else downloadCsv('estado-de-resultados.csv', header, rows)
+    downloadSeasonReport(seasonMovs, season, teamName, pdf)
   }
   const daysLeft = (d: string | null) => d ? Math.ceil((new Date(`${d}T12:00:00`).getTime() - Date.now()) / 86400000) : null
 

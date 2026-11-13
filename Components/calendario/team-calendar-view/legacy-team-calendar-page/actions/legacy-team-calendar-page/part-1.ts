@@ -1,9 +1,10 @@
 import { loadAccountContexts } from '../../../../../../lib/account-contexts';
 import { loadManagedTeams } from '../../../../../../lib/team-access';
 import { supabase } from '../../../../../../lib/supabase';
-import { CalendarEvent, CalendarScope, Discipline, EventSourceType, OrganizationSource } from '../../../types';
-import { dateEnd, dateStart, organizationCalendarEventSelect, teamCalendarEventSelect } from '../../../utils';
+import { CalendarEvent, CalendarScope, Discipline, OrganizationSource } from '../../../types';
+import { organizationCalendarEventSelect, teamCalendarEventSelect } from '../../../utils';
 import type { useLegacyteamcalendarpageState } from '../../_hooks/use-legacy-team-calendar-page-state';
+import { mapTournamentEvents } from './legacy-calendar-tournaments';
 
 export function createLegacyteamcalendarpagePart1(ctx: ReturnType<typeof useLegacyteamcalendarpageState>) {
   const { setTeams, setOrganizations, disciplines, setDisciplines, setTeamDivisions, setEvents, setSelectedTeamId, setSelectedOrganizationId, setSourceFilter, setCalendarScope, setLoading, error, setError } = ctx
@@ -14,7 +15,7 @@ export function createLegacyteamcalendarpagePart1(ctx: ReturnType<typeof useLega
         setLoading(false)
         return
       }
-  
+
       setLoading(true)
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
@@ -22,7 +23,7 @@ export function createLegacyteamcalendarpagePart1(ctx: ReturnType<typeof useLega
         setLoading(false)
         return
       }
-  
+
       const [managedTeams, accountContexts] = await Promise.all([
         loadManagedTeams(userData.user.id),
         loadAccountContexts(userData.user.id),
@@ -46,13 +47,13 @@ export function createLegacyteamcalendarpagePart1(ctx: ReturnType<typeof useLega
           ? supabase.from('team_division_catalog').select('id, team_id, name, athlonx_code').in('team_id', teamIds).order('name')
           : Promise.resolve({ data: [], error: null }),
       ])
-  
+
       if (teamEventsResult.error) {
         setError(teamEventsResult.error.message)
         setLoading(false)
         return
       }
-  
+
       const teamById = new Map(managedTeams.map((team) => [team.id, team]))
       const divisionById = new Map((divisionsResult.data ?? []).map((division) => [division.id, division]))
       const organizationById = new Map<string, OrganizationSource>()
@@ -98,46 +99,8 @@ export function createLegacyteamcalendarpagePart1(ctx: ReturnType<typeof useLega
           editable: Boolean(organization?.canManage),
         }
       })
-      const mappedTournamentEvents = (tournamentsResult.data ?? [])
-        .filter((tournament) => {
-          return Boolean(
-            (tournament.organization_id && organizationById.has(tournament.organization_id))
-            || (tournament.organizer_team_id && teamById.has(tournament.organizer_team_id))
-            || tournamentTeamIds.has(tournament.id),
-          )
-        })
-        .filter((tournament) => Boolean(tournament.start_date))
-        .map((tournament) => {
-          const team = tournament.organizer_team_id ? teamById.get(tournament.organizer_team_id) : null
-          const organization = tournament.organization_id ? organizationById.get(tournament.organization_id) : null
-          const discipline = tournament.discipline_id ? disciplineById.get(tournament.discipline_id) : null
-          const sourceType: EventSourceType = organization ? 'organization' : 'team'
-          const sourceId = organization?.id || team?.id || ''
-          return {
-            id: `tournament:${tournament.id}`,
-            team_id: sourceType === 'team' ? team?.id || null : null,
-            organization_id: sourceType === 'organization' ? organization?.id || null : null,
-            created_by: tournament.created_by,
-            event_type: 'match' as const,
-            title: tournament.name,
-            description: 'Torneo registrado en AthlonX.',
-            location: null,
-            starts_at: dateStart(tournament.start_date),
-            ends_at: dateEnd(tournament.end_date || tournament.start_date),
-            all_day: true,
-            created_at: dateStart(tournament.start_date),
-            updated_at: dateStart(tournament.start_date),
-            source_type: sourceType,
-            source_name: organization?.name || team?.name || 'Torneo',
-            source_id: sourceId,
-            division_id: null,
-            division_name: null,
-            discipline_id: tournament.discipline_id || null,
-            discipline_name: discipline?.name || null,
-            editable: false,
-          }
-        })
-  
+      const mappedTournamentEvents = mapTournamentEvents(tournamentsResult.data ?? [], { tournamentTeamIds, teamById, organizationById, disciplineById })
+
       setTeams(managedTeams)
       setOrganizations(Array.from(organizationById.values()).sort((left, right) => left.name.localeCompare(right.name)))
       setDisciplines(disciplineRows)

@@ -1,12 +1,12 @@
 import { FormEvent } from 'react';
 import { PANAMA_COUNTRY } from '../../../../../lib/location-options';
 import { supabase } from '../../../../../lib/supabase';
-import { footballEight } from '../../../../../lib/football-eight';
 import { validateBasketballSettings } from '../../../../../lib/basketball';
-import { isLeagueFormat } from '../../../../../lib/league';
 import { slugify } from '../../../utils';
 import type { useOrganizationeventspanelState } from '../../_hooks/use-organization-events-panel-state';
 import type { createOrganizationeventspanelPart1 } from './part-1';
+import { footballRulesIssue } from './org-events-validation';
+import { insertFootballSettings, insertRugbySettings } from './org-events-settings';
 
 export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrganizationeventspanelState> & ReturnType<typeof createOrganizationeventspanelPart1>) {
   const { organizationId, sourceTeamId, onCreated, router, selectedEvent, name, setName, disciplineId, rulesError, modalityId, setModalityId, competitionFormat, setCompetitionFormat, courtsCount, setCourtsCount, legs, setLegs, playoffTeams, setPlayoffTeams, maxTeams, setMaxTeams, maxRosterSize, setMaxRosterSize, halfDuration, setHalfDuration, halftimeDuration, setHalftimeDuration, intervalDuration, setIntervalDuration, overtimeDuration, opensAt, closesAt, location, setLocation, startDate, setStartDate, setMessage, setCreatedTournament, setLoading, selectedModality, selectedRule, isFootball, isFootball8, isBasketball3, isRugby } = ctx
@@ -37,42 +37,19 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
         } catch (e) { setMessage((e as Error).message || 'No se pudo crear el torneo.') } finally { setLoading(false) }
         return
       }
-      if (isFootball && !isFootball8) {
-        return setMessage('Actualmente solo está disponible la modalidad Fútbol 8 vs 8.')
-      }
-      if (isFootball8 && (
-        parsedMaxTeams !== footballEight.maxTeams
-        || competitionFormat !== footballEight.format
-      )) {
-        return setMessage('Fútbol 8 vs 8 requiere 16 equipos y eliminación directa.')
-      }
-      if (isFootball && (
-        !selectedRule
-        || !competitionFormat
-        || !Number.isInteger(parsedCourts)
-        || ![1, 2].includes(parsedCourts)
-        || !Number.isInteger(parsedMaxTeams)
-        || parsedMaxTeams !== footballEight.maxTeams
-        || !Number.isInteger(parsedMaxRosterSize)
-        || parsedMaxRosterSize < 1
-        || !Number.isInteger(parsedHalfDuration)
-        || parsedHalfDuration < 1
-        || parsedHalfDuration > 120
-        || !Number.isInteger(parsedHalftimeDuration)
-        || parsedHalftimeDuration < 0
-        || parsedHalftimeDuration > 60
-        || !Number.isInteger(parsedIntervalDuration)
-        || parsedIntervalDuration < 0
-        || parsedIntervalDuration > 120
-      )) return setMessage(rulesError || 'Completa correctamente la configuración de la modalidad de fútbol.')
-  
+      const rulesIssue = footballRulesIssue({
+        isFootball, isFootball8, parsedMaxTeams, competitionFormat, selectedRule, parsedCourts,
+        parsedMaxRosterSize, parsedHalfDuration, parsedHalftimeDuration, parsedIntervalDuration, rulesError,
+      })
+      if (rulesIssue) return setMessage(rulesIssue)
+
       setLoading(true)
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
         setLoading(false)
         return setMessage('Debes iniciar sesión para crear un evento.')
       }
-  
+
       const baseSlug = slugify(name) || 'torneo'
       const slug = `${baseSlug}-${Date.now().toString(36)}`
       const isQuick = selectedEvent === 'torneo-rapido'
@@ -93,12 +70,12 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
         discipline_id: disciplineId,
         modality_id: modalityId,
       }).select('id, slug').single()
-  
+
       if (error || !tournament) {
         setLoading(false)
         return setMessage(error?.message || 'No se pudo crear el torneo.')
       }
-  
+
       const { data: division, error: divisionError } = await supabase
         .from('tournament_divisions')
         .insert({
@@ -112,43 +89,29 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
         setLoading(false)
         return setMessage(divisionError?.message || 'El torneo se creó, pero no se pudo preparar su división.')
       }
-  
+
       if (isRugby) {
-        const sevens = selectedModality?.code !== 'xv'
-        const { error: settingsError } = await supabase.from('tournament_competition_settings').insert({
-          tournament_id: tournament.id,
-          competition_format: isLeagueFormat(competitionFormat) ? competitionFormat : 'round_robin',
-          round_robin_legs: Number(legs),
-          qualifying_teams_per_group: Number(playoffTeams),
-          courts_count: Number(courtsCount),
-          half_duration_minutes: sevens ? 7 : 40,
-          halftime_duration_minutes: sevens ? 2 : 10,
-          interval_between_matches_minutes: 10,
+        const settingsError = await insertRugbySettings(supabase, tournament.id, {
+          sevens: selectedModality?.code !== 'xv', competitionFormat, legs, playoffTeams, courtsCount,
         })
-        if (settingsError) {
+        if (settingsError !== null) {
           setLoading(false)
-          return setMessage(settingsError.message)
+          return setMessage(settingsError)
         }
       }
-  
+
       if (isFootball) {
-        const { error: settingsError } = await supabase.from('tournament_competition_settings').insert({
-          tournament_id: tournament.id,
-          competition_format: competitionFormat,
-          courts_count: parsedCourts,
-          modality_rules_id: selectedRule?.id || null,
-          max_teams: parsedMaxTeams,
-          max_roster_size: parsedMaxRosterSize,
-          half_duration_minutes: parsedHalfDuration,
-          halftime_duration_minutes: parsedHalftimeDuration,
-          interval_between_matches_minutes: parsedIntervalDuration,
+        const settingsError = await insertFootballSettings(supabase, tournament.id, {
+          competitionFormat, courtsCount: parsedCourts, ruleId: selectedRule?.id || null, maxTeams: parsedMaxTeams,
+          maxRosterSize: parsedMaxRosterSize, halfDuration: parsedHalfDuration, halftimeDuration: parsedHalftimeDuration,
+          intervalDuration: parsedIntervalDuration,
         })
-        if (settingsError) {
+        if (settingsError !== null) {
           setLoading(false)
-          return setMessage(settingsError.message)
+          return setMessage(settingsError)
         }
       }
-  
+
       setLoading(false)
       setCreatedTournament(tournament)
       setMessage('Torneo creado. Abriendo su configuración…')

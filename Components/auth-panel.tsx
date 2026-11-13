@@ -1,385 +1,21 @@
 'use client'
 
-import { FormEvent, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation'
-import { ChevronLeft, LoaderCircle, Mail, UserRound } from 'lucide-react';
-import { LocationFields } from './location-fields'
-import { StyledSelect } from './styled-select'
-import { loadAccountContexts } from '../lib/account-contexts'
-import { supabase } from '../lib/supabase'
+import { ChevronLeft, LoaderCircle } from 'lucide-react';
 import { AccountTypeStep } from './auth-panel/account-type-step';
-import { DisciplinePicker } from './auth-panel/discipline-picker';
-import { FieldWithIcon } from './auth-panel/field-with-icon';
 import { FormSection } from './auth-panel/form-section';
 import { GoogleButton } from './auth-panel/google-button';
-import { PasswordField } from './auth-panel/password-field';
-import { AccountType, AuthView, Discipline, RegisterStep } from './auth-panel/types';
-import { ACCOUNT_LABEL, STEP_MS, STEP_STYLES } from './auth-panel/utils';
-
-
-
+import { AccountType, AuthView } from './auth-panel/types';
+import { STEP_STYLES, ACCOUNT_LABEL } from './auth-panel/utils';
+import { activeTabClass, inactiveTabClass } from './auth-panel/auth-panel-classes';
+import { AuthAccessFields } from './auth-panel/auth-panel-fields';
+import { OrganizationFields, PersonFields, TeamFields } from './auth-panel/auth-panel-forms';
+import { authCopy } from './auth-panel/auth-copy';
+import { useAuthPanel } from './auth-panel/use-auth-panel';
 
 export default function AuthPanel({ initialMode = 'login' }: { initialMode?: AuthView }) {
-  const router = useRouter()
-  const [view, setView] = useState<AuthView>(initialMode)
-  const [registerStep, setRegisterStep] = useState<RegisterStep>('type')
-  const [stepLeaving, setStepLeaving] = useState(false)
-  const [stepDirection, setStepDirection] = useState<'forward' | 'back'>('forward')
-  const [email, setEmail] = useState('')
-  // Registro: aceptación obligatoria de Términos y Política de privacidad.
-  const [acceptedTerms, setAcceptedTerms] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmation, setShowConfirmation] = useState(false)
-  const [message, setMessage] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [accountType, setAccountType] = useState<AccountType>('persona')
-  const [disciplines, setDisciplines] = useState<Discipline[]>([])
-  const [disciplineError, setDisciplineError] = useState('')
-  const [organizationDisciplines, setOrganizationDisciplines] = useState<string[]>([])
-  const [organizationCountry, setOrganizationCountry] = useState('Panamá')
-  const [organizationCity, setOrganizationCity] = useState('')
-  const [organizationType, setOrganizationType] = useState('organizacion_deportiva')
-  const [teamDiscipline, setTeamDiscipline] = useState('')
-  const [teamCountry, setTeamCountry] = useState('Panamá')
-  const [teamCity, setTeamCity] = useState('')
-  const isRegister = view === 'register'
-  const showTypeStep = isRegister && registerStep === 'type'
-
-  useEffect(() => {
-    async function loadDisciplines() {
-      if (!supabase) return
-      const { data, error } = await supabase
-        .from('disciplines')
-        .select('id, name, code')
-        .eq('is_active', true)
-        .order('name')
-      setDisciplines(data ?? [])
-      if (error) setDisciplineError('No se pudieron cargar las disciplinas disponibles.')
-      else if (!data?.length) setDisciplineError('No hay disciplinas activas disponibles. Ejecuta la migración de acceso público en Supabase.')
-      else setDisciplineError('')
-    }
-    void loadDisciplines()
-  }, [])
-
-  // Cambia la vista cuando el modal recibe otra petición (por ejemplo, un enlace de restablecimiento).
-  useEffect(() => {
-    setView(initialMode)
-    setRegisterStep('type')
-    setStepLeaving(false)
-    setMessage('')
-  }, [initialMode])
-
-  // Cambio de paso con salida animada: el paso actual se retira y luego entra el siguiente.
-  function changeRegisterStep(next: RegisterStep, type?: AccountType) {
-    if (stepLeaving) return
-    setStepDirection(next === 'form' ? 'forward' : 'back')
-    setStepLeaving(true)
-    setMessage('')
-    window.setTimeout(() => {
-      if (type) setAccountType(type)
-      setRegisterStep(next)
-      setStepLeaving(false)
-    }, STEP_MS)
-  }
-
-  async function continueWithGoogle() {
-    if (!supabase) return setMessage('Falta configurar Supabase en el archivo .env.local.')
-    setLoading(true)
-    setMessage('')
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/busqueda?acceso=google`, queryParams: { prompt: 'select_account' } },
-    })
-    if (error) {
-      setMessage(error.message.toLowerCase().includes('provider is not enabled') ? 'El acceso con Google todavía no está activado.' : error.message)
-      setLoading(false)
-    }
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!supabase) {
-      setMessage('Falta configurar Supabase en el archivo .env.local.')
-      return
-    }
-    const form = event.currentTarget
-    if (view === 'forgot') {
-      await sendResetLink()
-      return
-    }
-    if (view === 'reset') {
-      await saveNewPassword(form)
-      return
-    }
-    const firstName = (form.elements.namedItem('firstName') as HTMLInputElement | null)?.value.trim() ?? ''
-    const lastName = (form.elements.namedItem('lastName') as HTMLInputElement | null)?.value.trim() ?? ''
-    const password = (form.elements.namedItem('password') as HTMLInputElement).value
-    const confirmation = (form.elements.namedItem('confirmation') as HTMLInputElement | null)?.value
-    const publicUsername = (form.elements.namedItem('publicUsername') as HTMLInputElement | null)?.value ?? ''
-    const organizationName = (form.elements.namedItem('organizationName') as HTMLInputElement | null)?.value.trim() ?? ''
-    const teamName = (form.elements.namedItem('teamName') as HTMLInputElement | null)?.value.trim() ?? ''
-    if (isRegister && !acceptedTerms) {
-      setMessage('Para crear tu cuenta debes aceptar los Términos y condiciones y la Política de privacidad.')
-      return
-    }
-    if (isRegister && password !== confirmation) {
-      setMessage('Las contraseñas no coinciden.')
-      return
-    }
-    if (isRegister && accountType === 'persona' && (!firstName || !lastName)) {
-      setMessage('Ingresa tu nombre y tu apellido.')
-      return
-    }
-    if (isRegister && accountType === 'organizacion' && !organizationName) {
-      setMessage('Ingresa el nombre de la organización.')
-      return
-    }
-    if (isRegister && accountType === 'organizacion' && organizationDisciplines.length === 0) {
-      setMessage('Selecciona al menos una disciplina para la organización.')
-      return
-    }
-    if (isRegister && accountType === 'equipo' && !teamName) {
-      setMessage('Ingresa el nombre del equipo.')
-      return
-    }
-    if (isRegister && accountType === 'equipo' && !teamDiscipline) {
-      setMessage('Selecciona la disciplina del equipo.')
-      return
-    }
-    if (isRegister && accountType === 'equipo' && !teamCity.trim()) {
-      setMessage('Ingresa la ciudad del equipo.')
-      return
-    }
-    const normalizedUsername = publicUsername.trim().replace(/^@/, '').toLowerCase()
-    if (isRegister && !/^[a-z0-9._]{3,30}$/.test(normalizedUsername)) {
-      setMessage('El nombre de usuario debe tener entre 3 y 30 caracteres, solo minúsculas, números, punto o guion bajo.')
-      return
-    }
-    setLoading(true)
-    try {
-      const result = isRegister
-        ? await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                full_name: accountType === 'organizacion' ? organizationName : accountType === 'equipo' ? teamName : `${firstName} ${lastName}`,
-                first_name: accountType === 'persona' ? firstName : null,
-                last_name: accountType === 'persona' ? lastName : null,
-                birth_date: null,
-                public_username: normalizedUsername,
-                terms_accepted_at: new Date().toISOString(),
-                roles: accountType === 'persona' ? [] : ['directivo'],
-                account_type: accountType,
-                organization_name: organizationName,
-                organization_type: organizationType,
-                organization_country: organizationCountry,
-                organization_city: organizationCity,
-                organization_disciplines: organizationDisciplines,
-                team_name: teamName,
-                team_country: teamCountry,
-                team_city: teamCity,
-                team_discipline: teamDiscipline,
-              },
-            },
-          })
-        : await supabase.auth.signInWithPassword({ email, password })
-
-      if (result.error) {
-        const errorMessage = result.error.message.toLowerCase()
-        setMessage(errorMessage.includes('database error saving new user')
-          ? 'Supabase rechazó el registro. Revisa que hayas ejecutado las migraciones de registro en el SQL Editor y vuelve a intentarlo.'
-          : errorMessage.includes('already registered')
-          ? 'Este correo ya está registrado. Cambia a Iniciar sesión para entrar a tu cuenta.'
-          : result.error.message)
-        return
-      }
-
-      if (isRegister && !result.data.session) {
-        setMessage(`Cuenta de ${ACCOUNT_LABEL[accountType]} creada. Revisa tu correo para confirmar el acceso.`)
-        return
-      }
-
-      setMessage(isRegister ? 'Cuenta creada correctamente.' : 'Sesión iniciada correctamente.')
-      const sessionAccountType = isRegister ? accountType : result.data.user?.user_metadata?.account_type
-      if (result.data.user) {
-        await supabase.rpc('ensure_my_public_identity')
-        // Si la cuenta estaba programada para eliminarse, iniciar sesión dentro de los 15 días la recupera.
-        await supabase.rpc('cancel_account_deletion')
-        const { error: organizationError } = await supabase.rpc('ensure_my_organization')
-        if (organizationError && sessionAccountType === 'organizacion') {
-          setMessage(`No se pudo preparar la cuenta de organización: ${organizationError.message}`)
-          return
-        }
-      }
-      const contexts = !isRegister && result.data.user ? await loadAccountContexts(result.data.user.id) : []
-      const storedContextId = window.localStorage.getItem('athlonx-active-context-id')
-      // Persona: vista personal (una sola vista con todos sus roles). Equipo y organización: su propio contexto.
-      const loginType = result.data.user?.user_metadata?.account_type
-      const ownType = loginType === 'equipo' ? 'team' : loginType === 'organizacion' ? 'organization' : 'personal'
-      const storedSelected = contexts.find((context) => context.id === storedContextId)
-      const selectedContext = (storedSelected?.contextType === ownType ? storedSelected : null)
-        ?? contexts.find((context) => context.contextType === ownType)
-        ?? contexts[0]
-      if (selectedContext) {
-        window.localStorage.setItem('athlonx-active-context-id', selectedContext.id)
-        if (selectedContext.teamId) window.localStorage.setItem('athlonx-active-team-id', selectedContext.teamId)
-      }
-      // Cierra el modal de acceso: el usuario ya entró y no debe quedar sobre el panel.
-      window.dispatchEvent(new Event('athlonx-auth-done'))
-      // Los roles del panel administrativo entran directo a su panel; el resto sigue en la plataforma.
-      const { data: platformAccess } = supabase
-        ? await supabase.rpc('platform_my_access')
-        : { data: null }
-      router.push(platformAccess ? (platformAccess.must_change_password ? '/cambiar-contrasena' : '/panel-admin') : '/busqueda')
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'No se pudo completar la operación.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Envía el enlace de restablecimiento al correo escrito en el inicio de sesión.
-  async function sendResetLink() {
-    if (!supabase) return
-    const address = email.trim()
-    if (!address) {
-      setMessage('Escribe el correo de tu cuenta.')
-      return
-    }
-    setLoading(true)
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: `${window.location.origin}/` })
-      if (error) {
-        setMessage(error.message)
-        return
-      }
-      setMessage(`Te enviaremos un correo a ${address} con el enlace para restablecer tu contraseña. El enlace es de un solo uso: si ya lo usaste o venció, pide uno nuevo. Revisa también tu carpeta de spam.`)
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'No se pudo enviar el correo.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Guarda la nueva contraseña del enlace y pide iniciar sesión de nuevo.
-  async function saveNewPassword(form: HTMLFormElement) {
-    if (!supabase) return
-    const password = (form.elements.namedItem('password') as HTMLInputElement).value
-    const confirmation = (form.elements.namedItem('confirmation') as HTMLInputElement).value
-    if (password.length < 8) {
-      setMessage('La contraseña debe tener al menos 8 caracteres.')
-      return
-    }
-    if (password !== confirmation) {
-      setMessage('Las contraseñas no coinciden.')
-      return
-    }
-    setLoading(true)
-    try {
-      const { data: userData } = await supabase.auth.getUser()
-      const { error } = await supabase.auth.updateUser({ password })
-      if (error) {
-        setMessage(error.message)
-        return
-      }
-      window.localStorage.removeItem('athlonx-recovery-pending')
-      await supabase.auth.signOut()
-      window.history.replaceState(null, '', window.location.pathname)
-      setEmail(userData.user?.email ?? '')
-      setView('login')
-      setMessage('Tu contraseña fue actualizada. Inicia sesión con tu nueva contraseña.')
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'No se pudo actualizar la contraseña.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Mismo lenguaje que el panel: selector segmentado, campos de 10 px y tokens --ax-*.
-  const activeTabClass = 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)] shadow-[0_6px_18px_-10px_rgba(180,255,69,.7)]'
-  const inactiveTabClass = 'text-[var(--ax-text-secondary)] hover:text-[var(--ax-text)]'
-  const fieldClass = 'h-11 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 text-sm text-[var(--ax-text)] outline-none transition-colors duration-150 placeholder:text-[var(--ax-muted)] focus:border-[var(--ax-accent-text)]'
-  const labelClass = 'block text-[13px] font-semibold text-[var(--ax-text-secondary)]'
-
-  const headline = view === 'forgot'
-    ? 'Recupera tu acceso'
-    : view === 'reset'
-    ? 'Crea una nueva contraseña'
-    : showTypeStep
-    ? 'Elige tu cuenta'
-    : 'Crea tu cuenta'
-
-  const description = view === 'forgot'
-    ? 'Te enviaremos un enlace a tu correo para crear una nueva contraseña.'
-    : view === 'reset'
-    ? 'Escribe tu nueva contraseña para volver a entrar a AthlonX.'
-    : showTypeStep
-    ? 'Selecciona el tipo de cuenta que necesitas. Después completas solo los datos que corresponden.'
-    : isRegister && accountType === 'equipo'
-    ? 'Crea el perfil de tu equipo para organizar su actividad deportiva.'
-    : isRegister && accountType === 'organizacion'
-    ? 'Registra tu organización para gestionar torneos y demás actividades.'
-    : 'Crea tu cuenta para participar, seguir torneos y conectarte con equipos y organizaciones.'
-
-  // Campos de acceso: correo y contraseña. Se usan en todas las vistas.
-  const accessFields = (
-    <>
-      {view !== 'reset' && <FieldWithIcon icon={<Mail size={17} />}><input required name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-11 w-full bg-transparent text-sm text-[var(--ax-text)] outline-none placeholder:text-[var(--ax-muted)]" placeholder="Correo electrónico" /></FieldWithIcon>}
-      {isRegister ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <PasswordField name="password" placeholder="Contraseña" visible={showPassword} onToggle={() => setShowPassword((current) => !current)} />
-          <PasswordField name="confirmation" placeholder="Confirmar contraseña" visible={showConfirmation} onToggle={() => setShowConfirmation((current) => !current)} />
-        </div>
-      ) : (
-        <>
-          {view === 'reset' ? (
-            <>
-              <PasswordField name="password" placeholder="Nueva contraseña" visible={showPassword} onToggle={() => setShowPassword((current) => !current)} />
-              <PasswordField name="confirmation" placeholder="Confirmar nueva contraseña" visible={showConfirmation} onToggle={() => setShowConfirmation((current) => !current)} />
-            </>
-          ) : view === 'login' ? (
-            <PasswordField name="password" placeholder="Contraseña" visible={showPassword} onToggle={() => setShowPassword((current) => !current)} />
-          ) : null}
-          {view === 'login' && (
-            <div className="-mt-1 text-right">
-              <button type="button" disabled={loading} onClick={() => { setView('forgot'); setMessage('') }} className="cursor-pointer text-[13px] font-semibold text-[var(--ax-accent-text)] underline-offset-4 transition hover:underline">¿Olvidaste tu contraseña?</button>
-            </div>
-          )}
-          {view === 'login' && (
-            // Al iniciar sesión (con Google o con correo) se aceptan los términos; en el registro lo cubre la casilla.
-            <p className="text-center text-xs leading-5 text-[var(--ax-muted)]">
-              Al continuar aceptas los <a href="/terminos" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ax-text-secondary)] underline underline-offset-2 hover:text-[var(--ax-accent-text)]">Términos y condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ax-text-secondary)] underline underline-offset-2 hover:text-[var(--ax-accent-text)]">Política de privacidad</a>.
-            </p>
-          )}
-        </>
-      )}
-    </>
-  )
-
-  // Nombre de usuario: común a las tres cuentas.
-  const identityField = (
-    <label className={labelClass}>
-      Nombre de usuario
-      <div className="relative mt-1.5">
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-bold text-[var(--ax-accent-text)]">@</span>
-        <input
-          required
-          name="publicUsername"
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          maxLength={30}
-          onChange={(event) => {
-            // Solo minúsculas, números, punto y guion bajo, como en Instagram.
-            event.currentTarget.value = event.currentTarget.value.toLowerCase().replace(/[^a-z0-9._]/g, "")
-          }}
-          className={`${fieldClass} pl-8`}
-          placeholder="nombre.de.usuario"
-        />
-      </div>
-    </label>
-  )
+  const vm = useAuthPanel(initialMode)
+  const { view, isRegister, showTypeStep, registerStep, stepLeaving, stepDirection, accountType, loading, message } = vm
+  const { headline, description } = authCopy({ view, showTypeStep, isRegister, accountType })
 
   return (
     <div className="ax-tokens ax-auth flex max-h-[min(860px,calc(100dvh-2rem))] min-h-0 w-full flex-col overflow-hidden rounded-[20px] border border-[var(--ax-line)] bg-[var(--ax-surface)]/95 text-[var(--ax-text)] shadow-[var(--ax-shadow-pop)] backdrop-blur-xl">
@@ -390,8 +26,8 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
         </div>
         {(view === 'login' || view === 'register') && (
           <nav aria-label="Acceso a AthlonX" className="grid grid-cols-2 gap-1 rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] p-1">
-            <button type="button" disabled={loading} aria-pressed={view === 'login'} onClick={() => { setView('login'); setMessage('') }} className={`h-9 cursor-pointer rounded-lg px-2 text-sm font-semibold transition-colors duration-150 ${view === 'login' ? activeTabClass : inactiveTabClass}`}>Iniciar sesión</button>
-            <button type="button" disabled={loading} aria-pressed={view === 'register'} onClick={() => { setView('register'); setRegisterStep('type'); setStepLeaving(false); setMessage('') }} className={`h-9 cursor-pointer rounded-lg px-2 text-sm font-semibold transition-colors duration-150 ${view === 'register' ? activeTabClass : inactiveTabClass}`}>Registrarse</button>
+            <button type="button" disabled={loading} aria-pressed={view === 'login'} onClick={() => { vm.setView('login'); vm.setMessage('') }} className={`h-9 cursor-pointer rounded-lg px-2 text-sm font-semibold transition-colors duration-150 ${view === 'login' ? activeTabClass : inactiveTabClass}`}>Iniciar sesión</button>
+            <button type="button" disabled={loading} aria-pressed={view === 'register'} onClick={() => { vm.setView('register'); vm.setRegisterStep('type'); vm.setStepLeaving(false); vm.setMessage('') }} className={`h-9 cursor-pointer rounded-lg px-2 text-sm font-semibold transition-colors duration-150 ${view === 'register' ? activeTabClass : inactiveTabClass}`}>Registrarse</button>
           </nav>
         )}
       </div>
@@ -409,7 +45,7 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
           <div className="mt-6 space-y-3">
             <div className="flex min-h-8 items-center justify-between gap-3">
               {registerStep === 'form' ? (
-                <button type="button" disabled={loading || stepLeaving} onClick={() => changeRegisterStep('type')} className="inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-[var(--ax-text-secondary)] transition hover:text-[var(--ax-text)]">
+                <button type="button" disabled={loading || stepLeaving} onClick={() => vm.changeRegisterStep('type')} className="inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-[var(--ax-text-secondary)] transition hover:text-[var(--ax-text)]">
                   <ChevronLeft size={16} aria-hidden="true" />
                   Cambiar tipo
                 </button>
@@ -427,77 +63,24 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
         {/* El contenido del paso sale hacia el lado contrario y el siguiente entra por el otro. */}
         <div className={`transition duration-200 ease-in-out ${stepLeaving ? `opacity-0 ${stepDirection === 'forward' ? '-translate-x-6' : 'translate-x-6'}` : 'translate-x-0 opacity-100'} ${view === 'login' ? '' : 'mt-6'}`}>
           {showTypeStep ? (
-            <AccountTypeStep direction={stepDirection} disabled={stepLeaving} onSelect={(type) => changeRegisterStep('form', type)} />
+            <AccountTypeStep direction={stepDirection} disabled={stepLeaving} onSelect={(type: AccountType) => vm.changeRegisterStep('form', type)} />
           ) : (
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={vm.handleSubmit}>
               <div key={`${view}-${accountType}`} className={`space-y-5 ${stepDirection === 'back' && isRegister ? 'athlonx-step-back' : 'athlonx-step'}`}>
+                {/* Google: solo para cuentas de persona. Si el correo no tiene cuenta, se crea una cuenta de persona sin rol. */}
                 {((isRegister && accountType === 'persona') || view === 'login') && (
-                  <GoogleButton disabled={loading} label={isRegister ? 'Registrarme con Google' : 'Continuar con Google'} onClick={() => void continueWithGoogle()} />
+                  <GoogleButton disabled={loading} label={isRegister ? 'Registrarme con Google' : 'Continuar con Google'} onClick={() => void vm.continueWithGoogle()} />
                 )}
 
-                {isRegister && accountType === 'persona' && (
-                  <>
-                    <FormSection>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <label className="relative block">
-                          <UserRound className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ax-accent-text)]" size={17} />
-                          <input required name="firstName" autoComplete="given-name" className={`${fieldClass} pl-10`} placeholder="Nombre" aria-label="Nombre" />
-                        </label>
-                        <input required name="lastName" autoComplete="family-name" className={fieldClass} placeholder="Apellido" aria-label="Apellido" />
-                      </div>
-                    </FormSection>
-                    <FormSection>
-                      {identityField}
-                    </FormSection>
-                  </>
-                )}
+                {isRegister && accountType === 'persona' && <PersonFields />}
+                {isRegister && accountType === 'equipo' && <TeamFields vm={vm} />}
+                {isRegister && accountType === 'organizacion' && <OrganizationFields vm={vm} />}
 
-                {isRegister && accountType === 'equipo' && (
-                  <>
-                    <FormSection>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <label className={labelClass}>
-                          Nombre del equipo
-                          <input required name="teamName" className={`${fieldClass} mt-1.5 font-normal`} placeholder="Escribe el nombre" />
-                        </label>
-                        <StyledSelect label="Disciplina" name="teamDiscipline" value={teamDiscipline} onChange={setTeamDiscipline} options={disciplines.map((discipline) => ({ value: discipline.id, label: discipline.name }))} placeholder={disciplineError ? 'Disciplinas no disponibles' : 'Seleccionar disciplina'} required variant="panel" />
-                      </div>
-                      <LocationFields variant="panel" country={teamCountry} city={teamCity} onCountryChange={setTeamCountry} onCityChange={setTeamCity} />
-                      {identityField}
-                    </FormSection>
-                  </>
-                )}
-
-                {isRegister && accountType === 'organizacion' && (
-                  <>
-                    <FormSection>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                      <label className={labelClass}>
-                        Nombre de la organización
-                        <input required name="organizationName" className={`${fieldClass} mt-1.5 font-normal`} placeholder="Escribe el nombre" />
-                      </label>
-                      <StyledSelect label="Tipo de organización" name="organizationType" value={organizationType} onChange={setOrganizationType} options={[
-                        { value: 'organizacion_deportiva', label: 'Organización deportiva' },
-                        { value: 'comite_olimpico', label: 'Comité olímpico' },
-                        { value: 'institucion_gubernamental', label: 'Institución gubernamental' },
-                        { value: 'federacion', label: 'Federación' },
-                        { value: 'union', label: 'Unión' },
-                        { value: 'liga', label: 'Liga' },
-                        { value: 'otro', label: 'Otro' },
-                      ]} variant="panel" />
-                      </div>
-                      <LocationFields variant="panel" country={organizationCountry} city={organizationCity} onCountryChange={setOrganizationCountry} onCityChange={setOrganizationCity} />
-                      <DisciplinePicker disciplines={disciplines} selected={organizationDisciplines} onChange={setOrganizationDisciplines} emptyMessage={disciplineError || 'Cargando disciplinas...'} />
-                      {identityField}
-                    </FormSection>
-                  </>
-                )}
-
-                {isRegister ? <FormSection>{accessFields}</FormSection> : accessFields}
+                {isRegister ? <FormSection><AuthAccessFields vm={vm} /></FormSection> : <AuthAccessFields vm={vm} />}
 
                 {isRegister && (
                   <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] px-3.5 py-3 text-[13px] leading-5 text-[var(--ax-text-secondary)]">
-                    <input type="checkbox" required checked={acceptedTerms} onChange={(event) => { setAcceptedTerms(event.target.checked); setMessage('') }} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--ax-accent)]" />
+                    <input type="checkbox" required checked={vm.acceptedTerms} onChange={(event) => { vm.setAcceptedTerms(event.target.checked); vm.setMessage('') }} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--ax-accent)]" />
                     <span>
                       Acepto los <a href="/terminos" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">Términos y condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">Política de privacidad</a> de AthlonX.
                     </span>
@@ -509,7 +92,7 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
                   {loading ? (isRegister ? 'Creando cuenta' : 'Procesando') : view === 'forgot' ? 'Enviar enlace' : view === 'reset' ? 'Guardar contraseña' : isRegister ? 'Crear cuenta' : 'Entrar a mi cuenta'}
                 </button>
                 {(view === 'forgot' || view === 'reset') && (
-                  <button type="button" disabled={loading} onClick={() => { setView('login'); setMessage('') }} className="mx-auto flex cursor-pointer items-center gap-1 text-sm font-semibold text-[var(--ax-text-secondary)] transition hover:text-[var(--ax-text)]"><ChevronLeft size={16} aria-hidden="true" />Volver a iniciar sesión</button>
+                  <button type="button" disabled={loading} onClick={() => { vm.setView('login'); vm.setMessage('') }} className="mx-auto flex cursor-pointer items-center gap-1 text-sm font-semibold text-[var(--ax-text-secondary)] transition hover:text-[var(--ax-text)]"><ChevronLeft size={16} aria-hidden="true" />Volver a iniciar sesión</button>
                 )}
               </div>
             </form>
@@ -521,5 +104,3 @@ export default function AuthPanel({ initialMode = 'login' }: { initialMode?: Aut
     </div>
   )
 }
-
-// Google: solo para cuentas de persona. Si el correo no tiene cuenta, se crea una cuenta de persona sin rol.

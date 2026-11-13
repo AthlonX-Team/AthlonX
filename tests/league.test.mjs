@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import ts from 'typescript'
 
-const source = readFileSync(new URL('../lib/league.ts', import.meta.url), 'utf8')
+// La librería se reparte en módulos (league-*.ts): se leen juntos para probar las mismas funciones.
+const source = ['league-pairings', 'league-order', 'league-schedule', 'league-standings'].map((name) => readFileSync(new URL(`../lib/${name}.ts`, import.meta.url), 'utf8')).join('\n')
 const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } })
 const { roundRobinRounds, leaguePool, splitIntoDates, orderDate, scheduleTimes, leagueStandings, pairKey } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 

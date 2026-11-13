@@ -4,14 +4,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../../lib/supabase'
 import { MemberRole, PendingInvitation, PlayerRow, ProfileRow, RosterPlayer, TeamDivision, TeamMember } from '../types';
 
-export const DIVISION_OPTIONS = ['Primera división', 'Segunda división', 'Femenina']
-export const roleNames: Record<MemberRole, string> = {
-  owner: 'Propietario',
-  atleta: 'Jugador',
-  entrenador: 'Entrenador',
-  staff: 'Staff',
-  directivo: 'Directivo',
-}
+import { DIVISION_OPTIONS, roleNames } from './roster-constants'
+import { announceTeamChange, sortPlayers } from './roster-helpers'
+export { DIVISION_OPTIONS, roleNames } from './roster-constants'
+export { announceTeamChange, sortPlayers } from './roster-helpers'
 export function useTeamRoster(teamId: string | undefined) {
   const [divisions, setDivisions] = useState<TeamDivision[]>([])
   const [players, setPlayers] = useState<RosterPlayer[]>([])
@@ -138,16 +134,3 @@ export function useTeamRoster(teamId: string | undefined) {
   return { divisions, players, members, invitations, loading, error, reload: load }
 }
 
-// Avisa al resto del panel (cabecera, notificaciones, convocatorias) que cambió la plantilla.
-export function announceTeamChange() {
-  window.dispatchEvent(new CustomEvent('athlonx-team-members-change'))
-}
-export function sortPlayers(players: RosterPlayer[]) {
-  return [...players].sort((a, b) => {
-    if (a.pending !== b.pending) return a.pending ? 1 : -1
-    if (a.shirtNumber !== null && b.shirtNumber !== null && a.shirtNumber !== b.shirtNumber) return a.shirtNumber - b.shirtNumber
-    if (a.shirtNumber === null && b.shirtNumber !== null) return 1
-    if (a.shirtNumber !== null && b.shirtNumber === null) return -1
-    return a.fullName.localeCompare(b.fullName, 'es')
-  })
-}

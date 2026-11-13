@@ -126,6 +126,42 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Ningún archivo pasa de 150 líneas (reparto final)
+
+**Qué se hizo**
+- Archivos grandes repartidos en hooks, secciones y módulos sin cambiar el comportamiento. Antes → ahora:
+  - `Components/auth-panel.tsx`: 525 → 106. Estado en `use-auth-state.ts`, acciones en `use-auth-actions.ts`, recuperación en `auth-recovery.ts`, redirección tras entrar en `auth-after-login.ts`, validación en `auth-validate.ts`, textos en `auth-copy.ts`, campos y formularios por tipo de cuenta en `auth-panel-fields.tsx` y `auth-panel-forms.tsx`.
+  - `Components/torneo/league-generator/.../league-generator.tsx`: 319 → 32. Hook `use-league-generator.ts`, tarjetas de configuración, vista previa y fase final, y las reglas de cuartos, semis y final en `league-playoffs.ts`.
+  - `Components/dashboard-sidebar/.../dashboard-sidebar.tsx`: 260 → 83. Cuenta, menú por rol, caché del menú, indicador y estilos.
+  - `Components/rugby-overtime-panel/.../rugby-overtime-panel.tsx`: 238 → 14. Hook y cuatro vistas.
+  - `Components/persona/team-sessions/team-sessions/`: el archivo original se reparte en hook y dos tarjetas.
+  - `Components/mi-perfil/plan-card.tsx`: 200 → 94 (`plan-upgrade.tsx`, `plan-labels.ts`).
+  - `Components/torneo/teams-section/.../tournament-teams-section.tsx`: 163 → 137 (`tournament-invite-panel.tsx`, `tournament-teams-utils.ts`).
+  - `lib/league.ts`: 223 → 7, reexporta `league-pairings.ts`, `league-order.ts`, `league-schedule.ts` y `league-standings.ts`.
+  - `lib/athlete-calendar.ts`: 153 → 128, reexporta `athlete-calendar-extras.ts`.
+  - `app/privacidad` y `app/terminos` (`_components/utils-2.tsx`): cada arreglo de secciones en dos partes.
+  - `lib/standings-print/utils-4/utils.ts`: 178 → cabecera y pie en `share-image-header.ts` y `share-image-footer.ts`.
+  - `legacy-team-calendar-page/.../part-1.ts`: 177 → mapeo de torneos en `legacy-calendar-tournaments.ts`.
+  - `organization-events-panel/.../part-2.tsx`: 175 → `org-events-settings.ts` y `org-events-validation.ts`.
+  - `lib/mi-perfil/utils/utils.ts`: 153 → `loadTeamProfile` en `load-team-profile.ts` (reexportado).
+  - `use-team-roster/utils/utils.ts`: 153 → constantes en `roster-constants.ts` y helpers en `roster-helpers.ts` (reexportados).
+  - `team-finance-view/resumen.tsx`: 152 → 148, reporte en `resumen-report.ts`.
+- Pruebas: `tests/league.test.mjs` y `tests/athlete-calendar.test.mjs` leen ahora los módulos juntos, como ya hacía `tournament-regression`.
+- Limpieza: se quitaron 21 carpetas `_hooks/`, `actions/` y `sections/` huérfanas del generador anterior dentro de `Components/` (tsc sigue sin errores, así que nada las importaba).
+
+**Cómo se verificó**
+- `npx tsc --noEmit -p .`: 0 errores fuera de `.next`.
+- `npm run build`: código 0.
+- `node --test tests/*.mjs`: 59 de 59.
+- `npm run lint` no corre: falta `eslint.config` en el repo (ya era así antes de esta ronda).
+- Ningún archivo de `app/`, `Components/` ni `lib/` pasa de 150 líneas.
+
+**Qué queda pendiente**
+- 1471 líneas de más de 200 caracteres en cientos de archivos (sobre todo JSX). No se tocaron: requiere un pase de formato aparte, con revisión.
+- `Components/menu` perdió un comentario de una línea ("Rutas públicas del sitio…") al regenerarse. Es solo texto.
+- `knownNavigation` del menú ahora se calcula al cargar el módulo (antes se calculaba en cada render). Es una lista fija; hay que confirmarlo en navegador.
+- Revisión visual en navegador de lo reorganizado (escritorio, móvil 390px, tema claro y oscuro). Ver la entrada de revisión que se añade debajo si se hace.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Build arreglado: componentes regenerados con el generador corregido
 
 **Qué se hizo**

@@ -1,7 +1,8 @@
 import { PrintDivision, PrintDocument } from '../types';
-import { loadImage } from '../utils-2';
-import { drawContained, fitText, roundRect } from '../utils-3';
+import { fitText, roundRect } from '../utils-3';
 import { initialsOf, night, pageFonts, signed } from '../utils';
+import { drawShareFooter } from './share-image-footer';
+import { drawShareHeader } from './share-image-header';
 
 export async function shareImage(doc: PrintDocument, division: PrintDivision) {
   const { body, display } = pageFonts()
@@ -27,46 +28,7 @@ export async function shareImage(doc: PrintDocument, division: PrintDivision) {
   }
   ctx.globalAlpha = 1
 
-  const [crest, brand] = await Promise.all([
-    doc.crestUrl ? loadImage(doc.crestUrl) : Promise.resolve(null),
-    loadImage(`${window.location.origin}/MarcaAthlonX/MarcaHorizontal.svg`),
-  ])
-  let left = 72
-  if (crest) {
-    drawContained(ctx, crest, 72, 72, 158, 88)
-    left = 72 + 158 + 24
-  } else {
-    ctx.fillStyle = c.accent
-    roundRect(ctx, 72, 72, 88, 88, 20)
-    ctx.fill()
-    ctx.fillStyle = c.onAccent
-    ctx.font = `400 44px ${display}`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(doc.monogram, 116, 118)
-    left = 72 + 88 + 24
-  }
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = c.muted
-  ctx.font = `700 16px ${body}`
-  spacing('2px')
-  ctx.fillText(fitText(ctx, doc.organizationName.toUpperCase(), 520), left, 108)
-  ctx.fillStyle = c.text
-  ctx.font = `400 40px ${display}`
-  spacing('1px')
-  ctx.fillText(fitText(ctx, doc.tournamentName.toUpperCase(), 520), left, 148)
-  if (brand) drawContained(ctx, brand, 768, 96, 240, 40, 'right')
-
-  ctx.fillStyle = c.accent
-  ctx.font = `700 22px ${body}`
-  spacing('3px')
-  ctx.fillText(`${division.name} · ${division.cutLabel}`.toUpperCase(), 72, 222)
-  ctx.fillStyle = c.text
-  ctx.font = `400 124px ${display}`
-  spacing('1px')
-  ctx.fillText('TABLA DE POSICIONES', 72, 336)
-  spacing('0px')
+  await drawShareHeader(ctx, doc, division, { c, body, display, spacing })
 
   // Tabla.
   const top = 376
@@ -147,30 +109,7 @@ export async function shareImage(doc: PrintDocument, division: PrintDivision) {
   })
   ctx.restore()
 
-  // Pie.
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'middle'
-  const footY = 1350 - 64 - 12
-  let x = 72
-  if (zone) {
-    ctx.fillStyle = c.accent
-    roundRect(ctx, x, footY - 8, 16, 16, 4)
-    ctx.fill()
-    ctx.fillStyle = c.muted
-    ctx.font = `500 20px ${body}`
-    ctx.fillText(division.zoneLabel, x + 26, footY)
-    x += 26 + ctx.measureText(division.zoneLabel).width + 28
-  }
-  const adjustment = division.adjustments[0]
-  if (adjustment && doc.options.notes) {
-    ctx.fillStyle = c.muted
-    ctx.font = `500 20px ${body}`
-    ctx.fillText(fitText(ctx, `* ${adjustment.team} ${signed(adjustment.amount)}${adjustment.reason ? ` por ${adjustment.reason.toLowerCase()}` : ''}`, 820 - x), x, footY)
-  }
-  ctx.textAlign = 'right'
-  ctx.fillStyle = c.accent
-  ctx.font = `700 20px ${body}`
-  ctx.fillText('athlonx.world', 1008, footY)
+  drawShareFooter(ctx, doc, division, { c, body }, zone)
 
   return new Promise<Blob | null>((resolve) => {
     try { canvas.toBlob((blob) => resolve(blob), 'image/png') } catch { resolve(null) }

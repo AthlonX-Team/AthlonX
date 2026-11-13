@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import ts from 'typescript'
 
-const source = readFileSync(new URL('../lib/athlete-calendar.ts', import.meta.url), 'utf8')
+// El módulo se reparte en dos archivos: se leen juntos para probar las mismas funciones.
+const source = ['athlete-calendar', 'athlete-calendar-extras'].map((name) => readFileSync(new URL(`../lib/${name}.ts`, import.meta.url), 'utf8')).join('\n').replace(/^export \* from .*$/gm, '')
 const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } })
 const cal = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 
