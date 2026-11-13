@@ -1,8 +1,9 @@
 import { LegalPage } from '../../Components/legal/legal-page'
 import { sectionsPart1 } from './_components/sections-part-1'
 import { sectionsPart2 } from './_components/sections-part-2'
+import { sectionsPart3 } from './_components/sections-part-3'
 
-const sections = [...sectionsPart1, ...sectionsPart2]
+const sections = [...sectionsPart1, ...sectionsPart2, ...sectionsPart3]
 import { UPDATED } from './_components/utils'
 export { metadata } from './_components/utils'
 
