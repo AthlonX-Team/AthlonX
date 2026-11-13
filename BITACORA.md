@@ -160,7 +160,8 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - 1471 líneas de más de 200 caracteres en cientos de archivos (sobre todo JSX). No se tocaron: requiere un pase de formato aparte, con revisión.
 - `Components/menu` perdió un comentario de una línea ("Rutas públicas del sitio…") al regenerarse. Es solo texto.
 - `knownNavigation` del menú ahora se calcula al cargar el módulo (antes se calculaba en cada render). Es una lista fija; hay que confirmarlo en navegador.
-- Revisión visual en navegador de lo reorganizado (escritorio, móvil 390px, tema claro y oscuro). Ver la entrada de revisión que se añade debajo si se hace.
+- Revisión en navegador hecha (servidor de desarrollo, Playwright): páginas públicas `/`, `/planes`, `/privacidad`, `/terminos`, `/nosotros` y `/contactanos` en escritorio (1280px) y móvil (390px), tema claro y oscuro: sin errores de consola, sin desbordamiento horizontal y con ambas mitades de los textos legales. Panel de acceso: abre, pasa por el selector de tipo de cuenta y muestra los formularios de persona, equipo y organización.
+- NO revisado en navegador (requiere sesión): menú lateral del panel (`DashboardSidebar`), Entrenamientos (`TeamSessions`), Liga y generador de fixture, prórroga de rugby, Mi perfil (plan), Finanzas, Calendario del atleta y la vista de torneo con sus equipos.
 
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Build arreglado: componentes regenerados con el generador corregido
 
