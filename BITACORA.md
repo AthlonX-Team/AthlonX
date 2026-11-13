@@ -143,6 +143,12 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Reparto automático del resto del proyecto (fase 1)
+
+- **Qué se hizo**: 31 archivos con varias declaraciones de nivel superior se repartieron por componente, tipos y utilidades, en carpetas junto al original (el original queda como punto de entrada con re-exportaciones). No se tocaron `lib/league.ts` ni `lib/athlete-calendar.ts`, porque sus pruebas leen un solo archivo, ni los módulos ya divididos.
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59.
+- **Pendiente**: 51 archivos siguen por encima de 150 líneas. El reparto automático no baja su tamaño cuando son un solo componente largo. Los más grandes: `app/(panel)/torneos/[torneo]/page.tsx` (3209; `Matches` 824, `Fixtures` 739, `Players` 494), `mi-perfil/ui.tsx` (730), `team-finance-view.tsx` (679), `legacy-team-calendar-page` (676), `legacy-tournament-knockout-bracket` (654), `standings-section` (651), `tournament-callups-panel` (565), `auth-panel.tsx` (525). Requieren separar a mano (hook de estado, fábricas de acciones y secciones de JSX), como en torneo y calendario.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → AthleteCalendar completo bajo 150 líneas
 
 - **Qué se hizo**: `Components/calendario/athlete-calendar.tsx` pasa de 1080 a 129 líneas. Quedó repartido en:
