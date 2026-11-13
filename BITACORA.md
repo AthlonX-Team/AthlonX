@@ -143,6 +143,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Falta probar en navegador el formulario y la lista del entrenador y la respuesta del atleta (ninguna comprobación visual hecha).
   - `Components/persona/gym-routines.tsx` quedó en 261 líneas; sigue por encima del límite de 150.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Página de torneo público (`[torneo]`) y partidos bajo 150 (parcial)
+
+- **Qué se hizo**:
+  - `app/(panel)/torneos/[torneo]/page.tsx`: de 3209 a 144 líneas. Los componentes y tipos salieron a `_components/` y `_lib/`; la carga a `_lib/load-route-tournament.ts` (150) y el efecto de sincronización a `_hooks/use-tournament-route-sync.ts` (18); el estado, a `_hooks/use-tournament-route.ts` (46); los derivados de la vista, a `_lib/route-view.ts`.
+  - `_components/matches.tsx`: de 835 a 120. Estado y derivados en `_hooks/use-matches-state.ts` (112); efectos en `_hooks/use-matches-sync.ts` (44) y `_hooks/use-matches-detail-sync.ts` (133); acciones y render en `_actions/matches/` (7 fábricas, máx. 140); secciones de JSX en `_components/matches/`.
+- **Verificación**: `tsc` sin errores nuevos. `npm run build` sin errores. `node --test tests/*.mjs`: 59 de 59. No se probó en el navegador.
+- **Pendiente**: `_components/fixtures.tsx` (750) y `_components/players.tsx` (503) siguen por encima de 150. Revisar en navegador la pestaña de partidos (marcador, cambios, tarjetas) y la carga del torneo público.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Reparto automático del resto del proyecto (fase 1)
 
 - **Qué se hizo**: 31 archivos con varias declaraciones de nivel superior se repartieron por componente, tipos y utilidades, en carpetas junto al original (el original queda como punto de entrada con re-exportaciones). No se tocaron `lib/league.ts` ni `lib/athlete-calendar.ts`, porque sus pruebas leen un solo archivo, ni los módulos ya divididos.
