@@ -5,7 +5,7 @@ import Menu from '../../menu';
 import SiteBackground from '../../site-background';
 import AuthPanel from '../../auth-panel';
 import { GLASS } from '../../site-chrome/utils';
-import type { SitechromeVm } from '../hooks/site-chrome-vm';
+import type { SitechromeVm } from '../hooks/use-site-chrome-state';
 
 export function SitechromeBlock1({ vm }: { vm: SitechromeVm }) {
   const { children, pageRef, isPublic, auth, closeAuth, handleClickCapture } = vm

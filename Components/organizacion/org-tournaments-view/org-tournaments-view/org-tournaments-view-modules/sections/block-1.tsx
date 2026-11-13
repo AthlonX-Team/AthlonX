@@ -8,7 +8,7 @@ import { TeamsTabs } from '../../../../plan-ui/teams-tabs';
 import { downloadCsv, printReport } from '../../../../plan-ui/utils';
 import { TournamentRow } from '../../../tournament-row';
 import { isLeague } from '../../../utils';
-import type { OrgtournamentsviewVm } from '../hooks/org-tournaments-view-vm';
+import type { OrgtournamentsviewVm } from '../hooks/use-org-tournaments-view-state';
 
 export function OrgtournamentsviewBlock1({ vm }: { vm: OrgtournamentsviewVm }) {
   const { organization, plan, usage, sponsors, logoUrl, sponsorForm, setSponsorForm, message, officialOn, sponsorsOn, reportsOn, logoOn, quick, official, active, limits, used, saveSponsor, removeSponsor, reportHeader, reportRows } = vm

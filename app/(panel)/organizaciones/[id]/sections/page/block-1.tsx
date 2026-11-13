@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { ContactRow } from '../../_components/contact-row';
-import { Datum } from '../../_components/datum';
-import { EmptyState } from '../../_components/empty-state';
+import { Datum } from '../../../../_components/datum';
+import { EmptyState } from '../../../../_components/empty-state';
 import { HierarchySection } from '../../_components/hierarchy-section';
-import { SectionTitle } from '../../_components/section-title';
+import { SectionTitle } from '../../../../_components/section-title';
 import { SocialRow } from '../../_components/social-row';
-import { Stat } from '../../_components/stat';
+import { Stat } from '../../../../_components/stat';
 import { TournamentCard } from '../../_components/tournament-card';
 import { TournamentFilter } from '../../_components/types';
 import { filterLabels } from '../../_components/utils';

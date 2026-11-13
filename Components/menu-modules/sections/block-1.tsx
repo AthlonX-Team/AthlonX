@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Menu as MenuIcon, X, ArrowUpRight } from 'lucide-react';
 import { links } from '../../menu/utils';
-import type { MenuVm } from '../hooks/menu-vm';
+import type { MenuVm } from '../hooks/use-menu-state';
 
 export function MenuBlock1({ vm }: { vm: MenuVm }) {
   const { open, setOpen, activeLabel, linkRefs, indicator, closeMenu, openAuth } = vm

@@ -4,7 +4,7 @@ import { Users } from 'lucide-react';
 import { AddMemberForm } from '../../../add-member-form';
 import { PersonCard } from '../../../person-card';
 import { editableRoles } from '../../../utils';
-import type { TeamrosterpanelVm } from '../hooks/team-roster-panel-vm';
+import type { TeamrosterpanelVm } from '../hooks/use-team-roster-panel-state';
 
 export function TeamrosterpanelBlock1({ vm }: { vm: TeamrosterpanelVm }) {
   const { teamId, roster, adding, setAdding, editingUserId, setEditingUserId, message, loading, loadRoster, startAdding, updateRole, removeRole, people } = vm

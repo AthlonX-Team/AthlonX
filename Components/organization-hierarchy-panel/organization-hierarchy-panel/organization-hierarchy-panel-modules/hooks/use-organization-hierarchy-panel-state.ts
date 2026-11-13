@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { OrganizationNode, OrganizationOption } from '../../../types';
+import type { createOrganizationhierarchypanelPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de organization-hierarchy-panel.
 export function useOrganizationhierarchypanelState({ rootOrganizationId }: { rootOrganizationId: string }) {
@@ -16,3 +17,5 @@ export function useOrganizationhierarchypanelState({ rootOrganizationId }: { roo
     rootOrganizationId, nodes, setNodes, query, setQuery, options, setOptions, selectedOrganization, setSelectedOrganization, loading, setLoading, searching, setSearching, message, setMessage,
   }
 }
+
+export type OrganizationhierarchypanelVm = ReturnType<typeof useOrganizationhierarchypanelState> & ReturnType<typeof createOrganizationhierarchypanelPart1>

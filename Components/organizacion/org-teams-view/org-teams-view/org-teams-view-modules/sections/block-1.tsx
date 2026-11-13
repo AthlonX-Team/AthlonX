@@ -8,7 +8,7 @@ import { LockedFeature } from '../../../../plan-ui/locked-feature';
 import { TeamsTabs } from '../../../../plan-ui/teams-tabs';
 import { downloadCsv, printReport } from '../../../../plan-ui/utils';
 import { groups } from '../../../utils';
-import type { OrgteamsviewVm } from '../hooks/org-teams-view-vm';
+import type { OrgteamsviewVm } from '../hooks/use-org-teams-view-state';
 
 export function OrgteamsviewBlock1({ vm }: { vm: OrgteamsviewVm }) {
   const { organization, plan, usage, attendance, disciplines, logoUrl, creating, setCreating, form, setForm, saving, message, setMessage, attendanceOn, reportsOn, logoOn, byGroup, ownLimit, ownUsed, ownAtLimit, createTeam, reportRows, reportHeader } = vm

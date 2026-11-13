@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { supabase } from '../../../../../lib/supabase';
 import { Discipline } from '../../../types';
-import type { TeamprofilesettingsVm } from './team-profile-settings-vm';
+import type { TeamprofilesettingsVm } from './use-team-profile-settings-state';
 
 // Efectos de team-profile-settings: sincronizan con el estado y con los datos.
 export function useTeamprofilesettingsSync(vm: TeamprofilesettingsVm) {

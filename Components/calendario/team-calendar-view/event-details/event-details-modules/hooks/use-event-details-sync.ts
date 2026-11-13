@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { toDateTimeInputValue } from '../../../utils';
-import type { EventdetailsVm } from './event-details-vm';
+import type { EventdetailsVm } from './use-event-details-state';
 
 // Efectos de event-details: sincronizan con el estado y con los datos.
 export function useEventdetailsSync(vm: EventdetailsVm) {

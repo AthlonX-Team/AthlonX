@@ -7,7 +7,7 @@ import { RutinaTarjeta } from '../../../../gym/rutina-tarjeta';
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, FieldLabel, inputClass } from '../../../../../mi-equipo/ui';
 import { SelectorEjercicios } from '../../../../exercise-picker';
 import { nuevaLinea } from '../../../utils';
-import type { GymroutinesVm } from '../hooks/gym-routines-vm';
+import type { GymroutinesVm } from '../hooks/use-gym-routines-state';
 
 export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
   const { unidadPorDefecto, rutinas, limites, catalogo, propios, usados, armando, editando, nombre, setNombre, lineas, setLineas, eligiendo, setEligiendo, confirmar, setConfirmar, error, setError, mensaje, guardando, cerrar, abrirNueva, abrirEdicion, cambiar, mover, crearEjercicio, guardar, eliminar, sinCupo, topeLineas } = vm

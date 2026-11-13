@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { TeamrosterpanelVm } from './team-roster-panel-vm';
+import type { TeamrosterpanelVm } from './use-team-roster-panel-state';
 
 // Efectos de team-roster-panel: sincronizan con el estado y con los datos.
 export function useTeamrosterpanelSync(vm: TeamrosterpanelVm) {

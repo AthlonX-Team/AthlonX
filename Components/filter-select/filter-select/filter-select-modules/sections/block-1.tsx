@@ -3,7 +3,7 @@
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { SEARCH_THRESHOLD } from '../../../utils';
-import type { FilterselectVm } from '../hooks/filter-select-vm';
+import type { FilterselectVm } from '../hooks/use-filter-select-state';
 
 export function FilterselectBlock1({ vm }: { vm: FilterselectVm }) {
   const { label, value, options, onChange, open, setOpen, query, setQuery, active, setActive, listStyle, present, triggerRef, listRef, searchRef, id, selected, filtered, openList, choose, onTriggerKeyDown, onListKeyDown } = vm

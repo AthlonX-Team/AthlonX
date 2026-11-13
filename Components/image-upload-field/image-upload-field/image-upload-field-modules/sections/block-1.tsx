@@ -1,7 +1,7 @@
 'use client'
 
 import { maxMargin } from '../../../../../lib/image-compress';
-import type { ImageuploadfieldVm } from '../hooks/image-upload-field-vm';
+import type { ImageuploadfieldVm } from '../hooks/use-image-upload-field-state';
 
 export function ImageuploadfieldBlock1({ vm }: { vm: ImageuploadfieldVm }) {
   const { label, value, kind, disabled, hint, onChange, input, drag, pending, zoom, minZoom, offset, margin, setMargin, busy, error, frame, pick, changeZoom, onPointerDown, onPointerMove, closeCrop, confirm, button, primary, preview, scale, previewWidth, previewK, k, inset } = vm

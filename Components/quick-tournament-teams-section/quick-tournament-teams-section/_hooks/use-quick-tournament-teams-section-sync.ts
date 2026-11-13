@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { QuicktournamentteamssectionVm } from './quick-tournament-teams-section-vm';
+import type { QuicktournamentteamssectionVm } from './use-quick-tournament-teams-section-state';
 
 // Efectos de quick-tournament-teams-section: sincronizan con el estado y con los datos.
 export function useQuicktournamentteamssectionSync(vm: QuicktournamentteamssectionVm) {

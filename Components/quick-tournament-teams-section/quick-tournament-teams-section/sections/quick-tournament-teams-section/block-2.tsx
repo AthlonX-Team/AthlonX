@@ -1,7 +1,7 @@
 import { ChevronDown, Search, UserPlus } from 'lucide-react';
 import { StyledSelect } from '../../../../styled-select';
 import { PlayerRoleIcon } from '../../../../player-role-icon';
-import type { QuicktournamentteamssectionVm } from '../../_hooks/quick-tournament-teams-section-vm';
+import type { QuicktournamentteamssectionVm } from '../../_hooks/use-quick-tournament-teams-section-state';
 
 export function QuicktournamentteamssectionBlock2({ vm }: { vm: QuicktournamentteamssectionVm }) {
   const { rosters, officialPlayerId, canManage, editMode, currentUserId, onRemoveTeam, onClaimGuestPlayer, onNumberRequest, expanded, setExpanded, playerTeamId, setPlayerTeamId, playerMode, setPlayerMode, playerQuery, setPlayerQuery, playerId, setPlayerId, playerName, setPlayerName, playerNumber, setPlayerNumber, playerPosition, setPlayerPosition, pendingPlayerAction, groupedTeams, filteredPlayers, positionOptions, inferredRule, maxRosterSize, resetPlayerForm, submitNewPlayer, confirmNewPlayer, submitExistingPlayer, confirmExistingPlayer } = vm

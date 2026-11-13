@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { CalendarDays, Clock3, MapPin, Users, X } from 'lucide-react';
 import { eventIndicator, formatEventDate, formatTimeRange } from '../../../utils';
-import type { EventdetailsVm } from '../hooks/event-details-vm';
+import type { EventdetailsVm } from '../hooks/use-event-details-state';
 
 export function EventdetailsBlock1({ vm }: { vm: EventdetailsVm }) {
   const { event, canManage, saving, onClose, onDelete, option, Icon, tournamentId, setEditing } = vm

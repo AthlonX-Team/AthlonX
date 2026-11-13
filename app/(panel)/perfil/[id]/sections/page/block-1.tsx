@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { ContactRow } from '../../_components/contact-row';
-import { Datum } from '../../_components/datum';
-import { SectionTitle } from '../../_components/section-title';
-import { Stat } from '../../_components/stat';
+import { Datum } from '../../../../_components/datum';
+import { SectionTitle } from '../../../../_components/section-title';
+import { Stat } from '../../../../_components/stat';
 import { TournamentCard } from '../../_components/tournament-card';
 import { roleNames } from '../../_components/utils';
 import type { PageVm } from '../../_hooks/page-vm';

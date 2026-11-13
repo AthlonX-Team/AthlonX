@@ -1,6 +1,6 @@
 import { Search, Users } from 'lucide-react';
 import { StyledSelect } from '../../../../styled-select';
-import type { QuicktournamentteamssectionVm } from '../../_hooks/quick-tournament-teams-section-vm';
+import type { QuicktournamentteamssectionVm } from '../../_hooks/use-quick-tournament-teams-section-state';
 
 export function QuicktournamentteamssectionBlock1({ vm }: { vm: QuicktournamentteamssectionVm }) {
   const { divisions, availableTeams, pendingInvitations, maxTeams, canManage, editMode, showAddExisting, setShowAddExisting, showAddNew, setShowAddNew, setShowRemove, teamQuery, setTeamQuery, selectedTeamIds, setSelectedTeamIds, selectedDivisionIds, setSelectedDivisionIds, divisionId, setDivisionId, teamName, setTeamName, teamLogo, setTeamLogo, teamPhone, setTeamPhone, groupedTeams, filteredTeams, hasTeamCapacity, getCompatibleDivisions, submitExistingTeam, submitNewTeam } = vm

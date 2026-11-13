@@ -2,6 +2,7 @@
 
 import { CSSProperties, useId, useMemo, useRef, useState } from 'react';
 import { FilterSelectProps } from '../../../types';
+import type { createFilterselectPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de filter-select.
 export function useFilterselectState({ label, value, options, onChange }: FilterSelectProps) {
@@ -24,3 +25,5 @@ export function useFilterselectState({ label, value, options, onChange }: Filter
     label, value, options, onChange, open, setOpen, query, setQuery, active, setActive, listStyle, setListStyle, present, setPresent, triggerRef, listRef, searchRef, id, selected, filtered,
   }
 }
+
+export type FilterselectVm = ReturnType<typeof useFilterselectState> & ReturnType<typeof createFilterselectPart1>

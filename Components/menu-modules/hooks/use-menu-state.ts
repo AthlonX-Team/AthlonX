@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { links } from '../../menu/utils';
+import type { createMenuPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de menu.
 export function useMenuState() {
@@ -17,3 +18,5 @@ export function useMenuState() {
     open, setOpen, pathname, activeHref, activeLabel, linkRefs, indicator, setIndicator,
   }
 }
+
+export type MenuVm = ReturnType<typeof useMenuState> & ReturnType<typeof createMenuPart1>

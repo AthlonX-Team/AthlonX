@@ -10,7 +10,7 @@ import { ReminderEditor } from '../../../../../calendario/reminder-editor';
 import { reminderEventTypes } from '../../../../../../lib/reminders';
 import { Channel } from '../../../types';
 import { channelOptions } from '../../../utils';
-import type { ConnectionssectionVm } from '../hooks/connections-section-vm';
+import type { ConnectionssectionVm } from '../hooks/use-connections-section-state';
 
 export function ConnectionssectionBlock1({ vm }: { vm: ConnectionssectionVm }) {
   const { accountType, channel, syncAllowed, google, googleBusy, googleNotice, confirmDisconnect, setConfirmDisconnect, status, reminderDefaults, unlimitedReminders, connectGoogle, disconnectGoogle, saveReminderDefaults, changeChannel } = vm

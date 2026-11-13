@@ -5,7 +5,7 @@ import { ImageUploadField } from '../../../../image-upload-field/image-upload-fi
 import { imageFolders } from '../../../../../lib/image-upload';
 import { StyledSelect } from '../../../../styled-select';
 import { Field } from '../../../field';
-import type { TeamprofilesettingsVm } from '../hooks/team-profile-settings-vm';
+import type { TeamprofilesettingsVm } from '../hooks/use-team-profile-settings-state';
 
 export function TeamprofilesettingsBlock1({ vm }: { vm: TeamprofilesettingsVm }) {
   const { teamId, form, disciplines, loading, saving, message, updateField, saveProfile } = vm

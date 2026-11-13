@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CalendarEvent, EventType, EventUpdateInput } from '../../../types';
 import { eventOption, toDateTimeInputValue } from '../../../utils';
+import type { createEventdetailsPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de event-details.
 export function useEventdetailsState({
@@ -35,3 +36,5 @@ export function useEventdetailsState({
     event, canManage, saving, onClose, onSave, onDelete, option, Icon, tournamentId, editing, setEditing, title, setTitle, eventType, setEventType, startsAt, setStartsAt, endsAt, setEndsAt, location, setLocation, description, setDescription, allDay, setAllDay,
   }
 }
+
+export type EventdetailsVm = ReturnType<typeof useEventdetailsState> & ReturnType<typeof createEventdetailsPart1>

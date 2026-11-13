@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react';
-import type { MenuVm } from './menu-vm';
+import type { MenuVm } from './use-menu-state';
 
 // Efectos de menu: sincronizan con el estado y con los datos.
 export function useMenuSync(vm: MenuVm) {

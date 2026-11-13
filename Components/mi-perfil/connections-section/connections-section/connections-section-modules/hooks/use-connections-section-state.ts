@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useSaveStatus } from '../../../../ui';
 import { Channel, GoogleStatus } from '../../../types';
+import type { createConnectionssectionPart1 } from '../actions/part-1';
 
 // Estado y valores derivados de connections-section.
 export function useConnectionssectionState({ accountType = 'persona', accountId }: { accountType?: 'persona' | 'equipo' | 'organizacion'; accountId?: string }) {
@@ -19,3 +20,5 @@ export function useConnectionssectionState({ accountType = 'persona', accountId 
     accountType, accountId, channel, setChannel, syncAllowed, setSyncAllowed, google, setGoogle, googleBusy, setGoogleBusy, googleNotice, setGoogleNotice, confirmDisconnect, setConfirmDisconnect, status, reminderDefaults, setReminderDefaults, unlimitedReminders, setUnlimitedReminders,
   }
 }
+
+export type ConnectionssectionVm = ReturnType<typeof useConnectionssectionState> & ReturnType<typeof createConnectionssectionPart1>

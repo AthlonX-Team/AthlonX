@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { AuthMode } from '../../site-chrome/types';
 import { isRecoveryPending, setRecoveryPending } from '../../site-chrome/utils';
-import type { SitechromeVm } from './site-chrome-vm';
+import type { SitechromeVm } from './use-site-chrome-state';
 
 // Efectos de site-chrome: sincronizan con el estado y con los datos.
 export function useSitechromeSync(vm: SitechromeVm) {

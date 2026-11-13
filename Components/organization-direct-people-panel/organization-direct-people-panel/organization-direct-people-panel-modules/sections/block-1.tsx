@@ -5,7 +5,7 @@ import { Avatar, Button, ButtonLink, CardHeader } from '../../../../mi-equipo/ui
 import { Chip } from '../../../../organizacion/plan-ui/chip';
 import { LimitMeter } from '../../../../organizacion/plan-ui/limit-meter';
 import { upgradeHref } from '../../../../organizacion/plan-ui/utils';
-import type { OrganizationdirectpeoplepanelVm } from '../hooks/organization-direct-people-panel-vm';
+import type { OrganizationdirectpeoplepanelVm } from '../hooks/use-organization-direct-people-panel-state';
 
 export function OrganizationdirectpeoplepanelBlock1({ vm }: { vm: OrganizationdirectpeoplepanelVm }) {
   const { planName, staffLimit, profiles, setProfiles, people, query, setQuery, selectedProfile, setSelectedProfile, message, setMessage, loading, searching, used, atLimit, searchProfiles, sendRequest } = vm

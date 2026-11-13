@@ -6,10 +6,10 @@ import { ArrowLeft, ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../../lib/supabase';
 import { ContactRow } from './_components/contact-row';
-import { Datum } from './_components/datum';
-import { SectionTitle } from './_components/section-title';
-import { Shell } from './_components/shell';
-import { Stat } from './_components/stat';
+import { Datum } from '../../_components/datum';
+import { SectionTitle } from '../../_components/section-title';
+import { Shell } from '../../_components/shell';
+import { Stat } from '../../_components/stat';
 import { TournamentCard } from './_components/tournament-card';
 import { PersonaPayload, TeamAffiliation } from './_components/types';
 import { initialsOf, normalizePayload, pickRandom, roleNames, visibleRoles } from './_components/utils';
@@ -24,8 +24,8 @@ export default function PublicPersonaPage() {
   const todo = { ...estado, ...r0 }
   const { data, loading, error } = todo
 
-  if (loading) return <Shell><p className="text-[var(--ax-muted)]">Cargando perfil...</p></Shell>
-  if (error || !data?.profile) return <Shell><div className="rounded-[10px] border border-red-400/30 bg-red-500/10 p-5 text-red-200">{error || 'Este perfil no está disponible.'}</div></Shell>
+  if (loading) return <Shell showBack><p className="text-[var(--ax-muted)]">Cargando perfil...</p></Shell>
+  if (error || !data?.profile) return <Shell showBack><div className="rounded-[10px] border border-red-400/30 bg-red-500/10 p-5 text-red-200">{error || 'Este perfil no está disponible.'}</div></Shell>
   usePageSync(todo)
   return (
 <main className="min-h-screen bg-[var(--ax-bg)] pb-16 text-[var(--ax-text)] lg:ml-64">

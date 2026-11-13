@@ -3,7 +3,7 @@
 import { CheckCircle2, ChevronDown, ChevronUp, HeartPulse, Info } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../../../../../mi-equipo/ui';
 import { acceptedFiles, formatDate, statusChoices, statusLabels } from '../../../utils';
-import type { InjuriespanelVm } from '../hooks/injuries-panel-vm';
+import type { InjuriespanelVm } from '../hooks/use-injuries-panel-state';
 
 export function InjuriespanelBlock1({ vm }: { vm: InjuriespanelVm }) {
   const { injuries, form, setForm, setDiagnosis, setDischarge, saving, registerOpen, setRegisterOpen, statusOpenFor, setStatusOpenFor, error, message, save, changeStatus, openDocument } = vm

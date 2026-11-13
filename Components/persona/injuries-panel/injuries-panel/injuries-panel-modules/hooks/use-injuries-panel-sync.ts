@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { InjuriespanelVm } from './injuries-panel-vm';
+import type { InjuriespanelVm } from './use-injuries-panel-state';
 
 // Efectos de injuries-panel: sincronizan con el estado y con los datos.
 export function useInjuriespanelSync(vm: InjuriespanelVm) {

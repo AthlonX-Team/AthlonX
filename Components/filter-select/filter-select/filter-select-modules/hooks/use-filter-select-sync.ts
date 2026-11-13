@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { CLOSE_MS } from '../../../utils';
-import type { FilterselectVm } from './filter-select-vm';
+import type { FilterselectVm } from './use-filter-select-state';
 
 // Efectos de filter-select: sincronizan con el estado y con los datos.
 export function useFilterselectSync(vm: FilterselectVm) {

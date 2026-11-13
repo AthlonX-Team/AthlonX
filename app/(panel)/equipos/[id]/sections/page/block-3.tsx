@@ -1,7 +1,7 @@
 'use client'
 
-import { EmptyState } from '../../_components/empty-state';
-import { SectionTitle } from '../../_components/section-title';
+import { EmptyState } from '../../../../_components/empty-state';
+import { SectionTitle } from '../../../../_components/section-title';
 import { TournamentCard } from '../../_components/tournament-card';
 import { TournamentFilter } from '../../_components/types';
 import { filterLabels } from '../../_components/utils';

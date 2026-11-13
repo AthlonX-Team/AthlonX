@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { Props, TournamentTeam } from '../../types';
 import { getPositionOptions } from '../../utils';
+import type { createQuicktournamentteamssectionPart1 } from '../actions/quick-tournament-teams-section/part-1';
 
 // Estado y valores derivados de quick-tournament-teams-section.
 export function useQuicktournamentteamssectionState({ teams, rosters, divisions, availableTeams, availablePlayers, pendingInvitations = [], modality, modalityRule, maxTeams, maxRoster, officialPlayerId, canManage, editMode, currentUserId, onAddTeam, onAddQuickTeam, onRemoveTeam, onAddQuickPlayer, onAddExistingPlayer, onClaimGuestPlayer, onNumberRequest }: Props) {
@@ -57,3 +58,5 @@ export function useQuicktournamentteamssectionState({ teams, rosters, divisions,
     teams, rosters, divisions, availableTeams, availablePlayers, pendingInvitations, modality, modalityRule, maxTeams, maxRoster, officialPlayerId, canManage, editMode, currentUserId, onAddTeam, onAddQuickTeam, onRemoveTeam, onAddQuickPlayer, onAddExistingPlayer, onClaimGuestPlayer, onNumberRequest, expanded, setExpanded, showAddExisting, setShowAddExisting, showAddNew, setShowAddNew, showRemove, setShowRemove, teamQuery, setTeamQuery, selectedTeamIds, setSelectedTeamIds, selectedDivisionIds, setSelectedDivisionIds, divisionId, setDivisionId, teamName, setTeamName, teamLogo, setTeamLogo, teamPhone, setTeamPhone, playerTeamId, setPlayerTeamId, playerMode, setPlayerMode, playerQuery, setPlayerQuery, playerId, setPlayerId, playerName, setPlayerName, playerNumber, setPlayerNumber, playerPosition, setPlayerPosition, pendingPlayerAction, setPendingPlayerAction, previousTeamIds, groupedTeams, filteredTeams, filteredPlayers, positionOptions, inferredRule, maxRosterSize, hasTeamCapacity,
   }
 }
+
+export type QuicktournamentteamssectionVm = ReturnType<typeof useQuicktournamentteamssectionState> & ReturnType<typeof createQuicktournamentteamssectionPart1>

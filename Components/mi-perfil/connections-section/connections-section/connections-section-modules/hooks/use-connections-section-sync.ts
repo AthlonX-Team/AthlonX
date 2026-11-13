@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { supabase } from '../../../../../../lib/supabase';
 import { loadAccountPlan, planFlag } from '../../../../../../lib/account-plans';
 import { googleMessages } from '../../../utils';
-import type { ConnectionssectionVm } from './connections-section-vm';
+import type { ConnectionssectionVm } from './use-connections-section-state';
 
 // Efectos de connections-section: sincronizan con el estado y con los datos.
 export function useConnectionssectionSync(vm: ConnectionssectionVm) {

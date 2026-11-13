@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react';
-import { SectionTitle } from './section-title';
+import { SectionTitle } from '../../../_components/section-title';
 import { Relationship } from './types';
 import { relationshipNames } from './utils';
 
