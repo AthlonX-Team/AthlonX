@@ -126,6 +126,25 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Lote 15 (resto): standings, carga de torneo, tipos de evento y convocatorias
+
+**Qué se hizo**
+- `Components/torneo/standings/standings-section/actions/standings-section/part-3.ts`: 187 → 142. Armado del documento de impresión en `print-document.ts` (función pura `buildPrintDocument`).
+- `app/(panel)/torneos/ver/[id]/_actions/load-tournament.ts`: 178 → 145. Normalización de equipos y del torneo en `load-tournament-normalize.ts` (`normalizeTournamentPayload`).
+- `Components/calendario/personal-types-sheet/.../block-1.tsx`: 181 → 92. La lista de tipos de evento pasa a `personal-types-rows.tsx` (106).
+- `Components/tournament-callups-panel/.../part-1.ts`: 177 → 170. La descarga de la convocatoria pasa a `callup-download.ts`.
+
+**Verificación**
+- `tsc --noEmit`: 0 errores fuera de `.next`.
+- `npm run build`: sin errores.
+- `node --test tests/*.mjs`: 59/59.
+- `npm run lint`: falla porque el repo no tiene `eslint.config.*` (ESLint 9 lo exige). Es un problema previo al lote; no se cambió la configuración.
+
+**Pendiente**
+- `part-1.ts` de convocatorias sigue en 170 líneas (dentro del tope de 175, por encima de 150). Pendiente reducirlo moviendo `loadCallups`.
+- Configuración de ESLint: falta `eslint.config.js` para que `npm run lint` funcione.
+- Siguientes lotes de archivos grandes.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Lote 15: teams y generador de fixtures del torneo
 
 **Qué se hizo**

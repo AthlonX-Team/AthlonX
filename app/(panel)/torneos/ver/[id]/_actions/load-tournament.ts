@@ -1,12 +1,12 @@
 import { basketball } from '../../../../../../lib/basketball'
 import { isLeagueFormat } from '../../../../../../lib/league'
 import { supabase } from '../../../../../../lib/supabase'
-import { normalizeDivisionName } from '../_lib/tournament-utils'
 import { Discipline, EditHistory, Match, Modality, ModalityRule, PlayerSummary, StandingAdjustment, TournamentInvitation, TournamentPayload } from '../_lib/types'
 import { applyCompetitionSettings } from './load-tournament-settings'
 import type { useTournamentState } from '../_hooks/use-tournament-state'
 import { loadAvailableTeams } from './load-tournament-teams'
 import { loadTournamentDetails } from './load-tournament-details'
+import { normalizeTournamentPayload } from './load-tournament-normalize'
 
 // Carga del torneo: recupera los datos públicos, la configuración y las listas de equipos y partidos.
 export function createLoadTournament(estado: ReturnType<typeof useTournamentState>) {
@@ -79,40 +79,7 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     const payload = response as TournamentPayload
     const tournamentTeamIds = (payload.teams ?? []).map((team) => team.id)
     const { data: tournamentTeamMetadata } = tournamentTeamIds.length ? await supabase.from('teams').select('id, is_official, contact_phone').in('id', tournamentTeamIds) : { data: [] }
-    const teamMetadataById = new Map(
-      (tournamentTeamMetadata ?? []).map((team) => [
-        team.id,
-        {
-          is_official: team.is_official,
-          contact_phone: team.contact_phone,
-        },
-      ])
-    )
-    // Evita mostrar varias veces el mismo equipo temporal creado por reintentos anteriores.
-    const temporaryTeamKeys = new Set<string>()
-    const deduplicatedTeams = (payload.teams ?? []).filter((team) => {
-      if (team.is_official) return true
-      const key = `${normalizeDivisionName(team.name)}|${team.division_id}`
-      if (temporaryTeamKeys.has(key)) return false
-      temporaryTeamKeys.add(key)
-      return true
-    })
-    const normalizedTeams = deduplicatedTeams.map((team) => ({
-      ...team,
-      is_official: teamMetadataById.get(team.id)?.is_official ?? team.is_official ?? true,
-      contact_phone: teamMetadataById.get(team.id)?.contact_phone ?? team.contact_phone ?? null,
-    }))
-    const tournamentWithQuickFlag = payload.tournament
-      ? {
-          ...payload.tournament,
-          is_quick: Boolean(ownerRow?.is_quick ?? payload.tournament.is_quick),
-        }
-      : null
-    const normalizedPayload: TournamentPayload = {
-      ...payload,
-      tournament: tournamentWithQuickFlag,
-      teams: normalizedTeams,
-    }
+    const normalizedPayload = normalizeTournamentPayload(payload, tournamentTeamMetadata ?? [], ownerRow?.is_quick)
     const selectedModalityId = normalizedPayload.tournament?.modality?.id || ''
     const { data: competitionSettings } = await supabase
       .from('tournament_competition_settings')

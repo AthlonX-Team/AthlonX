@@ -2,6 +2,7 @@ import { supabase } from '../../../../../lib/supabase'
 import { Callup, CallupPlayer, CallupRule, PendingSelection } from '../../../types'
 import { defaultRule, normalizeDivisionName, sameIds } from '../../../utils'
 import type { useTournamentcallupspanelState } from '../../_hooks/use-tournament-callups-panel-state'
+import { downloadCallupList } from './callup-download'
 
 export function createTournamentcallupspanelPart1(ctx: ReturnType<typeof useTournamentcallupspanelState>) {
   const {
@@ -138,20 +139,12 @@ export function createTournamentcallupspanelPart1(ctx: ReturnType<typeof useTour
   }
   function downloadCurrentList() {
     if (!selectedTeam || !selectedFixture) return
-    const selectedPlayers = eligiblePlayers.filter((player) => selectedPlayerIds.includes(player.player_id))
-    const content = [
-      `AthlonX - ${selectedTeam.name}`,
-      `Fecha ${selectedFixture.dateNumber} - ${selectedTeam.division_name}`,
-      '',
-      ...selectedPlayers.map((player, index) => `${index + 1}. ${player.full_name} (#${playerShirtNumbers[player.player_id] || '--'})`),
-    ].join('\n')
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `convocatoria-fecha-${selectedFixture.dateNumber}-${selectedTeam.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.txt`
-    anchor.click()
-    URL.revokeObjectURL(url)
+    downloadCallupList({
+      team: selectedTeam,
+      dateNumber: selectedFixture.dateNumber,
+      players: eligiblePlayers.filter((player) => selectedPlayerIds.includes(player.player_id)),
+      shirtNumbers: playerShirtNumbers,
+    })
   }
 
   return {
