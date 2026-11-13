@@ -4,24 +4,6 @@ import { AccountContext } from '../../lib/account-contexts/types'
 import { supabase } from '../../lib/supabase'
 import { AccountIdentity } from '../account-menu'
 
-export const titles: Record<string, string> = {
-  dashboard: 'Dashboard',
-  busqueda: 'Búsqueda',
-  atleta: 'Vista del atleta',
-  'perfil-publico': 'Perfil público',
-  'mi-perfil': 'Mi perfil',
-  equipo: 'Mi equipo',
-  entrenador: 'Panel del entrenador',
-  staff: 'Panel del staff',
-  organizaciones: 'Organizaciones',
-  equipos: 'Equipos',
-  torneos: 'Torneos',
-  partidos: 'Partidos',
-  estadisticas: 'Estadísticas',
-  actualizaciones: 'Actualizaciones',
-  notificaciones: 'Notificaciones',
-  calendario: 'Calendario',
-}
 export async function loadIdentity(
   accountType: string | undefined,
   context: AccountContext | undefined,

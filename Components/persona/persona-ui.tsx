@@ -16,29 +16,3 @@ export function PersonaShell({ children }: { children: ReactNode }) {
 
 export type PendingItem = { label: string; plan: 'Free' | 'Pro'; note?: string }
 
-// Módulos del diseño que todavía no tienen datos ni tablas en la plataforma. Muestran lo que vendrá,
-// sin datos inventados, y el plan en el que va cada función.
-export function PersonaPendingPage({ title, description, reason, items }: { title: string; description: string; reason: string; items: PendingItem[] }) {
-  return (
-    <PersonaShell>
-      <PageHeader title={title} description={description} />
-      <Notice tone="neutral" icon={Clock3}>
-        {reason}
-      </Notice>
-      <Card>
-        <CardHeader id="funciones" title="Funciones de este módulo" subtitle="Cada una aparece con el plan en el que está incluida." />
-        <ul className="mt-4 divide-y divide-[var(--ax-line)]">
-          {items.map((item) => (
-            <li key={item.label} className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-[var(--ax-text)]">{item.label}</p>
-                {item.note && <p className="mt-0.5 text-xs text-[var(--ax-muted)]">{item.note}</p>}
-              </div>
-              <Chip tone={item.plan === 'Pro' ? 'violet' : 'accent'}>{item.plan === 'Pro' ? 'Pro' : 'Free'} · Próximamente</Chip>
-            </li>
-          ))}
-        </ul>
-      </Card>
-    </PersonaShell>
-  )
-}

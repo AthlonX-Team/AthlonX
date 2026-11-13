@@ -34,14 +34,6 @@ export function decodeRule(code: number): ReminderRule {
   return { kind: 'offset', amount: code, unit: 'minutes' }
 }
 
-export function ruleLabel(code: number): string {
-  const rule = decodeRule(code)
-  if (rule.kind === 'until_confirmed') return 'Repetir hasta confirmar'
-  if (rule.kind === 'day_before') return `${rule.days === 1 ? '1 día antes' : `${rule.days} días antes`} a las ${rule.time}`
-  const unitLabel = { minutes: 'minuto', hours: 'hora', days: 'día', weeks: 'semana' }[rule.unit]
-  return `${rule.amount} ${unitLabel}${rule.amount === 1 ? '' : 's'} antes`
-}
-
 // Tipos de evento que pueden tener un valor por defecto en Mi perfil (las claves son las de event_type).
 export const reminderEventTypes = [
   { value: 'training', label: 'Entrenamiento' },

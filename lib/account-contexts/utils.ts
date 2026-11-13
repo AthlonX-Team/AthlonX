@@ -23,25 +23,6 @@ export const organizationTypeLabels: Record<string, string> = {
   otro: 'Otra organización',
 }
 
-// Título de la vista: el rol (Atleta, Entrenador, Directivo, Staff).
-export function contextTitle(context: AccountContext): string {
-  return roleTitles[context.role]
-}
-
-// Detalle de la vista: nombre de la entidad y su tipo (equipo y disciplina, u organización y su tipo).
-// Las vistas personales no tienen entidad, por eso devuelven null.
-export function contextDetail(context: AccountContext): string | null {
-  if (context.contextType === 'personal') return null
-  const kind =
-    context.contextType === 'team'
-      ? context.discipline
-        ? `Equipo · ${context.discipline}`
-        : 'Equipo'
-      : context.organizationType
-        ? (organizationTypeLabels[context.organizationType] ?? context.organizationType)
-        : 'Organización'
-  return `${context.name} · ${kind}`
-}
 export function normalizeRole(value: unknown): AccountRole | null {
   return typeof value === 'string' && accountRoles.includes(value as AccountRole) ? (value as AccountRole) : null
 }

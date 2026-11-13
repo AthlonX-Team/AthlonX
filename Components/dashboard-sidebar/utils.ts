@@ -4,10 +4,6 @@ import { Activity, BarChart3, Bell, Building2, CalendarDays, Dumbbell, MapIcon, 
 import type { LucideIcon } from 'lucide-react'
 
 export const calendarNotice = 'El calendario llegará próximamente.'
-export const searchNavigation: NavigationItem[] = [
-  { label: 'Búsqueda', icon: Search, href: '/busqueda' },
-  { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
-]
 export const teamNavigation: NavigationItem[] = [
   { label: 'Búsqueda', icon: Search, href: '/busqueda' },
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },

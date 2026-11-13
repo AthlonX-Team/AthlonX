@@ -13,10 +13,12 @@ Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y
 - [ ] Manejo de errores y validación: revisar los `catch` y las respuestas de Supabase y de APIs externas, para que ningún error se oculte y los datos externos se validen en el límite.
 - [ ] Comentarios innecesarios: quitar los que repiten lo que el código ya dice.
 
-**Código muerto (propuesta, pendiente de aprobación: no se ha borrado nada)**
-- [ ] Archivos sin importar: `Components/affiliation-request-panel.tsx`, `Components/equipo/team-plan/team-season-card.tsx`, `Components/logout-confirmation.tsx`, `Components/organization-relationship-panel.tsx`, `Components/organization-team-request-panel.tsx`, `app/(panel)/torneos/[torneo]/_hooks/use-matches-sync.ts`, `app/(panel)/torneos/ver/[id]/_components/court-count-settings.tsx`, `app/(panel)/torneos/ver/[id]/_components/read-only-fixture-list.tsx`.
-- [ ] Exportaciones sin uso (el nombre aparece solo en su propio archivo): `titles` y `searchNavigation` (`Components/dashboard-header/utils.ts`, `Components/dashboard-sidebar/utils.ts`), `FilterSelect`, `TeamDivisionSettings`, `TeamProfileSettings`, `PersonaPendingPage`, `LegacyTeamCalendarPage`, `TeamSeasonCard`, `AffiliationRequestPanel`, `contextTitle` y `contextDetail` (`lib/account-contexts/utils.ts`), `reminderLabels` (`lib/athlete-calendar-extras.ts`), `normalizePanamaCity` (`lib/location-options.ts`), `completenessOf` (`lib/mi-perfil/utils/utils.ts`) y `ruleLabel` (`lib/reminders.ts`).
-- Método: búsqueda por nombre en `app`, `Components`, `lib` y `tests`. No cubre importaciones dinámicas. Se excluyeron las exportaciones de `page`, `layout`, `route` y `robots`, que Next usa por convención.
+**Código muerto (borrado aprobado el 2026-11-13)**
+- [x] Archivos sin importar borrados: `Components/affiliation-request-panel.tsx`, `Components/equipo/team-plan/team-season-card.tsx`, `Components/logout-confirmation.tsx`, `Components/organization-relationship-panel.tsx`, `Components/organization-team-request-panel.tsx`, `app/(panel)/torneos/[torneo]/_hooks/use-matches-sync.ts`, `app/(panel)/torneos/ver/[id]/_components/court-count-settings.tsx`, `app/(panel)/torneos/ver/[id]/_components/read-only-fixture-list.tsx`.
+- [x] Componentes sin uso borrados (con su archivo): `filter-select.tsx`, `team-division-settings.tsx`, `team-profile-settings.tsx`, `legacy-team-calendar-page.tsx`.
+- [x] Exportaciones sin uso quitadas: `titles`, `searchNavigation`, `contextTitle`, `contextDetail`, `reminderLabels`, `normalizePanamaCity`, `completenessOf`, `ruleLabel`, `PersonaPendingPage`.
+- [ ] Nuevos candidatos, causados por lo anterior y pendientes de aprobación: `Components/calendario/team-calendar-view/legacy-team-calendar-page/_hooks/use-legacy-team-calendar-page-sync.ts`, `Components/filter-select/filter-select/filter-select-modules/hooks/use-filter-select-sync.ts`, `Components/team-division-settings/team-division-settings/team-division-settings-modules/hooks/use-team-division-settings-sync.ts`, `Components/team-profile-settings/team-profile-settings/team-profile-settings-modules/hooks/use-team-profile-settings-sync.ts`, `app/(panel)/torneos/[torneo]/_hooks/use-matches-detail-sync.ts`, `app/(panel)/torneos/ver/[id]/_components/read-only-fixture-card.tsx`, `app/(panel)/torneos/ver/[id]/_components/read-only-print-sheet.tsx`, `app/(panel)/torneos/ver/[id]/_hooks/use-court-count-settings.ts`. Tiene que revisarse también la carpeta `*-modules` de cada componente borrado.
+- Método: búsqueda por nombre en `app`, `Components`, `lib` y `tests`. No cubre importaciones dinámicas. `app/robots.ts` no es código muerto: es una convención de Next.
 
 **Monetización y planes**
 - [ ] Descuento por tener los cuatro perfiles (atleta, coach, staff, directivo) en vez de pagar cada plan completo. Decidido: planes individuales por ahora.
@@ -135,6 +137,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [x] Google Calendar (sincronización en los dos sentidos, con renovación automática del canal y de feriados): hecho y probado (2026-11-08). Pendiente solo Outlook.
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
+
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Código muerto borrado (aprobado)
+
+- **Qué se hizo**: se borraron 12 archivos sin importar o cuyo único contenido era código sin uso, y se quitaron 9 exportaciones sin uso de archivos que sí se conservan. Los nuevos huérfanos que dejó el borrado quedan como pendiente, sin borrar.
+- **Archivos clave**: `Components/persona/persona-ui.tsx` (quitada `PersonaPendingPage`), `Components/dashboard-header/utils.ts`, `Components/dashboard-sidebar/utils.ts`, `lib/account-contexts/utils.ts`, `lib/athlete-calendar-extras.ts`, `lib/location-options.ts`, `lib/mi-perfil/utils/utils.ts`, `lib/reminders.ts`.
+- **Verificación**: `tsc --noEmit` sin errores fuera de `.next`; `npm run build` exit 0; `node --test tests/*.mjs` 59/59; `npm run lint` 0 errores y 1702 advertencias (antes 1826).
+- **Pendiente**: aprobación para borrar los 8 huérfanos nuevos listados en Pendientes, y revisar la carpeta `*-modules` de cada componente borrado.
 
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Auditoría de código muerto (solo lectura) y pendientes de calidad
 

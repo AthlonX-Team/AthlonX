@@ -44,9 +44,3 @@ export const PANAMA_CITIES = [
 ] as const
 
 export const PANAMA_COUNTRY = ATHLONX_COUNTRIES[0].value
-
-export function normalizePanamaCity(value: string | null | undefined) {
-  if (!value) return ''
-  if (value.trim().toLowerCase() === 'ciudad de panamá') return 'Panamá'
-  return PANAMA_CITIES.includes(value as (typeof PANAMA_CITIES)[number]) ? value : ''
-}

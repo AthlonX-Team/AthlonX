@@ -2,10 +2,6 @@ import { supabase } from '../../supabase'
 import { PersonaProfile, PrivacyField, Visibility } from '../types'
 
 export const empty = { data: null, error: null }
-export function completenessOf(checks: boolean[]) {
-  const done = checks.filter(Boolean).length
-  return Math.round((done / checks.length) * 100)
-}
 export async function loadPersonaProfile(userId: string, email: string, emailVerified: boolean): Promise<PersonaProfile | null> {
   if (!supabase) return null
   const [profileRes, privacyRes, roleRes, contextRes, staffRes, membershipRes, memberRes, visibilityRes, createdTournamentsRes] = await Promise.all([
