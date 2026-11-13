@@ -29,14 +29,21 @@ export function SitechromeBlock1({ vm }: { vm: SitechromeVm }) {
           }}
         >
           <div
-            className={`relative flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-2xl flex-col transition-all duration-500 ease-out ${auth.shown ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-6 scale-[.97] opacity-0'}`}
+            className={[
+              'relative flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-2xl flex-col transition-all',
+              'duration-500 ease-out',
+              auth.shown ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-6 scale-[.97] opacity-0',
+            ].join(' ')}
             style={{ transitionDelay: auth.shown ? '180ms' : '0ms' }}
           >
             <button
               type="button"
               aria-label="Cerrar formulario"
               onClick={closeAuth}
-              className="absolute right-3 top-3 z-20 inline-flex h-8 w-8 items-center justify-center rounded-[5px] border border-white/15 bg-[#0b141e]/90 text-slate-300 shadow-lg transition hover:border-[#B4FF45] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B4FF45]"
+              className={[
+                'absolute right-3 top-3 z-20 inline-flex h-8 w-8 items-center justify-center rounded-[5px] border border-white/15 bg-[#0b141e]/90 text-slate-300 shadow-lg transition',
+                'hover:border-[#B4FF45] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B4FF45]',
+              ].join(' ')}
             >
               <X size={18} />
             </button>

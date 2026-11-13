@@ -99,11 +99,13 @@ export const sectionsPart2: LegalSection[] = [
     content: (
       <>
         <p>
-          Estos términos se rigen por las leyes de la República de Panamá. Cualquier controversia se someterá a los tribunales competentes de la ciudad de Panamá, sin perjuicio de los derechos que
+          Estos términos se rigen por las leyes de la República de Panamá. Cualquier controversia se someterá a los tribunales competentes de la ciudad de Panamá, sin
+          perjuicio de los derechos que
           tengas como consumidor.
         </p>
         <p>
-          Antes de iniciar un reclamo, te invitamos a escribirnos para intentar resolverlo directamente. Como consumidor, también puedes acudir a la Autoridad de Protección al Consumidor y Defensa de
+          Antes de iniciar un reclamo, te invitamos a escribirnos para intentar resolverlo directamente. Como consumidor, también puedes acudir a la Autoridad de
+          Protección al Consumidor y Defensa de
           la Competencia (ACODECO).
         </p>
       </>

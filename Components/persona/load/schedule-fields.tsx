@@ -39,7 +39,12 @@ export function FrecuenciaFields({ vm }: { vm: Vista }) {
           <FieldLabel>Días del mes</FieldLabel>
           <div className="mt-1.5 flex flex-wrap gap-2">
             {monthDayOptions.map((d) => (
-              <Segment key={d} active={schedule.monthDays.includes(d)} label={d === -1 ? 'Último' : String(d)} onClick={() => setSchedule({ ...schedule, monthDays: toggle(schedule.monthDays, d) })} />
+              <Segment
+                key={d}
+                active={schedule.monthDays.includes(d)}
+                label={d === -1 ? 'Último' : String(d)}
+                onClick={() => setSchedule({ ...schedule, monthDays: toggle(schedule.monthDays, d) })}
+              />
             ))}
           </div>
         </div>
@@ -134,7 +139,10 @@ export function DuracionFields({ vm }: { vm: Vista }) {
         Cuenta desde que se envía. Al cumplirse, la encuesta se cierra y ya no se puede responder.
         {editing && ' El cambio ajusta también el periodo que siga abierto; los ya cerrados no cambian.'}
       </p>
-      {elapsedHours > 0 && <p className="mt-1 text-xs text-[var(--ax-muted)]">Lleva {Math.floor(elapsedHours)} h abierta, así que los tiempos menores ya no se pueden elegir: la dejarían vencida.</p>}
+      {elapsedHours > 0 && <p className={[
+        'mt-1 text-xs',
+        'text-[var(--ax-muted)]',
+      ].join(' ')}>Lleva {Math.floor(elapsedHours)} h abierta, así que los tiempos menores ya no se pueden elegir: la dejarían vencida.</p>}
     </div>
   )
 }

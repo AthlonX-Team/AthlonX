@@ -48,7 +48,10 @@ export function TypePicker({ value, onChange }: { value: string; onChange: (valu
         <ul
           role="listbox"
           aria-label="Tipo de pregunta"
-          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-[12px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-raised)] p-1 shadow-[0_12px_32px_rgba(0,0,0,.35)]"
+          className={[
+            'absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-[12px] border border-[var(--ax-line-strong)]',
+            'bg-[var(--ax-surface-raised)] p-1 shadow-[0_12px_32px_rgba(0,0,0,.35)]',
+          ].join(' ')}
         >
           {questionTypes.map((t) => {
             const Icon = t.icon
@@ -62,7 +65,11 @@ export function TypePicker({ value, onChange }: { value: string; onChange: (valu
                     onChange(t.value)
                     setOpen(false)
                   }}
-                  className={`flex w-full cursor-pointer items-center gap-2 rounded-[8px] px-3 py-2 text-left text-sm transition-colors ${t.value === value ? 'bg-[var(--ax-accent-soft)] font-semibold text-[var(--ax-text)]' : 'text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]'}`}
+                  className={[
+                    'flex w-full cursor-pointer items-center gap-2 rounded-[8px] px-3 py-2 text-left text-sm',
+                    'transition-colors',
+                    t.value === value ? 'bg-[var(--ax-accent-soft)] font-semibold text-[var(--ax-text)]' : 'text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]',
+                  ].join(' ')}
                 >
                   <Icon size={16} aria-hidden="true" className="shrink-0 text-[var(--ax-muted)]" />
                   {t.label}

@@ -51,14 +51,21 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
                 setError('')
               }}
               placeholder="Nombre, @usuario o código"
-              className="h-[52px] w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface)] pl-11 pr-11 text-base text-[var(--ax-text)] transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--ax-muted)] hover:border-[var(--ax-muted)] focus:border-[var(--ax-accent-text)] focus:shadow-[0_0_0_3px_var(--ax-accent-soft)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className={[
+                'h-[52px] w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface)] pl-11 pr-11 text-base text-[var(--ax-text)]',
+                'transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--ax-muted)]',
+                'hover:border-[var(--ax-muted)] focus:border-[var(--ax-accent-text)] focus:shadow-[0_0_0_3px_var(--ax-accent-soft)] focus:outline-none [&::-webkit-search-cancel-button]:hidden',
+              ].join(' ')}
             />
             {query && (
               <button
                 type="button"
                 onClick={clearQuery}
                 aria-label="Borrar búsqueda"
-                className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--ax-muted)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]"
+                className={[
+                  'absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg',
+                  'text-[var(--ax-muted)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]',
+                ].join(' ')}
               >
                 <X size={16} />
               </button>
@@ -119,11 +126,7 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
               title="Resultados"
               subtitle={searched && !loading ? `${filtered.length} ${filtered.length === 1 ? 'resultado' : 'resultados'} para “${searchedQuery}”` : undefined}
             />
-            {error && (
-              <Notice tone="danger" icon={X}>
-                {error}
-              </Notice>
-            )}
+            {error && <Notice tone="danger" icon={X}>{error}</Notice>}
             {loading ? (
               <SearchSkeleton />
             ) : !searched ? (

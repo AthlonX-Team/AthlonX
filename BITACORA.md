@@ -126,6 +126,19 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Cuarto lote: cierre de tamaños en acciones de perfil y eventos, y borrado del editor de convocatorias v1
+
+- **Qué se hizo**: cuatro archivos que seguían sobre el tope quedaron dentro de 175 líneas y sin líneas de más de 200 bytes. `ax-classes.ts` pasa sus dos constantes a arrays multilínea. En perfil de equipo, las acciones de integrantes y preferencias (`runMemberAction`, `saveTheme`, `saveNotices`) se movieron de `part-1.ts` a `part-2.tsx`, y `part-1.ts` se reescribió con la indentación correcta. En eventos de organización, la creación de torneo 3x3 se extrajo a `org-events-basketball.ts`, y `part-2.tsx` quedó sin instrucciones compactadas (`a; b` en una línea). En búsqueda, el aviso de error de `block-1.tsx` pasa a una sola expresión.
+- **Borrados (confirmados por Edwin)**: `callup-editor-with-picker.tsx` (v1, con una línea de 3,939 caracteres), `callup-editor-with-picker-v2-legacy.tsx`, `callup-editor.tsx` y `legacy-fixture-list.tsx`. Ninguno tenía importaciones.
+- **Archivos clave**: `Components/mi-perfil/team-profile-view/team-profile-view/actions/team-profile-view/part-1.ts` (153), `part-2.tsx` (91), `Components/organization-events-panel/organization-events-panel/actions/organization-events-panel/part-2.tsx` (175), `org-events-basketball.ts`, `app/(panel)/busqueda/sections/page/block-1.tsx` (174), `app/(panel)/torneos/ver/[id]/_components/ax-classes.ts`, `app/(panel)/equipos/page.tsx` y `app/(panel)/equipos/_components/teams-directory.tsx` (nuevo).
+- **Verificación**: `tsc --noEmit` sin errores fuera de `.next`; `npm run build` exit 0; `node --test tests/*.mjs` 59/59; `npm run lint` 0 errores (1826 advertencias, todas de reglas del compilador de React). Límites revisados sobre los archivos del lote: ninguno pasa de 175 líneas ni tiene líneas de más de 200 bytes.
+- **Pendiente**:
+  - `app/globals.css` tiene 706 líneas. Es CSS y no entró en los lotes de TS/TSX; decidir si se parte.
+  - 72 archivos quedan entre 151 y 175 líneas (dentro del tope blando).
+  - 82 archivos con 109 líneas de más de 200 bytes, entre ellas `lib/standings-print/utils.tsx` y `utils-2.tsx` (HTML dentro de cadenas), `tests/basketball.test.mjs` y varias de `Components/persona/` (`gym-routines`, `load/schedule-fields.tsx`).
+  - `simulaDatos.js` (raíz, sin importar): pendiente de decisión (borrar o conservar).
+  - Auditoría de código muerto más allá de las convocatorias: sin hacer.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Tercer lote: líneas largas restantes en 12 archivos (de 203 a 152)
 
 **Qué se hizo**

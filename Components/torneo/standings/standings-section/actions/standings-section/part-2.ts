@@ -4,7 +4,21 @@ import type { useStandingssectionState } from '../../_hooks/use-standings-sectio
 import type { createStandingssectionPart1 } from './part-1';
 
 export function createStandingssectionPart2(ctx: ReturnType<typeof useStandingssectionState> & ReturnType<typeof createStandingssectionPart1>) {
-  const { playoffMatches, selectedDivisionId, adjustments, adjustmentHistory, tiebreakers, pointValues, reason, isFootball, divisions, zone, divisionMatches, calculateStandings, lastScheduledDate } = ctx
+  const {
+    playoffMatches,
+    selectedDivisionId,
+    adjustments,
+    adjustmentHistory,
+    tiebreakers,
+    pointValues,
+    reason,
+    isFootball,
+    divisions,
+    zone,
+    divisionMatches,
+    calculateStandings,
+    lastScheduledDate,
+  } = ctx
 
   // Datos de una división para la tabla y para los documentos.
     function divisionSummary(divisionId: string, divisionName: string) {
@@ -90,7 +104,11 @@ export function createStandingssectionPart2(ctx: ReturnType<typeof useStandingss
       const nextDate = Math.min(...own.filter((match) => match.status !== 'finished').map((match) => match.date_number))
       const nextMatches = Number.isFinite(nextDate) ? own.filter((match) => match.date_number === nextDate && match.status !== 'finished')
         .sort((left, right) => (left.scheduled_time || '').localeCompare(right.scheduled_time || ''))
-        .map((match) => ({ local: match.local_team_name, visitor: match.visitor_team_name, detail: [match.scheduled_time?.slice(0, 5), match.court_number ? `Cancha ${match.court_number}` : ''].filter(Boolean).join(' · ') })) : []
+        .map((match) => ({
+          local: match.local_team_name,
+          visitor: match.visitor_team_name,
+          detail: [match.scheduled_time?.slice(0, 5), match.court_number ? `Cancha ${match.court_number}` : ''].filter(Boolean).join(' · '),
+        })) : []
       const nextCalendar = own.find((match) => match.date_number === nextDate)?.calendar_date || null
       const latestAdjustmentByTeam = new Map<string, AdjustmentHistory>()
       for (const adj of adjustmentHistory.filter((h) => h.division_id === divisionId)) {

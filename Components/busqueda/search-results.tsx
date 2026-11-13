@@ -65,7 +65,10 @@ export function SearchResultRow({ result }: { result: SearchResult }) {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Link
             href={href}
-            className="text-[15px] font-semibold text-[var(--ax-text)] outline-none after:absolute after:inset-0 after:rounded-[10px] focus-visible:after:ring-2 focus-visible:after:ring-[var(--ax-accent-text)]"
+            className={[
+              'text-[15px] font-semibold text-[var(--ax-text)] outline-none after:absolute after:inset-0 after:rounded-[10px]',
+              'focus-visible:after:ring-2 focus-visible:after:ring-[var(--ax-accent-text)]',
+            ].join(' ')}
           >
             {result.display_name}
           </Link>
@@ -77,7 +80,10 @@ export function SearchResultRow({ result }: { result: SearchResult }) {
       {result.can_edit && (
         <Link
           href={`/torneos/ver/${result.entity_id}?editar=1`}
-          className="relative z-10 hidden h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--ax-line-strong)] px-3 text-[13px] font-semibold text-[var(--ax-text)] transition-colors hover:border-[var(--ax-accent-text)] sm:inline-flex"
+          className={[
+            'relative z-10 hidden h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--ax-line-strong)] px-3 text-[13px] font-semibold',
+            'text-[var(--ax-text)] transition-colors hover:border-[var(--ax-accent-text)] sm:inline-flex',
+          ].join(' ')}
         >
           <Pencil size={14} aria-hidden="true" />
           Editar
@@ -114,7 +120,10 @@ export function SearchStartState({ onExample }: { onExample: (value: string) => 
             key={example.label}
             type="button"
             onClick={() => onExample(example.value)}
-            className="h-9 cursor-pointer rounded-full border border-[var(--ax-line-strong)] px-3.5 text-[13px] font-semibold text-[var(--ax-text-secondary)] transition-colors hover:border-[var(--ax-accent-text)] hover:text-[var(--ax-text)]"
+            className={[
+              'h-9 cursor-pointer rounded-full border border-[var(--ax-line-strong)] px-3.5 text-[13px] font-semibold text-[var(--ax-text-secondary)]',
+              'transition-colors hover:border-[var(--ax-accent-text)] hover:text-[var(--ax-text)]',
+            ].join(' ')}
           >
             {example.label}
           </button>

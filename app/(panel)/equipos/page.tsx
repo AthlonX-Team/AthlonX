@@ -7,7 +7,8 @@ import { loadOrganizationScope } from '../../../lib/organization-hierarchy'
 import { useActiveOrganization } from '../../../Components/organizacion/plan-ui/utils'
 import { OrgTeamsView } from '../../../Components/organizacion/org-teams-view/org-teams-view/org-teams-view'
 import { OrgTournamentsView } from '../../../Components/organizacion/org-tournaments-view/org-tournaments-view/org-tournaments-view'
-import { Discipline, Modality, Organization, Player, Team, TeamsDirectory, TeamsFilterBar, TeamsRosterPanel } from './_components/teams-page-parts'
+import { Discipline, Modality, Organization, Player, Team, TeamsFilterBar, TeamsRosterPanel } from './_components/teams-page-parts'
+import { TeamsDirectory } from './_components/teams-directory'
 
 // Cuenta de organización: Equipos y Torneos del rediseño, según su plan. Otras cuentas: directorio de equipos.
 export default function TeamsPage() {

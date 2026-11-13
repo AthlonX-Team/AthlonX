@@ -45,7 +45,12 @@ export function FilterselectBlock1({ vm }: { vm: FilterselectVm }) {
         aria-labelledby={`${id}-label`}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onTriggerKeyDown}
-        className={`flex h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-[#102536] px-4 text-left font-body text-sm font-semibold text-[#e8eef3] transition-all duration-300 hover:border-[#b4ff45]/70 focus:outline-none focus-visible:border-[#b4ff45] ${open ? 'border-[#b4ff45] shadow-[0_0_0_4px_rgba(180,255,69,.12)]' : 'border-[#29485d]'}`}
+        className={[
+          'flex h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-[#102536]',
+          'px-4 text-left font-body text-sm font-semibold text-[#e8eef3] transition-all duration-300',
+          'hover:border-[#b4ff45]/70 focus:outline-none focus-visible:border-[#b4ff45]',
+          open ? 'border-[#b4ff45] shadow-[0_0_0_4px_rgba(180,255,69,.12)]' : 'border-[#29485d]',
+        ].join(' ')}
       >
         <span className="truncate">{selected?.label ?? 'Seleccionar'}</span>
         <ChevronDown size={16} className={`shrink-0 text-[#91a8ba] transition-transform duration-300 ${open ? 'rotate-180 text-[#b4ff45]' : ''}`} />
@@ -56,7 +61,11 @@ export function FilterselectBlock1({ vm }: { vm: FilterselectVm }) {
             ref={listRef}
             tabIndex={-1}
             onKeyDown={onListKeyDown}
-            className={`${open ? 'ax-drop-in' : 'ax-drop-out pointer-events-none'} fixed z-[90] flex origin-top flex-col overflow-hidden rounded-2xl border border-[#31556b] bg-[#0b1d2c] shadow-2xl outline-none`}
+            className={[
+              open ? 'ax-drop-in' : 'ax-drop-out pointer-events-none',
+              'fixed z-[90] flex origin-top flex-col overflow-hidden rounded-2xl border border-[#31556b]',
+              'bg-[#0b1d2c] shadow-2xl outline-none',
+            ].join(' ')}
             style={listStyle}
           >
             {options.length > SEARCH_THRESHOLD && (
@@ -91,7 +100,12 @@ export function FilterselectBlock1({ vm }: { vm: FilterselectVm }) {
                     data-active={isActive}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => choose(option.value)}
-                    className={`ax-option-in flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left font-body text-sm transition-colors duration-150 ${isActive ? 'bg-white/[.07] text-white' : 'text-[#c9d6e0]'} ${isSelected ? 'font-semibold text-[#b4ff45]' : ''}`}
+                    className={[
+                      'ax-option-in flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5',
+                      'text-left font-body text-sm transition-colors duration-150',
+                      isActive ? 'bg-white/[.07] text-white' : 'text-[#c9d6e0]',
+                      isSelected ? 'font-semibold text-[#b4ff45]' : '',
+                    ].join(' ')}
                   >
                     <span className="truncate">{option.label}</span>
                     {isSelected && <Check size={15} className="shrink-0" />}

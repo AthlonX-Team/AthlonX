@@ -33,7 +33,10 @@ export function SurveyList({ vm }: { vm: Vista }) {
               aria-label={`Editar ${s.title}`}
               title="Editar"
               onClick={() => void startEdit(s.id)}
-              className="shrink-0 cursor-pointer rounded-[10px] border border-[var(--ax-line)] p-2 text-[var(--ax-muted)] transition-colors hover:border-[var(--ax-line-strong)] hover:text-[var(--ax-text)]"
+              className={[
+                'shrink-0 cursor-pointer rounded-[10px] border border-[var(--ax-line)] p-2 text-[var(--ax-muted)] transition-colors',
+                'hover:border-[var(--ax-line-strong)] hover:text-[var(--ax-text)]',
+              ].join(' ')}
             >
               <Pencil size={16} aria-hidden="true" />
             </button>
@@ -42,7 +45,10 @@ export function SurveyList({ vm }: { vm: Vista }) {
               aria-label={`Eliminar ${s.title}`}
               title="Eliminar"
               onClick={() => setConfirmDelete(confirmDelete === s.id ? null : s.id)}
-              className="shrink-0 cursor-pointer rounded-[10px] border border-[var(--ax-line)] p-2 text-[var(--ax-muted)] transition-colors hover:border-[var(--ax-danger-text)] hover:text-[var(--ax-danger-text)]"
+              className={[
+                'shrink-0 cursor-pointer rounded-[10px] border border-[var(--ax-line)] p-2 text-[var(--ax-muted)] transition-colors',
+                'hover:border-[var(--ax-danger-text)] hover:text-[var(--ax-danger-text)]',
+              ].join(' ')}
             >
               <Trash2 size={16} aria-hidden="true" />
             </button>

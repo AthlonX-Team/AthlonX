@@ -10,7 +10,38 @@ import { nuevaLinea } from '../../../utils';
 import type { GymroutinesVm } from '../hooks/use-gym-routines-state';
 
 export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
-  const { unidadPorDefecto, rutinas, limites, catalogo, propios, usados, armando, editando, nombre, setNombre, lineas, setLineas, eligiendo, setEligiendo, confirmar, setConfirmar, error, setError, mensaje, guardando, cerrar, abrirNueva, abrirEdicion, cambiar, mover, crearEjercicio, guardar, eliminar, sinCupo, topeLineas } = vm
+  const {
+    unidadPorDefecto,
+    rutinas,
+    limites,
+    catalogo,
+    propios,
+    usados,
+    armando,
+    editando,
+    nombre,
+    setNombre,
+    lineas,
+    setLineas,
+    eligiendo,
+    setEligiendo,
+    confirmar,
+    setConfirmar,
+    error,
+    setError,
+    mensaje,
+    guardando,
+    cerrar,
+    abrirNueva,
+    abrirEdicion,
+    cambiar,
+    mover,
+    crearEjercicio,
+    guardar,
+    eliminar,
+    sinCupo,
+    topeLineas,
+  } = vm
   return (
     <>
       {error && <Notice tone="danger" icon={Info}>{error}</Notice>}
@@ -34,7 +65,10 @@ export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
                 <div className="mt-5 grid gap-4">
                   {sinCupo && (
                     <Notice tone="neutral" icon={Info}>
-                      Llegaste al límite de {limites?.rutinas} rutinas del plan Free. <Link href="/planes#personas" className="font-semibold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">Mejora tu plan</Link>.
+                      Llegaste al límite de {limites?.rutinas} rutinas del plan Free. <Link href="/planes#personas" className={[
+                        'font-semibold text-[var(--ax-accent-text)] underline-offset-4',
+                        'hover:underline',
+                      ].join(' ')}>Mejora tu plan</Link>.
                     </Notice>
                   )}
                   <label className="block max-w-xl">
@@ -114,7 +148,10 @@ export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
               {!armando && limites && !limites.pro && rutinas.length >= limites.rutinas && (
                 <div className="mt-4">
                   <Notice tone="neutral" icon={Info}>
-                    Llegaste al límite de {limites.rutinas} rutinas del plan Free. Con Atleta Pro las rutinas y los ejercicios son ilimitados. <Link href="/planes#personas" className="font-semibold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">Mejora tu plan</Link>.
+                    Llegaste al límite de {limites.rutinas} rutinas del plan Free. Con Atleta Pro las rutinas y los ejercicios son ilimitados. <Link href="/planes#personas" className={[
+                      'font-semibold text-[var(--ax-accent-text)] underline-offset-4',
+                      'hover:underline',
+                    ].join(' ')}>Mejora tu plan</Link>.
                   </Notice>
                 </div>
               )}

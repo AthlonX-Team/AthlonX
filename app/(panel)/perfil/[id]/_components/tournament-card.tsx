@@ -21,7 +21,10 @@ export function TournamentCard({ tournament }: { tournament: Tournament }) {
       </div>
       {status && (
         <span
-          className={`w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[.1em] ${tournament.status === 'in_progress' ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)]'}`}
+          className={[
+            'w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[.1em]',
+            tournament.status === 'in_progress' ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)]',
+          ].join(' ')}
         >
           {status}
         </span>
@@ -38,7 +41,10 @@ export function TournamentCard({ tournament }: { tournament: Tournament }) {
           {participation}
         </p>
       </div>
-      <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-[var(--ax-line)] px-5 py-2.5 text-sm font-semibold transition group-hover:border-[var(--ax-accent-text)]">
+      <span className={[
+        'mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-[var(--ax-line)] px-5 py-2.5 text-sm',
+        'font-semibold transition group-hover:border-[var(--ax-accent-text)]',
+      ].join(' ')}>
         Ver evento
         <ArrowUpRight size={16} />
       </span>
