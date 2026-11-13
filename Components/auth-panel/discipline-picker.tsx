@@ -51,7 +51,8 @@ export function DisciplinePicker({ disciplines, selected, onChange, emptyMessage
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar disciplina"
             aria-label="Buscar disciplina"
-            className="h-10 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] pl-9 pr-3 text-sm text-[var(--ax-text)] outline-none transition placeholder:text-[var(--ax-muted)] focus:border-[var(--ax-accent-text)]"
+            className={'h-10 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] pl-9 pr-3 text-sm text-[var(--ax-text)] ' +
+              'outline-none transition placeholder:text-[var(--ax-muted)] focus:border-[var(--ax-accent-text)]'}
           />
         </div>
       )}
@@ -65,7 +66,10 @@ export function DisciplinePicker({ disciplines, selected, onChange, emptyMessage
             return (
               <label
                 key={discipline.id}
-                className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${checked ? 'border-[var(--ax-accent-line)] bg-[var(--ax-accent-soft)] text-[var(--ax-text)]' : 'border-[var(--ax-line)] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)]'}`}
+                className={[
+                  'flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors',
+                  checked ? 'border-[var(--ax-accent-line)] bg-[var(--ax-accent-soft)] text-[var(--ax-text)]' : 'border-[var(--ax-line)] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)]',
+                ].join(' ')}
               >
                 <input type="checkbox" checked={checked} onChange={() => toggle(discipline.id)} className="accent-[var(--ax-accent)]" />
                 {discipline.name}

@@ -42,7 +42,10 @@ export function PersonaViewSwitcher({ active }: { active: AccountRole }) {
             key={view.role}
             href={view.href}
             aria-current={view.role === active ? 'page' : undefined}
-            className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-bold transition duration-200 ${view.role === active ? 'border-[#b4ff45] bg-[#b4ff45] text-[#07131e]' : 'border-[#31556b] text-slate-300 hover:border-[#b4ff45] hover:text-[#b4ff45]'}`}
+            className={[
+              'cursor-pointer rounded-full border px-4 py-2 text-sm font-bold transition duration-200',
+              view.role === active ? 'border-[#b4ff45] bg-[#b4ff45] text-[#07131e]' : 'border-[#31556b] text-slate-300 hover:border-[#b4ff45] hover:text-[#b4ff45]',
+            ].join(' ')}
           >
             {view.label}
           </Link>

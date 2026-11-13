@@ -35,7 +35,8 @@ export function PrintableTournamentReport({ tournament, divisions, matches }: { 
 
       <ReportSection title="1. Objetivo">
         <p>
-          Presentar el estado deportivo y operativo del torneo, centralizando la información de equipos, partidos, resultados e incidencias para facilitar la supervisión de la Unión Panameña de Rugby.
+          Presentar el estado deportivo y operativo del torneo, centralizando la información de equipos,
+          partidos, resultados e incidencias para facilitar la supervisión de la Unión Panameña de Rugby.
         </p>
       </ReportSection>
 

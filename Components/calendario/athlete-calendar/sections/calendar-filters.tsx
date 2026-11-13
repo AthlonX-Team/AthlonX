@@ -16,7 +16,10 @@ export function CalendarFilters({ vm }: { vm: AthleteVm }) {
               type="button"
               aria-pressed={view === v.id}
               onClick={() => setView(v.id)}
-              className={`h-9 rounded-[9px] px-4 text-[13px] font-medium transition-colors ${view === v.id ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'text-[var(--ax-text-secondary)] hover:text-[var(--ax-text)]'}`}
+              className={[
+                'h-9 rounded-[9px] px-4 text-[13px] font-medium transition-colors',
+                view === v.id ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'text-[var(--ax-text-secondary)] hover:text-[var(--ax-text)]',
+              ].join(' ')}
             >
               {v.label}
             </button>
@@ -66,7 +69,10 @@ export function CalendarFilters({ vm }: { vm: AthleteVm }) {
               type="button"
               aria-pressed={on}
               onClick={() => setFilter(f.id)}
-              className={`inline-flex h-[34px] items-center gap-2 rounded-full border px-4 text-[13px] font-medium text-[var(--ax-text)] ${on ? 'border-[var(--ax-accent)] bg-[var(--ax-surface-raised)]' : 'border-[var(--ax-line)] bg-[var(--ax-surface)]'}`}
+              className={[
+                'inline-flex h-[34px] items-center gap-2 rounded-full border px-4 text-[13px] font-medium text-[var(--ax-text)]',
+                on ? 'border-[var(--ax-accent)] bg-[var(--ax-surface-raised)]' : 'border-[var(--ax-line)] bg-[var(--ax-surface)]',
+              ].join(' ')}
             >
               {f.color && <span className="h-2 w-2 rounded-full" style={{ background: f.color }} aria-hidden="true" />}
               {f.label}

@@ -85,9 +85,12 @@ export function printReport(title: string, header: string[], rows: Array<Array<s
   const esc = (value: string | number | null) => String(value ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string)
   win.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>body{font-family:Inter,Arial,sans-serif;color:#07131e;margin:32px}h1{font-size:22px;margin:0 0 4px}p{color:#4a5d6b;margin:0 0 20px;font-size:12px}
-table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px solid #d5dee6;padding:8px;text-align:left}th{text-transform:uppercase;font-size:10px;letter-spacing:.08em;color:#4a5d6b}img{max-height:48px;margin-bottom:12px}</style></head><body>
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border-bottom:1px solid #d5dee6;padding:8px;text-align:left}
+th{text-transform:uppercase;font-size:10px;letter-spacing:.08em;color:#4a5d6b}img{max-height:48px;margin-bottom:12px}</style></head><body>
 ${logoUrl ? `<img src="${esc(logoUrl)}" alt="">` : ''}<h1>${esc(title)}</h1><p>Generado por AthlonX el ${new Date().toLocaleDateString('es-PA')}</p>
-<table><thead><tr>${header.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+<table><thead><tr>${header.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+ <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>
 <script>window.onload=function(){window.print()}</script></body></html>`)
   win.document.close()
 }

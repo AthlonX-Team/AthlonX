@@ -14,7 +14,9 @@ export function StandingssectionSection3({ vm }: { vm: StandingssectionVm }) {
             Llave de campeonato
           </h2>
           <p className="mt-1.5 text-[13px] text-[var(--ax-muted)]">
-            {current.leagueDone ? 'Fase de liga terminada · la llave se actualiza con cada resultado.' : 'Se arma con la tabla final de la liga. Los lugares son provisionales hasta terminar la fase.'}
+            {current.leagueDone
+               ? 'Fase de liga terminada · la llave se actualiza con cada resultado.'
+               : 'Se arma con la tabla final de la liga. Los lugares son provisionales hasta terminar la fase.'}
           </p>
           <div className={cx('mt-5 grid gap-4', current.playoffZone === 8 ? 'lg:grid-cols-5' : current.playoffZone === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
             <div className="space-y-2">

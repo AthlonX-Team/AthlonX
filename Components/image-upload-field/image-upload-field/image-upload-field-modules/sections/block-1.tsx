@@ -73,7 +73,8 @@ export function ImageuploadfieldBlock1({ vm }: { vm: ImageuploadfieldVm }) {
                 drag.current = null
               }}
               style={{ width: frame.width, height: frame.height }}
-              className="relative max-w-full cursor-grab touch-none select-none overflow-hidden rounded-[10px] border border-[var(--ax-accent-line)] bg-[var(--ax-surface-raised)] active:cursor-grabbing"
+              className={'relative max-w-full cursor-grab touch-none select-none overflow-hidden rounded-[10px] border border-[var(--ax-accent-line)] ' +
+                'bg-[var(--ax-surface-raised)] active:cursor-grabbing'}
             >
               <div className="absolute overflow-hidden" style={{ left: inset.left, top: inset.top, width: frame.width * k, height: frame.height * k }}>
                 <img

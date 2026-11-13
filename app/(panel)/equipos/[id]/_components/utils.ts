@@ -12,7 +12,9 @@ export const participationNames: Record<Tournament['participation_type'], string
 }
 export const filterLabels: Record<TournamentFilter, string> = { all: 'Todos', created: 'Creados', participated: 'Participó' }
 export function filterClass(active: boolean) {
-  return `cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition ${active ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)] hover:border-[var(--ax-accent-text)]'}`
+  return `cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition ${
+    active ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)] hover:border-[var(--ax-accent-text)]'
+  }`
 }
 export function divisionLabel(division: TeamDivision) {
   const gender = division.gender ? `${division.gender.charAt(0).toUpperCase()}${division.gender.slice(1)}` : ''

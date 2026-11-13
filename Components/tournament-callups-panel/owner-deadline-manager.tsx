@@ -48,7 +48,10 @@ export function OwnerDeadlineManager({
             <p className="mt-2 text-sm leading-6 text-slate-400">Define la hora exacta hasta la que los clubes y entrenadores podrán editar sus convocatorias.</p>
           </div>
           <span
-            className={`rounded-[5px] border px-3 py-2 text-xs font-bold uppercase ${status === 'Bloqueada' ? 'border-red-400/40 bg-red-400/10 text-red-200' : 'border-[#b4ff45]/40 bg-[#b4ff45]/10 text-[#dfffba]'}`}
+            className={[
+              'rounded-[5px] border px-3 py-2 text-xs font-bold uppercase',
+              status === 'Bloqueada' ? 'border-red-400/40 bg-red-400/10 text-red-200' : 'border-[#b4ff45]/40 bg-[#b4ff45]/10 text-[#dfffba]',
+            ].join(' ')}
           >
             {status}
           </span>

@@ -118,7 +118,11 @@ export default function AthleteTeamPage() {
                     <p className="mt-0.5 text-xs text-[var(--ax-muted)]">{fee ? `${money(fee.fee)} al mes` : 'Cargando cuota…'}</p>
                   </div>
                   {fee &&
-                    (fee.status === 'pagado' ? <Badge tone="success">Pagada este mes</Badge> : <Badge tone="warning">Pendiente{fee.pending_months > 1 ? ` · ${fee.pending_months} meses` : ''}</Badge>)}
+                    (fee.status === 'pagado' ? (
+                      <Badge tone="success">Pagada este mes</Badge>
+                    ) : (
+                      <Badge tone="warning">Pendiente{fee.pending_months > 1 ? ` · ${fee.pending_months} meses` : ''}</Badge>
+                    ))}
                 </li>
               )
             })}

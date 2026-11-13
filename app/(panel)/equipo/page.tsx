@@ -75,7 +75,11 @@ export default function TeamDashboard() {
           <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
             <span
               aria-hidden="true"
-              className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px] ${team?.logoUrl ? '' : 'bg-[var(--ax-accent)]'} font-display text-[26px] text-[var(--ax-on-accent)] sm:h-16 sm:w-16 sm:text-[30px] lg:h-[72px] lg:w-[72px] lg:rounded-[18px] lg:text-[33px]`}
+              className={[
+                'flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px]',
+                team?.logoUrl ? '' : 'bg-[var(--ax-accent)]',
+                'font-display text-[26px] text-[var(--ax-on-accent)] sm:h-16 sm:w-16 sm:text-[30px] lg:h-[72px] lg:w-[72px] lg:rounded-[18px] lg:text-[33px]',
+              ].join(' ')}
             >
               {team?.logoUrl ? <img src={team.logoUrl} alt="" className="h-full w-full object-cover" /> : initialsOf(name)}
             </span>

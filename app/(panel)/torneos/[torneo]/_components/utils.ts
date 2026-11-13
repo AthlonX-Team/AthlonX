@@ -52,7 +52,11 @@ export const secondsForMatch = (match?: FixtureMatch) => {
 }
 export const formatDateRange = (start?: string, end?: string) =>
   start && end
-    ? `${new Date(`${start}T00:00:00`).toLocaleDateString('es-PA', { day: 'numeric', month: 'short' })} - ${new Date(`${end}T00:00:00`).toLocaleDateString('es-PA', { day: 'numeric', month: 'short', year: 'numeric' })}`
+    ? `${new Date(`${start}T00:00:00`).toLocaleDateString('es-PA', { day: 'numeric', month: 'short' })} - ${new Date(`${end}T00:00:00`).toLocaleDateString('es-PA', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })}`
     : 'Fechas por definir'
 export const logoFor = (name: string) => (name === 'Titanes' ? '/equipos/Titanes.png' : name === 'Cuervos' ? '/equipos/cuervos.png' : '')
 export const initials = (name: string) =>

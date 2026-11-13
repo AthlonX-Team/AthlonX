@@ -20,10 +20,14 @@ function generators(source) {
   const tree = ts.createSourceFile('page.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const names = ['shuffle', 'buildRoundRobinRounds', 'buildFootballDivisionSchedule', 'buildRugbyDivisionSchedule']
   const functions = tree.statements.filter(n => ts.isFunctionDeclaration(n) && names.includes(n.name?.text)).map(n => n.getText(tree).replace(/^export /, '')).join('\n')
-  const { outputText } = ts.transpileModule(`${functions}\nglobalThis.generators={football:buildFootballDivisionSchedule,rugby:buildRugbyDivisionSchedule}`, { compilerOptions: { target: ts.ScriptTarget.ES2020 } })
+  const { outputText } = ts.transpileModule(
+    `${functions}\nglobalThis.generators={football:buildFootballDivisionSchedule,rugby:buildRugbyDivisionSchedule}`, { compilerOptions: { target: ts.ScriptTarget.ES2020 } })
   let seed = 12345
   const seededMath = Object.create(Math)
-  seededMath.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32 }
+  seededMath.random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0
+    return seed / 2 ** 32
+  }
   const context = { Math: seededMath }
   runInNewContext(outputText, context)
   return context.generators

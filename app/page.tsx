@@ -38,7 +38,8 @@ export default function Home() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <button
                 onClick={() => openAuth('login')}
-                className="group inline-flex items-center justify-center gap-5 rounded-full bg-[#B4FF45] px-8 py-4 font-bold text-[#10151b] shadow-[0_0_30px_rgba(180,255,69,.3)] transition hover:scale-[1.03] hover:bg-[#c8ff7a]"
+                className={'group inline-flex items-center justify-center gap-5 rounded-full bg-[#B4FF45] px-8 py-4 font-bold text-[#10151b] ' +
+                  'shadow-[0_0_30px_rgba(180,255,69,.3)] transition hover:scale-[1.03] hover:bg-[#c8ff7a]'}
               >
                 Iniciar sesión <ArrowRight className="transition group-hover:translate-x-1" size={19} />
               </button>

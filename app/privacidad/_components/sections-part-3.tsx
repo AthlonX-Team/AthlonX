@@ -57,7 +57,8 @@ export const sectionsPart3: LegalSection[] = [
     title: 'Cambios a esta política',
     content: (
       <p>
-        Podemos actualizar esta política. Si los cambios son importantes, te avisaremos dentro de la plataforma o por correo antes de que entren en vigor. La fecha de la última actualización aparece
+        Podemos actualizar esta política. Si los cambios son importantes, te avisaremos dentro de la plataforma o por correo
+        antes de que entren en vigor. La fecha de la última actualización aparece
         al inicio de esta página.
       </p>
     ),

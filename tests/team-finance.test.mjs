@@ -7,7 +7,22 @@ const source = readFileSync(new URL('../lib/team-finance.ts', import.meta.url), 
 const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } })
 const fin = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 
-const mov = (over) => ({ id: 'x', kind: 'ingreso', amount: 10, occurred_on: '2026-11-03', category: 'Cuotas', concept: 'c', division_id: null, note: null, account_id: null, to_account_id: null, receipt_path: null, created_by: null, created_at: '', ...over })
+const mov = (over) => ({
+  id: 'x',
+  kind: 'ingreso',
+  amount: 10,
+  occurred_on: '2026-11-03',
+  category: 'Cuotas',
+  concept: 'c',
+  division_id: null,
+  note: null,
+  account_id: null,
+  to_account_id: null,
+  receipt_path: null,
+  created_by: null,
+  created_at: '',
+  ...over,
+})
 
 test('el saldo de cada caja suma ingresos, resta gastos y mueve las transferencias', () => {
   const accounts = [{ id: 'a', name: 'Caja chica' }, { id: 'b', name: 'Banco' }]

@@ -1,0 +1,76 @@
+/* Native fallbacks keep the AthlonX palette on legacy forms that have not
+   migrated to StyledSelect yet. */
+select {
+  color-scheme: dark;
+  color: #e8eef3;
+}
+
+select option {
+  background: #0a1722;
+  color: #e8eef3;
+}
+
+select option:checked,
+select option:hover {
+  background: #b4ff45;
+  color: #07131e;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-bebas-neue), sans-serif !important;
+  letter-spacing: 0.02em;
+}
+
+.font-display {
+  font-family: var(--font-bebas-neue), sans-serif !important;
+}
+
+.font-heading {
+  font-family: var(--font-oswald), sans-serif !important;
+}
+
+.font-metric {
+  font-family: var(--font-barlow-condensed), sans-serif !important;
+}
+
+.font-body {
+  font-family: var(--font-inter), sans-serif !important;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  body.print-fixture-document main,
+  body.print-fixture-document main > div,
+  body.print-fixture-document main > div > section {
+    display: contents !important;
+  }
+
+  body.print-fixture-document main > div > section > *:not(.fixture-print-document) {
+    display: none !important;
+  }
+
+  body.print-fixture-document .fixture-print-document {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  body.print-fixture-document .fixture-print-document * {
+    visibility: visible !important;
+  }
+
+  body.print-fixture-document .fixture-print-document {
+    position: static !important;
+    overflow: visible !important;
+  }
+
+  body.print-fixture-document .fixture-print-document tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+

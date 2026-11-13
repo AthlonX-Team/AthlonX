@@ -66,7 +66,10 @@ export function LegacyteamcalendarpageBlock4({ vm }: { vm: Legacyteamcalendarpag
                     >
                       <div className="flex items-center justify-between">
                         <span
-                          className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${isToday ? 'bg-[#b4ff45] text-[#07131e]' : isCurrentMonth ? 'text-slate-200' : 'text-slate-600'}`}
+                          className={[
+                            'flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold',
+                            isToday ? 'bg-[#b4ff45] text-[#07131e]' : isCurrentMonth ? 'text-slate-200' : 'text-slate-600',
+                          ].join(' ')}
                         >
                           {day.getDate()}
                         </span>
@@ -82,7 +85,8 @@ export function LegacyteamcalendarpageBlock4({ vm }: { vm: Legacyteamcalendarpag
                               key={event.id}
                               type="button"
                               onClick={() => setSelectedEvent(event)}
-                              className="flex w-full cursor-pointer items-center gap-1.5 truncate rounded-md border border-white/10 bg-[#122b3d] px-2 py-1.5 text-left text-[11px] font-semibold text-slate-200 transition hover:border-[#b4ff45]/60 hover:text-white"
+                              className={'flex w-full cursor-pointer items-center gap-1.5 truncate rounded-md border border-white/10 bg-[#122b3d] px-2 py-1.5 text-left text-[11px] ' +
+                                'font-semibold text-slate-200 transition hover:border-[#b4ff45]/60 hover:text-white'}
                             >
                               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${indicator.dotClass}`} aria-label={indicator.label} />
                               <Icon size={12} className={`shrink-0 ${option.color}`} />

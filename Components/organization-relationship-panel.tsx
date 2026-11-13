@@ -55,7 +55,8 @@ export function OrganizationRelationshipPanel({ sourceOrganizationId }: { source
         <div>
           <p className="font-heading text-sm uppercase tracking-[.2em] text-[#b4ff45]">Jerarquía institucional</p>
           <h2 className="mt-2 font-heading text-3xl font-black uppercase">Agregar organización subordinada</h2>
-          <p className="mt-2 text-sm text-slate-400">La invitación se envía a la organización receptora. Cuando la acepte, quedará debajo de esta organización y toda su jerarquía será heredada.</p>
+          <p className="mt-2 text-sm text-slate-400">La invitación se envía a la organización receptora.
+           Cuando la acepte, quedará debajo de esta organización y toda su jerarquía será heredada.</p>
         </div>
         <Link2 className="shrink-0 text-[#b4ff45]" size={25} />
       </div>

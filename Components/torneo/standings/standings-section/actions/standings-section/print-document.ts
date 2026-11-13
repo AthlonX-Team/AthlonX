@@ -42,7 +42,11 @@ export function buildPrintDocument(ctx: PrintContext): PrintDocument {
     return {
       tournamentName: tournament.name,
       organizationName,
-      subtitle: [tournament.modality?.name, tournament.season ? `Temporada ${tournament.season}` : '', tournament.athlonx_code ? `Código ${tournament.athlonx_code}` : ''].filter(Boolean).join(' · '),
+      subtitle: [
+        tournament.modality?.name,
+        tournament.season ? `Temporada ${tournament.season}` : '',
+        tournament.athlonx_code ? `Código ${tournament.athlonx_code}` : '',
+      ].filter(Boolean).join(' · '),
       // Escudo de la liga: logo de la organización; sin logo, el escudo de la UPR que ya usaba el PDF.
       crestUrl: organizationLogo || tournament.cover_url || `${window.location.origin}/upr-escudo.png`,
       monogram: initialsOf(tournament.name),

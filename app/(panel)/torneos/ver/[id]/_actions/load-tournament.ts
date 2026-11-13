@@ -84,7 +84,8 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     const { data: competitionSettings } = await supabase
       .from('tournament_competition_settings')
       .select(
-        'competition_format, max_teams, max_roster_size, round_robin_legs, qualifying_teams_per_group, courts_count, half_duration_minutes, halftime_duration_minutes, interval_between_matches_minutes, points_for_win, points_for_draw, points_for_loss'
+        'competition_format, max_teams, max_roster_size, round_robin_legs, qualifying_teams_per_group, courts_count, half_duration_minutes, ' +
+        'halftime_duration_minutes, interval_between_matches_minutes, points_for_win, points_for_draw, points_for_loss'
       )
       .eq('tournament_id', params.id)
       .maybeSingle()

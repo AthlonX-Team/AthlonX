@@ -72,7 +72,8 @@ export function PlacePicker({ label = 'Ciudad', country, value, onChange, placeh
             onChange(event.target.value)
             setOpen(true)
           }}
-          className="mt-1.5 h-11 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 text-sm text-[var(--ax-text)] outline-none transition-colors duration-150 focus:border-[var(--ax-accent-text)] disabled:cursor-not-allowed disabled:opacity-50"
+          className={'mt-1.5 h-11 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 text-sm text-[var(--ax-text)] ' +
+            'outline-none transition-colors duration-150 focus:border-[var(--ax-accent-text)] disabled:cursor-not-allowed disabled:opacity-50'}
         />
       </label>
       {open && results.length > 0 && (

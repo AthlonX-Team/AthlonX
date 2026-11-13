@@ -74,7 +74,10 @@ export function EventComposer({
             name="division_id"
             value={divisionId}
             onChange={setDivisionId}
-            options={[{ value: '', label: 'Actividad general' }, ...divisions.map((division) => ({ value: division.id, label: `${division.name} · ${division.athlonx_code || 'Código pendiente'}` }))]}
+            options={[
+              { value: '', label: 'Actividad general' },
+              ...divisions.map((division) => ({ value: division.id, label: `${division.name} · ${division.athlonx_code || 'Código pendiente'}` })),
+            ]}
           />
         )}
 
@@ -131,7 +134,8 @@ export function EventComposer({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#b4ff45] px-5 py-3 font-bold text-[#07131e] transition hover:bg-[#d0ff8c] disabled:cursor-wait disabled:opacity-60"
+            className={'inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#b4ff45] px-5 py-3 font-bold text-[#07131e] transition ' +
+              'hover:bg-[#d0ff8c] disabled:cursor-wait disabled:opacity-60'}
           >
             <Plus size={18} />
             {saving ? 'Guardando...' : 'Guardar evento'}

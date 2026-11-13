@@ -81,7 +81,10 @@ export function createAthleteRender(
                       setAnchor(startOfDay(day))
                       setView('dia')
                     }}
-                    className={`flex h-[26px] w-[26px] items-center justify-center rounded-full text-[13px] font-semibold ${isToday ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'text-[var(--ax-text)]'}`}
+                    className={[
+                      'flex h-[26px] w-[26px] items-center justify-center rounded-full text-[13px] font-semibold',
+                      isToday ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'text-[var(--ax-text)]',
+                    ].join(' ')}
                   >
                     {day.getDate()}
                   </button>

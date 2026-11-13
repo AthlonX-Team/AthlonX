@@ -90,7 +90,10 @@ export function TournamentTeamsSection({
       onQueryChange={setInviteQuery}
       onDivisionChange={setInviteDivisionId}
       onAddTeam={onAddTeam}
-      onClose={() => { setShowInvite(false); setInviteQuery('') }}
+      onClose={() => {
+        setShowInvite(false)
+        setInviteQuery('')
+      }}
     />}
 
     {sections.map((division) => {

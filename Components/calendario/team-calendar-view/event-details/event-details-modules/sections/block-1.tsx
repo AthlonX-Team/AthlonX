@@ -63,7 +63,8 @@ export function EventdetailsBlock1({ vm }: { vm: EventdetailsVm }) {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#31556b] px-4 py-2.5 text-sm font-bold text-slate-200 hover:border-[#b4ff45] hover:text-white"
+            className={'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#31556b] px-4 py-2.5 text-sm font-bold text-slate-200 ' +
+              'hover:border-[#b4ff45] hover:text-white'}
           >
             Editar
           </button>
@@ -71,7 +72,8 @@ export function EventdetailsBlock1({ vm }: { vm: EventdetailsVm }) {
             type="button"
             onClick={() => void onDelete(event.id)}
             disabled={saving}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#ff7d88]/50 px-4 py-2.5 text-sm font-bold text-[#ff9ca5] hover:border-[#ff7d88] hover:text-white disabled:opacity-50"
+            className={'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#ff7d88]/50 px-4 py-2.5 text-sm font-bold ' +
+              'text-[#ff9ca5] hover:border-[#ff7d88] hover:text-white disabled:opacity-50'}
           >
             Eliminar
           </button>

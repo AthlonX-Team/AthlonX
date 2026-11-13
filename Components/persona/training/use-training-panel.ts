@@ -37,7 +37,12 @@ export function useTrainingPanel() {
 
   async function respond(sessionId: string, status: Response['status']) {
     if (!supabase) return
-    const { error: rErr } = await supabase.from('team_training_responses').upsert({ session_id: sessionId, user_id: userId, status, updated_at: new Date().toISOString() }, { onConflict: 'session_id,user_id' })
+    const { error: rErr } = await supabase
+      .from('team_training_responses')
+      .upsert(
+        { session_id: sessionId, user_id: userId, status, updated_at: new Date().toISOString() },
+        { onConflict: 'session_id,user_id' }
+      )
     if (rErr) return setError(rErr.message)
     setMessage('Respuesta guardada.')
     await refresh()

@@ -79,7 +79,8 @@ export function createImageuploadfieldPart1(ctx: ReturnType<typeof useImageuploa
     }
   }
   const button =
-    'inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-[var(--ax-line-strong)] px-4 text-[13px] font-semibold text-[var(--ax-text)] transition-colors hover:bg-[var(--ax-hover)] disabled:cursor-not-allowed disabled:opacity-50'
+    'inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-[var(--ax-line-strong)] px-4 text-[13px] font-semibold ' +
+    'text-[var(--ax-text)] transition-colors hover:bg-[var(--ax-hover)] disabled:cursor-not-allowed disabled:opacity-50'
   const primary =
     'inline-flex h-10 cursor-pointer items-center rounded-[10px] bg-[var(--ax-accent)] px-4 text-[13px] font-bold text-[var(--ax-on-accent)] disabled:cursor-not-allowed disabled:opacity-50'
   const preview = kind === 'avatar' ? 'h-24 w-24 rounded-[14px]' : 'h-28 w-full max-w-md rounded-[14px]'

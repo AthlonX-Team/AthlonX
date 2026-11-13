@@ -63,7 +63,8 @@ export const sectionsPart1: LegalSection[] = [
         <p>Puedes registrarte con tu correo o con tu cuenta de Google. Si usas Google, también se aplican las condiciones de Google para ese servicio.</p>
         <p>
           <Strong>Menores de edad.</Strong> Las personas menores de 18 años solo pueden usar AthlonX con el consentimiento y la supervisión de su madre, padre o tutor legal, quien acepta estos
-          términos en su nombre y responde por su uso. AthlonX no se hace responsable del mal uso que un menor haga de la plataforma sin la supervisión de su representante, ni de las consecuencias que
+          términos en su nombre y responde por su uso. AthlonX no se hace responsable del mal uso que un menor haga de la plataforma
+          sin la supervisión de su representante, ni de las consecuencias que
           de ello se deriven.
         </p>
       </>

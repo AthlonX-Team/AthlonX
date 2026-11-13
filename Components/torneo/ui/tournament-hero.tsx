@@ -42,7 +42,9 @@ export function TournamentHero({
         {bannerUrl ? <img src={bannerUrl} alt="" className="h-full w-full object-cover" /> : <BannerArt sport={sport} />}
       </div>
       <div className="flex flex-col gap-4 px-4 sm:flex-row sm:gap-6 sm:px-6">
-        <span className="relative z-10 -mt-10 flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[var(--ax-accent)] font-display text-[34px] text-[var(--ax-on-accent)] ring-4 ring-[var(--ax-bg)] sm:-mt-16 sm:h-[120px] sm:w-[120px] sm:rounded-[20px] sm:text-[52px]">
+        <span className={'relative z-10 -mt-10 flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[var(--ax-accent)] ' +
+          'font-display text-[34px] text-[var(--ax-on-accent)] ring-4 ring-[var(--ax-bg)] sm:-mt-16 sm:h-[120px] sm:w-[120px] sm:rounded-[20px] ' +
+          'sm:text-[52px]'}>
           {photoUrl ? <img src={photoUrl} alt={`Foto de ${name}`} className="h-full w-full object-cover" /> : initialsOf(name)}
         </span>
         <div className="min-w-0 flex-1 space-y-2.5 sm:pt-3">

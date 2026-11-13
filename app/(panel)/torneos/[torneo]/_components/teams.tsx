@@ -66,7 +66,13 @@ export function Teams({
         </div>
         {canManage && (
           <form onSubmit={addDivision} className="mt-5 flex flex-col gap-2 sm:flex-row">
-            <input required value={newDivision} onChange={(event) => setNewDivision(event.target.value)} placeholder="Nueva división" className="flex-1 rounded-lg border border-slate-300 px-4 py-3" />
+            <input
+              required
+              value={newDivision}
+              onChange={(event) => setNewDivision(event.target.value)}
+              placeholder="Nueva división"
+              className="flex-1 rounded-lg border border-slate-300 px-4 py-3"
+            />
             <button type="submit" className="cursor-pointer rounded-lg bg-[#B4FF45] px-5 py-3 font-bold text-[#081522]">
               Agregar división
             </button>

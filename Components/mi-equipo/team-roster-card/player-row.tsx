@@ -21,14 +21,16 @@ export function PlayerRow({ player, menu, onEditNumber }: { player: RosterPlayer
     <span className="truncate font-semibold text-[var(--ax-text)]">{player.fullName}</span>
   )
   return (
-    <div className="flex min-h-[60px] items-center gap-3 rounded-[10px] py-2 transition-colors duration-150 hover:bg-[var(--ax-hover)] md:grid md:grid-cols-[28px_minmax(0,1fr)_140px_176px_36px] md:gap-4 md:px-4 md:py-0">
+    <div className={'flex min-h-[60px] items-center gap-3 rounded-[10px] py-2 transition-colors duration-150 hover:bg-[var(--ax-hover)] md:grid ' +
+      'md:grid-cols-[28px_minmax(0,1fr)_140px_176px_36px] md:gap-4 md:px-4 md:py-0'}>
       {onEditNumber ? (
         <button
           type="button"
           onClick={onEditNumber}
           aria-label={player.shirtNumber === null ? `Asignar dorsal a ${player.fullName}` : `Cambiar dorsal ${player.shirtNumber} de ${player.fullName}`}
           title={player.shirtNumber === null ? 'Asignar dorsal' : 'Cambiar dorsal'}
-          className="-ml-1.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold tabular-nums text-[var(--ax-muted)] transition-colors duration-150 hover:bg-[var(--ax-surface-raised)] hover:text-[var(--ax-text)] md:ml-[-6px]"
+          className={'-ml-1.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold tabular-nums ' +
+            'text-[var(--ax-muted)] transition-colors duration-150 hover:bg-[var(--ax-surface-raised)] hover:text-[var(--ax-text)] md:ml-[-6px]'}
         >
           {player.shirtNumber ?? '—'}
         </button>

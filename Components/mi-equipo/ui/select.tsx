@@ -60,7 +60,8 @@ export function Select({
           id={listId}
           role="listbox"
           aria-label={label}
-          className="ax-drop-in absolute left-0 right-0 z-40 mt-2 max-h-64 overflow-y-auto rounded-xl border border-[var(--ax-line-strong)] bg-[var(--ax-surface-raised)] p-1.5 shadow-[var(--ax-shadow-pop)]"
+          className={'ax-drop-in absolute left-0 right-0 z-40 mt-2 max-h-64 overflow-y-auto rounded-xl border border-[var(--ax-line-strong)] ' +
+            'bg-[var(--ax-surface-raised)] p-1.5 shadow-[var(--ax-shadow-pop)]'}
         >
           {options.map((option) => (
             <button

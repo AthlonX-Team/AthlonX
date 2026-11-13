@@ -18,7 +18,8 @@ export function DivisionPlayers({
   onRemoveLegacy: (playerId: string) => void
   onRemoveMember: (member: DivisionMember) => void
 }) {
-  if (!legacyPlayers.length && !invitedPlayers.length) return <p className="mt-5 rounded-xl border border-dashed border-[#31556b] p-4 text-sm text-slate-500">Aún no hay jugadores en esta división.</p>
+  if (!legacyPlayers.length && !invitedPlayers.length)
+    return <p className="mt-5 rounded-xl border border-dashed border-[#31556b] p-4 text-sm text-slate-500">Aún no hay jugadores en esta división.</p>
   return (
     <div className="mt-5 grid gap-3 sm:grid-cols-2">
       {legacyPlayers.map((row) => (

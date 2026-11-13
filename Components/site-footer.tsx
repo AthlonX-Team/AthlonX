@@ -67,7 +67,8 @@ export default function SiteFooter() {
                 rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
                 aria-label={label}
                 title={label}
-                className="inline-flex h-12 w-12 items-center justify-center rounded-[5px] border border-white/15 bg-white/5 text-slate-200 transition hover:border-[#B4FF45] hover:text-[#B4FF45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B4FF45]"
+                className={'inline-flex h-12 w-12 items-center justify-center rounded-[5px] border border-white/15 bg-white/5 text-slate-200 transition ' +
+                  'hover:border-[#B4FF45] hover:text-[#B4FF45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B4FF45]'}
               >
                 <Icon size={22} aria-hidden="true" />
               </a>

@@ -14,7 +14,8 @@ export function SearchField({ value, onChange, placeholder, label, className }: 
           type="button"
           onClick={() => onChange('')}
           aria-label="Limpiar búsqueda"
-          className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[var(--ax-muted)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]"
+          className={'absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[var(--ax-muted)] ' +
+            'hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]'}
         >
           <X size={14} />
         </button>

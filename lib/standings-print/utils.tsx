@@ -104,8 +104,10 @@ export function tableMarkup(doc: PrintDocument, division: PrintDivision, compact
     .join('')
   const scored = doc.isFootball ? ['GF', 'GC'] : ['PF', 'PC']
   return `<table class="${compact ? 'compact' : ''}">
-    <colgroup><col class="c-pos" /><col /><col class="c-n" /><col class="c-n" /><col class="c-n" /><col class="c-n" /><col class="c-w" /><col class="c-w" /><col class="c-d" />${showAdjustment ? '<col class="c-a" />' : ''}<col class="c-p" />${showRecent ? '<col class="c-r" />' : ''}</colgroup>
-    <thead><tr><th>#</th><th class="team">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>${scored[0]}</th><th>${scored[1]}</th><th>Dif</th>${showAdjustment ? '<th>Ajuste</th>' : ''}<th class="pts">Pts</th>${showRecent ? '<th>Últimos</th>' : ''}</tr></thead>
+    <colgroup><col class="c-pos" /><col /><col class="c-n" /><col class="c-n" /><col class="c-n" /><col class="c-n" /><col class="c-w" /><col class="c-w" />
+    <col class="c-d" />${showAdjustment ? '<col class="c-a" />' : ''}<col class="c-p" />${showRecent ? '<col class="c-r" />' : ''}</colgroup>
+    <thead><tr><th>#</th><th class="team">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>${scored[0]}</th><th>${scored[1]}</th><th>Dif</th>${showAdjustment ? '<th>Ajuste</th>' : ''}
+    <th class="pts">Pts</th>${showRecent ? '<th>Últimos</th>' : ''}</tr></thead>
     <tbody>${rows || `<tr><td colspan="${columns}" class="empty">Todavía no hay equipos en esta división.</td></tr>`}</tbody>
   </table>`
 }
@@ -129,7 +131,11 @@ export function notesMarkup(doc: PrintDocument, division: PrintDivision) {
     const lines = [
       ...division.adjustments.map(
         (item) =>
-          `<p class="${item.amount < 0 ? 'danger' : 'plus'}">Ajuste a ${escapeHtml(item.team)}: ${escapeHtml(signed(item.amount))} ${Math.abs(item.amount) === 1 ? 'punto' : 'puntos'}${item.reason ? ` · ${escapeHtml(item.reason)}` : ''}.</p>`
+          `<p class="${item.amount < 0 ? 'danger' : 'plus'}">Ajuste a ${escapeHtml(item.team)}: ${escapeHtml(signed(item.amount))} ${Math.abs(item.amount) === 1
+            ? 'punto'
+            : 'puntos'}${item.reason
+            ? ` · ${escapeHtml(item.reason)}`
+            : ''}.</p>`
       ),
       `<p>Desempate: ${escapeHtml(doc.tiebreakLabel)}.</p>`,
       `<p>${doc.isFootball ? 'GF: goles a favor · GC: goles en contra' : 'PF: puntos a favor · PC: puntos en contra'} · Dif: diferencia.</p>`,
@@ -138,12 +144,16 @@ export function notesMarkup(doc: PrintDocument, division: PrintDivision) {
   }
   if (doc.options.zone && division.projection.length && division.started) {
     boxes.push(
-      `<div class="box"><h3>${escapeHtml(division.projectionTitle)}</h3><p>Si la liga terminara hoy:</p>${division.projection.map(([left, right]) => `<p class="strong">${escapeHtml(left)} <span>vs</span> ${escapeHtml(right)}</p>`).join('')}</div>`
+      `<div class="box"><h3>${escapeHtml(division.projectionTitle)}
+      </h3><p>Si la liga terminara hoy:</p>${division.projection.map(([left, right]) => `<p class="strong">${escapeHtml(left)} <span>vs</span> ${escapeHtml(right)}</p>`).join('')}</div>`
     )
   }
   if (doc.options.next && division.nextMatches.length) {
     boxes.push(
-      `<div class="box"><h3>${escapeHtml(division.nextDateLabel)}</h3>${division.nextMatches.map((match) => `<p class="strong">${escapeHtml(match.local)} <span>vs</span> ${escapeHtml(match.visitor)}${match.detail ? ` <em>${escapeHtml(match.detail)}</em>` : ''}</p>`).join('')}</div>`
+      `<div class="box"><h3>${escapeHtml(division.nextDateLabel)}
+      </h3>${division.nextMatches.map((match) => `<p class="strong">${escapeHtml(match.local)} <span>vs</span> ${escapeHtml(match.visitor)}${match.detail
+          ? ` <em>${escapeHtml(match.detail)}</em>`
+          : ''}</p>`).join('')}</div>`
     )
   }
   return boxes.length ? `<div class="boxes">${boxes.join('')}</div>` : ''

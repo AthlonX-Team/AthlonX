@@ -5,7 +5,15 @@ import ts from 'typescript'
 
 const source = readFileSync(new URL('../lib/basketball.ts', import.meta.url), 'utf8')
 const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } })
-const { basketballSchedule, validateBasketballSettings, basketballElapsed, basketballCanFinish, basketballScore, basketballStandings, basketballShuffle } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
+const {
+  basketballSchedule,
+  validateBasketballSettings,
+  basketballElapsed,
+  basketballCanFinish,
+  basketballScore,
+  basketballStandings,
+  basketballShuffle,
+} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 const settings = { period_minutes: 17, interval_minutes: 4, overtime_minutes: 3, opens_at: '08:30', closes_at: '17:00', venue: 'UTP' }
 
 test('los 15 partidos usan el periodo e intervalo configurados y mantienen una secuencia entre rondas', () => {
@@ -18,7 +26,15 @@ test('los 15 partidos usan el periodo e intervalo configurados y mantienen una s
 })
 test('revisa tiempos vacíos, inválidos y jornadas sin espacio para 15 partidos', () => {
   assert.equal(validateBasketballSettings(settings), '')
-  for (const change of [{ period_minutes: 0 }, { overtime_minutes: 0 }, { interval_minutes: -1 }, { period_minutes: 1.5 }, { opens_at: '08:75' }, { opens_at: '23:00', closes_at: '23:59' }]) assert.ok(validateBasketballSettings({ ...settings, ...change }))
+  const invalidChanges = [
+    { period_minutes: 0 },
+    { overtime_minutes: 0 },
+    { interval_minutes: -1 },
+    { period_minutes: 1.5 },
+    { opens_at: '08:75' },
+    { opens_at: '23:00', closes_at: '23:59' },
+  ]
+  for (const change of invalidChanges) assert.ok(validateBasketballSettings({ ...settings, ...change }))
 })
 test('puntuación de básquet aislada: interior 1, exterior 2, libre 1; faltas y correcciones no suman', () => {
   const score = basketballScore([
@@ -30,7 +46,18 @@ test('puntuación de básquet aislada: interior 1, exterior 2, libre 1; faltas y
   assert.deepEqual(score, { local: 3, visitor: 1 })
 })
 test('el reloj suma tiempo persistido, se pausa y exige terminar el único periodo', () => {
-  const m = { id: '1', local_team_id: 'a', visitor_team_id: 'b', local_score: 4, visitor_score: 3, status: 'live', elapsed_seconds: 13, is_paused: false, started_at: '2026-10-16T13:00:00Z', match_phase: 'regular' }
+  const m = {
+    id: '1',
+    local_team_id: 'a',
+    visitor_team_id: 'b',
+    local_score: 4,
+    visitor_score: 3,
+    status: 'live',
+    elapsed_seconds: 13,
+    is_paused: false,
+    started_at: '2026-10-16T13:00:00Z',
+    match_phase: 'regular',
+  }
   assert.equal(basketballElapsed(m, Date.parse(m.started_at) + 12000), 25)
   assert.equal(basketballElapsed({ ...m, is_paused: true }, Date.parse(m.started_at) + 12000), 13)
   assert.equal(basketballCanFinish(m, settings, 17 * 60 - 1), false)
@@ -49,7 +76,10 @@ test('clasificación 1, 2, 3 compartido, 5 compartido y 9 compartido, sin desemp
   const bracket = [], current = teams.map(t => t.id)
   for (let r=1; r<=4; r++) {
     const winners = []
-    for (let i=0; i<current.length; i+=2) { bracket.push({ id: `${r}-${i}`, stage_id: `s${r}`, position: i/2+1, local_team_id: current[i], visitor_team_id: current[i+1], winner_team_id: current[i], source_match_id: null }); winners.push(current[i]) }
+    for (let i = 0; i < current.length; i += 2) {
+      bracket.push({ id: `${r}-${i}`, stage_id: `s${r}`, position: i / 2 + 1, local_team_id: current[i], visitor_team_id: current[i + 1], winner_team_id: current[i], source_match_id: null })
+      winners.push(current[i])
+    }
     current.splice(0,current.length,...winners)
   }
   const ranks = basketballStandings(teams, stages, bracket).map(t => t.rank)

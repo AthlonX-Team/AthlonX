@@ -108,7 +108,8 @@ export function Shell({
             <div
               role="alertdialog"
               aria-labelledby="leave-title"
-              className="ax-drop-in sticky bottom-4 z-30 space-y-3 rounded-[14px] bg-[var(--ax-surface-raised)] [background-image:linear-gradient(var(--ax-warning-soft),var(--ax-warning-soft))] p-3.5 shadow-[var(--ax-shadow-pop)] sm:p-4"
+              className={'ax-drop-in sticky bottom-4 z-30 space-y-3 rounded-[14px] bg-[var(--ax-surface-raised)] ' +
+                '[background-image:linear-gradient(var(--ax-warning-soft),var(--ax-warning-soft))] p-3.5 shadow-[var(--ax-shadow-pop)] sm:p-4'}
             >
               <div className="flex items-start gap-2.5">
                 <AlertTriangle size={18} aria-hidden="true" className="mt-px shrink-0 text-[var(--ax-warning-text)]" />
@@ -140,7 +141,8 @@ export function Shell({
             <div
               role="region"
               aria-label="Cambios sin guardar"
-              className="ax-drop-in sticky bottom-4 z-30 flex flex-col gap-3 rounded-[14px] border border-[var(--ax-accent-line)] bg-[var(--ax-surface-raised)] p-3 shadow-[var(--ax-shadow-pop)] sm:flex-row sm:items-center sm:justify-between sm:pl-4"
+              className={'ax-drop-in sticky bottom-4 z-30 flex flex-col gap-3 rounded-[14px] border border-[var(--ax-accent-line)] bg-[var(--ax-surface-raised)] p-3 ' +
+                'shadow-[var(--ax-shadow-pop)] sm:flex-row sm:items-center sm:justify-between sm:pl-4'}
             >
               <div className="flex min-w-0 items-start gap-2.5">
                 <Info size={18} aria-hidden="true" className="mt-px shrink-0 text-[var(--ax-accent-text)]" />

@@ -82,7 +82,8 @@ export default function StaffDashboard() {
           <div>
             <p className="text-sm font-bold uppercase tracking-[.24em] text-[#b4ff45]">Mi vista · Staff</p>
             <h1 className="mt-3 font-display text-5xl uppercase leading-none sm:text-6xl">Árbitro / Juez</h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-400">Ligas donde tienes permiso de gestión. Cada permiso vence en la fecha indicada o cuando el dueño de la liga lo revoca.</p>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-400">Ligas donde tienes permiso de gestión.
+              Cada permiso vence en la fecha indicada o cuando el dueño de la liga lo revoca.</p>
           </div>
           <div role="group" aria-label="Rol de staff" className="flex flex-wrap gap-2">
             <span aria-current="true" className="inline-flex items-center gap-2 rounded-full border border-[#b4ff45] bg-[#b4ff45] px-4 py-2 text-sm font-bold text-[#07131e]">

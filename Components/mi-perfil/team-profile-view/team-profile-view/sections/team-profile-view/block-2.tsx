@@ -24,7 +24,12 @@ export function TeamprofileviewBlock2({ vm }: { vm: TeamprofileviewVm }) {
           </Card>
           <CardRow>
             <SessionCard />
-            <DeleteAccountCard warning='Se borran el perfil y los datos del equipo. Los torneos que comparte con otros equipos u organizaciones no se eliminan: seguirán con el nombre "Equipo eliminado".' />
+            <DeleteAccountCard
+              warning={
+                'Se borran el perfil y los datos del equipo. Los torneos que comparte con otros equipos u organizaciones no se eliminan: ' +
+                'seguirán con el nombre "Equipo eliminado".'
+              }
+            />
           </CardRow>
         </>
       )}

@@ -67,7 +67,8 @@ export function PhoneField({ label, value, onChange, disabled = false }: { label
           aria-controls={listId}
           onClick={() => setOpen((current) => !current)}
           className={cx(
-            'flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] border bg-[var(--ax-surface-sunken)] px-2.5 text-sm text-[var(--ax-text)] transition-[border-color] duration-150 hover:border-[var(--ax-muted)]',
+            'flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] border bg-[var(--ax-surface-sunken)] px-2.5 text-sm ' +
+            'text-[var(--ax-text)] transition-[border-color] duration-150 hover:border-[var(--ax-muted)]',
             open ? 'border-[var(--ax-accent-text)]' : error ? 'border-[var(--ax-danger-line)]' : 'border-[var(--ax-line-strong)]'
           )}
         >
@@ -87,7 +88,8 @@ export function PhoneField({ label, value, onChange, disabled = false }: { label
           onChange={(event) => onChange(joinPhone(iso, formatNational(iso, event.target.value)))}
         />
         {open && (
-          <div className="ax-drop-in absolute left-0 top-full z-40 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-xl border border-[var(--ax-line-strong)] bg-[var(--ax-surface-raised)] p-1.5 shadow-[var(--ax-shadow-pop)]">
+          <div className={'ax-drop-in absolute left-0 top-full z-40 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-xl border border-[var(--ax-line-strong)] ' +
+            'bg-[var(--ax-surface-raised)] p-1.5 shadow-[var(--ax-shadow-pop)]'}>
             <label className="relative mb-1.5 block">
               <span className="sr-only">Buscar país</span>
               <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--ax-muted)]" />

@@ -34,7 +34,11 @@ export function ConnectionssectionBlock1({ vm }: { vm: ConnectionssectionVm }) {
     <>
       <Card
         title="Calendarios"
-        description={accountType === 'persona' ? 'Conecta tu calendario para ver tus actividades de AthlonX junto a las tuyas.' : 'Conecta un calendario para publicar ahí los eventos de esta cuenta.'}
+        description={
+          accountType === 'persona'
+            ? 'Conecta tu calendario para ver tus actividades de AthlonX junto a las tuyas.'
+            : 'Conecta un calendario para publicar ahí los eventos de esta cuenta.'
+        }
       >
         {googleNotice && (
           <div className="mb-3">
@@ -121,7 +125,8 @@ export function ConnectionssectionBlock1({ vm }: { vm: ConnectionssectionVm }) {
           </div>
         </RowList>
         <Hint>
-          AthlonX solo usa el calendario «AthlonX» que crea en tu Google; tus otros calendarios no se tocan. Lo que crees en ese calendario entra a AthlonX como «Otro», dentro del límite de tu plan.
+          AthlonX solo usa el calendario «AthlonX» que crea en tu Google; tus otros calendarios no se tocan.
+           Lo que crees en ese calendario entra a AthlonX como «Otro», dentro del límite de tu plan.
         </Hint>
       </Card>
       <Card title="Avisos" description="Elige por dónde te llegan los avisos de tus calendarios, convocatorias y equipos." action={<SaveStatus state={status.state} />}>

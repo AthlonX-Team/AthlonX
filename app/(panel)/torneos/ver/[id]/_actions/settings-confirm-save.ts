@@ -6,7 +6,24 @@ import type { createTournamentBase } from './tournament-base'
 
 // Guarda los cambios pendientes del torneo tras confirmar la contraseña: datos, puntos y divisiones.
 export function createConfirmSave(ctx: ReturnType<typeof useTournamentData> & ReturnType<typeof createTournamentBase>) {
-  const { data, loadTournament, pendingChanges, pendingDivisionNames, pendingSection, pointRules, saveDestination, setDirtySection, setMessage, setPendingChanges, setPendingDivisionNames, setPendingSection, setPointRules, setSaveDestination, setSection, tournament } = ctx
+  const {
+    data,
+    loadTournament,
+    pendingChanges,
+    pendingDivisionNames,
+    pendingSection,
+    pointRules,
+    saveDestination,
+    setDirtySection,
+    setMessage,
+    setPendingChanges,
+    setPendingDivisionNames,
+    setPendingSection,
+    setPointRules,
+    setSaveDestination,
+    setSection,
+    tournament,
+  } = ctx
 
   async function confirmSave(password: string) {
     if (!supabase || !pendingChanges || !tournament) return

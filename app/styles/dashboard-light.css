@@ -1,0 +1,96 @@
+html[data-theme='light'] .athlonx-dashboard {
+  --ax-bg: #f3f6f8;
+  --ax-surface: #ffffff;
+  --ax-surface-raised: #f8fafc;
+  --ax-line: #d5dee7;
+  --ax-text: #17212b;
+  --ax-muted: #64748b;
+  --ax-accent: #b4ff45;
+  --ax-accent-text: #3f7d00;
+  --ax-on-accent: #07131e;
+  --ax-watermark: rgba(63, 125, 0, .07);
+  background: var(--ax-bg);
+}
+
+html[data-theme='light'] .athlonx-dashboard main input:where(:not(.ax-v2 *)),
+html[data-theme='light'] .athlonx-dashboard main select:where(:not(.ax-v2 *)),
+html[data-theme='light'] .athlonx-dashboard main textarea:where(:not(.ax-v2 *)) {
+  background-color: #ffffff;
+  color: var(--ax-text);
+}
+
+html[data-theme='light'] .athlonx-dashboard main [class*="bg-[#081522]"],
+html[data-theme='light'] .athlonx-dashboard main [class*="bg-[#0b1d2c"],
+html[data-theme='light'] .athlonx-dashboard main [class*="bg-[#0d1d2b"] {
+  background-color: var(--ax-surface) !important;
+  color: var(--ax-text) !important;
+}
+
+html[data-theme='dark'] .athlonx-dashboard main {
+  background-color: transparent !important;
+  color: #e8eef3;
+}
+
+html[data-theme='dark'] .athlonx-dashboard main section:where(:not(.ax-v2 *)),
+html[data-theme='dark'] .athlonx-dashboard main article:where(:not(.ax-v2 *)) {
+  border-color: #263b4d !important;
+}
+
+html[data-theme='dark'] .athlonx-dashboard main input:where(:not(.ax-v2 *)),
+html[data-theme='dark'] .athlonx-dashboard main select:where(:not(.ax-v2 *)),
+html[data-theme='dark'] .athlonx-dashboard main textarea:where(:not(.ax-v2 *)) {
+  border-color: #31485c !important;
+  background-color: #0d1d2b !important;
+  color: #f7fafc !important;
+}
+
+html[data-theme='dark'] .athlonx-dashboard main .bg-white {
+  background-color: #0d1d2b !important;
+}
+
+html[data-theme='dark'] .athlonx-dashboard main .text-\[\#081522\],
+html[data-theme='dark'] .athlonx-dashboard main .text-\[\#17212b\] {
+  color: #f7fafc !important;
+}
+
+html[data-theme='dark'] .athlonx-dashboard main .text-slate-500,
+html[data-theme='dark'] .athlonx-dashboard main .text-slate-600 {
+  color: #9bb0c2 !important;
+}
+
+html[data-theme='light'] body main.bg-\[\#07131e\] {
+  background-color: #f3f6f8 !important;
+  color: #17212b !important;
+}
+
+html[data-theme='light'] body main.bg-\[\#07131e\] .bg-\[\#0b1d2c\],
+html[data-theme='light'] body main.bg-\[\#07131e\] .bg-\[\#0d1d2b\],
+html[data-theme='light'] body main.bg-\[\#07131e\] .bg-\[\#102536\] {
+  background-color: #ffffff !important;
+  color: #17212b !important;
+}
+
+html[data-theme='light'] body main.bg-\[\#07131e\] .text-white {
+  color: #17212b !important;
+}
+
+html[data-theme='light'] body main.bg-\[\#07131e\] .text-slate-300,
+html[data-theme='light'] body main.bg-\[\#07131e\] .text-slate-400 {
+  color: #64748b !important;
+}
+
+html[data-theme='light'] body main.bg-\[\#07131e\] [class*='border-\[#'] {
+  border-color: #d5dee7 !important;
+}
+
+/* Keep tournament cards consistent with the light dashboard surface. */
+article.overflow-hidden.rounded-3xl.border-slate-200.bg-\[\#081522\].text-white {
+  background-color: #ffffff;
+  color: #17212b;
+}
+
+article.overflow-hidden.rounded-3xl.border-slate-200.bg-\[\#081522\].text-white .border-white\/10 {
+  border-color: #e2e8f0;
+}
+
+

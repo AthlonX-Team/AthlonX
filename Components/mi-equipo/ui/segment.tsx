@@ -11,7 +11,8 @@ export function Segment({ active, label, count, onClick, disabled }: { active: b
       disabled={disabled}
       aria-pressed={active}
       className={cx(
-        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap ' +
+        'transition-[background-color,border-color,color] duration-150 disabled:cursor-not-allowed disabled:opacity-60',
         focusRing,
         active
           ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]'

@@ -126,6 +126,22 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Quinto lote: globals.css partido, líneas largas y sentencias compactadas
+
+- **Qué se hizo**:
+  - `simulaDatos.js` borrado (confirmado por Edwin; no tenía importaciones).
+  - `app/globals.css` (706 líneas) partido en nueve parciales de `app/styles/` en el mismo orden (de 25 a 160 líneas). `globals.css` solo importa Tailwind y los parciales.
+  - Líneas largas de código de la app: de 109 a 3. Técnicas: cadenas `className` concatenadas o en arrays con `.join(' ')`, cortes dentro de expresiones `${…}`, saltos solo en límites de etiquetas de bloque o tabla en las plantillas de impresión (`lib/standings-print`), y tests reescritos.
+  - Sentencias compactadas separadas en líneas propias: `formations-panel.tsx`, `team-people-card.tsx`, `tournament-teams-section.tsx` y `tests/tournament-regression.test.mjs`.
+  - `baseCss` movido de `lib/standings-print/utils-2.tsx` a `lib/standings-print/base-css.ts` (utils-2 pasa de 179 a 111 líneas).
+- **Excepción documentada**: tres líneas de `.select()` de Supabase siguen con más de 200 caracteres (`app/(panel)/eventos/actions/page/part-1.ts`, `app/(panel)/partidos/page.tsx` y `app/(panel)/torneos/[torneo]/_lib/load-route-tournament.ts`). Partirlas con concatenación rompe la tipificación de la consulta; eso ya pasó en `eventos` y se revirtió.
+- **Verificación**: `tsc --noEmit` sin errores fuera de `.next`; `npm run build` exit 0; `node --test tests/*.mjs` 59/59; `npm run lint` 0 errores y 1826 advertencias (sin cambio).
+- **Pendiente**:
+  - 73 archivos entre 151 y 175 líneas (dentro del tope blando).
+  - Las tres líneas de `.select()` de arriba.
+  - Advertencias de lint: 1826, de las reglas del compilador de React y de directivas `eslint-disable` sin uso.
+  - Auditoría de código muerto fuera de convocatorias: sin hacer.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Cuarto lote: cierre de tamaños en acciones de perfil y eventos, y borrado del editor de convocatorias v1
 
 - **Qué se hizo**: cuatro archivos que seguían sobre el tope quedaron dentro de 175 líneas y sin líneas de más de 200 bytes. `ax-classes.ts` pasa sus dos constantes a arrays multilínea. En perfil de equipo, las acciones de integrantes y preferencias (`runMemberAction`, `saveTheme`, `saveNotices`) se movieron de `part-1.ts` a `part-2.tsx`, y `part-1.ts` se reescribió con la indentación correcta. En eventos de organización, la creación de torneo 3x3 se extrajo a `org-events-basketball.ts`, y `part-2.tsx` quedó sin instrucciones compactadas (`a; b` en una línea). En búsqueda, el aviso de error de `block-1.tsx` pasa a una sola expresión.

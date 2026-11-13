@@ -19,7 +19,10 @@ function Segment({ active, label, onClick, disabled = false }: { active: boolean
       disabled={disabled}
       aria-pressed={active}
       onClick={onClick}
-      className={`h-9 cursor-pointer rounded-[10px] border px-3 text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${active ? 'border-[var(--ax-accent-text)] bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border-[var(--ax-line-strong)] text-[var(--ax-muted)] hover:text-[var(--ax-text)]'}`}
+      className={[
+        'h-9 cursor-pointer rounded-[10px] border px-3 text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50',
+        active ? 'border-[var(--ax-accent-text)] bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border-[var(--ax-line-strong)] text-[var(--ax-muted)] hover:text-[var(--ax-text)]',
+      ].join(' ')}
     >
       {label}
     </button>

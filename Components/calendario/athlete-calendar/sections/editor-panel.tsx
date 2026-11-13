@@ -17,7 +17,9 @@ export function EditorPanel({ vm }: { vm: AthleteVm }) {
           role="dialog"
           aria-modal="false"
           aria-labelledby="actividad-editor"
-          className="ax-drop-in fixed inset-x-0 bottom-0 z-40 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[14px] border border-b-0 border-[var(--ax-line-strong)] bg-[var(--ax-surface)] shadow-[var(--ax-shadow-pop)] sm:inset-x-auto sm:right-6 sm:w-[560px] sm:max-h-[min(80vh,720px)]"
+          className={'ax-drop-in fixed inset-x-0 bottom-0 z-40 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[14px] border border-b-0 ' +
+            'border-[var(--ax-line-strong)] bg-[var(--ax-surface)] shadow-[var(--ax-shadow-pop)] sm:inset-x-auto sm:right-6 sm:w-[560px] ' +
+            'sm:max-h-[min(80vh,720px)]'}
         >
           <header className="flex shrink-0 items-center gap-2 border-b border-[var(--ax-line)] bg-[var(--ax-surface-raised)] py-2 pl-4 pr-2">
             <button type="button" onClick={() => setEditorMinimized(!editorMinimized)} aria-expanded={!editorMinimized} className="flex min-w-0 flex-1 cursor-pointer items-center text-left">

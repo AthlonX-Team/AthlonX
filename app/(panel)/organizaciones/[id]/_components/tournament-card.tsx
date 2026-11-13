@@ -26,7 +26,10 @@ export function TournamentCard({ tournament }: { tournament: Tournament }) {
       </div>
       {status && (
         <span
-          className={`w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[.1em] ${status === 'En curso' ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)]'}`}
+          className={[
+            'w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[.1em]',
+            status === 'En curso' ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)]',
+          ].join(' ')}
         >
           {status}
         </span>

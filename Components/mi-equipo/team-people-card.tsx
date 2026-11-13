@@ -66,7 +66,11 @@ export function TeamPeopleCard({
       const { error: rpcError } = member.division_id
         ? await supabase.rpc('remove_team_member_role_from_division', { p_team_id: teamId, p_user_id: member.user_id, p_role: member.role, p_division_id: member.division_id })
         : await supabase.rpc('remove_team_member_role', { p_team_id: teamId, p_user_id: member.user_id, p_role: member.role })
-      if (rpcError) { setError(rpcError.message); setBusy(false); return }
+      if (rpcError) {
+        setError(rpcError.message)
+        setBusy(false)
+        return
+      }
     }
     setBusy(false)
     setPanel(null)

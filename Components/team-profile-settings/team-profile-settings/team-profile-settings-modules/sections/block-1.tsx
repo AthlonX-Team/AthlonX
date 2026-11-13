@@ -85,7 +85,8 @@ export function TeamprofilesettingsBlock1({ vm }: { vm: TeamprofilesettingsVm })
               type="button"
               onClick={() => void saveProfile()}
               disabled={loading || saving || !teamId}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#b4ff45] px-5 py-3 font-bold text-[#07131e] transition hover:bg-[#d5ff9b] disabled:cursor-not-allowed disabled:opacity-50"
+              className={'inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#b4ff45] px-5 py-3 font-bold text-[#07131e] transition ' +
+                'hover:bg-[#d5ff9b] disabled:cursor-not-allowed disabled:opacity-50'}
             >
               <Save size={17} />
               {saving ? 'Guardando...' : 'Guardar cambios'}

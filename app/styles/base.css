@@ -1,0 +1,25 @@
+
+html {
+  scroll-behavior: smooth;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+body {
+  background: #07131e;
+}
+
+body[data-theme='light'] {
+  background: #f3f6f8;
+}
+
+body:has(main) {
+  transition: background-color 180ms ease, color 180ms ease;
+}
+

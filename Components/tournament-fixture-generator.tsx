@@ -23,7 +23,10 @@ export function TournamentFixtureGenerator(props: TournamentFixtureGeneratorProp
               id="generator-title"
               size="lg"
               title="Generar llave"
-              subtitle={`${tournamentName} · ${vm.teamCount} equipo${vm.teamCount === 1 ? '' : 's'} inscrito${vm.teamCount === 1 ? '' : 's'}${tournamentStatus === 'finished' ? ' · torneo finalizado' : ''}`}
+              subtitle={
+                 `${tournamentName} · ${vm.teamCount} equipo${vm.teamCount === 1 ? '' : 's'} inscrito${vm.teamCount === 1 ? '' : 's'}` +
+                 (tournamentStatus === 'finished' ? ' · torneo finalizado' : '')
+               }
             />
             <div className="mt-5">{modePicker}</div>
           </Card>

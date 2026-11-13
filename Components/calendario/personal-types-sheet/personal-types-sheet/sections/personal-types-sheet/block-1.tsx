@@ -20,7 +20,8 @@ export function PersonaltypessheetBlock1({ vm }: { vm: PersonaltypessheetVm }) {
   } = vm
   return (
     <>
-      <header className="flex shrink-0 items-center gap-2 border-b border-[var(--ax-line)] bg-gradient-to-r from-[var(--ax-accent-soft)] via-[var(--ax-surface-raised)] to-[var(--ax-surface-raised)] py-2 pl-4 pr-2">
+      <header className={'flex shrink-0 items-center gap-2 border-b border-[var(--ax-line)] bg-gradient-to-r from-[var(--ax-accent-soft)] ' +
+        'via-[var(--ax-surface-raised)] to-[var(--ax-surface-raised)] py-2 pl-4 pr-2'}>
         <h2 id="tipos-titulo" className="min-w-0 flex-1 truncate font-display text-[22px] uppercase leading-none tracking-[.02em] text-[var(--ax-text)]">
           Tipos de evento
         </h2>

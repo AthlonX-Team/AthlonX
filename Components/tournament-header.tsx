@@ -39,7 +39,10 @@ export default function TournamentHeader({ activeSection }: TournamentHeaderProp
                       ? '/torneos/liga-panamena-rugby/fixtures'
                       : '/torneos/liga-panamena-rugby'
             }
-            className={`rounded-full border px-4 py-2 ${activeSection === section ? 'border-[#B4FF45] bg-[#B4FF45] text-[#081522]' : 'border-white/20 text-slate-200 hover:border-[#B4FF45] hover:text-[#B4FF45]'}`}
+            className={[
+              'rounded-full border px-4 py-2',
+              activeSection === section ? 'border-[#B4FF45] bg-[#B4FF45] text-[#081522]' : 'border-white/20 text-slate-200 hover:border-[#B4FF45] hover:text-[#B4FF45]',
+            ].join(' ')}
           >
             {section}
           </Link>

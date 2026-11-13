@@ -12,7 +12,11 @@ export function PaletteGrid({ value, onPick, label }: { value: string; onPick: (
           aria-pressed={value === color}
           aria-label={`Color ${color}`}
           onClick={() => onPick(color)}
-          className={`h-11 w-11 cursor-pointer rounded-full border border-[var(--ax-line-strong)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--ax-accent-soft)] ${value === color ? 'ring-2 ring-[var(--ax-text)] ring-offset-2 ring-offset-[var(--ax-surface)]' : ''}`}
+          className={[
+            'h-11 w-11 cursor-pointer rounded-full border border-[var(--ax-line-strong)] transition-transform hover:scale-105 focus-visible:outline-none ' +
+            'focus-visible:shadow-[0_0_0_3px_var(--ax-accent-soft)]',
+            value === color ? 'ring-2 ring-[var(--ax-text)] ring-offset-2 ring-offset-[var(--ax-surface)]' : '',
+          ].join(' ')}
           style={{ background: color }}
         />
       ))}

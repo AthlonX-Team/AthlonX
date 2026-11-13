@@ -74,7 +74,8 @@ export function Field({
               onClick={() => setRevealed((current) => !current)}
               aria-label={revealed ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               title={revealed ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--ax-muted)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]"
+              className={'absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--ax-muted)] ' +
+                'hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]'}
             >
               {revealed ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
             </button>

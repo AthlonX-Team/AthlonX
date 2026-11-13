@@ -93,7 +93,8 @@ export function EditorScopeFields({ vm }: { vm: AthleteVm }) {
                         {editor.personIds.map((id) => (
                           <span
                             key={id}
-                            className="inline-flex items-center gap-2 rounded-[10px] border border-[var(--ax-accent-line)] bg-[var(--ax-accent)]/10 py-1.5 pl-3 pr-1.5 text-sm font-semibold text-[var(--ax-text)]"
+                            className={'inline-flex items-center gap-2 rounded-[10px] border border-[var(--ax-accent-line)] bg-[var(--ax-accent)]/10 py-1.5 pl-3 pr-1.5 text-sm ' +
+                              'font-semibold text-[var(--ax-text)]'}
                           >
                             {nameOf(id)}
                             <button
@@ -127,7 +128,10 @@ export function EditorScopeFields({ vm }: { vm: AthleteVm }) {
                           key={o.user_id}
                           type="button"
                           onClick={() => setPendingPersonId(o.user_id)}
-                          className={`cursor-pointer rounded-[10px] px-3 py-2 text-left text-sm ${pendingPersonId === o.user_id ? 'bg-[var(--ax-hover)] font-semibold text-[var(--ax-text)]' : 'text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)]'}`}
+                          className={[
+                            'cursor-pointer rounded-[10px] px-3 py-2 text-left text-sm',
+                            pendingPersonId === o.user_id ? 'bg-[var(--ax-hover)] font-semibold text-[var(--ax-text)]' : 'text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)]',
+                          ].join(' ')}
                         >
                           {o.name}
                         </button>

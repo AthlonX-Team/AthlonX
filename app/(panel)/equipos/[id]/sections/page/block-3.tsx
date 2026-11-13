@@ -20,7 +20,10 @@ export function PageBlock3({ vm }: { vm: PageVm }) {
                 key={filter}
                 type="button"
                 onClick={() => setTournamentFilter(filter)}
-                className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition ${tournamentFilter === filter ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)] hover:border-[var(--ax-accent-text)]'}`}
+                className={[
+                  'cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition',
+                  tournamentFilter === filter ? 'bg-[var(--ax-accent)] text-[var(--ax-on-accent)]' : 'border border-[var(--ax-line)] text-[var(--ax-text)] hover:border-[var(--ax-accent-text)]',
+                ].join(' ')}
               >
                 {filterLabels[filter]}
               </button>

@@ -24,7 +24,11 @@ export function createFixtureQueueActions(ctx: ReturnType<typeof useTournamentDa
         {
           label: 'Formato',
           before: 'Sin cambios',
-          after: `${leagueFormats[settings.format]} · ${settings.legs === 2 ? 'ida y vuelta' : `${settings.legs} vuelta${settings.legs === 1 ? '' : 's'}`} · ${settings.courts} cancha${settings.courts === 1 ? '' : 's'}`,
+          after: [
+            leagueFormats[settings.format],
+            settings.legs === 2 ? 'ida y vuelta' : `${settings.legs} vuelta${settings.legs === 1 ? '' : 's'}`,
+            `${settings.courts} cancha${settings.courts === 1 ? '' : 's'}`,
+          ].join(' · '),
           beforeValue: null,
           afterValue: settings.format,
         },

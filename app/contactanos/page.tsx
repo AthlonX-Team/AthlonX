@@ -90,7 +90,8 @@ export default function ContactanosPage() {
             </label>
             <button
               type="submit"
-              className="font-heading mt-6 inline-flex w-full items-center justify-center rounded-[5px] bg-[#B4FF45] px-6 py-4 text-xl font-bold uppercase tracking-wide text-[#07131E] transition hover:bg-[#c8ff7a]"
+              className={'font-heading mt-6 inline-flex w-full items-center justify-center rounded-[5px] bg-[#B4FF45] px-6 py-4 text-xl font-bold uppercase ' +
+                'tracking-wide text-[#07131E] transition hover:bg-[#c8ff7a]'}
             >
               Enviar por WhatsApp
             </button>

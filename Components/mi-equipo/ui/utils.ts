@@ -20,7 +20,9 @@ export const buttonSizes = {
 }
 export function buttonClass(variant: keyof typeof buttonVariants = 'secondary', size: keyof typeof buttonSizes = 'md') {
   return cx(
-    'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform,filter] duration-150 ease-out active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] font-semibold whitespace-nowrap ' +
+    'transition-[background-color,border-color,color,transform,filter] duration-150 ease-out active:scale-[.98] disabled:cursor-not-allowed ' +
+    'disabled:opacity-50 disabled:active:scale-100',
     focusRing,
     buttonVariants[variant],
     buttonSizes[size]
@@ -44,7 +46,9 @@ export function initialsOf(name: string) {
   )
 }
 export const inputClass = cx(
-  'h-10 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 text-sm text-[var(--ax-text)] transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--ax-muted)] hover:border-[var(--ax-muted)] focus:border-[var(--ax-accent-text)] focus:shadow-[0_0_0_3px_var(--ax-accent-soft)] focus:outline-none disabled:opacity-60'
+  'h-10 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 text-sm text-[var(--ax-text)] ' +
+  'transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--ax-muted)] hover:border-[var(--ax-muted)] ' +
+  'focus:border-[var(--ax-accent-text)] focus:shadow-[0_0_0_3px_var(--ax-accent-soft)] focus:outline-none disabled:opacity-60'
 )
 export function useDismiss(ref: React.RefObject<HTMLElement | null>, active: boolean, onDismiss: () => void) {
   useEffect(() => {

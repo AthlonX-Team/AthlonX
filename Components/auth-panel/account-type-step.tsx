@@ -19,9 +19,12 @@ export function AccountTypeStep({ onSelect, direction, disabled }: { onSelect: (
             type="button"
             disabled={disabled}
             onClick={() => onSelect(type)}
-            className="group flex cursor-pointer items-center gap-4 rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] p-4 text-left transition-colors duration-200 hover:border-[var(--ax-accent-line)] hover:bg-[var(--ax-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ax-accent)] active:scale-[.99] disabled:pointer-events-none"
+            className={'group flex cursor-pointer items-center gap-4 rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] p-4 text-left ' +
+              'transition-colors duration-200 hover:border-[var(--ax-accent-line)] hover:bg-[var(--ax-hover)] focus-visible:outline-2 ' +
+              'focus-visible:outline-offset-2 focus-visible:outline-[var(--ax-accent)] active:scale-[.99] disabled:pointer-events-none'}
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[var(--ax-accent-soft)] text-[var(--ax-accent-text)] transition-colors duration-200 group-hover:bg-[var(--ax-accent)] group-hover:text-[var(--ax-on-accent)]">
+            <span className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[var(--ax-accent-soft)] text-[var(--ax-accent-text)] transition-colors ' +
+              'duration-200 group-hover:bg-[var(--ax-accent)] group-hover:text-[var(--ax-on-accent)]'}>
               <Icon size={22} aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">

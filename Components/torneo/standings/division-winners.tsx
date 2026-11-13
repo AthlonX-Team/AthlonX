@@ -48,7 +48,8 @@ export function DivisionWinners({ tournament, teams, matches }: { tournament: St
           <div key={divisionId} className="rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] p-4">
             <p className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--ax-muted)]">{divisionName}</p>
             <div className="mt-2 flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface)] text-sm font-bold text-[var(--ax-text)]">
+              <span className={'flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface)] ' +
+                'text-sm font-bold text-[var(--ax-text)]'}>
                 {row.team.logo_url ? <img src={row.team.logo_url} alt="" className="h-full w-full object-cover" /> : row.team.name.slice(0, 1).toUpperCase()}
               </span>
               <div className="min-w-0">

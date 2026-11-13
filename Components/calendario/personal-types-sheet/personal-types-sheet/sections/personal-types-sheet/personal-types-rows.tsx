@@ -41,7 +41,10 @@ export function PersonaltypessheetRows({ vm }: { vm: PersonaltypessheetVm }) {
               onPointerMove={onRowPointerMove}
               onPointerUp={() => void onRowPointerUp()}
               onPointerCancel={() => void onRowPointerUp()}
-              className={`space-y-3 px-3 py-3 transition-[transform,box-shadow,background-color] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] select-none ${lifted ? 'relative z-10 scale-[1.02] rounded-[10px] bg-[var(--ax-surface-raised)]' : ''}`}
+              className={[
+                'space-y-3 px-3 py-3 transition-[transform,box-shadow,background-color] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] select-none',
+                lifted ? 'relative z-10 scale-[1.02] rounded-[10px] bg-[var(--ax-surface-raised)]' : '',
+              ].join(' ')}
               style={{ touchAction: lifted ? 'none' : 'pan-y', WebkitTouchCallout: 'none', boxShadow: lifted ? `0 0 0 1px ${type.color}, 0 14px 32px -12px rgba(2,11,18,.55)` : undefined }}
             >
               <div className="flex items-center gap-3">

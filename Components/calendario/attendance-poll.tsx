@@ -35,7 +35,8 @@ export function AttendancePoll({ encuesta, miRespuesta, compacto = false }: { en
             <ul className="ml-6 grid gap-1.5 pt-1">
               {o.personas.map((p) => (
                 <li key={p.user_id} className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--ax-line)] bg-[var(--ax-surface)] text-[10px] font-bold text-[var(--ax-muted)]">
+                  <span className={'flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--ax-line)] bg-[var(--ax-surface)] ' +
+                    'text-[10px] font-bold text-[var(--ax-muted)]'}>
                     {p.foto ? <img src={p.foto} alt="" loading="lazy" className="h-full w-full object-cover" /> : p.nombre.slice(0, 2).toUpperCase()}
                   </span>
                   <span className="min-w-0 truncate text-sm text-[var(--ax-text-secondary)]">{p.nombre}</span>

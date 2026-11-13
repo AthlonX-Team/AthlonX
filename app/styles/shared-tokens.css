@@ -1,0 +1,74 @@
+/* ==========================================================================
+   Tokens del rediseño (Mi equipo y convocatorias). Mismos valores que la
+   colección "AthlonX" de Figma (modos Oscuro y Claro). Las pantallas nuevas
+   van dentro de .ax-v2, que queda fuera de los overrides globales de arriba.
+   ========================================================================== */
+
+.athlonx-dashboard {
+  --ax-surface-sunken: #07131e;
+  --ax-sidebar: #081522;
+  --ax-line-soft: #1f4057;
+  --ax-line-strong: #31556b;
+  --ax-text-secondary: #c9d6e0;
+  --ax-accent-soft: rgba(180, 255, 69, .12);
+  --ax-accent-line: rgba(180, 255, 69, .35);
+  --ax-warning-text: #ffcf70;
+  --ax-warning-soft: rgba(255, 191, 64, .12);
+  --ax-info-text: #7fc8ff;
+  --ax-info-soft: rgba(127, 200, 255, .16);
+  --ax-violet-text: #c9a7ff;
+  --ax-violet-soft: rgba(201, 167, 255, .16);
+  --ax-danger-text: #ff9ca5;
+  --ax-danger-soft: rgba(255, 125, 136, .12);
+  --ax-danger-line: rgba(255, 125, 136, .40);
+  --ax-hover: rgba(255, 255, 255, .05);
+  --ax-shadow-pop: 0 12px 32px -8px rgba(2, 11, 18, .55);
+  /* Colores reglamentarios de las tarjetas del partido en vivo. */
+  --ax-card-yellow: #ffd23f;
+  --ax-card-yellow-soft: rgba(255, 210, 63, .14);
+  --ax-card-yellow-line: rgba(255, 210, 63, .45);
+  --ax-card-red: #ff5f6d;
+}
+
+html[data-theme='light'] .athlonx-dashboard {
+  --ax-surface-sunken: #f5f8fb;
+  --ax-sidebar: #ffffff;
+  --ax-line-soft: #d3dde6;
+  --ax-line-strong: #bccad6;
+  --ax-text-secondary: #26394a;
+  --ax-accent-soft: rgba(63, 125, 0, .10);
+  --ax-accent-line: rgba(63, 125, 0, .30);
+  --ax-warning-text: #8a5a00;
+  --ax-warning-soft: rgba(255, 170, 0, .14);
+  --ax-info-text: #1f6fa8;
+  --ax-info-soft: rgba(31, 111, 168, .12);
+  --ax-violet-text: #6b3fb8;
+  --ax-violet-soft: rgba(107, 63, 184, .12);
+  --ax-danger-text: #b4232f;
+  --ax-danger-soft: rgba(180, 35, 47, .08);
+  --ax-danger-line: rgba(180, 35, 47, .30);
+  --ax-hover: rgba(11, 29, 44, .04);
+  --ax-shadow-pop: 0 12px 32px -10px rgba(11, 29, 44, .22);
+  --ax-card-yellow: #f2b705;
+  --ax-card-yellow-soft: rgba(242, 183, 5, .14);
+  --ax-card-yellow-line: rgba(176, 128, 0, .40);
+  --ax-card-red: #d92d3a;
+}
+
+/* En el rediseño, la línea de tarjetas usa el tono de Figma (#1f4057 / #d3dde6). */
+.ax-v2 {
+  --ax-line: var(--ax-line-soft);
+}
+
+.ax-v2 ::selection {
+  background: var(--ax-accent-soft);
+}
+
+.ax-scroll-x {
+  scrollbar-width: none;
+}
+
+.ax-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+

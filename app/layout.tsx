@@ -58,7 +58,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){var d=document.documentElement;function done(){setTimeout(function(){d.classList.add('ax-ready')},300)}if(document.readyState==='complete')done();else window.addEventListener('load',done)})();",
+              "(function(){var d=document.documentElement;function done(){setTimeout(function(){d.classList.add('ax-ready')},300)}" +
+              "if(document.readyState==='complete')done();else window.addEventListener('load',done)})();",
           }}
         />
       </body>

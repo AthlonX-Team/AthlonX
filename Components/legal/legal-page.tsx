@@ -103,7 +103,8 @@ export function LegalPage({
               </div>
               <Link
                 href={related.href}
-                className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-[#B4FF45] hover:text-[#B4FF45]"
+                className={'inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] border border-white/20 px-5 text-sm font-semibold text-white transition ' +
+                  'hover:border-[#B4FF45] hover:text-[#B4FF45]'}
               >
                 {related.label}
               </Link>

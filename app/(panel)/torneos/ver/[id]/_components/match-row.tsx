@@ -16,7 +16,8 @@ export function MatchRow({ match, selected, onPreview }: { match: Match; selecte
       onClick={onPreview}
       aria-pressed={selected}
       className={cx(
-        'grid w-full cursor-pointer grid-cols-[48px_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-[12px] px-2 py-2.5 text-left transition-colors duration-150 sm:grid-cols-[64px_minmax(0,1fr)_auto_minmax(0,1fr)_96px] sm:gap-3 sm:px-3',
+        'grid w-full cursor-pointer grid-cols-[48px_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-[12px] px-2 py-2.5 text-left ' +
+        'transition-colors duration-150 sm:grid-cols-[64px_minmax(0,1fr)_auto_minmax(0,1fr)_96px] sm:gap-3 sm:px-3',
         selected ? 'bg-[var(--ax-accent-soft)]' : 'hover:bg-[var(--ax-hover)]'
       )}
     >

@@ -48,7 +48,10 @@ export function FormationsPanel() {
       const [contexts, accountPlan] = await Promise.all([loadAccountContexts(data.user.id), loadAccountPlan('persona', data.user.id).catch(() => null)])
       if (!active) return
       const coached = contexts.filter((c) => c.contextType === 'team' && c.teamId && c.role === 'entrenador')
-      setUserId(data.user.id); setTeams(coached); setTeamId(coached[0]?.teamId ?? ''); setPlan(accountPlan)
+      setUserId(data.user.id)
+      setTeams(coached)
+      setTeamId(coached[0]?.teamId ?? '')
+      setPlan(accountPlan)
     }
     void load()
     return () => { active = false }
@@ -68,7 +71,11 @@ export function FormationsPanel() {
     const positions = rugbySlots.map((slot) => ({ number: slot.number, position: slot.role, player: assign[slot.number] ?? '' }))
     const { error: iErr } = await supabase.from('team_formations').insert({ team_id: teamId, name: name.trim(), sport: 'rugby', positions, created_by: userId })
     if (iErr) return setError(iErr.message)
-    setName(''); setAssign({}); setError(''); setMessage('Formación guardada.'); await loadFormations()
+    setName('')
+    setAssign({})
+    setError('')
+    setMessage('Formación guardada.')
+    await loadFormations()
   }
 
   if (!teams.length) return <PersonaShell><PersonaViewSwitcher active="entrenador" /><PageHeader title="Formaciones"

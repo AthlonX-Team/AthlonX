@@ -19,7 +19,12 @@ export function EditorPersonalFields({ vm }: { vm: AthleteVm }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setEditor({ ...editor, typeId: type.id })}
-                  className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${active ? 'border-[var(--ax-accent-line)] bg-[var(--ax-accent-soft)] text-[var(--ax-text)]' : 'border-[var(--ax-line-strong)] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)]'}`}
+                  className={[
+                    'inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors',
+                    active
+                      ? 'border-[var(--ax-accent-line)] bg-[var(--ax-accent-soft)] text-[var(--ax-text)]'
+                      : 'border-[var(--ax-line-strong)] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)]',
+                  ].join(' ')}
                 >
                   <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: type.color }} />
                   {type.label}
@@ -30,7 +35,8 @@ export function EditorPersonalFields({ vm }: { vm: AthleteVm }) {
               type="button"
               onClick={() => setTypesOpen(true)}
               aria-label="Editar tipos de evento"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--ax-line-strong)] text-[var(--ax-text-secondary)] hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]"
+              className={'flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--ax-line-strong)] text-[var(--ax-text-secondary)] ' +
+                'hover:bg-[var(--ax-hover)] hover:text-[var(--ax-text)]'}
             >
               <Pencil size={15} aria-hidden="true" />
             </button>

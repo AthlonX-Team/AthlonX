@@ -21,7 +21,8 @@ export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) 
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
         className={cx(
-          'flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] text-[var(--ax-muted)] transition-[background-color,border-color,color] duration-150 hover:bg-[var(--ax-surface-raised)] hover:text-[var(--ax-text)]',
+          'flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] text-[var(--ax-muted)] ' +
+          'transition-[background-color,border-color,color] duration-150 hover:bg-[var(--ax-surface-raised)] hover:text-[var(--ax-text)]',
           open && 'border border-[var(--ax-line-strong)] bg-[var(--ax-surface-raised)] text-[var(--ax-text)]',
           focusRing
         )}
