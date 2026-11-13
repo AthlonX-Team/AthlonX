@@ -1,16 +1,44 @@
-import { basketball } from '../../../../../../lib/basketball';
-import { isLeagueFormat } from '../../../../../../lib/league';
-import { supabase } from '../../../../../../lib/supabase';
-import { normalizeDivisionName } from '../_lib/tournament-utils';
-import { Discipline, EditHistory, Match, Modality, ModalityRule, PlayerSummary, StandingAdjustment, TournamentInvitation, TournamentPayload } from '../_lib/types';
-import { applyCompetitionSettings } from './load-tournament-settings';
-import type { useTournamentState } from '../_hooks/use-tournament-state';
-import { loadAvailableTeams } from './load-tournament-teams';
-import { loadTournamentDetails } from './load-tournament-details';
+import { basketball } from '../../../../../../lib/basketball'
+import { isLeagueFormat } from '../../../../../../lib/league'
+import { supabase } from '../../../../../../lib/supabase'
+import { normalizeDivisionName } from '../_lib/tournament-utils'
+import { Discipline, EditHistory, Match, Modality, ModalityRule, PlayerSummary, StandingAdjustment, TournamentInvitation, TournamentPayload } from '../_lib/types'
+import { applyCompetitionSettings } from './load-tournament-settings'
+import type { useTournamentState } from '../_hooks/use-tournament-state'
+import { loadAvailableTeams } from './load-tournament-teams'
+import { loadTournamentDetails } from './load-tournament-details'
 
 // Carga del torneo: recupera los datos públicos, la configuración y las listas de equipos y partidos.
 export function createLoadTournament(estado: ReturnType<typeof useTournamentState>) {
-  const { params, data, setData, setHistory, setStandingAdjustments, setOwnerId, setAvailableDisciplines, setAvailableModalities, setAvailablePlayers, setModalityRule, setOfficialPlayerId, setEditMode, setCurrentUserId, setLoading, loadedRef, matchIdsRef, error, setError, message, setTournamentInvitations, setMaxTeamsLimit, setMaxRosterLimit, setCompetitionFormat, setPointRules, setStoredFixtureDates, setStageByFixture, setLeagueSettings } = estado
+  const {
+    params,
+    data,
+    setData,
+    setHistory,
+    setStandingAdjustments,
+    setOwnerId,
+    setAvailableDisciplines,
+    setAvailableModalities,
+    setAvailablePlayers,
+    setModalityRule,
+    setOfficialPlayerId,
+    setEditMode,
+    setCurrentUserId,
+    setLoading,
+    loadedRef,
+    matchIdsRef,
+    error,
+    setError,
+    message,
+    setTournamentInvitations,
+    setMaxTeamsLimit,
+    setMaxRosterLimit,
+    setCompetitionFormat,
+    setPointRules,
+    setStoredFixtureDates,
+    setStageByFixture,
+    setLeagueSettings,
+  } = estado
   async function loadTournament() {
     if (!supabase || !params.id) {
       setError('No se pudo identificar el torneo.')
@@ -18,7 +46,19 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
       return
     }
     if (!loadedRef.current) setLoading(true)
-    const [{ data: response, error: tournamentError }, { data: historyRows }, { data: ownerRow }, { data: userData }, { data: disciplineRows }, { data: modalityRows }, { data: teamRows }, { data: teamDivisionRows }, { data: playerRows }, { data: adjustmentRows }, { data: fixtureRows }] = await Promise.all([
+    const [
+      { data: response, error: tournamentError },
+      { data: historyRows },
+      { data: ownerRow },
+      { data: userData },
+      { data: disciplineRows },
+      { data: modalityRows },
+      { data: teamRows },
+      { data: teamDivisionRows },
+      { data: playerRows },
+      { data: adjustmentRows },
+      { data: fixtureRows },
+    ] = await Promise.all([
       supabase.rpc('get_public_tournament_profile', { p_tournament_id: params.id }),
       supabase.from('tournament_edit_history').select('id, edited_by, changes, created_at').eq('tournament_id', params.id).order('created_at', { ascending: false }),
       supabase.from('tournaments').select('created_by, is_quick').eq('id', params.id).maybeSingle(),
@@ -38,12 +78,7 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     }
     const payload = response as TournamentPayload
     const tournamentTeamIds = (payload.teams ?? []).map((team) => team.id)
-    const { data: tournamentTeamMetadata } = tournamentTeamIds.length
-      ? await supabase
-          .from('teams')
-          .select('id, is_official, contact_phone')
-          .in('id', tournamentTeamIds)
-      : { data: [] }
+    const { data: tournamentTeamMetadata } = tournamentTeamIds.length ? await supabase.from('teams').select('id, is_official, contact_phone').in('id', tournamentTeamIds) : { data: [] }
     const teamMetadataById = new Map(
       (tournamentTeamMetadata ?? []).map((team) => [
         team.id,
@@ -51,7 +86,7 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
           is_official: team.is_official,
           contact_phone: team.contact_phone,
         },
-      ]),
+      ])
     )
     // Evita mostrar varias veces el mismo equipo temporal creado por reintentos anteriores.
     const temporaryTeamKeys = new Set<string>()
@@ -81,7 +116,9 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     const selectedModalityId = normalizedPayload.tournament?.modality?.id || ''
     const { data: competitionSettings } = await supabase
       .from('tournament_competition_settings')
-        .select('competition_format, max_teams, max_roster_size, round_robin_legs, qualifying_teams_per_group, courts_count, half_duration_minutes, halftime_duration_minutes, interval_between_matches_minutes, points_for_win, points_for_draw, points_for_loss')
+      .select(
+        'competition_format, max_teams, max_roster_size, round_robin_legs, qualifying_teams_per_group, courts_count, half_duration_minutes, halftime_duration_minutes, interval_between_matches_minutes, points_for_win, points_for_draw, points_for_loss'
+      )
       .eq('tournament_id', params.id)
       .maybeSingle()
     const { data: modalityRuleRow } = selectedModalityId
@@ -95,18 +132,16 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     matchIdsRef.current = new Set(matchIds)
     const { data: courtRows } = matchIds.length
       ? await supabase
-        .from('matches')
-        .select(
-          'id, court_number, period, elapsed_seconds, first_half_seconds, '
-          + 'second_half_seconds, started_at, is_paused, '
-          + 'shootout_local_score, shootout_visitor_score, '
-          + 'match_phase, overtime_minutes, overtime_started_at, basketball_version',
-        )
-        .in('id', matchIds)
+          .from('matches')
+          .select(
+            'id, court_number, period, elapsed_seconds, first_half_seconds, ' +
+              'second_half_seconds, started_at, is_paused, ' +
+              'shootout_local_score, shootout_visitor_score, ' +
+              'match_phase, overtime_minutes, overtime_started_at, basketball_version'
+          )
+          .in('id', matchIds)
       : { data: [] }
-    const courtByMatch = new Map(
-      (courtRows ?? []).map((row) => [row.id, row.court_number]),
-    )
+    const courtByMatch = new Map((courtRows ?? []).map((row) => [row.id, row.court_number]))
     normalizedPayload.matches = normalizedPayload.matches.map((match) => ({
       ...match,
       ...(courtRows ?? []).find((row) => row.id === match.id),

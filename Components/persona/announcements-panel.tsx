@@ -2,12 +2,12 @@
 
 import { Megaphone, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { AccountContext } from '../../lib/account-contexts/types';
-import { loadAccountContexts } from '../../lib/account-contexts/utils';
+import { AccountContext } from '../../lib/account-contexts/types'
+import { loadAccountContexts } from '../../lib/account-contexts/utils'
 import { AccountPlan, loadAccountPlan, planFlag } from '../../lib/account-plans'
 import { supabase } from '../../lib/supabase'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
-import { LockedFeature } from '../organizacion/plan-ui/locked-feature';
+import { LockedFeature } from '../organizacion/plan-ui/locked-feature'
 import { PersonaViewSwitcher } from '../persona-view-switcher'
 import { PersonaShell } from './persona-ui'
 
@@ -39,11 +39,16 @@ export function AnnouncementsPanel() {
       const [contexts, accountPlan] = await Promise.all([loadAccountContexts(data.user.id), loadAccountPlan('persona', data.user.id).catch(() => null)])
       if (!active) return
       const list = contexts.filter((c) => c.contextType === 'team' && c.teamId && (c.role === 'atleta' || c.role === 'entrenador'))
-      setUserId(data.user.id); setTeams(list); setPlan(accountPlan)
-      setTeamId(list[0]?.teamId ?? ''); setRole(list[0]?.role === 'entrenador' ? 'entrenador' : 'atleta')
+      setUserId(data.user.id)
+      setTeams(list)
+      setPlan(accountPlan)
+      setTeamId(list[0]?.teamId ?? '')
+      setRole(list[0]?.role === 'entrenador' ? 'entrenador' : 'atleta')
     }
     void load()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [])
 
   async function refresh() {
@@ -57,24 +62,40 @@ export function AnnouncementsPanel() {
     setItems(list)
     setDivisions((divs ?? []) as Division[])
     if (isCoach && list.length) {
-      const { data: v } = await supabase.from('team_announcement_views').select('announcement_id').in('announcement_id', list.map((a) => a.id))
+      const { data: v } = await supabase
+        .from('team_announcement_views')
+        .select('announcement_id')
+        .in(
+          'announcement_id',
+          list.map((a) => a.id)
+        )
       const counts: Record<string, number> = {}
       for (const row of (v ?? []) as Array<{ announcement_id: string }>) counts[row.announcement_id] = (counts[row.announcement_id] ?? 0) + 1
       setViews(counts)
     } else if (!isCoach && list.length && userId) {
       // Registra la lectura de los anuncios que el atleta ya vio en la pantalla.
-      await supabase.from('team_announcement_views').upsert(list.map((a) => ({ announcement_id: a.id, user_id: userId })), { onConflict: 'announcement_id,user_id', ignoreDuplicates: true })
+      await supabase.from('team_announcement_views').upsert(
+        list.map((a) => ({ announcement_id: a.id, user_id: userId })),
+        { onConflict: 'announcement_id,user_id', ignoreDuplicates: true }
+      )
     }
   }
 
-  useEffect(() => { void refresh() }, [teamId, role, userId]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    void refresh()
+  }, [teamId, role, userId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function publish() {
     if (!supabase || !teamId) return
     if (!form.title.trim() || !form.body.trim()) return setError('Pon un título y el mensaje del anuncio.')
-    const { error: iErr } = await supabase.from('team_announcements').insert({ team_id: teamId, division_id: form.division || null, title: form.title.trim(), body: form.body.trim(), created_by: userId })
+    const { error: iErr } = await supabase
+      .from('team_announcements')
+      .insert({ team_id: teamId, division_id: form.division || null, title: form.title.trim(), body: form.body.trim(), created_by: userId })
     if (iErr) return setError(iErr.message)
-    setForm({ title: '', body: '', division: '' }); setError(''); setMessage('Anuncio publicado.'); await refresh()
+    setForm({ title: '', body: '', division: '' })
+    setError('')
+    setMessage('Anuncio publicado.')
+    await refresh()
   }
 
   return (
@@ -82,11 +103,29 @@ export function AnnouncementsPanel() {
       <PersonaViewSwitcher active={role} />
       <PageHeader title="Anuncios" description={isCoach ? 'Comunicados para todo el equipo o para una división.' : 'Comunicados de tu equipo.'} />
       {!isPro && isCoach && <LockedFeature label="Publicar anuncios y comunicados al equipo" />}
-      {error && <Notice tone="danger" icon={Megaphone}>{error}</Notice>}
-      {message && <Notice tone="success" icon={Megaphone}>{message}</Notice>}
+      {error && (
+        <Notice tone="danger" icon={Megaphone}>
+          {error}
+        </Notice>
+      )}
+      {message && (
+        <Notice tone="success" icon={Megaphone}>
+          {message}
+        </Notice>
+      )}
       {teams.length > 1 && (
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Equipo">
-          {teams.map((t) => <Segment key={t.id} active={t.teamId === teamId} label={t.name} onClick={() => { setTeamId(t.teamId as string); setRole(t.role === 'entrenador' ? 'entrenador' : 'atleta') }} />)}
+          {teams.map((t) => (
+            <Segment
+              key={t.id}
+              active={t.teamId === teamId}
+              label={t.name}
+              onClick={() => {
+                setTeamId(t.teamId as string)
+                setRole(t.role === 'entrenador' ? 'entrenador' : 'atleta')
+              }}
+            />
+          ))}
         </div>
       )}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
@@ -94,21 +133,38 @@ export function AnnouncementsPanel() {
           <Card labelledBy="nuevo-anuncio">
             <CardHeader id="nuevo-anuncio" title="Nuevo anuncio" />
             <div className="mt-4 space-y-4">
-              <label className="block"><FieldLabel>Título</FieldLabel><input className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Cambio de horario del jueves" /></label>
-              <label className="block"><FieldLabel>Mensaje</FieldLabel><textarea className={`${inputClass} h-28 py-2`} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} /></label>
-              <label className="block"><FieldLabel>Para</FieldLabel>
+              <label className="block">
+                <FieldLabel>Título</FieldLabel>
+                <input className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Cambio de horario del jueves" />
+              </label>
+              <label className="block">
+                <FieldLabel>Mensaje</FieldLabel>
+                <textarea className={`${inputClass} h-28 py-2`} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+              </label>
+              <label className="block">
+                <FieldLabel>Para</FieldLabel>
                 <select className={inputClass} value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })}>
                   <option value="">Todo el equipo</option>
-                  {divisions.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  {divisions.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
                 </select>
               </label>
-              <Button variant="primary" icon={Send} onClick={() => void publish()}>Publicar anuncio</Button>
+              <Button variant="primary" icon={Send} onClick={() => void publish()}>
+                Publicar anuncio
+              </Button>
             </div>
           </Card>
         )}
         <Card labelledBy="publicados" className={isCoach && isPro ? '' : 'lg:col-span-2'}>
           <CardHeader id="publicados" title={isCoach ? 'Publicados' : 'Anuncios del equipo'} />
-          {items.length === 0 ? <div className="mt-4"><EmptyState icon={Megaphone} title="Sin anuncios" description={isCoach ? 'Los anuncios que publiques aparecerán aquí.' : 'Tu entrenador aún no ha publicado anuncios.'} /></div> : (
+          {items.length === 0 ? (
+            <div className="mt-4">
+              <EmptyState icon={Megaphone} title="Sin anuncios" description={isCoach ? 'Los anuncios que publiques aparecerán aquí.' : 'Tu entrenador aún no ha publicado anuncios.'} />
+            </div>
+          ) : (
             <ul className="mt-4 divide-y divide-[var(--ax-line)]">
               {items.map((a) => (
                 <li key={a.id} className="space-y-1.5 py-3.5">
@@ -116,7 +172,10 @@ export function AnnouncementsPanel() {
                     <p className="text-sm font-semibold text-[var(--ax-text)]">{a.title}</p>
                     {isCoach && <Badge tone="neutral">{views[a.id] ?? 0} lecturas</Badge>}
                   </div>
-                  <p className="text-xs text-[var(--ax-muted)]">{a.division_id ? divisions.find((d) => d.id === a.division_id)?.name ?? 'División' : 'Todo el equipo'} · {new Date(a.created_at).toLocaleDateString('es-PA', { day: 'numeric', month: 'short' })}</p>
+                  <p className="text-xs text-[var(--ax-muted)]">
+                    {a.division_id ? (divisions.find((d) => d.id === a.division_id)?.name ?? 'División') : 'Todo el equipo'} ·{' '}
+                    {new Date(a.created_at).toLocaleDateString('es-PA', { day: 'numeric', month: 'short' })}
+                  </p>
                   <p className="whitespace-pre-line text-sm text-[var(--ax-text-secondary)]">{a.body}</p>
                 </li>
               ))}

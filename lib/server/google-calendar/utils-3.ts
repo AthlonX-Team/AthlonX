@@ -1,6 +1,7 @@
 import { SupabaseClient } from '@supabase/supabase-js'
 import { AthlonxEvent, Connection, SyncConfig } from './types'
-import { processQueue, pushEvent, syncFromGoogle } from './utils-2'
+import { processQueue, pushEvent } from './utils-2'
+import { syncFromGoogle } from './sync-inbound'
 import { TIME_ZONE, accessTokenFor, connectionFor, google, revokeToken } from './utils'
 
 export async function setupConnection(

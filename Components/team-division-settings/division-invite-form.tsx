@@ -1,10 +1,11 @@
 'use client'
 
-import { Search, Send, X } from 'lucide-react';
-import { FormEvent, useEffect, useState } from 'react';
+import { Search, Send, X } from 'lucide-react'
+import { FormEvent, useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { Candidate, DivisionMember, EditableDivisionRole } from './types';
-import { roleNames } from './utils';
+import { Candidate, DivisionMember, EditableDivisionRole } from './types'
+import { roleNames } from './utils'
+import { DivisionCandidateList } from './division-candidate-list'
 
 export function DivisionInviteForm({ teamId, divisionId, members, role, onSent }: { teamId: string; divisionId: string; members: DivisionMember[]; role: EditableDivisionRole; onSent: () => void }) {
   const [selectedRole, setSelectedRole] = useState<EditableDivisionRole>(role)
@@ -17,33 +18,64 @@ export function DivisionInviteForm({ teamId, divisionId, members, role, onSent }
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState('')
 
-  useEffect(() => { setRoleLabelValue(roleNames[selectedRole]) }, [selectedRole])
+  useEffect(() => {
+    setRoleLabelValue(roleNames[selectedRole])
+  }, [selectedRole])
 
   useEffect(() => {
     let active = true
     async function searchMembers() {
-      if (!supabase || selected || !query.trim()) { setCandidates([]); setSearchReady(false); return }
+      if (!supabase || selected || !query.trim()) {
+        setCandidates([])
+        setSearchReady(false)
+        return
+      }
       setSearchLoading(true)
       const { data, error } = await supabase.rpc('search_invitable_team_members', { p_query: query.trim(), p_limit: 20 })
       if (!active) return
       setSearchLoading(false)
-      if (error) { setMessage(error.message); setCandidates([]); setSearchReady(false); return }
+      if (error) {
+        setMessage(error.message)
+        setCandidates([])
+        setSearchReady(false)
+        return
+      }
       const existing = new Set(members.filter((member) => member.role === selectedRole && member.division_id === divisionId).map((member) => member.user_id))
       setCandidates(((data ?? []) as Candidate[]).filter((candidate) => !existing.has(candidate.id)))
       setSearchReady(true)
     }
     void searchMembers()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [query, selected, selectedRole, divisionId, members])
+
+  function pickCandidate(candidate: Candidate) {
+    setSelected(candidate)
+    setQuery('')
+    setCandidates([])
+  }
 
   async function sendInvitation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!supabase || !selected) { setMessage('Selecciona una persona para enviar la invitación.'); return }
+    if (!supabase || !selected) {
+      setMessage('Selecciona una persona para enviar la invitación.')
+      return
+    }
     setSending(true)
     setMessage('')
-    const { error } = await supabase.rpc('create_team_division_member_invitation', { p_target_user_id: selected.id, p_source_team_id: teamId, p_division_id: divisionId, p_role: selectedRole, p_role_label: roleLabelValue })
+    const { error } = await supabase.rpc('create_team_division_member_invitation', {
+      p_target_user_id: selected.id,
+      p_source_team_id: teamId,
+      p_division_id: divisionId,
+      p_role: selectedRole,
+      p_role_label: roleLabelValue,
+    })
     setSending(false)
-    if (error) { setMessage(error.message); return }
+    if (error) {
+      setMessage(error.message)
+      return
+    }
     setSelected(null)
     setQuery('')
     setCandidates([])
@@ -51,5 +83,71 @@ export function DivisionInviteForm({ teamId, divisionId, members, role, onSent }
     onSent()
   }
 
-  return <form onSubmit={(event) => void sendInvitation(event)} className="mt-4 rounded-xl border border-[#b4ff45]/25 bg-[#b4ff45]/5 p-3"><div className="grid gap-3 sm:grid-cols-[150px_1fr]">{role !== 'atleta' && <label className="text-xs font-bold text-slate-300">Rol<select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value as EditableDivisionRole)} className="mt-1 h-10 w-full rounded-lg border border-[#31556b] bg-[#071d2c] px-2 text-xs text-white outline-none focus:border-[#b4ff45]"><option value="entrenador">Entrenador</option><option value="staff">Staff</option></select></label>}<label className="text-xs font-bold text-slate-300">{role === 'atleta' ? 'Buscar jugador' : 'Cargo o etiqueta'}{role !== 'atleta' && <input value={roleLabelValue} onChange={(event) => setRoleLabelValue(event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-[#31556b] bg-[#071d2c] px-2 text-xs text-white outline-none focus:border-[#b4ff45]" placeholder="Ej. Head Coach" />}<div className="relative mt-1"><div className="flex items-center gap-2 rounded-lg border border-[#31556b] bg-[#071d2c] px-2 py-2 focus-within:border-[#b4ff45]"><Search size={15} className="shrink-0 text-[#b4ff45]" /><input value={selected?.full_name || query} onChange={(event) => { setSelected(null); setQuery(event.target.value); setMessage('') }} className="w-full bg-transparent text-xs text-white outline-none placeholder:text-slate-500" placeholder="Nombre, @usuario o código" />{selected && <button type="button" onClick={() => setSelected(null)} aria-label="Quitar selección" className="cursor-pointer text-slate-400"><X size={14} /></button>}</div>{!selected && searchReady && <div className="absolute left-0 right-0 top-11 z-30 overflow-hidden rounded-lg border border-[#31556b] bg-[#0d1d2b] shadow-2xl">{searchLoading ? <p className="p-3 text-xs text-slate-500">Buscando...</p> : candidates.length ? candidates.map((candidate) => <button key={candidate.id} type="button" onClick={() => { setSelected(candidate); setQuery(''); setCandidates([]) }} className="flex w-full cursor-pointer items-center gap-2 p-2 text-left hover:bg-white/5"><span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded bg-[#b4ff45] text-xs font-bold text-[#07131e]">{candidate.avatar_url ? <img src={candidate.avatar_url} alt="" className="h-full w-full object-cover" /> : candidate.full_name.slice(0, 1).toUpperCase()}</span><span className="min-w-0"><span className="block truncate text-xs font-semibold text-white">{candidate.full_name}</span><span className="block truncate text-[10px] text-slate-400">{candidate.username ? `@${candidate.username}` : 'Sin usuario'} · {candidate.athlonx_code || 'Código pendiente'}</span></span></button>) : <p className="p-3 text-xs text-slate-500">No hay personas disponibles.</p>}</div>}</div></label></div>{selected && <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-[#d8ffb6]">Seleccionado: <strong>{selected.full_name}</strong></p><button type="submit" disabled={sending} className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#b4ff45] px-3 py-2 text-xs font-bold text-[#07131e] disabled:opacity-60"><Send size={13} />{sending ? 'Enviando...' : 'Enviar invitación'}</button></div>}{message && <p role="status" className="mt-2 text-[11px] font-semibold text-slate-300">{message}</p>}</form>
+  return (
+    <form onSubmit={(event) => void sendInvitation(event)} className="mt-4 rounded-xl border border-[#b4ff45]/25 bg-[#b4ff45]/5 p-3">
+      <div className="grid gap-3 sm:grid-cols-[150px_1fr]">
+        {role !== 'atleta' && (
+          <label className="text-xs font-bold text-slate-300">
+            Rol
+            <select
+              value={selectedRole}
+              onChange={(event) => setSelectedRole(event.target.value as EditableDivisionRole)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#31556b] bg-[#071d2c] px-2 text-xs text-white outline-none focus:border-[#b4ff45]"
+            >
+              <option value="entrenador">Entrenador</option>
+              <option value="staff">Staff</option>
+            </select>
+          </label>
+        )}
+        <label className="text-xs font-bold text-slate-300">
+          {role === 'atleta' ? 'Buscar jugador' : 'Cargo o etiqueta'}
+          {role !== 'atleta' && (
+            <input
+              value={roleLabelValue}
+              onChange={(event) => setRoleLabelValue(event.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#31556b] bg-[#071d2c] px-2 text-xs text-white outline-none focus:border-[#b4ff45]"
+              placeholder="Ej. Head Coach"
+            />
+          )}
+          <div className="relative mt-1">
+            <div className="flex items-center gap-2 rounded-lg border border-[#31556b] bg-[#071d2c] px-2 py-2 focus-within:border-[#b4ff45]">
+              <Search size={15} className="shrink-0 text-[#b4ff45]" />
+              <input
+                value={selected?.full_name || query}
+                onChange={(event) => {
+                  setSelected(null)
+                  setQuery(event.target.value)
+                  setMessage('')
+                }}
+                className="w-full bg-transparent text-xs text-white outline-none placeholder:text-slate-500"
+                placeholder="Nombre, @usuario o código"
+              />
+              {selected && (
+                <button type="button" onClick={() => setSelected(null)} aria-label="Quitar selección" className="cursor-pointer text-slate-400">
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            {!selected && searchReady && <DivisionCandidateList searchLoading={searchLoading} candidates={candidates} onPick={pickCandidate} />}
+          </div>
+        </label>
+      </div>
+      {selected && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-[#d8ffb6]">
+            Seleccionado: <strong>{selected.full_name}</strong>
+          </p>
+          <button type="submit" disabled={sending} className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#b4ff45] px-3 py-2 text-xs font-bold text-[#07131e] disabled:opacity-60">
+            <Send size={13} />
+            {sending ? 'Enviando...' : 'Enviar invitación'}
+          </button>
+        </div>
+      )}
+      {message && (
+        <p role="status" className="mt-2 text-[11px] font-semibold text-slate-300">
+          {message}
+        </p>
+      )}
+    </form>
+  )
 }
