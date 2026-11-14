@@ -1,0 +1,108 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { Users } from 'lucide-react'
+import { Button, Card, CardHeader, EmptyState, Select } from '../../mi-equipo/ui'
+import { latestResultByTest, previousResultByTest, scoreFromReference, statAttributes, type StatAttribute, type StatResult, type StatTest } from '../../../lib/stat-scoring'
+import { FichaMeasureForm } from './ficha-measure-form'
+import { FichaPhysical } from './ficha-physical'
+import { FichaRadar, type RadarAxis } from './ficha-radar'
+import { FichaEvolution } from './ficha-evolution'
+import { FichaResultForm } from './ficha-result-form'
+import { FichaResults } from './ficha-results'
+import { useFichaData, type FichaMeasurement, type FichaPlayer } from './use-ficha-data'
+
+// Primera pestaña de Estadísticas: la ficha técnica del jugador seleccionado.
+export function FichaTab({ teamId, canManage }: { teamId: string; canManage: boolean }) {
+  const data = useFichaData(teamId)
+  const [selected, setSelected] = useState('')
+  const [panel, setPanel] = useState<'measure' | 'result' | null>(null)
+  const player = data.players.find((item) => item.id === selected) ?? data.players[0]
+
+  const view = useMemo(() => buildView(player, data.tests, data.results, data.measurements), [player, data.tests, data.results, data.measurements])
+
+  if (data.loading) return <p className="text-sm text-[var(--ax-muted)]">Cargando ficha…</p>
+  if (data.error) return <p role="alert" className="text-sm text-[var(--ax-danger-text)]">{data.error}</p>
+  if (!player) return <EmptyState icon={Users} title="Sin jugadores" description="Agrega jugadores al equipo para ver su ficha técnica." />
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="w-full max-w-xs">
+          <Select label="Jugador" value={player.id} onChange={setSelected} options={data.players.map((item) => ({ value: item.id, label: playerLabel(item) }))} />
+        </div>
+        {canManage && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setPanel(panel === 'measure' ? null : 'measure')}>
+              Registrar medidas
+            </Button>
+            <Button variant="primary" onClick={() => setPanel(panel === 'result' ? null : 'result')} disabled={data.tests.length === 0}>
+              Registrar resultado
+            </Button>
+          </div>
+        )}
+      </div>
+      {panel === 'measure' && (
+        <Card labelledBy="form-medidas">
+          <CardHeader id="form-medidas" title="Registrar medidas" />
+          <div className="mt-4">
+            <FichaMeasureForm teamId={teamId} playerId={player.id} onSaved={() => { setPanel(null); void data.reload() }} onCancel={() => setPanel(null)} />
+          </div>
+        </Card>
+      )}
+      {panel === 'result' && (
+        <Card labelledBy="form-resultado">
+          <CardHeader id="form-resultado" title="Registrar resultado" />
+          <div className="mt-4">
+            <FichaResultForm teamId={teamId} playerId={player.id} tests={data.tests} onSaved={() => { setPanel(null); void data.reload() }} onCancel={() => setPanel(null)} />
+          </div>
+        </Card>
+      )}
+      <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="space-y-5">
+          <FichaPhysical player={player} measurement={view.measurement} />
+        </div>
+        <div className="space-y-5">
+          <Card labelledBy="ficha-atributos" className="space-y-3">
+            <CardHeader id="ficha-atributos" title="Atributos" subtitle="Escala 0–100 cuando hay tabla de referencia; si no, el valor real." />
+            <FichaRadar axes={view.axes} />
+          </Card>
+          <FichaEvolution tests={data.tests} results={view.playerResults} />
+          <FichaResults tests={data.tests} latest={view.latest} previous={view.previous} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function playerLabel(player: FichaPlayer) {
+  return player.shirtNumber !== null ? `#${player.shirtNumber} · ${player.name}` : player.name
+}
+
+// Calcula lo que muestra la ficha: medición reciente, último resultado por test y un eje por atributo.
+function buildView(player: FichaPlayer | undefined, tests: StatTest[], results: StatResult[], measurements: FichaMeasurement[]) {
+  if (!player) return { measurement: null, latest: new Map<string, StatResult>(), previous: new Map<string, StatResult>(), axes: emptyAxes(), playerResults: [] as StatResult[] }
+  const mine = results.filter((result) => result.player_id === player.id)
+  const latest = latestResultByTest(mine)
+  const previous = previousResultByTest(mine)
+  const measurement = measurements.find((item) => item.player_id === player.id) ?? null
+  const testById = new Map(tests.map((test) => [test.id, test]))
+  const axes = emptyAxes()
+  for (const attribute of statAttributes.map((item) => item.id)) axes[attribute] = axisFor(attribute, latest, testById, player)
+  return { measurement, latest, previous, axes, playerResults: mine }
+}
+
+// Eje de un atributo: toma el último resultado de sus tests. Sin referencia no hay puntaje.
+function axisFor(attribute: StatAttribute, latest: Map<string, StatResult>, testById: Map<string, StatTest>, player: FichaPlayer): RadarAxis {
+  const candidates = [...latest.values()].filter((result) => testById.get(result.test_id)?.atributo === attribute)
+  const newest = candidates.sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0]
+  if (!newest) return { score: null, valueLabel: null }
+  const test = testById.get(newest.test_id)!
+  const score = scoreFromReference(newest.valor, test, { gender: player.gender, birthDate: player.birthDate }, new Date())
+  return { score, valueLabel: `${newest.valor} ${test.unidad}` }
+}
+
+function emptyAxes(): Record<StatAttribute, RadarAxis> {
+  const empty: RadarAxis = { score: null, valueLabel: null }
+  return { fuerza: empty, velocidad: empty, potencia: empty, resistencia: empty, agilidad: empty }
+}

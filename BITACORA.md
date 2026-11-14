@@ -137,6 +137,20 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-14 · `claude/great-ritchie-2n8uq9` · nube → Ficha técnica y gestión de tests en Estadísticas
+
+- **Qué se hizo**: Estadísticas tiene ahora tres pestañas para cuentas de equipo: **Ficha técnica** (primera), **Partidos** (lo que ya existía, sin cambios) y **Tests**. La ficha muestra jugador, datos físicos con IMC, radar de cinco atributos, evolución por test y tabla de resultados. Entrenador, owner y staff registran medidas, resultados y tests (crear, editar y eliminar con confirmación en línea). Directivo y cuenta de equipo solo ven.
+- **Escala**: el radar usa 0 a 100 solo si el test tiene una banda de referencia para el sexo y la edad del jugador. Sin banda muestra el valor real. No se inventan puntajes.
+- **Archivos clave**: `supabase/stat-tests-ficha-migration.sql` (tablas, permisos y los cinco tests generales), `lib/stat-scoring.ts` y `tests/stat-scoring.test.mjs`, `Components/estadisticas/` (shell, ficha, tests), `app/(panel)/estadisticas/page.tsx`, `Components/equipo/team-stats-view.tsx` (`main` cambiado a `div`, porque el shell ya es el contenedor).
+- **Verificación**: `tsc` sin errores fuera de `.next`; `npm run build` exit 0; `node --test tests/*.mjs` 66/66; `npm run lint` 0 errores, 1704 advertencias (2 nuevas, por el patrón de carga de los hooks, igual que en el resto del repo).
+- **Pendiente**:
+  - **Aplicar la migración** en Supabase (`mlvtsgseneqzihwkiatg`). No se ejecutó: las reglas del proyecto piden confirmación antes de tocar la base real. Sin ella, la pestaña muestra error al cargar.
+  - **Exportar PDF** de la ficha, según el diseño de dos páginas. No está implementado.
+  - **Atleta en cuenta personal**: la ficha de su propio jugador en solo lectura. No está implementada; la policy de la migración ya lo permite.
+  - **Tablas de referencia** por test: la columna `referencia` existe, pero está vacía. El radar seguirá mostrando valores reales hasta cargar fuentes verificadas.
+  - **Sexo del jugador**: se agregó `players.gender`, pero no hay formulario que lo capture todavía.
+  - **Verificación visual**: no se probó en navegador, porque la sesión no tiene una cuenta de equipo con datos.
+
 ## 2026-11-13 · `claude/great-ritchie-2n8uq9` · nube → Formaciones y Anuncios ocultas del menú
 
 - **Qué se hizo**: se ocultaron Formaciones y Anuncios del menú lateral sin borrar código. Las rutas `/formaciones` y `/anuncios` redirigen a `/busqueda` (307).

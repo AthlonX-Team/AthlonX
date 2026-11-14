@@ -15,7 +15,7 @@ import { useTeamStats } from './use-team-stats'
 export function TeamStatsView({ ctx }: { ctx: ActiveTeam }) {
   const { team, usage, isPro, reportsOn, currentYear, mode, setMode, anchor, setAnchor, year, setYear, stats, years, error, range, periodYear, locked, header, rows, summary } = useTeamStats(ctx)
   return (
-    <main className="ax-v2 min-h-screen bg-transparent text-[var(--ax-text)] lg:ml-64">
+    <div className="ax-v2 min-h-screen bg-transparent text-[var(--ax-text)] lg:ml-64">
       <div className="mx-auto max-w-[1184px] space-y-5 px-4 pb-16 pt-5 sm:space-y-6 sm:px-8 sm:pt-8 lg:px-10">
         <PageHeader
           title="Estadísticas"
@@ -122,6 +122,6 @@ export function TeamStatsView({ ctx }: { ctx: ActiveTeam }) {
           )}
         </Card>
       </div>
-    </main>
+    </div>
   )
 }
