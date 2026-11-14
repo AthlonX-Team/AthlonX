@@ -137,6 +137,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-14 · `claude/great-ritchie-2n8uq9` · nube → Ficha técnica responsive
+
+- **Qué se hizo**: en celular y tablet, la ficha muestra pestañas Radar y Evolución y una gráfica a la vez, como el diseño móvil. En escritorio se mantienen las dos juntas. La columna de datos físicos y la de gráficas pasan a dos columnas desde 834 px.
+- **Archivos clave**: `Components/estadisticas/ficha/ficha-tab.tsx`.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; `npm run lint` 0 errores, 1704 advertencias (sin cambio).
+- **Pendiente**: verificación visual en navegador a 390 px y 834 px con datos reales. El navegador de la sesión no conectó y la cuenta de equipo no tiene datos.
+
 ## 2026-11-14 · `claude/great-ritchie-2n8uq9` · nube → Migración de tests y ficha aplicada en Supabase
 
 - **Qué se hizo**: se aplicó `supabase/stat-tests-ficha-migration.sql` en el proyecto `mlvtsgseneqzihwkiatg` (AthlonX), con la confirmación de Edwin.

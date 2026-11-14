@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { Users } from 'lucide-react'
-import { Button, Card, CardHeader, EmptyState, Select } from '../../mi-equipo/ui'
+import { Button, Card, CardHeader, EmptyState, Segment, Select } from '../../mi-equipo/ui'
 import { latestResultByTest, previousResultByTest, scoreFromReference, statAttributes, type StatAttribute, type StatResult, type StatTest } from '../../../lib/stat-scoring'
 import { FichaMeasureForm } from './ficha-measure-form'
 import { FichaPhysical } from './ficha-physical'
@@ -17,6 +17,8 @@ export function FichaTab({ teamId, canManage }: { teamId: string; canManage: boo
   const data = useFichaData(teamId)
   const [selected, setSelected] = useState('')
   const [panel, setPanel] = useState<'measure' | 'result' | null>(null)
+  // En celular y tablet se ve una gráfica a la vez; en escritorio se ven las dos.
+  const [mobileView, setMobileView] = useState<'radar' | 'evolucion'>('radar')
   const player = data.players.find((item) => item.id === selected) ?? data.players[0]
 
   const view = useMemo(() => buildView(player, data.tests, data.results, data.measurements), [player, data.tests, data.results, data.measurements])
@@ -58,16 +60,22 @@ export function FichaTab({ teamId, canManage }: { teamId: string; canManage: boo
           </div>
         </Card>
       )}
-      <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid gap-5 md:grid-cols-[260px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
         <div className="space-y-5">
           <FichaPhysical player={player} measurement={view.measurement} />
         </div>
         <div className="space-y-5">
-          <Card labelledBy="ficha-atributos" className="space-y-3">
+          <div className="flex gap-2 overflow-x-auto lg:hidden" role="tablist" aria-label="Gráficas de la ficha">
+            <Segment active={mobileView === 'radar'} label="Radar" onClick={() => setMobileView('radar')} />
+            <Segment active={mobileView === 'evolucion'} label="Evolución" onClick={() => setMobileView('evolucion')} />
+          </div>
+          <Card labelledBy="ficha-atributos" className={`space-y-3 ${mobileView === 'radar' ? '' : 'hidden '}lg:block`}>
             <CardHeader id="ficha-atributos" title="Atributos" subtitle="Escala 0–100 cuando hay tabla de referencia; si no, el valor real." />
             <FichaRadar axes={view.axes} />
           </Card>
-          <FichaEvolution tests={data.tests} results={view.playerResults} />
+          <div className={`${mobileView === 'evolucion' ? '' : 'hidden '}lg:block`}>
+            <FichaEvolution tests={data.tests} results={view.playerResults} />
+          </div>
           <FichaResults tests={data.tests} latest={view.latest} previous={view.previous} />
         </div>
       </div>
