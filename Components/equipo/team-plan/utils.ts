@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts/utils'
+import { accountContextFor, loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { supabase } from '../../../lib/supabase'
 import { ActiveTeam, TeamUsage } from './types'
 
@@ -29,8 +29,7 @@ export function useActiveTeam(): ActiveTeam {
     const { data } = await supabase.auth.getUser()
     if (!data.user) return setStatus('sin-equipo')
     const contexts = await loadAccountContexts(data.user.id)
-    const stored = window.localStorage.getItem('athlonx-active-context-id')
-    const current = contexts.find((context) => context.id === stored) ?? contexts[0]
+    const current = accountContextFor(contexts, data.user.user_metadata?.account_type)
     if (current?.contextType !== 'team' || !current.teamId) return setStatus('sin-equipo')
     setTeam({ id: current.teamId, name: current.name, role: current.role })
     setUsage(await loadTeamUsage(current.teamId))
@@ -39,10 +38,7 @@ export function useActiveTeam(): ActiveTeam {
 
   useEffect(() => {
     void load()
-    const onChange = () => void load()
-    window.addEventListener('athlonx-context-change', onChange)
-    return () => window.removeEventListener('athlonx-context-change', onChange)
-    // Depende solo del contexto activo.
+    // Depende solo de la cuenta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

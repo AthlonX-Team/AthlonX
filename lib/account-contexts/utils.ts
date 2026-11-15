@@ -108,3 +108,10 @@ export async function loadAccountContexts(userId: string): Promise<AccountContex
     }
   })
 }
+
+// Contexto de la cuenta, sin selector: equipo y organización usan su propia entidad; la persona, su vista personal.
+// Si la persona no tiene vista personal (su rol ya tiene equipo u organización), se usa el primer contexto.
+export function accountContextFor(contexts: AccountContext[], accountType: unknown): AccountContext | undefined {
+  const preferred = accountType === 'equipo' ? 'team' : accountType === 'organizacion' ? 'organization' : 'personal'
+  return contexts.find((context) => context.contextType === preferred) ?? contexts[0]
+}

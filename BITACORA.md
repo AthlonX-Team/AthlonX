@@ -146,6 +146,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 3c: sin contexto guardado
+
+- **Qué se hizo**: ya no se guarda ni se lee `athlonx-active-context-id`. El contexto de la cuenta sale siempre de una regla, `accountContextFor` en `lib/account-contexts/utils.ts`: la cuenta de equipo usa su equipo, la de organización su organización y la persona su vista personal (o el primer contexto si su rol ya tiene entidad). Es la misma regla que antes se guardaba, así que el resultado no cambia. Se borran los listeners de `athlonx-context-change`, que nadie emitía. El encabezado borra el valor viejo del navegador.
+- **Se conserva**: `athlonx-active-team-id`, que es la elección de equipo de las cuentas de equipo (`/equipo`, convocatoria, Mi perfil, calendario heredado), no un contexto de rol.
+- **Archivos clave**: `lib/account-contexts/utils.ts`, `Components/dashboard-header/dashboard-header.tsx`, `Components/dashboard-sidebar/dashboard-sidebar/use-account-navigation.ts`, `Components/auth-panel/auth-after-login.ts`, `Components/choose-role-panel.tsx`, `Components/equipo/team-plan/utils.ts`, `Components/organizacion/plan-ui/utils.tsx`, `app/(panel)/participantes/page.tsx`, `app/(panel)/calendario/page.tsx`, `app/(panel)/eventos/_hooks/use-page-sync.ts`, `app/(panel)/equipos/page.tsx` y el calendario heredado (`legacy-team-calendar-page/.../part-1.ts`).
+- **Matiz**: en `/equipos` (vista sin organización activa) la organización inicial es la primera de la lista, ordenada por nombre. Antes se intentaba leer la del contexto guardado, que en esa vista siempre era personal o de equipo, así que también terminaba en la primera.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1703 advertencias (una menos). No se probó en navegador.
+- **Pendiente**: 3d, vista unificada por equipo, con diseño primero.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 3b: calendario unificado con filtro por equipo
 
 - **Qué se hizo**: con cuenta de persona, el calendario es siempre el unificado, con las actividades de todos los equipos. Antes, si el contexto guardado era de entrenador, abría el calendario de gestión de ese equipo. Hay un selector de equipo junto a los filtros, con "Todos los equipos" por defecto. Al elegir un equipo se ven sus actividades y los feriados; se ocultan las personales y las de otros equipos. La cuenta de equipo y la de organización siguen con su propio calendario.

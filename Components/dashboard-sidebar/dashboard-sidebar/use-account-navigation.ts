@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AccountContext } from '../../../lib/account-contexts/types'
-import { loadAccountContexts } from '../../../lib/account-contexts/utils'
+import { accountContextFor, loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { loadManagedTeams } from '../../../lib/team-access'
 import { supabase } from '../../../lib/supabase'
 
@@ -66,25 +66,9 @@ export function useAccountNavigation() {
           )
         )
       )
-      const storedContextId = window.localStorage.getItem('athlonx-active-context-id')
-      const storedContext = availableContexts.find((context) => context.id === storedContextId)
-      const accountType = data.user.user_metadata?.account_type
-      const storedContextMatchesAccount =
-        accountType === 'equipo' ? storedContext?.contextType === 'team' : accountType === 'organizacion' ? storedContext?.contextType === 'organization' : storedContext?.contextType === 'personal'
       // Persona: la vista es siempre la personal (calendario y secciones unidas de todos sus roles).
-      const preferredContextType = accountType === 'equipo' ? 'team' : accountType === 'organizacion' ? 'organization' : 'personal'
-      const selectedContext =
-        (storedContextMatchesAccount ? storedContext : null) ??
-        (preferredContextType ? availableContexts.find((context) => context.contextType === preferredContextType) : null) ??
-        availableContexts[0]
+      const selectedContext = accountContextFor(availableContexts, data.user.user_metadata?.account_type)
       setActiveContextId(selectedContext?.id ?? '')
-      if (selectedContext) {
-        try {
-          window.localStorage.setItem('athlonx-active-context-id', selectedContext.id)
-        } catch {
-          /* sin almacenamiento */
-        }
-      }
       setNavReady(true)
     }
     void loadAccountType()
@@ -97,15 +81,6 @@ export function useAccountNavigation() {
       active = false
       window.removeEventListener('athlonx-roles-updated', refreshRoles)
     }
-  }, [])
-
-  useEffect(() => {
-    const syncContext = (event: Event) => {
-      const context = (event as CustomEvent<AccountContext>).detail
-      if (context?.id) setActiveContextId(context.id)
-    }
-    window.addEventListener('athlonx-context-change', syncContext)
-    return () => window.removeEventListener('athlonx-context-change', syncContext)
   }, [])
 
   return { accountType, isTrainer, isStaff, isPlatformAdmin, personRoles, contexts, navReady, activeContextId }

@@ -60,16 +60,8 @@ function LegacyTeamsPage() {
       if (!organizationIds.length) return setMessage('No hay una organización activa para consultar sus equipos.')
       const scopes = await Promise.all(organizationIds.map((id) => loadOrganizationScope(id)))
       const visibleOrganizationIds = Array.from(new Set(scopes.flatMap((scope) => scope.ids)))
-      const [{ data: orgs }, { data: storedContext }] = await Promise.all([
-        supabase.from('organizations').select('id, name').in('id', visibleOrganizationIds).order('name'),
-        supabase
-          .from('user_contexts')
-          .select('organization_id')
-          .eq('id', window.localStorage.getItem('athlonx-active-context-id') || '')
-          .maybeSingle(),
-      ])
-      const selectedOrganizationId =
-        storedContext?.organization_id && visibleOrganizationIds.includes(storedContext.organization_id) ? storedContext.organization_id : orgs?.[0]?.id || ''
+      const { data: orgs } = await supabase.from('organizations').select('id, name').in('id', visibleOrganizationIds).order('name')
+      const selectedOrganizationId = orgs?.[0]?.id || ''
       setOrganizations(orgs ?? [])
       setOrganizationId(selectedOrganizationId)
       setDisciplines((sports ?? []) as Discipline[])

@@ -1,15 +1,14 @@
 'use client'
 
 import { useEffect } from 'react'
-import { loadAccountContexts } from '../../../../lib/account-contexts/utils'
-import { AccountContext } from '../../../../lib/account-contexts/types'
+import { accountContextFor, loadAccountContexts } from '../../../../lib/account-contexts/utils'
 import { supabase } from '../../../../lib/supabase'
 import { PAGE_SIZE } from './use-page-state'
 import type { PageVm } from './page-vm'
 
 // Efectos de page: sincronizan con el estado y con los datos.
 export function usePageSync(vm: PageVm) {
-  const { query, status, discipline, currentUserId, organizationId, setOrganizationId, setSourceTeamId, setActiveContext, setCreating, setVisibleCount, loadEvents } = vm
+  const { query, status, discipline, organizationId, setOrganizationId, setSourceTeamId, setActiveContext, setCreating, setVisibleCount, loadEvents } = vm
   // "+ Crear torneo" de Equipos · Torneos llega con ?crear=1 y abre el formulario.
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -26,8 +25,7 @@ export function usePageSync(vm: PageVm) {
       if (!data.user) return
       const userAccountType = data.user.user_metadata?.account_type || ''
       const contexts = await loadAccountContexts(data.user.id)
-      const storedId = window.localStorage.getItem('athlonx-active-context-id')
-      let selected = contexts.find((context) => context.id === storedId) || contexts[0] || null
+      let selected = accountContextFor(contexts, userAccountType) || null
       const invalidSelectedContext = !selected || (userAccountType === 'organizacion' && selected.contextType !== 'organization') || (userAccountType === 'equipo' && selected.contextType !== 'team')
       if (invalidSelectedContext) {
         if (userAccountType === 'organizacion') {
@@ -75,18 +73,6 @@ export function usePageSync(vm: PageVm) {
       await loadEvents(data.user.id, selected)
     }
     void loadContext()
-  }, [])
-
-  useEffect(() => {
-    const syncContext = (event: Event) => {
-      const context = (event as CustomEvent<AccountContext>).detail
-      setActiveContext(context)
-      setOrganizationId(context?.contextType === 'organization' ? context.organizationId || '' : '')
-      setSourceTeamId(context?.contextType === 'team' ? context.teamId || '' : '')
-      void loadEvents(currentUserId, context)
-    }
-    window.addEventListener('athlonx-context-change', syncContext)
-    return () => window.removeEventListener('athlonx-context-change', syncContext)
   }, [])
 
   useEffect(() => {

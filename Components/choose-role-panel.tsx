@@ -28,7 +28,6 @@ export function ChooseRolePanel({ onSaved }: { onSaved: () => void }) {
     if (saveError) return setError(saveError.message)
     try {
       window.localStorage.setItem(CACHE_KEY, '1')
-      window.localStorage.removeItem('athlonx-active-context-id')
     } catch {
       /* sin almacenamiento */
     }

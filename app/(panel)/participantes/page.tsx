@@ -2,7 +2,7 @@
 
 import { Info, Lock } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts/utils'
+import { accountContextFor, loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { loadAccountPlan, type AccountPlan } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
 import { Badge, ButtonLink, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, SkeletonRows } from '../../../Components/mi-equipo/ui'
@@ -35,8 +35,7 @@ export default function ParticipantsPage() {
       const { data } = await supabase.auth.getUser()
       if (!data.user) return setState('sin-organizacion')
       const contexts = await loadAccountContexts(data.user.id)
-      const stored = window.localStorage.getItem('athlonx-active-context-id')
-      const current = contexts.find((context) => context.id === stored) ?? contexts[0]
+      const current = accountContextFor(contexts, data.user.user_metadata?.account_type)
       if (!active) return
       if (current?.contextType !== 'organization' || !current.organizationId) return setState('sin-organizacion')
       try {

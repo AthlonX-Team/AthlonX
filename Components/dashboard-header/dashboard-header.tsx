@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { AccountContext } from '../../lib/account-contexts/types'
-import { loadAccountContexts } from '../../lib/account-contexts/utils'
+import { accountContextFor, loadAccountContexts } from '../../lib/account-contexts/utils'
 import { loadManagedTeams } from '../../lib/team-access'
 import { supabase } from '../../lib/supabase'
 import { useThemeMode, type ThemeMode } from '../../lib/theme'
@@ -21,6 +21,7 @@ export function DashboardHeader() {
   const [theme, setThemeMode] = useThemeMode()
   const [contexts, setContexts] = useState<AccountContext[]>([])
   const [activeContextId, setActiveContextId] = useState('')
+  const activeContextIdRef = useRef('')
 
   useEffect(() => {
     let active = true
@@ -50,19 +51,12 @@ export function DashboardHeader() {
         if (!contextsByKey.has(key)) contextsByKey.set(key, context)
       }
       const availableContexts = [...contextsByKey.values()]
-      const storedContextId = window.localStorage.getItem('athlonx-active-context-id')
       const accountType = data.user.user_metadata?.account_type
-      const storedContext = availableContexts.find((context) => context.id === storedContextId)
-      const storedContextMatchesAccount =
-        accountType === 'equipo' ? storedContext?.contextType === 'team' : accountType === 'organizacion' ? storedContext?.contextType === 'organization' : storedContext?.contextType === 'personal'
-      const preferredContextType = accountType === 'equipo' ? 'team' : accountType === 'organizacion' ? 'organization' : 'personal'
-      const selectedContext =
-        (storedContextMatchesAccount ? storedContext : null) ??
-        (preferredContextType ? availableContexts.find((context) => context.contextType === preferredContextType) : null) ??
-        availableContexts[0]
+      const selectedContext = accountContextFor(availableContexts, accountType)
       if (!active) return
       setContexts(availableContexts)
       setActiveContextId(selectedContext?.id ?? '')
+      activeContextIdRef.current = selectedContext?.id ?? ''
       const accountIdentity = await loadIdentity(accountType, selectedContext, {
         userId: data.user.id,
         email: data.user.email ?? '',
@@ -71,10 +65,9 @@ export function DashboardHeader() {
         imageUrl: profile?.avatar_url ?? null,
       })
       if (active) setIdentity(accountIdentity)
-      if (selectedContext) {
-        window.localStorage.setItem('athlonx-active-context-id', selectedContext.id)
-        if (selectedContext.teamId) window.localStorage.setItem('athlonx-active-team-id', selectedContext.teamId)
-      }
+      // El contexto ya no se guarda: sale siempre del tipo de cuenta. Se borra el valor que pudo quedar de antes.
+      window.localStorage.removeItem('athlonx-active-context-id')
+      if (selectedContext?.teamId) window.localStorage.setItem('athlonx-active-team-id', selectedContext.teamId)
     }
     void loadProfileName()
 
@@ -113,7 +106,7 @@ export function DashboardHeader() {
         setContexts((current) =>
           current.map((context) => {
             if ('avatar_url' in detail && context.contextType === 'personal') return { ...context, imageUrl: detail.avatar_url ?? null }
-            const activeId = window.localStorage.getItem('athlonx-active-context-id')
+            const activeId = activeContextIdRef.current
             const sameKind = (detail.kind === 'Equipo' && context.contextType === 'team') || (detail.kind === 'Organización' && context.contextType === 'organization')
             if ('logo_url' in detail && sameKind && context.id === activeId) return { ...context, imageUrl: detail.logo_url ?? null }
             return context

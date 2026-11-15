@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts/utils'
+import { accountContextFor, loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { supabase } from '../../../lib/supabase'
 import AthleteCalendar from '../../../Components/calendario/athlete-calendar'
 import TeamCalendarView from '../../../Components/calendario/team-calendar-view'
@@ -25,8 +25,7 @@ export default function CalendarioPage() {
         return
       }
       const contexts = await loadAccountContexts(data.user.id)
-      const stored = window.localStorage.getItem('athlonx-active-context-id')
-      const active_ = contexts.find((context) => context.id === stored) ?? contexts[0]
+      const active_ = accountContextFor(contexts, accountType)
       if (!active) return
       if (active_?.contextType === 'organization' && active_.organizationId) {
         setOrganization({ id: active_.organizationId, name: active_.name })

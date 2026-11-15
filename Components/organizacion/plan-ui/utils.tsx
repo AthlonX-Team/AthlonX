@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { loadAccountContexts } from '../../../lib/account-contexts/utils'
+import { accountContextFor, loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { loadAccountPlan, type AccountPlan } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
 import { ActiveOrganization, OrgUsage } from './types'
@@ -24,8 +24,7 @@ export function useActiveOrganization(): ActiveOrganization {
     const { data } = await supabase.auth.getUser()
     if (!data.user) return setStatus('sin-organizacion')
     const contexts = await loadAccountContexts(data.user.id)
-    const stored = window.localStorage.getItem('athlonx-active-context-id')
-    const current = contexts.find((context) => context.id === stored) ?? contexts[0]
+    const current = accountContextFor(contexts, data.user.user_metadata?.account_type)
     if (current?.contextType !== 'organization' || !current.organizationId) return setStatus('sin-organizacion')
     setOrganization({ id: current.organizationId, name: current.name })
     try {
@@ -39,10 +38,7 @@ export function useActiveOrganization(): ActiveOrganization {
 
   useEffect(() => {
     void load()
-    const onChange = () => void load()
-    window.addEventListener('athlonx-context-change', onChange)
-    return () => window.removeEventListener('athlonx-context-change', onChange)
-    // La carga depende solo del contexto activo.
+    // La carga depende solo de la cuenta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

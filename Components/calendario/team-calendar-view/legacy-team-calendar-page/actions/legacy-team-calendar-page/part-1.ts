@@ -112,9 +112,7 @@ export function createLegacyteamcalendarpagePart1(ctx: ReturnType<typeof useLega
     setOrganizations(Array.from(organizationById.values()).sort((left, right) => left.name.localeCompare(right.name)))
     setDisciplines(disciplineRows)
     setTeamDivisions((divisionsResult.data ?? []) as Array<{ id: string; team_id: string; name: string; athlonx_code: string | null }>)
-    const storedContextId = window.localStorage.getItem('athlonx-active-context-id')
-    const activeContext =
-      accountContexts.find((context) => context.id === storedContextId && context.contextType !== 'personal') || accountContexts.find((context) => context.contextType !== 'personal')
+    const activeContext = accountContexts.find((context) => context.contextType !== 'personal')
     const storedTeamId = window.localStorage.getItem('athlonx-active-team-id')
     const storedTeam = managedTeams.find((team) => team.id === storedTeamId)
     const defaultTeam = storedTeam || managedTeams.find((team) => ['owner', 'directivo', 'entrenador', 'staff'].includes(team.role))
