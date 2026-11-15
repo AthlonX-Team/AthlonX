@@ -4,7 +4,7 @@ import type { StatInput } from '../../../lib/stat-inputs'
 
 // Valor de un test ajustado con botones: − y + en los saltos de la medición. No se escribe con teclado.
 export function FichaValueStepper({ input, value, onChange }: { input: StatInput; value: number; onChange: (next: number) => void }) {
-  const change = (delta: number) => onChange(Math.min(input.max, Math.max(input.min, Number((value + delta).toFixed(input.decimals)))))
+  const change = (delta: number) => onChange(Math.min(input.max ?? Infinity, Math.max(input.min ?? -Infinity, Number((value + delta).toFixed(input.decimals)))))
   const button = [
     'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--ax-line-strong)]',
     'bg-[var(--ax-surface-raised)] px-3 text-sm font-semibold text-[var(--ax-text)] transition-colors hover:bg-[var(--ax-hover)]',

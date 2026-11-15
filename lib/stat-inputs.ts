@@ -5,8 +5,9 @@ import type { StatTest } from './stat-scoring'
 export type StatInput = {
   label: string
   unit: string
-  min: number
-  max: number
+  // Sin min o max, el valor no tiene límite (los tiempos solo deben ser mayores que 0).
+  min?: number
+  max?: number
   start: number
   steps: number[]
   decimals: number
@@ -33,8 +34,6 @@ const inputs: Record<string, StatInput> = {
   'velocidad-sprint-20m': {
     label: 'Tiempo del sprint',
     unit: 's',
-    min: 2,
-    max: 10,
     start: 3.5,
     steps: [],
     decimals: 3,
@@ -69,8 +68,6 @@ const inputs: Record<string, StatInput> = {
   'agilidad-t-test': {
     label: 'Tiempo total del recorrido',
     unit: 's',
-    min: 5,
-    max: 30,
     start: 10,
     steps: [],
     decimals: 3,
@@ -84,5 +81,5 @@ const inputs: Record<string, StatInput> = {
 export function statInputFor(test: StatTest | undefined): StatInput {
   const known = test?.slug ? inputs[test.slug] : undefined
   if (known) return known
-  return { label: test?.nombre ?? 'Valor', unit: test?.unidad ?? '', min: 0, max: 100000, start: 0, steps: [1, 10], decimals: 2, hint: test?.protocolo ?? '', bodyRatio: false, kind: 'botones' }
+  return { label: test?.nombre ?? 'Valor', unit: test?.unidad ?? '', start: 0, steps: [1, 10], decimals: 2, hint: test?.protocolo ?? '', bodyRatio: false, kind: 'botones' }
 }

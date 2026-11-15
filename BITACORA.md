@@ -137,6 +137,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Quitar límites de rango a los tiempos de sprint y T-test
+
+- **Problema:** el sprint (2–10 s) y el T-test (5–30 s) tenían límites que puse yo sin respaldo. Bloqueaban tiempos posibles y no había ninguna referencia en el repo para ellos.
+- **Qué:** los dos tiempos ya no tienen límite. Solo se exige que el tiempo sea mayor que 0 (`El tiempo debe ser mayor que 0.`). `StatInput` ahora tiene `min` y `max` opcionales; si no están, no hay validación de rango.
+- **No cambió:** 1RM (20–400 kg), salto horizontal (50–400 cm) y Beep (1–21). Son límites que puse yo también; el de Beep sí corresponde al protocolo Léger, pero los otros dos conviene confirmarlos.
+- **Archivos:** `lib/stat-inputs.ts`, `Components/estadisticas/ficha/ficha-value-stepper.tsx` (tope opcional), `Components/estadisticas/ficha/ficha-result-form.tsx`.
+- **Verificación:** tsc sin errores, lint sin errores (1 advertencia, ya existente en `use-ficha-data.ts`), `node --test` 66/66, build correcto. Ningún archivo pasa de 150 líneas ni tiene líneas de más de 200 caracteres. **No se probó en navegador.**
+- **Pendiente:** confirmar los rangos del 1RM y del salto, o quitarlos también.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Tiempos con teclado: segundos.milésimas
 
 - **Pedido de Edwin:** quitar el salto de +10 s y que el tiempo se escriba con teclado, como `[segundos].[milésimas]`.

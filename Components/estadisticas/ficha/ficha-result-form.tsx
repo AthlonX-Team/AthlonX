@@ -66,7 +66,10 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
     if (!testId) return setError('Elige un test.')
     if (needsWeight) return setError('Registra primero el peso del jugador en Medidas.')
     if (stored === null) return setError(`Escribe el tiempo en ${input.unit}: segundos y milésimas.`)
-    if (value !== null && (value < input.min || value > input.max)) return setError(`El valor debe estar entre ${input.min} y ${input.max} ${input.unit}.`)
+    if (input.kind === 'tiempo' && value !== null && value <= 0) return setError('El tiempo debe ser mayor que 0.')
+    if (value !== null && input.min !== undefined && input.max !== undefined && (value < input.min || value > input.max)) {
+      return setError(`El valor debe estar entre ${input.min} y ${input.max} ${input.unit}.`)
+    }
     setSaving(true)
     setError('')
     const { data: userData } = await supabase.auth.getUser()
