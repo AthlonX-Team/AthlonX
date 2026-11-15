@@ -137,6 +137,19 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Registrar resultado: valor con botones y tipo de medida por test
+
+- **Problema:** el campo "Valor" era una caja de texto con solo "(s)" como unidad. No decía qué se mide ni cómo escribirlo.
+- **Qué:** cada test tiene ahora su tipo de valor, con su unidad, sus saltos y una descripción de cómo se mide (`lib/stat-inputs.ts`). El valor se ajusta con botones − y + (sin teclado):
+  - Fuerza 1RM sentadilla: peso levantado en kg, de 2,5 y 10 en 2,5 o 10. Se guarda kg ÷ peso corporal, con el último peso del jugador en Medidas. Si no hay peso registrado, el formulario avisa y no guarda.
+  - Velocidad sprint 20 m y Agilidad T-test: tiempo en s, con saltos de 0,01 y 0,1.
+  - Potencia salto horizontal: distancia en cm, con saltos de 1 y 10.
+  - Resistencia Beep 20 m: último nivel completado, de 1 en 1 (de 1 a 21).
+  - Tests creados por el equipo: sin configuración, usan su unidad y su protocolo como descripción.
+- **Archivos:** `lib/stat-inputs.ts` (nuevo), `Components/estadisticas/ficha/ficha-value-stepper.tsx` (nuevo), `Components/estadisticas/ficha/ficha-result-form.tsx`.
+- **Verificación:** tsc sin errores, lint sin errores en los archivos tocados, `node --test` 66/66 y build correcto. Tamaños: ningún archivo pasa de 150 líneas ni tiene líneas de más de 200 caracteres. **No se probó en navegador.**
+- **Pendiente:** confirmar con Edwin los saltos y los rangos (por ejemplo, de 20 a 400 kg para 1RM, y de 2 a 10 s para sprint). Probar el cálculo del 1RM con un jugador que tenga peso registrado.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Fuera de git: `.next/`, `.wrangler/state/` y `tsconfig.tsbuildinfo`
 
 - **Qué:** esos archivos estaban versionados por error. Se quitaron del índice (`git rm --cached`), pero siguen en disco. Eran 21 archivos de `.next/`, 6 de `.wrangler/state/` y `tsconfig.tsbuildinfo`. `.gitignore` ya excluía `.next` y `.wrangler`; ahora también excluye `tsconfig.tsbuildinfo`.
