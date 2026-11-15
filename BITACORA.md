@@ -137,6 +137,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Tiempos con teclado: segundos.milésimas
+
+- **Pedido de Edwin:** quitar el salto de +10 s y que el tiempo se escriba con teclado, como `[segundos].[milésimas]`.
+- **Qué:** en Velocidad: sprint 20 m y Agilidad: T-test el tiempo se escribe en dos campos, Segundos y Milésimas, separados por un punto. Se guarda como número (p. ej. 10 y 042 → 10,042 s). Solo se aceptan dígitos; las milésimas son hasta 3. Antes de guardar se valida el rango del test (sprint 2–10 s, T-test 5–30 s). Los demás tests (1RM, salto, Beep) siguen con botones − y +.
+- **Archivos:** `Components/estadisticas/ficha/ficha-time-input.tsx` (nuevo), `lib/stat-inputs.ts` (campo `kind`: `tiempo` o `botones`), `Components/estadisticas/ficha/ficha-result-form.tsx`.
+- **Verificación:** tsc sin errores, lint sin errores en los archivos tocados, `node --test` 66/66, build correcto. Ningún archivo pasa de 150 líneas ni tiene líneas de más de 200 caracteres. **No se probó en navegador.**
+- **Pendiente:** confirmar con Edwin si los demás tests (1RM, salto, Beep) también pasan a teclado. Confirmar que el cronómetro se registra en milésimas y no en centésimas.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Registrar resultado: valor con botones y tipo de medida por test
 
 - **Problema:** el campo "Valor" era una caja de texto con solo "(s)" como unidad. No decía qué se mide ni cómo escribirlo.

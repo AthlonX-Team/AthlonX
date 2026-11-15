@@ -13,6 +13,8 @@ export type StatInput = {
   hint: string
   // Si es true, se pide el peso levantado y se guarda kg ÷ peso corporal del jugador.
   bodyRatio: boolean
+  // 'tiempo': se escribe con teclado como segundos.milésimas. 'botones': se ajusta con − y +.
+  kind: 'tiempo' | 'botones'
 }
 
 const inputs: Record<string, StatInput> = {
@@ -26,6 +28,7 @@ const inputs: Record<string, StatInput> = {
     decimals: 1,
     hint: 'Máximo peso de una repetición. Se guarda dividido entre el peso corporal del jugador (último peso registrado). Mayor es mejor.',
     bodyRatio: true,
+    kind: 'botones',
   },
   'velocidad-sprint-20m': {
     label: 'Tiempo del sprint',
@@ -33,10 +36,11 @@ const inputs: Record<string, StatInput> = {
     min: 2,
     max: 10,
     start: 3.5,
-    steps: [0.01, 0.1],
-    decimals: 2,
-    hint: 'Tiempo desde parado en 20 m, con cronómetro (centésimas). Menor es mejor.',
+    steps: [],
+    decimals: 3,
+    hint: 'Tiempo desde parado en 20 m, con cronómetro. Menor es mejor.',
     bodyRatio: false,
+    kind: 'tiempo',
   },
   'potencia-salto-horizontal': {
     label: 'Distancia del salto',
@@ -48,6 +52,7 @@ const inputs: Record<string, StatInput> = {
     decimals: 0,
     hint: 'Salto de pie con ambos pies, desde la línea hasta el talón más cercano. Mayor es mejor.',
     bodyRatio: false,
+    kind: 'botones',
   },
   'resistencia-beep-20m': {
     label: 'Último nivel completado',
@@ -59,6 +64,7 @@ const inputs: Record<string, StatInput> = {
     decimals: 0,
     hint: 'Último nivel completado en el test de Léger de 20 m. Mayor es mejor.',
     bodyRatio: false,
+    kind: 'botones',
   },
   'agilidad-t-test': {
     label: 'Tiempo total del recorrido',
@@ -66,10 +72,11 @@ const inputs: Record<string, StatInput> = {
     min: 5,
     max: 30,
     start: 10,
-    steps: [0.01, 0.1],
-    decimals: 2,
-    hint: 'Tiempo total del recorrido en T con cambios de dirección, con cronómetro (centésimas). Menor es mejor.',
+    steps: [],
+    decimals: 3,
+    hint: 'Tiempo total del recorrido en T con cambios de dirección, con cronómetro. Menor es mejor.',
     bodyRatio: false,
+    kind: 'tiempo',
   },
 }
 
@@ -77,5 +84,5 @@ const inputs: Record<string, StatInput> = {
 export function statInputFor(test: StatTest | undefined): StatInput {
   const known = test?.slug ? inputs[test.slug] : undefined
   if (known) return known
-  return { label: test?.nombre ?? 'Valor', unit: test?.unidad ?? '', min: 0, max: 100000, start: 0, steps: [1, 10], decimals: 2, hint: test?.protocolo ?? '', bodyRatio: false }
+  return { label: test?.nombre ?? 'Valor', unit: test?.unidad ?? '', min: 0, max: 100000, start: 0, steps: [1, 10], decimals: 2, hint: test?.protocolo ?? '', bodyRatio: false, kind: 'botones' }
 }

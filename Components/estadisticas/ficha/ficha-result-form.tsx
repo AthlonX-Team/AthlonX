@@ -7,13 +7,17 @@ import type { StatTest } from '../../../lib/stat-scoring'
 import { statInputFor } from '../../../lib/stat-inputs'
 import { Button, FieldLabel, Notice, Select, inputClass } from '../../mi-equipo/ui'
 import { FichaValueStepper } from './ficha-value-stepper'
+import { FichaTimeInput, parseTime } from './ficha-time-input'
 
 // Panel en línea para registrar el resultado de un test del jugador. El valor se ajusta con botones.
 export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: { teamId: string; playerId: string; tests: StatTest[]; onSaved: () => void; onCancel: () => void }) {
   const [testId, setTestId] = useState(tests[0]?.id ?? '')
   const test = tests.find((item) => item.id === testId)
   const input = statInputFor(test)
-  const [value, setValue] = useState(input.start)
+  // Los tests de tiempo empiezan vacíos y se escriben; los demás empiezan en su valor inicial y se ajustan con botones.
+  const [value, setValue] = useState<number | null>(input.kind === 'tiempo' ? null : input.start)
+  const [seconds, setSeconds] = useState('')
+  const [millis, setMillis] = useState('')
   const [bodyWeight, setBodyWeight] = useState<number | null>(null)
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [notes, setNotes] = useState('')
@@ -40,18 +44,29 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
   }, [input.bodyRatio, playerId])
 
   function chooseTest(next: string) {
+    const nextInput = statInputFor(tests.find((item) => item.id === next))
     setTestId(next)
-    setValue(statInputFor(tests.find((item) => item.id === next)).start)
+    setValue(nextInput.kind === 'tiempo' ? null : nextInput.start)
+    setSeconds('')
+    setMillis('')
+  }
+
+  function changeTime(nextSeconds: string, nextMillis: string) {
+    setSeconds(nextSeconds)
+    setMillis(nextMillis)
+    setValue(parseTime(nextSeconds, nextMillis))
   }
 
   const needsWeight = input.bodyRatio && bodyWeight === null
-  const stored = input.bodyRatio && bodyWeight ? Number((value / bodyWeight).toFixed(3)) : value
+  const stored = input.bodyRatio && bodyWeight && value !== null ? Number((value / bodyWeight).toFixed(3)) : value
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase) return setError('Supabase no está configurado.')
     if (!testId) return setError('Elige un test.')
     if (needsWeight) return setError('Registra primero el peso del jugador en Medidas.')
+    if (stored === null) return setError(`Escribe el tiempo en ${input.unit}: segundos y milésimas.`)
+    if (value !== null && (value < input.min || value > input.max)) return setError(`El valor debe estar entre ${input.min} y ${input.max} ${input.unit}.`)
     setSaving(true)
     setError('')
     const { data: userData } = await supabase.auth.getUser()
@@ -69,9 +84,13 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
       </div>
       <div className="space-y-2 sm:col-span-2">
         <FieldLabel>{input.label}</FieldLabel>
-        <FichaValueStepper input={input} value={value} onChange={setValue} />
+        {input.kind === 'tiempo' ? (
+          <FichaTimeInput key={testId} seconds={seconds} millis={millis} onChange={changeTime} unit={input.unit} />
+        ) : (
+          <FichaValueStepper input={input} value={value ?? input.start} onChange={setValue} />
+        )}
         <p className="text-[13px] text-[var(--ax-muted)]">{input.hint}</p>
-        {input.bodyRatio && bodyWeight !== null && (
+        {input.bodyRatio && bodyWeight !== null && value !== null && (
           <p className="text-[13px] text-[var(--ax-muted)]">
             Se guarda {stored.toFixed(3)} × peso corporal ({bodyWeight} kg).
           </p>
