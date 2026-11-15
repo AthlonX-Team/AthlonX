@@ -3,8 +3,11 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 
-// ¿Puede esta persona registrar datos del equipo? Mira todos sus cargos activos en el equipo,
-// no solo el del contexto activo: un atleta que también es entrenador sí puede medir.
+// Cargos de staff que gestionan tests y medidas (el utilero no). Igual que is_team_test_manager en la base.
+const testStaffCodes = ['logistica', 'preparador_fisico', 'analista', 'medico', 'fisioterapeuta']
+
+// ¿Puede esta persona gestionar tests del equipo? Mira todos sus cargos activos en el equipo:
+// owner, entrenador, directivo o staff con uno de los cargos de arriba.
 export function useTeamWriteAccess(teamId: string) {
   const [canManage, setCanManage] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -23,7 +26,7 @@ export function useTeamWriteAccess(teamId: string) {
         .eq('status', 'active')
       if (!active) return
       const rows = error ? [] : (data ?? [])
-      setCanManage(rows.some((row) => ['owner', 'entrenador'].includes(row.role) || Boolean(row.staff_position_code)))
+      setCanManage(rows.some((row) => ['owner', 'entrenador', 'directivo'].includes(row.role) || testStaffCodes.includes(row.staff_position_code ?? '')))
       setLoaded(true)
     }
     void check()

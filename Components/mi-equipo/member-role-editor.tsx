@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase'
 import { Button, FieldLabel, Notice, Select, inputClass } from './ui'
 import { MemberRole, TeamMember } from './use-team-roster/types'
 import { announceTeamChange, roleNames } from './use-team-roster/utils/utils'
+import { useStaffPositions } from './use-staff-positions'
 
 const editableRoles: MemberRole[] = ['atleta', 'entrenador', 'staff', 'directivo']
 
@@ -37,6 +38,8 @@ export function MemberRoleEditor({ teamId, roles, onClose }: { teamId: string; r
 function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMember; onSaved: () => void }) {
   const [role, setRole] = useState<MemberRole>(member.role)
   const [label, setLabel] = useState(member.role_label || roleNames[member.role])
+  const positions = useStaffPositions()
+  const missingPosition = role === 'staff' && !positions.includes(label)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const changed = role !== member.role || label !== (member.role_label || roleNames[member.role])
@@ -61,14 +64,21 @@ function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMemb
         <Select
           label={member.division_name ? `Rol · ${member.division_name}` : 'Rol'}
           value={role}
-          onChange={(value) => setRole(value as MemberRole)}
+          onChange={(value) => {
+            setRole(value as MemberRole)
+            if (value === 'staff') setLabel(positions[0] ?? '')
+          }}
           options={editableRoles.map((item) => ({ value: item, label: roleNames[item] }))}
         />
-        <label className="block min-w-0">
-          <FieldLabel>Cargo visible</FieldLabel>
-          <input value={label} onChange={(event) => setLabel(event.target.value)} className={inputClass} />
-        </label>
-        <Button variant="primary" icon={Check} onClick={() => void save()} disabled={!changed || saving}>
+        {role === 'staff' ? (
+          <Select label="Cargo" value={label} onChange={setLabel} placeholder="Elegir cargo" options={positions.map((name) => ({ value: name, label: name }))} />
+        ) : (
+          <label className="block min-w-0">
+            <FieldLabel>Cargo visible</FieldLabel>
+            <input value={label} onChange={(event) => setLabel(event.target.value)} className={inputClass} />
+          </label>
+        )}
+        <Button variant="primary" icon={Check} onClick={() => void save()} disabled={!changed || saving || missingPosition}>
           {saving ? 'Guardando…' : 'Guardar'}
         </Button>
       </div>

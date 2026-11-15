@@ -8,6 +8,7 @@ import { MemberRole, TeamDivision, TeamMember } from './use-team-roster/types'
 import { announceTeamChange, roleNames } from './use-team-roster/utils/utils'
 import { InviteCandidate, useInviteSearch } from './invite-candidates'
 import { InvitePersonSearch } from './invite-person-search'
+import { useStaffPositions } from './use-staff-positions'
 
 const invitableRoles: MemberRole[] = ['atleta', 'entrenador', 'staff', 'directivo']
 
@@ -37,6 +38,7 @@ export function InvitePanel({
   const [role, setRole] = useState<MemberRole>(defaultRole)
   const [divisionId, setDivisionId] = useState(defaultDivisionId || divisions[0]?.id || '')
   const [roleLabel, setRoleLabel] = useState(roleNames[defaultRole])
+  const positions = useStaffPositions()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<InviteCandidate | null>(null)
   const [sending, setSending] = useState(false)
@@ -47,9 +49,10 @@ export function InvitePanel({
   const showRoleLabel = role !== 'atleta'
   const columns = (roles.length > 1 ? 1 : 0) + 1 + (showRoleLabel ? 1 : 0)
 
+  // El staff elige su cargo de la lista; los demás roles parten del nombre del rol.
   useEffect(() => {
-    setRoleLabel(roleNames[role])
-  }, [role])
+    setRoleLabel(role === 'staff' ? (positions[0] ?? '') : roleNames[role])
+  }, [role, positions])
 
   const taken = useMemo(
     () => new Set(members.filter((member) => member.role === role && (!needsDivision || member.division_id === divisionId)).map((member) => member.user_id)),
@@ -115,7 +118,10 @@ export function InvitePanel({
         ) : (
           <div className="hidden sm:block" />
         )}
-        {showRoleLabel && (
+        {role === 'staff' && (
+          <Select label="Cargo" value={roleLabel} onChange={setRoleLabel} placeholder="Elegir cargo" options={positions.map((name) => ({ value: name, label: name }))} />
+        )}
+        {showRoleLabel && role !== 'staff' && (
           <label className="block min-w-0">
             <FieldLabel>Cargo visible</FieldLabel>
             <input value={roleLabel} onChange={(event) => setRoleLabel(event.target.value)} placeholder="Ej. Preparador físico" className={inputClass} />
@@ -143,7 +149,7 @@ export function InvitePanel({
         <Button variant="ghost" onClick={onClose}>
           Cancelar
         </Button>
-        <Button type="submit" variant="primary" icon={Send} disabled={!selected || sending}>
+        <Button type="submit" variant="primary" icon={Send} disabled={!selected || sending || (role === 'staff' && !positions.includes(roleLabel))}>
           {sending ? 'Enviando…' : 'Enviar invitación'}
         </Button>
       </div>

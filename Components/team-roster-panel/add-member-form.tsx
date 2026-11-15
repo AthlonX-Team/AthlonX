@@ -8,6 +8,8 @@ import { Candidate, MemberRole, RosterMember } from './types'
 import { memberKey, roleNames } from './utils'
 import { AddMemberCandidates } from './add-member-candidates'
 import { SelectedCandidateBar } from './selected-candidate-bar'
+import { StaffCargoField } from './staff-cargo-field'
+import { useStaffPositions } from '../mi-equipo/use-staff-positions'
 
 export function AddMemberForm({
   teamId,
@@ -24,6 +26,7 @@ export function AddMemberForm({
 }) {
   const [selectedRole, setSelectedRole] = useState<MemberRole>(initialRole)
   const [roleLabelValue, setRoleLabelValue] = useState(roleNames[initialRole])
+  const positions = useStaffPositions()
   const [query, setQuery] = useState('')
   const [candidates, setCandidates] = useState<Candidate[]>([])
   const [selected, setSelected] = useState<Candidate | null>(null)
@@ -82,6 +85,7 @@ export function AddMemberForm({
       setMessage('Selecciona una persona para enviar la invitación.')
       return
     }
+    if (selectedRole === 'staff' && !positions.includes(roleLabelValue)) return setMessage('Elige el cargo del staff.')
 
     setLoading(true)
     setMessage('')
@@ -114,19 +118,19 @@ export function AddMemberForm({
           value={selectedRole}
           onChange={(value) => {
             setSelectedRole(value as MemberRole)
-            setRoleLabelValue(roleNames[value as MemberRole])
+            setRoleLabelValue(value === 'staff' ? (positions[0] ?? '') : roleNames[value as MemberRole])
           }}
           options={allowedRoles.map((role) => ({ value: role, label: roleNames[role] }))}
         />
-        <label className="block text-sm font-semibold">
-          Cargo o etiqueta visible
-          <input
-            value={roleLabelValue}
-            onChange={(event) => setRoleLabelValue(event.target.value)}
-            placeholder="Ej. Preparador físico"
-            className="mt-2 h-11 w-full rounded-lg border border-[#31556b] bg-[#071d2c] px-3 text-white outline-none placeholder:text-slate-500 focus:border-[#b4ff45]"
-          />
-        </label>
+        <StaffCargoField
+          role={selectedRole}
+          value={roleLabelValue}
+          onChange={setRoleLabelValue}
+          positions={positions}
+          label="Cargo o etiqueta visible"
+          labelClassName="block text-sm font-semibold"
+          inputClassName="mt-2 h-11 w-full rounded-lg border border-[#31556b] bg-[#071d2c] px-3 text-white outline-none placeholder:text-slate-500 focus:border-[#b4ff45]"
+        />
       </div>
 
       <label className="mt-4 block text-sm font-semibold">

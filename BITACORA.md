@@ -143,8 +143,20 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
   - Quien es jugador y staff del mismo equipo no puede registrar medidas ni resultados de su propio perfil. En la interfaz se ocultan los botones y aparece un aviso. Los datos de la ficha ahora incluyen el usuario de cada jugador y el usuario actual.
   - La foto de la ficha usa 4:3 en celular y 4:5 desde 640 px, para que no ocupe toda la pantalla.
 - **Archivos clave**: `Components/estadisticas/ficha/ficha-tab.tsx`, `use-ficha-data.ts`, `ficha-physical.tsx` y `supabase/stat-tests-self-write-block-migration.sql`.
-- **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
+- **Pendiente**: resuelto en "Cargos de staff seleccionables y permisos de tests por cargo" (la regla se aplicó dentro de esa migración).
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
+
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Cargos de staff seleccionables y permisos de tests por cargo
+
+- **Decisiones de Edwin**: Staff es el cuerpo técnico del equipo. Árbitro, juez y organizador van como permisos de torneo, en una sección dentro de Torneos (pendiente). Delegado sale del catálogo. Los tests y medidas los gestionan owner, entrenador, directivo y el staff con cargo de logística, preparador físico, analista, médico o fisioterapeuta (el utilero no). Nadie registra datos de su propio perfil. En un equipo donde solo es directivo, la persona ve la plantilla en modo lectura, las finanzas y el plan del equipo (pendiente en el diseño).
+- **Qué se hizo**:
+  - Con rol Staff, el cargo se elige de una lista (catálogo `staff_positions`) en el editor de roles, en la invitación y en el panel de plantilla del entrenador (alta y edición). No se guarda sin elegir un cargo.
+  - Base: un disparador en `team_user_memberships` guarda el código del cargo (`staff_position_code`) a partir del nombre elegido. Nueva función `is_team_test_manager`. Las reglas de escritura de `stat_tests`, `player_measurements` y `stat_test_results` usan esa función y mantienen el bloqueo sobre el propio perfil.
+  - La pantalla usa la misma regla (`Components/estadisticas/use-team-write-access.ts`).
+- **Migración aplicada** en `mlvtsgseneqzihwkiatg`: `supabase/team-staff-positions-and-test-permissions-migration.sql`. Antes: comprobadas columnas, reglas y que no hubiera nombres en conflicto (0 delegados, 0 miembros con cargo). Después: delegado fuera del catálogo (quedan 6 cargos), disparador y dos funciones creados, y las tres reglas de escritura usan `is_team_test_manager`. Se borró `supabase/stat-tests-self-write-block-migration.sql`, que nunca se aplicó y queda dentro de la nueva.
+- **Archivos clave**: `Components/mi-equipo/use-staff-positions.ts`, `Components/team-roster-panel/staff-cargo-field.tsx` (nuevos), `member-role-editor.tsx`, `invite-panel.tsx`, `add-member-form.tsx`, `role-editor-row.tsx`, `use-team-write-access.ts`.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1703 advertencias. El disparador no se probó con un miembro real.
+- **Pendiente**: aplicar la tabla de cargos a Carga y salud (hoy la ve cualquier staff), sección "Torneos que gestionas" para árbitro y juez, y variantes de directivo y staff en Figma.
 
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 3d: diseño en Figma (pendiente de aprobación)
 
@@ -210,7 +222,7 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Qué se hizo**: `Components/estadisticas/use-team-write-access.ts` lee todos los cargos activos de la persona en el equipo (owner, entrenador o cargo de staff). La pestaña de Estadísticas y la de Tests usan ese permiso. El bloqueo sobre el propio perfil se mantiene.
 - **Archivos clave**: `Components/estadisticas/use-team-write-access.ts`, `Components/estadisticas/estadisticas-shell.tsx`, `app/(panel)/estadisticas/page.tsx`.
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
-- **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` (sigue sin aplicar). Confirmar en navegador con la cuenta de atleta y entrenador.
+- **Pendiente**: confirmar en navegador con la cuenta de atleta y entrenador. La regla de la base se aplicó después, en "Cargos de staff seleccionables y permisos de tests por cargo".
 
 ## 2026-11-14 · `claude/great-ritchie-2n8uq9` · nube → Ficha técnica responsive
 
