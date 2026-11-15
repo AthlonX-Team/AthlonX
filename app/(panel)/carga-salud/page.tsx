@@ -16,10 +16,12 @@ type Tab = 'lesiones' | 'encuestas' | 'carga' | 'equipo'
 // Carga y salud, por rol.
 // · Atleta: Mis lesiones y responder encuestas.
 // · Entrenador: Carga del equipo (resumen de carga, crear encuestas y ver respuestas). Sin Mis lesiones salvo que también sea atleta.
-// · Cuerpo técnico: Lesiones del equipo.
+// · Entrenador, médico y fisioterapeuta: Lesiones del equipo.
 export default function LoadHealthPage() {
   const [contexts, setContexts] = useState<AccountContext[]>([])
   const [tab, setTab] = useState<Tab | null>(null)
+  // Equipos donde la persona ve la salud: entrenador, owner, médico o fisioterapeuta (igual que is_team_staff).
+  const [healthTeamIds, setHealthTeamIds] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     void (async () => {
@@ -27,12 +29,19 @@ export default function LoadHealthPage() {
       const { data } = await supabase.auth.getUser()
       if (!data.user) return
       setContexts((await loadAccountContexts(data.user.id)).filter((c) => c.contextType === 'team' && c.teamId))
+      const { data: memberships } = await supabase
+        .from('team_user_memberships')
+        .select('team_id, role, staff_position_code')
+        .eq('user_id', data.user.id)
+        .eq('status', 'active')
+      const allowed = (memberships ?? []).filter((m) => ['entrenador', 'owner'].includes(m.role) || ['medico', 'fisioterapeuta'].includes(m.staff_position_code ?? ''))
+      setHealthTeamIds(new Set(allowed.map((m) => m.team_id as string)))
     })()
   }, [])
 
   const athleteTeams = contexts.filter((c) => c.role === 'atleta')
   const coachTeams = contexts.filter((c) => c.role === 'entrenador')
-  const staffTeams = contexts.filter((c) => c.role === 'entrenador' || c.role === 'staff' || c.role === 'directivo')
+  const staffTeams = contexts.filter((c) => (c.role === 'entrenador' || c.role === 'staff') && healthTeamIds.has(c.teamId ?? ''))
   const tabs: Array<{ key: Tab; label: string }> = [
     ...(athleteTeams.length ? [{ key: 'lesiones' as Tab, label: 'Mis lesiones' }] : []),
     ...(athleteTeams.length ? [{ key: 'encuestas' as Tab, label: 'Encuestas' }] : []),

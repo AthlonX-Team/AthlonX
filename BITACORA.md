@@ -146,6 +146,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: resuelto en "Cargos de staff seleccionables y permisos de tests por cargo" (la regla se aplicó dentro de esa migración).
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Carga y salud por cargo: salud solo para médico y fisioterapeuta
+
+- **Qué se hizo**: la salud del equipo (lesiones compartidas, disponibilidad y lista de salud de jugadores) la ven entrenador, owner, médico y fisioterapeuta. Antes bastaba cualquier cargo de staff, y la pestaña "Lesiones del equipo" también aparecía para directivos (sin datos). Utilero, logística, preparador físico y analista ya no ven salud.
+- **Base** (migración aplicada en `mlvtsgseneqzihwkiatg`): `supabase/team-health-access-by-position-migration.sql` redefine `is_team_staff` (la usan `team_players_health`, `set_athlete_availability` y `availability_staff_read`) y `can_see_athlete_health`. Antes: comprobadas las 4 funciones y la política. Después: confirmado que ambas funciones usan médico y fisioterapeuta.
+- **Pantalla**: `app/(panel)/carga-salud/page.tsx` muestra "Lesiones del equipo" solo en esos equipos, según los cargos de la persona.
+- **Bloqueo sin resolver**: "Carga del equipo" (resumen de carga y encuestas) sigue solo para el entrenador. `team_load_summary` exige que quien consulta tenga el plan Entrenador Pro; un preparador físico o un analista no lo tiene. Falta decidir de qué plan depende su acceso.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores. No se probó en navegador.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Cargos de staff seleccionables y permisos de tests por cargo
 
 - **Decisiones de Edwin**: Staff es el cuerpo técnico del equipo. Árbitro, juez y organizador van como permisos de torneo, en una sección dentro de Torneos (pendiente). Delegado sale del catálogo. Los tests y medidas los gestionan owner, entrenador, directivo y el staff con cargo de logística, preparador físico, analista, médico o fisioterapeuta (el utilero no). Nadie registra datos de su propio perfil. En un equipo donde solo es directivo, la persona ve la plantilla en modo lectura, las finanzas y el plan del equipo (pendiente en el diseño).
