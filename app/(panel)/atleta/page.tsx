@@ -6,7 +6,6 @@ import { AccountContext } from '../../../lib/account-contexts/types'
 import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { loadAccountPlan } from '../../../lib/account-plans'
 import { supabase } from '../../../lib/supabase'
-import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
 import { Chip } from '../../../Components/organizacion/plan-ui/chip'
 import { PersonaShell } from '../../../Components/persona/persona-ui'
 import { TeamCallupsCard } from '../../../Components/mi-equipo/team-callups-card'
@@ -66,7 +65,6 @@ export default function AthleteTeamPage() {
 
   return (
     <PersonaShell>
-      <PersonaViewSwitcher active="atleta" />
       <PageHeader title="Mi equipo" description="Tus equipos, sus convocatorias y tu cuota." actions={planName ? <Chip tone="accent">Plan {planName}</Chip> : undefined} />
 
       {error && (

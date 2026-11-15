@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react'
 import { loadAccountPlan, AccountPlan, planLimit } from '../../../lib/account-plans'
 import { loadManagedTeams, ManagedTeam } from '../../../lib/team-access'
 import { supabase } from '../../../lib/supabase'
-import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
 import { PersonaShell } from '../../../Components/persona/persona-ui'
 import { TeamCallupsCard } from '../../../Components/mi-equipo/team-callups-card'
 import { TeamRosterCard } from '../../../Components/mi-equipo/team-roster-card/team-roster-card'
@@ -65,7 +64,6 @@ export default function TrainerTeamPage() {
 
   return (
     <PersonaShell>
-      <PersonaViewSwitcher active="entrenador" />
       <PageHeader
         title="Mi equipo"
         description="Tus equipos a cargo, su plantilla y tus convocatorias."

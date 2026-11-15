@@ -8,7 +8,6 @@ import { AccountPlan, loadAccountPlan, planFlag } from '../../lib/account-plans'
 import { supabase } from '../../lib/supabase'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
 import { LockedFeature } from '../organizacion/plan-ui/locked-feature'
-import { PersonaViewSwitcher } from '../persona-view-switcher'
 import { PersonaShell } from './persona-ui'
 
 // Anuncios (Pro): el entrenador publica para el equipo o una división. El atleta los ve y se registra la lectura.
@@ -20,7 +19,6 @@ export function AnnouncementsPanel() {
     setTeams,
     teamId,
     setTeamId,
-    role,
     setRole,
     plan,
     setPlan,
@@ -45,7 +43,6 @@ export function AnnouncementsPanel() {
   } = useAnnouncementsPanel()
   return (
     <PersonaShell>
-      <PersonaViewSwitcher active={role} />
       <PageHeader title="Anuncios" description={isCoach ? 'Comunicados para todo el equipo o para una división.' : 'Comunicados de tu equipo.'} />
       {!isPro && isCoach && <LockedFeature label="Publicar anuncios y comunicados al equipo" />}
       {error && (

@@ -9,7 +9,6 @@ import { supabase } from '../../lib/supabase'
 import { Button, Card, CardHeader, EmptyState, Notice, PageHeader, Segment, inputClass, FieldLabel } from '../mi-equipo/ui'
 import { useTeamRoster } from '../mi-equipo/use-team-roster/utils/utils';
 import { LockedFeature } from '../organizacion/plan-ui/locked-feature';
-import { PersonaViewSwitcher } from '../persona-view-switcher'
 import { PersonaShell } from './persona-ui'
 
 // Posiciones de rugby (15). Coordenadas en % de la cancha.
@@ -78,13 +77,12 @@ export function FormationsPanel() {
     await loadFormations()
   }
 
-  if (!teams.length) return <PersonaShell><PersonaViewSwitcher active="entrenador" /><PageHeader title="Formaciones"
+  if (!teams.length) return <PersonaShell><PageHeader title="Formaciones"
     description="Solo los entrenadores arman formaciones." /><Notice tone="neutral"
     icon={MapIcon}>Esta función es para entrenadores con equipo a cargo.</Notice></PersonaShell>
 
   return (
     <PersonaShell>
-      <PersonaViewSwitcher active="entrenador" />
       <PageHeader title="Formaciones" description="Arma alineaciones sobre la cancha y compártelas con tus jugadores." />
       {!isPro && <LockedFeature label="Formaciones y mapeo de cancha" />}
       {error && <Notice tone="danger" icon={MapIcon}>{error}</Notice>}

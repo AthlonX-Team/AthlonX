@@ -4,7 +4,6 @@ import { ArrowUpRight, Gavel } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
-import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
 
 type GrantRow = {
   id: string
@@ -78,7 +77,6 @@ export default function StaffDashboard() {
     <main className="ax-panel-enter min-h-screen bg-transparent text-white lg:ml-64">
       <section className="mx-auto max-w-6xl space-y-8 px-5 py-8 sm:px-8 sm:py-12 lg:px-10">
         <header className="flex flex-col gap-6 border-b border-[#1f4057] pb-8">
-          <PersonaViewSwitcher active="staff" />
           <div>
             <p className="text-sm font-bold uppercase tracking-[.24em] text-[#b4ff45]">Mi vista · Staff</p>
             <h1 className="mt-3 font-display text-5xl uppercase leading-none sm:text-6xl">Árbitro / Juez</h1>

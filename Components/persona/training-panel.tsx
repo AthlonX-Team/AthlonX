@@ -4,7 +4,6 @@ import { Dumbbell } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Notice, PageHeader, Segment } from '../mi-equipo/ui'
 import { PersonaShell } from './persona-ui'
-import { PersonaViewSwitcher } from '../persona-view-switcher'
 import { SessionForm } from './training/session-form'
 import { SessionList } from './training/session-list'
 import { useTrainingPanel } from './training/use-training-panel'
@@ -22,7 +21,6 @@ export function TrainingPanel({ incrustado = false }: { incrustado?: boolean } =
 
   return (
     <Marco>
-      {!incrustado && <PersonaViewSwitcher active={vm.role === 'entrenador' ? 'entrenador' : 'atleta'} />}
       {!incrustado && (
         <PageHeader
           title="Entrenamientos"

@@ -7,7 +7,6 @@ import { supabase } from '../../lib/supabase'
 import { isoDate, PeriodControls, PeriodMode, rangeFor, yearsFor } from '../estadisticas/periodo'
 import { Card, CardHeader, Notice } from '../mi-equipo/ui'
 import { LockedFeature } from '../organizacion/plan-ui/locked-feature'
-import { PersonaViewSwitcher } from '../persona-view-switcher'
 import { PersonaShell } from './persona-ui'
 
 type TeamRow = { team_id: string; equipo: string; partidos: number; anotaciones: number; puntos: number; tarjetas: number }
@@ -74,7 +73,6 @@ export function PersonaStatsView() {
 
   return (
     <PersonaShell>
-      <PersonaViewSwitcher active="atleta" />
       <header className="space-y-1">
         <h1 className="font-display text-[34px] uppercase leading-[36px] tracking-[.02em] text-[var(--ax-text)] sm:text-[40px] sm:leading-[42px]">Estadísticas</h1>
         <p className="text-sm text-[var(--ax-muted)]">

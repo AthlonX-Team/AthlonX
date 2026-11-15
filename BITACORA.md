@@ -146,6 +146,17 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 1: sin selector de roles
+
+- **Decisión de Edwin**: la plataforma no cambia de vista por rol. Cada persona ve los botones de todos sus cargos a la vez. Mi equipo y Estadísticas muestran primero la lista de equipos de la persona, con sus cargos, y al elegir uno se abre la vista de ese equipo. El Calendario queda unificado, con un filtro por equipo que por defecto muestra todos.
+- **Qué se hizo**: se eliminó `Components/persona-view-switcher.tsx` (la fila Atleta · Entrenador · Directivo · Staff) y se quitó de `app/(panel)/atleta`, `directivo`, `staff` y `entrenador`, y de `Components/persona/formations-panel.tsx`, `persona-stats-view.tsx`, `announcements-panel.tsx` y `training-panel.tsx`. Se quitó la variable `role` que quedó sin uso en `announcements-panel.tsx`.
+- **Cambio de plan**: dejar de guardar el contexto activo (`dashboard-header.tsx`, `use-account-navigation.ts`, `auth-after-login.ts`, `choose-role-panel.tsx`) pasa a la fase 3. Seis pantallas lo leen para elegir equipo (equipos, calendario, eventos, participantes, `organizacion/plan-ui` y `equipo/team-plan`). Si se quita antes del selector de equipo, se rompen. Sin el selector de roles, el contexto ya no lo cambia la persona: se fija según el tipo de cuenta.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
+- **Pendiente**:
+  - Fase 2: navegación con las secciones de todos los cargos.
+  - Fase 3: selector de equipo en Mi equipo y Estadísticas, calendario con filtro por equipo, y dejar de guardar el contexto activo.
+  - Hay 16 archivos `.fuse_hidden*` registrados en git (en `Components/`, `Components/mi-perfil/`, `app/(panel)/`, `app/(panel)/mi-perfil/` y `lib/`). Entraron en el commit `0fca725` del 2026-10-14. Nada los importa. Falta decidir si se borran.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Permiso de registro por cargos, no por contexto activo
 
 - **Qué pasó**: los botones de registro dependían del rol del contexto activo. Una persona que es atleta y entrenador del mismo equipo, con el contexto de atleta activo, no veía los botones, aunque la base de datos sí le permite registrar.

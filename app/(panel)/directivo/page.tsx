@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react'
 import { AccountContext } from '../../../lib/account-contexts/types'
 import { loadAccountContexts } from '../../../lib/account-contexts/utils'
 import { supabase } from '../../../lib/supabase'
-import { PersonaViewSwitcher } from '../../../Components/persona-view-switcher'
 
 // Cada cuenta vinculada como directivo abre su propio panel: organización o equipo.
 export default function DirectorDashboard() {
@@ -43,7 +42,6 @@ export default function DirectorDashboard() {
     <main className="ax-panel-enter min-h-screen bg-transparent text-white lg:ml-64">
       <section className="mx-auto max-w-6xl space-y-8 px-5 py-8 sm:px-8 sm:py-12 lg:px-10">
         <header className="flex flex-col gap-6 border-b border-[#1f4057] pb-8">
-          <PersonaViewSwitcher active="directivo" />
           <div>
             <p className="text-sm font-bold uppercase tracking-[.24em] text-[#b4ff45]">Mi vista · Directivo</p>
             <h1 className="mt-3 font-display text-5xl uppercase leading-none sm:text-6xl">Cuentas que diriges</h1>
