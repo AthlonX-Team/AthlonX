@@ -146,6 +146,12 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Borrado de archivos .fuse_hidden y hallazgo en Mi equipo
+
+- **Qué se hizo**: se borraron 16 archivos `.fuse_hidden*` registrados en git (restos temporales del sistema de archivos, del commit `0fca725` del 2026-10-14; nada los importaba). Se agregó `.fuse_hidden*` a `.gitignore`. Aprobado por Edwin.
+- **Hallazgo de la fase 2**: el menú ya suma las secciones de todos los cargos (`personaNavigation`). Pero "Mi equipo" lleva a una sola página por prioridad (entrenador, directivo, staff, atleta). Sin el selector de roles de la fase 1, una persona con varios cargos ya no llega a la vista de sus otros cargos (por ejemplo, la de atleta si también es entrenador).
+- **Pendiente**: aprobar la página de Mi equipo con la lista de equipos y cargos, que resuelve ese acceso.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 1: sin selector de roles
 
 - **Decisión de Edwin**: la plataforma no cambia de vista por rol. Cada persona ve los botones de todos sus cargos a la vez. Mi equipo y Estadísticas muestran primero la lista de equipos de la persona, con sus cargos, y al elegir uno se abre la vista de ese equipo. El Calendario queda unificado, con un filtro por equipo que por defecto muestra todos.
@@ -155,7 +161,6 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**:
   - Fase 2: navegación con las secciones de todos los cargos.
   - Fase 3: selector de equipo en Mi equipo y Estadísticas, calendario con filtro por equipo, y dejar de guardar el contexto activo.
-  - Hay 16 archivos `.fuse_hidden*` registrados en git (en `Components/`, `Components/mi-perfil/`, `app/(panel)/`, `app/(panel)/mi-perfil/` y `lib/`). Entraron en el commit `0fca725` del 2026-10-14. Nada los importa. Falta decidir si se borran.
 
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Permiso de registro por cargos, no por contexto activo
 
