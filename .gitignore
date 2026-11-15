@@ -28,3 +28,6 @@ dist-ssr
 
 # Restos temporales del sistema de archivos (FUSE)
 .fuse_hidden*
+
+# Caché de tsc (se regenera; no se versiona)
+tsconfig.tsbuildinfo

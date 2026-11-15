@@ -137,6 +137,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Fuera de git: `.next/`, `.wrangler/state/` y `tsconfig.tsbuildinfo`
+
+- **Qué:** esos archivos estaban versionados por error. Se quitaron del índice (`git rm --cached`), pero siguen en disco. Eran 21 archivos de `.next/`, 6 de `.wrangler/state/` y `tsconfig.tsbuildinfo`. `.gitignore` ya excluía `.next` y `.wrangler`; ahora también excluye `tsconfig.tsbuildinfo`.
+- **Se conservó:** `next-env.d.ts`. Lo genera Next y lo incluye `tsconfig.json`; es parte del proyecto.
+- **Por qué importaba:** con `.next/` versionado, un build viejo se quedaba en el repo y `tsc` fallaba al referenciar rutas que ya no existen (por ejemplo `actualizaciones`). Con `.next/` fuera de git, cada build lo regenera.
+- **Verificación:** `npm run build` correcto. Después del build, `tsc --noEmit` sin errores (antes había 4 errores por el `.next/` viejo que estaba en disco). `git status` solo muestra los cambios de este commit.
+- **Pendiente:** nada en este punto. Queda la prueba en navegador de la vista del equipo (ver entrada anterior).
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista del equipo con pestañas; páginas por cargo redirigidas; paneles a tokens
 
 - **Qué:** la vista del equipo (`/mi-equipo/<id>`) tiene ahora cuatro pestañas propias: Resumen, Plantilla, Convocatorias y Mi cuota. La pestaña abierta queda en la URL (`?tab=…`). Finanzas, Salud y Estadísticas siguen siendo enlaces a sus secciones.
