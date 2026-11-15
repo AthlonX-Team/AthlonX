@@ -146,6 +146,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: resuelto en "Cargos de staff seleccionables y permisos de tests por cargo" (la regla se aplicó dentro de esa migración).
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → "Torneos que gestionas" dentro de Torneos
+
+- **Qué se hizo**: los permisos de árbitro o juez (`tournament_staff_grants` vigentes y sin revocar) se muestran en Torneos (`/eventos`), en la sección "Torneos que gestionas", debajo del encabezado. Solo aparece si la persona tiene permisos. Cada fila trae nombre, vigencia, estado y botón "Gestionar torneo". Staff ya no significa árbitro.
+- **Ruta vieja**: `app/(panel)/staff/page.tsx` queda como una página mínima que redirige a `/eventos` (307, probado con `next start`).
+- **Por qué no se borró la ruta**: `.next/` está versionado por error y `.next/dev/types/validator.ts` referencia cada página. Al borrar `/staff`, el build falló en la revisión de tipos. Lo mismo pasaría en el despliegue, porque esos archivos viajan con el repositorio.
+- **Archivos clave**: `Components/eventos/use-managed-tournaments.ts`, `Components/eventos/managed-tournaments.tsx` (nuevos), `app/(panel)/eventos/sections/page/block-1.tsx`, `app/(panel)/staff/page.tsx`.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1702 advertencias.
+- **Pendiente**: sacar `.next/` del repositorio (agregarlo a `.gitignore` y quitarlo del índice). Mientras siga versionado, borrar una ruta rompe el build.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Carga y salud por cargo: salud solo para médico y fisioterapeuta
 
 - **Qué se hizo**: la salud del equipo (lesiones compartidas, disponibilidad y lista de salud de jugadores) la ven entrenador, owner, médico y fisioterapeuta. Antes bastaba cualquier cargo de staff, y la pestaña "Lesiones del equipo" también aparecía para directivos (sin datos). Utilero, logística, preparador físico y analista ya no ven salud.

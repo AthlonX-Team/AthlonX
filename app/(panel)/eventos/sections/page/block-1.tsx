@@ -9,6 +9,7 @@ import { TeamTournamentsCard } from '../../../../../Components/equipo/team-plan/
 import { PAGE_SIZE, statusSegments } from '../../_hooks/use-page-state'
 import type { PageVm } from '../../_hooks/page-vm'
 import { PageTournamentsSection } from './page-tournaments-section'
+import { ManagedTournaments } from '../../../../../Components/eventos/managed-tournaments'
 
 export function PageBlock1({ vm }: { vm: PageVm }) {
   const {
@@ -56,6 +57,8 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
             )
           }
         />
+
+        <ManagedTournaments />
 
         {sourceTeamId && !organizationId && <TeamTournamentsCard teamId={sourceTeamId} />}
 
