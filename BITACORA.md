@@ -137,6 +137,33 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada por equipo (`/mi-equipo/[id]`)
+
+- **Qué:** cada equipo de Mi equipo abre una sola vista con lo de todos tus cargos en él, según el diseño de Figma (página MI EQUIPO: `1407:47` coach+atleta, `1408:2` móvil, `1409:2` directivo, `1409:66` staff médico). La cabecera muestra tus cargos (el staff con su cargo, p. ej. "Staff · Médico") y una fila de accesos. Las tarjetas dependen del cargo:
+  - Próximas actividades del equipo (30 días, `calendar_my_feed`): siempre. Atleta, entrenador y staff responden Voy / Tal vez / No voy; el directivo solo las ve.
+  - Mi cuota (`team_my_fee`): atleta.
+  - Plantilla: el entrenador la gestiona; staff y directivo la ven.
+  - Convocatorias: entrenador o atleta.
+  - Salud (`team_players_health`): entrenador, owner, médico y fisioterapeuta.
+  - Plan y Finanzas: directivo.
+  - Ficha técnica: siempre; registra tests quien gestiona tests.
+- La lista de Mi equipo tiene un solo botón, "Abrir equipo". Ya no muestra un botón por cargo ni el enlace a `/staff`.
+- **Finanzas** acepta `?equipo=<id>` para el directivo de ese equipo. Las pestañas conservan el equipo elegido. Se cambió el aviso viejo ("Cambia a tu equipo desde el menú de cuentas").
+- **Estadísticas** abre preseleccionado el equipo de `?equipo=<id>`.
+- **Archivos:**
+  - `Components/mi-equipo/team-view/` (`team-view.tsx`, `team-view-cards.tsx`, `team-view-manage-cards.tsx`, `use-team-overview.ts`)
+  - `app/(panel)/mi-equipo/[id]/page.tsx`
+  - `Components/mi-equipo/my-teams-list.tsx`
+  - `app/(panel)/finanzas/page.tsx`
+  - `Components/equipo/team-finance-view/use-finance-href.ts`, `tabs.tsx`, `resumen-movements-card.tsx`
+  - `Components/estadisticas/persona-team-stats.tsx`
+  - `Components/dashboard-sidebar/utils.ts` (se quitó `/staff` de `teamRolePaths`)
+- **Verificación:** tsc sin errores, lint sin errores nuevos, `node --test` 66/66 y build correcto. Todos los archivos tienen 150 líneas o menos y ninguna línea pasa de 200 caracteres. **No se probó en el navegador** con cuentas reales.
+- **Pendiente:**
+  - Probar la vista con una cuenta coach+atleta, una de directivo y una de staff médico.
+  - Carga del equipo para preparador físico y analista: `team_load_summary` exige el plan `entrenador_pro`. Falta que Edwin decida.
+  - Sacar `.next/` de git.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Sin registro sobre el propio perfil y foto responsive
 
 - **Qué se hizo**:

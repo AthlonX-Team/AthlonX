@@ -7,15 +7,7 @@ import type { MyTeam } from './use-my-teams'
 
 const roleLabels: Record<AccountRole, string> = { entrenador: 'Entrenador', staff: 'Staff', directivo: 'Directivo', atleta: 'Atleta' }
 
-// Mientras llega la vista unificada por equipo, cada cargo abre la vista que ya existe para él.
-const roleActions: Record<AccountRole, { label: string; href: (teamId: string) => string }> = {
-  entrenador: { label: 'Gestionar equipo', href: (teamId) => `/entrenador/equipo/${teamId}` },
-  staff: { label: 'Panel de staff', href: () => '/staff' },
-  directivo: { label: 'Panel de directivo', href: () => '/directivo' },
-  atleta: { label: 'Convocatorias y cuota', href: () => '/atleta' },
-}
-
-// Lista de equipos de la persona con sus cargos. Un equipo con varios cargos muestra las acciones de todos.
+// Lista de equipos de la persona con sus cargos. Cada equipo abre su vista unificada, con lo de todos sus cargos.
 export function MyTeamsList({ teams }: { teams: MyTeam[] }) {
   if (!teams.length) {
     return <EmptyState icon={Shield} title="Sin equipos" description="Cuando te unas a un equipo o te inviten, aparecerá aquí con tus cargos." />
@@ -41,12 +33,8 @@ export function MyTeamsList({ teams }: { teams: MyTeam[] }) {
                 </Badge>
               ))}
             </div>
-            <div className="mt-auto flex flex-wrap gap-2">
-              {team.roles.map((role, index) => (
-                <ButtonLink key={role} href={roleActions[role].href(team.id)} variant={index === 0 ? 'primary' : 'secondary'}>
-                  {roleActions[role].label}
-                </ButtonLink>
-              ))}
+            <div className="mt-auto">
+              <ButtonLink href={`/mi-equipo/${team.id}`}>Abrir equipo</ButtonLink>
             </div>
           </Card>
         </li>

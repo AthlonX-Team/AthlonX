@@ -56,8 +56,8 @@ export const organizationNavigation: NavigationItem[] = [
 ]
 
 // Cuenta de persona: una sola vista. El menú junta las secciones de todos sus roles, sin repetirlas.
-// Mi equipo abre la vista del primer rol con equipo; dentro, las pestañas cambian entre atleta, entrenador, directivo y staff.
-export const teamRolePaths = ['/entrenador', '/directivo', '/staff', '/atleta']
+// Mi equipo sigue marcado dentro de las vistas de cada cargo que abre la vista del equipo.
+export const teamRolePaths = ['/entrenador', '/directivo', '/atleta']
 // Sin rol todavía: se ven todas las secciones; el contenido pide elegir un rol (RoleGate).
 export const allPersonaRoles = ['atleta', 'entrenador', 'staff', 'directivo']
 export function personaNavigation(accountRoles: string[]): NavigationItem[] {

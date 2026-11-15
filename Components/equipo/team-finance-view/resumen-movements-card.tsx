@@ -4,9 +4,11 @@ import { Button, ButtonLink, Card, CardHeader } from '../../mi-equipo/ui'
 import { Chip } from '../../organizacion/plan-ui/chip'
 import { money, openFile, shortDate, Movement } from '../finance-shared'
 import { Row } from './row'
+import { useFinanceHref } from './use-finance-href'
 
 // Últimos cinco movimientos de la temporada, con su quién lo registró y el comprobante si existe.
 export function ResumenMovementsCard({ seasonMovs, names }: { seasonMovs: Movement[]; names: Record<string, string> }) {
+  const financeHref = useFinanceHref()
   return (
       <Card className="flex flex-col gap-3">
         <CardHeader id="ultimos" title="Últimos movimientos" />
@@ -37,7 +39,7 @@ export function ResumenMovementsCard({ seasonMovs, names }: { seasonMovs: Moveme
           />
         ))}
         <div>
-          <ButtonLink href="/finanzas?tab=movimientos" variant="secondary">
+          <ButtonLink href={financeHref('movimientos')} variant="secondary">
             Ver todos los movimientos
           </ButtonLink>
         </div>
