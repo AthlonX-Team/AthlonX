@@ -1,8 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Users } from 'lucide-react'
-import { Button, Card, CardHeader, EmptyState, Segment, Select } from '../../mi-equipo/ui'
+import { Info, Users } from 'lucide-react'
+import { Button, Card, CardHeader, EmptyState, Notice, Segment, Select } from '../../mi-equipo/ui'
 import { latestResultByTest, previousResultByTest, scoreFromReference, statAttributes, type StatAttribute, type StatResult, type StatTest } from '../../../lib/stat-scoring'
 import { FichaMeasureForm } from './ficha-measure-form'
 import { FichaPhysical } from './ficha-physical'
@@ -20,6 +20,9 @@ export function FichaTab({ teamId, canManage }: { teamId: string; canManage: boo
   // En celular y tablet se ve una gráfica a la vez; en escritorio se ven las dos.
   const [mobileView, setMobileView] = useState<'radar' | 'evolucion'>('radar')
   const player = data.players.find((item) => item.id === selected) ?? data.players[0]
+  // Nadie del staff registra datos de su propio perfil: lo registra otro miembro del cuerpo técnico.
+  const ownPlayer = Boolean(player?.userId && player.userId === data.currentUserId)
+  const canWrite = canManage && !ownPlayer
 
   const view = useMemo(() => buildView(player, data.tests, data.results, data.measurements), [player, data.tests, data.results, data.measurements])
 
@@ -33,7 +36,7 @@ export function FichaTab({ teamId, canManage }: { teamId: string; canManage: boo
         <div className="w-full max-w-xs">
           <Select label="Jugador" value={player.id} onChange={setSelected} options={data.players.map((item) => ({ value: item.id, label: playerLabel(item) }))} />
         </div>
-        {canManage && (
+        {canWrite && (
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setPanel(panel === 'measure' ? null : 'measure')}>
               Registrar medidas
@@ -44,6 +47,11 @@ export function FichaTab({ teamId, canManage }: { teamId: string; canManage: boo
           </div>
         )}
       </div>
+      {canManage && ownPlayer && (
+        <Notice tone="neutral" icon={Info}>
+          Esta es tu propia ficha: no puedes registrar medidas ni resultados. Los registra otro miembro del cuerpo técnico.
+        </Notice>
+      )}
       {panel === 'measure' && (
         <Card labelledBy="form-medidas">
           <CardHeader id="form-medidas" title="Registrar medidas" />

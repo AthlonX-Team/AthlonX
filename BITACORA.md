@@ -137,6 +137,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Sin registro sobre el propio perfil y foto responsive
+
+- **Qué se hizo**:
+  - Quien es jugador y staff del mismo equipo no puede registrar medidas ni resultados de su propio perfil. En la interfaz se ocultan los botones y aparece un aviso. Los datos de la ficha ahora incluyen el usuario de cada jugador y el usuario actual.
+  - La foto de la ficha usa 4:3 en celular y 4:5 desde 640 px, para que no ocupe toda la pantalla.
+- **Archivos clave**: `Components/estadisticas/ficha/ficha-tab.tsx`, `use-ficha-data.ts`, `ficha-physical.tsx` y `supabase/stat-tests-self-write-block-migration.sql`.
+- **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
+
 ## 2026-11-14 · `claude/great-ritchie-2n8uq9` · nube → Ficha técnica responsive
 
 - **Qué se hizo**: en celular y tablet, la ficha muestra pestañas Radar y Evolución y una gráfica a la vez, como el diseño móvil. En escritorio se mantienen las dos juntas. La columna de datos físicos y la de gráficas pasan a dos columnas desde 834 px.

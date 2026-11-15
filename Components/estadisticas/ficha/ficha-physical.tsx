@@ -16,7 +16,7 @@ export function FichaPhysical({ player, measurement }: { player: FichaPlayer; me
   return (
     <>
       <Card labelledBy="ficha-foto" className="overflow-hidden p-0">
-        <div className="flex aspect-[4/5] items-center justify-center bg-[var(--ax-surface-raised)]">
+        <div className="flex aspect-[4/3] items-center sm:aspect-[4/5] justify-center bg-[var(--ax-surface-raised)]">
           {player.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={player.photoUrl} alt={`Foto de ${player.name}`} className="h-full w-full object-cover" />
