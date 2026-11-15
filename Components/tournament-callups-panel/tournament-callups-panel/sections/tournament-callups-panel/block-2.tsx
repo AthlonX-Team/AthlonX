@@ -50,7 +50,7 @@ export function TournamentcallupspanelBlock2({ vm }: { vm: Tournamentcallupspane
   return (
     <>
       {!fixtureDates.length ? (
-        <div className="rounded-[5px] border border-dashed border-[#31556b] p-6 text-sm text-slate-400">Primero genera el fixture para poder consultar las convocatorias.</div>
+        <div className="rounded-[5px] border border-dashed border-[var(--ax-line-strong)] p-6 text-sm text-[var(--ax-muted)]">Primero genera el fixture para poder consultar las convocatorias.</div>
       ) : canManageDeadline ? (
         <OwnerDeadlineManager
           fixtureDates={fixtureDates}
@@ -73,11 +73,11 @@ export function TournamentcallupspanelBlock2({ vm }: { vm: Tournamentcallupspane
         />
       ) : (
         <>
-          <p className="rounded-[5px] border border-[#31556b] bg-[#07131e] p-4 text-sm text-slate-300">
+          <p className="rounded-[5px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] p-4 text-sm text-[var(--ax-text-secondary)]">
             Una vez que termine el tiempo de convocatorias configurado por el organizador, las listas se bloquearán automáticamente.
           </p>
           <CountdownCard deadline={fixtureDeadline} />
-          <div className="rounded-[5px] border border-[#29485d] bg-[#07131e] p-4 sm:p-6">
+          <div className="rounded-[5px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4 sm:p-6">
             <div>
               <StyledSelect
                 label="Fecha o jornada"
@@ -99,7 +99,9 @@ export function TournamentcallupspanelBlock2({ vm }: { vm: Tournamentcallupspane
                   className="mt-4"
                 />
               )}
-              <div className="mt-4 rounded-[5px] border border-white/10 p-3 text-sm text-slate-400">La lista se aplicará a todos los partidos de la Fecha {selectedFixture?.dateNumber || ''}.</div>
+              <div className={[
+                'mt-4 rounded-[5px] border border-[var(--ax-line)] p-3 text-sm text-[var(--ax-muted)]',
+              ].join(' ')}>La lista se aplicará a todos los partidos de la Fecha {selectedFixture?.dateNumber || ''}.</div>
               {!managedTeamId && (
                 <div className="mt-5 space-y-2">
                   {visibleTeams.map((team) => {
@@ -115,14 +117,19 @@ export function TournamentcallupspanelBlock2({ vm }: { vm: Tournamentcallupspane
                           setSelectedDivisionId(team.division_id)
                         }}
                         className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[5px] border p-3 text-left ${
-                          selectedTeam?.id === team.id && selectedTeam?.division_id === team.division_id ? 'border-[#b4ff45] bg-[#b4ff45]/10' : 'border-[#29485d]'
+                          selectedTeam?.id === team.id && selectedTeam?.division_id === team.division_id ? 'border-[var(--ax-accent)] bg-[var(--ax-accent-soft)]' : 'border-[var(--ax-line)]'
                         }`}
                       >
                         <span className="min-w-0">
                           <span className="block truncate font-bold">{team.name}</span>
-                          <span className="mt-1 block text-xs text-slate-500">{team.division_name}</span>
+                          <span className="mt-1 block text-xs text-[var(--ax-muted)]">{team.division_name}</span>
                         </span>
-                        <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold uppercase ${status === 'Bloqueada' ? 'bg-red-400/10 text-red-200' : 'bg-[#b4ff45]/10 text-[#dfffba]'}`}>
+                        <span
+                          className={[
+                            'shrink-0 rounded-full px-2 py-1 text-[10px] font-bold uppercase',
+                            status === 'Bloqueada' ? 'bg-[var(--ax-danger-soft)] text-[var(--ax-danger-text)]' : 'bg-[var(--ax-accent-soft)] text-[var(--ax-accent-text)]',
+                          ].join(' ')}
+                        >
                           {status}
                         </span>
                       </button>
@@ -130,9 +137,9 @@ export function TournamentcallupspanelBlock2({ vm }: { vm: Tournamentcallupspane
                   })}
                 </div>
               )}
-              {!visibleTeams.length && <p className="mt-5 text-sm text-slate-500">No tienes equipos gestionables en esta fecha.</p>}
+              {!visibleTeams.length && <p className="mt-5 text-sm text-[var(--ax-muted)]">No tienes equipos gestionables en esta fecha.</p>}
             </div>
-            <div className="mt-6 border-t border-white/10 pt-6">
+            <div className="mt-6 border-t border-[var(--ax-line)] pt-6">
               <CallupEditorWithPickerV2
                 selectedTeam={selectedTeam}
                 selectedFixture={selectedFixture}

@@ -19,13 +19,13 @@ export function MemberEditor({
   onRemove: (member: RosterMember) => void
 }) {
   return (
-    <section className="mt-4 rounded-xl border border-[#b4ff45]/30 bg-[#0d2730] p-4">
-      <div className="flex items-start gap-3 border-b border-[#29485d] pb-5">
-        <Edit3 className="mt-0.5 text-[#b4ff45]" size={20} />
+    <section className="mt-4 rounded-xl border border-[var(--ax-accent-line)] bg-[var(--ax-surface-raised)] p-4">
+      <div className="flex items-start gap-3 border-b border-[var(--ax-line)] pb-5">
+        <Edit3 className="mt-0.5 text-[var(--ax-accent-text)]" size={20} />
         <div>
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-[#b4ff45]">Administración del equipo</p>
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-[var(--ax-accent-text)]">Administración del equipo</p>
           <h4 className="mt-1 font-heading text-xl font-bold uppercase">Definir miembros</h4>
-          <p className="mt-2 text-sm leading-6 text-slate-400">Modifica el rol o elimina una relación de esta persona con el equipo.</p>
+          <p className="mt-2 text-sm leading-6 text-[var(--ax-muted)]">Modifica el rol o elimina una relación de esta persona con el equipo.</p>
         </div>
       </div>
 
@@ -39,7 +39,10 @@ export function MemberEditor({
         type="button"
         onClick={onCancel}
         disabled={loading}
-        className="mt-4 cursor-pointer rounded-lg border border-[#31556b] px-3 py-2 text-xs font-bold text-slate-300 hover:border-[#b4ff45] hover:text-white"
+        className={[
+          'mt-4 cursor-pointer rounded-lg border border-[var(--ax-line-strong)] px-3 py-2 text-xs font-bold',
+          'text-[var(--ax-text-secondary)] hover:border-[var(--ax-accent)] hover:text-[var(--ax-text)]',
+        ].join(' ')}
       >
         Cerrar edición
       </button>

@@ -13,33 +13,33 @@ export function TeamCallupsPanel({ teamId, teamName }: { teamId: string; teamNam
   const { tournaments, loading, error } = useTeamTournaments(teamId, teamName)
 
   return (
-    <section className="rounded-3xl border border-[#1f4057] bg-[#0b1d2c] p-6 sm:p-8">
+    <section className="rounded-3xl border border-[var(--ax-line)] bg-[var(--ax-surface)] p-6 sm:p-8">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-[#b4ff45]">Competencias del equipo</p>
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-[var(--ax-accent-text)]">Competencias del equipo</p>
           <h3 className="mt-2 font-display text-3xl uppercase">Convocatorias</h3>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ax-muted)]">
             Selecciona la fecha y la división para preparar directamente la plantilla de jugadores de tu equipo.
           </p>
         </div>
-        <Users className="text-[#b4ff45]" size={25} />
+        <Users className="text-[var(--ax-accent-text)]" size={25} />
       </div>
       {loading ? (
-        <p className="mt-5 text-sm text-slate-400">Cargando competencias...</p>
+        <p className="mt-5 text-sm text-[var(--ax-muted)]">Cargando competencias...</p>
       ) : error ? (
-        <p className="mt-5 rounded-2xl border border-[#ff7d88]/40 bg-[#ff7d88]/10 p-4 text-sm text-[#ffb0b7]">{error}</p>
+        <p className="mt-5 rounded-2xl border border-[var(--ax-danger-line)] bg-[var(--ax-danger-soft)] p-4 text-sm text-[var(--ax-danger-text)]">{error}</p>
       ) : tournaments.length ? (
         <div className="mt-5 space-y-6">
           {tournaments.map((tournament) => (
-            <article key={tournament.id} className="rounded-2xl border border-[#31556b] bg-[#07131e] p-4 sm:p-5">
-              <div className="flex flex-col justify-between gap-3 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
+            <article key={tournament.id} className="rounded-2xl border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] p-4 sm:p-5">
+              <div className="flex flex-col justify-between gap-3 border-b border-[var(--ax-line)] pb-4 sm:flex-row sm:items-center">
                 <div>
-                  <h4 className="font-bold text-white">{tournament.name}</h4>
-                  <p className="mt-1 text-xs uppercase tracking-wider text-slate-500">
+                  <h4 className="font-bold text-[var(--ax-text)]">{tournament.name}</h4>
+                  <p className="mt-1 text-xs uppercase tracking-wider text-[var(--ax-muted)]">
                     {tournament.status} · {teamName}
                   </p>
                 </div>
-                <Link href={`/torneos/ver/${tournament.id}?tab=convocatorias`} className="inline-flex items-center gap-2 text-sm font-bold text-[#b4ff45] hover:text-white">
+                <Link href={`/torneos/ver/${tournament.id}?tab=convocatorias`} className="inline-flex items-center gap-2 text-sm font-bold text-[var(--ax-accent-text)] hover:text-[var(--ax-text)]">
                   Ver competencia <ArrowUpRight size={16} />
                 </Link>
               </div>
@@ -59,7 +59,7 @@ export function TeamCallupsPanel({ teamId, teamName }: { teamId: string; teamNam
           ))}
         </div>
       ) : (
-        <p className="mt-5 rounded-2xl border border-dashed border-[#31556b] p-4 text-sm text-slate-400">No hay torneos activos asociados a este equipo.</p>
+        <p className="mt-5 rounded-2xl border border-dashed border-[var(--ax-line-strong)] p-4 text-sm text-[var(--ax-muted)]">No hay torneos activos asociados a este equipo.</p>
       )}
     </section>
   )

@@ -1,7 +1,7 @@
 'use client'
 
 import type { FeedItem } from '../../../lib/athlete-calendar'
-import { Badge, Button, ButtonLink, Card, CardHeader } from '../ui'
+import { Badge, Button, Card, CardHeader } from '../ui'
 import type { Attendance, TeamFee } from './use-team-overview'
 
 const responses: Array<{ value: Attendance; label: string }> = [
@@ -69,38 +69,31 @@ export function FeeCard({ fee }: { fee: TeamFee | null }) {
   )
 }
 
-// Plantilla: el entrenador la gestiona; staff y directivo la ven en modo lectura.
-export function RosterCard({ teamId, players, manage, roleLabel }: { teamId: string; players: number | null; manage: boolean; roleLabel: string }) {
+// Plantilla: el entrenador la gestiona; staff y directivo la ven en modo lectura. Abre la pestaña Plantilla.
+export function RosterCard({ players, manage, roleLabel, onOpen }: { players: number | null; manage: boolean; roleLabel: string; onOpen: () => void }) {
   return (
     <Card labelledBy="equipo-plantilla" className="flex flex-col gap-3">
       <CardHeader id="equipo-plantilla" title="Plantilla" actions={<Badge tone="success">{roleLabel}</Badge>} />
       <p className="font-display text-[48px] leading-none">{players ?? '—'}</p>
       <p className="text-[13px] text-[var(--ax-muted)]">{manage ? 'jugadores en el equipo' : 'jugadores · modo lectura'}</p>
       <div className="mt-auto">
-        <ButtonLink href={manage ? `/entrenador/equipo/${teamId}` : `/equipos/${teamId}`} variant={manage ? 'primary' : 'secondary'}>
+        <Button variant={manage ? 'primary' : 'secondary'} onClick={onOpen}>
           {manage ? 'Gestionar plantilla' : 'Ver plantilla'}
-        </ButtonLink>
+        </Button>
       </div>
     </Card>
   )
 }
 
-// Convocatorias: el entrenador las gestiona; el atleta ve las suyas.
-export function CallupsCard({ teamId, coach, athlete }: { teamId: string; coach: boolean; athlete: boolean }) {
+// Convocatorias: el entrenador las gestiona; el atleta ve las suyas. Abre la pestaña Convocatorias.
+export function CallupsCard({ coach, onOpen }: { coach: boolean; onOpen: () => void }) {
   return (
     <Card labelledBy="equipo-convocatorias" className="flex flex-col gap-3">
       <CardHeader id="equipo-convocatorias" title="Convocatorias" subtitle={coach ? 'Arma las listas de cada fecha.' : 'Revisa si estás convocado.'} />
-      <div className="mt-auto flex flex-wrap gap-2">
-        {coach && (
-          <ButtonLink href={`/entrenador/equipo/${teamId}`} variant="primary">
-            Gestionar convocatoria
-          </ButtonLink>
-        )}
-        {athlete && (
-          <ButtonLink href="/atleta" variant={coach ? 'secondary' : 'primary'}>
-            Mis convocatorias
-          </ButtonLink>
-        )}
+      <div className="mt-auto">
+        <Button variant="primary" onClick={onOpen}>
+          {coach ? 'Gestionar convocatoria' : 'Mis convocatorias'}
+        </Button>
       </div>
     </Card>
   )

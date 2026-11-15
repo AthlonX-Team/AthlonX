@@ -19,7 +19,7 @@ export function TeamRosterPanel({ teamId }: { teamId?: string }) {
 
   useTeamrosterpanelSync(todo)
   return (
-    <section id="plantilla" className="rounded-3xl border border-[#1f4057] bg-[#0b1d2c] p-6 sm:p-8">
+    <section id="plantilla" className="rounded-3xl border border-[var(--ax-line)] bg-[var(--ax-surface)] p-6 sm:p-8">
       <TeamrosterpanelBlock1 vm={todo} />
     </section>
   )

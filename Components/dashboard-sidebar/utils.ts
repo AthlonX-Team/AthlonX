@@ -16,7 +16,7 @@ export const teamNavigation: NavigationItem[] = [
 export const trainerNavigation: NavigationItem[] = [
   { label: 'Búsqueda', icon: Search, href: '/busqueda' },
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
-  { label: 'Mi equipo', icon: Shield, href: '/entrenador' },
+  { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: ['/mi-equipo'] },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
   { label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' },
   { label: 'Torneos', icon: Trophy, href: '/eventos' },
@@ -38,7 +38,7 @@ export const personNavigation: NavigationItem[] = [
 export const athleteNavigation: NavigationItem[] = [
   { label: 'Búsqueda', icon: Search, href: '/busqueda' },
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
-  { label: 'Mi equipo', icon: Shield, href: '/atleta' },
+  { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: ['/mi-equipo'] },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
   { label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' },
   { label: 'Torneos', icon: Trophy, href: '/eventos' },
@@ -56,8 +56,8 @@ export const organizationNavigation: NavigationItem[] = [
 ]
 
 // Cuenta de persona: una sola vista. El menú junta las secciones de todos sus roles, sin repetirlas.
-// Mi equipo sigue marcado dentro de las vistas de cada cargo que abre la vista del equipo.
-export const teamRolePaths = ['/entrenador', '/directivo', '/atleta']
+// Mi equipo sigue marcado dentro de la vista de cada equipo (/mi-equipo/<id>).
+export const teamRolePaths = ['/mi-equipo']
 // Sin rol todavía: se ven todas las secciones; el contenido pide elegir un rol (RoleGate).
 export const allPersonaRoles = ['atleta', 'entrenador', 'staff', 'directivo']
 export function personaNavigation(accountRoles: string[]): NavigationItem[] {
@@ -67,7 +67,7 @@ export function personaNavigation(accountRoles: string[]): NavigationItem[] {
   const items: NavigationItem[] = [
     { label: 'Búsqueda', icon: Search, href: '/busqueda' },
     { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
-    // Mi equipo lista todos los equipos con sus cargos; sigue activo dentro de la vista de cada cargo.
+    // Mi equipo lista todos los equipos con sus cargos; sigue activo dentro de la vista de cada equipo.
     { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: teamRolePaths },
     { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
     { label: 'Torneos', icon: Trophy, href: '/eventos' },

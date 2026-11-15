@@ -19,13 +19,13 @@ type InactiveProps = {
 export function CallupInactivePlayer({ selectedPlayers, inactivePlayerId, setInactivePlayerId, canSelectInactivePlayer, locked, saving, onMarkInactive }: InactiveProps) {
   const disabled = !canSelectInactivePlayer || locked
   return (
-    <div className="rounded-[5px] border border-[#31556b] bg-[#07131e] p-4">
+    <div className="rounded-[5px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Jugador 13</p>
-          <p className="mt-1 text-sm text-slate-300">Marca quién no participará en esta jornada.</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--ax-muted)]">Jugador 13</p>
+          <p className="mt-1 text-sm text-[var(--ax-text-secondary)]">Marca quién no participará en esta jornada.</p>
         </div>
-        <LockKeyhole className="text-[#b4ff45]" size={19} />
+        <LockKeyhole className="text-[var(--ax-accent-text)]" size={19} />
       </div>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <StyledSelect
@@ -41,8 +41,8 @@ export function CallupInactivePlayer({ selectedPlayers, inactivePlayerId, setIna
           onClick={onMarkInactive}
           disabled={!inactivePlayerId || saving || disabled}
           className={cx(
-            'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[5px] border border-[#b4ff45]',
-            'px-4 py-3 text-sm font-bold text-[#dfffba] disabled:cursor-not-allowed disabled:opacity-50'
+            'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[5px] border border-[var(--ax-accent)]',
+            'px-4 py-3 text-sm font-bold text-[var(--ax-accent-text)] disabled:cursor-not-allowed disabled:opacity-50'
           )}
         >
           <Check size={16} />

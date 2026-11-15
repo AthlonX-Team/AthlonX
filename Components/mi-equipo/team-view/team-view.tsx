@@ -5,6 +5,8 @@ import { Badge, ButtonLink, EntityMark } from '../ui'
 import type { MyTeam } from '../use-my-teams'
 import { ActivitiesCard, CallupsCard, FeeCard, RosterCard } from './team-view-cards'
 import { FichaCard, FinanceCard, HealthCard, PlanCard } from './team-view-manage-cards'
+import { CallupsTab, RosterTab, TeamTab, TeamTabBar } from './team-view-tabs'
+import { useCoachLimit } from './use-coach-limit'
 import { useTeamOverview } from './use-team-overview'
 
 const roleLabels: Record<string, string> = { entrenador: 'Entrenador', directivo: 'Directivo', atleta: 'Atleta', staff: 'Staff' }
@@ -19,33 +21,44 @@ const positionLabels: Record<string, string> = {
 // Cargos de staff que gestionan tests (igual que is_team_test_manager en la base).
 const testCodes = ['logistica', 'preparador_fisico', 'analista', 'medico', 'fisioterapeuta']
 
-// Vista unificada de un equipo: cada tarjeta aparece solo si alguno de tus cargos la habilita.
-export function TeamView({ team }: { team: MyTeam }) {
+// Vista unificada de un equipo: cada pestaña y cada tarjeta aparecen solo si alguno de tus cargos las habilita.
+export function TeamView({ team, tab, onTab }: { team: MyTeam; tab: TeamTab; onTab: (tab: TeamTab) => void }) {
   const overview = useTeamOverview(team.id, team.roles)
   const coach = team.roles.includes('entrenador')
   const athlete = team.roles.includes('atleta')
   const director = team.roles.includes('directivo')
   const staff = team.roles.includes('staff')
+  const limit = useCoachLimit(team.id, coach)
   const code = overview.staffCode ?? ''
   const staffLabel = positionLabels[code] ? `Staff · ${positionLabels[code]}` : 'Staff'
   const canManageTests = coach || director || testCodes.includes(code)
-  const rosterHref = coach ? `/entrenador/equipo/${team.id}` : `/equipos/${team.id}`
 
-  const tabs: Array<{ label: string; href: string; show: boolean }> = [
-    { label: 'Resumen', href: `/mi-equipo/${team.id}`, show: true },
-    { label: 'Plantilla', href: rosterHref, show: coach || staff || director },
-    { label: 'Convocatorias', href: coach ? `/entrenador/equipo/${team.id}` : '/atleta', show: coach || athlete },
-    { label: 'Mi cuota', href: '/atleta', show: athlete },
+  const tabs = [
+    { id: 'resumen' as const, label: 'Resumen', show: true },
+    { id: 'plantilla' as const, label: 'Plantilla', show: coach || staff || director },
+    { id: 'convocatorias' as const, label: 'Convocatorias', show: coach || athlete },
+    { id: 'cuota' as const, label: 'Mi cuota', show: athlete },
+  ].filter((item) => item.show)
+  const current = tabs.some((item) => item.id === tab) ? tab : 'resumen'
+  const links = [
     { label: 'Finanzas', href: `/finanzas?equipo=${team.id}`, show: director },
     { label: 'Salud', href: '/carga-salud', show: overview.health !== null },
     { label: 'Estadísticas', href: `/estadisticas?equipo=${team.id}`, show: true },
   ]
+    .filter((link) => link.show)
+    .map((link) => (
+      <ButtonLink key={link.label} href={link.href} size="sm" variant="secondary">
+        {link.label}
+      </ButtonLink>
+    ))
+
   const healthCard = overview.health && <HealthCard health={overview.health} roleLabel={coach ? 'Entrenador' : positionLabels[code] ?? 'Staff'} />
   // La tarjeta principal va junto a las actividades: cuota (atleta), plan (directivo) o salud.
   const side: ReactNode = athlete ? <FeeCard fee={overview.fee} /> : director ? <PlanCard plan={overview.plan} /> : healthCard
+  const rosterLabel = coach ? 'Entrenador' : director ? 'Directivo' : 'Staff'
   const rest: ReactNode[] = [
-    (coach || staff || director) && <RosterCard key="plantilla" teamId={team.id} players={overview.players} manage={coach} roleLabel={coach ? 'Entrenador' : director ? 'Directivo' : 'Staff'} />,
-    (coach || athlete) && <CallupsCard key="convocatorias" teamId={team.id} coach={coach} athlete={athlete} />,
+    (coach || staff || director) && <RosterCard key="plantilla" players={overview.players} manage={coach} roleLabel={rosterLabel} onOpen={() => onTab('plantilla')} />,
+    (coach || athlete) && <CallupsCard key="convocatorias" coach={coach} onOpen={() => onTab('convocatorias')} />,
     (athlete || director) && healthCard && <div key="salud">{healthCard}</div>,
     director && <FinanceCard key="finanzas" teamId={team.id} />,
     director && athlete && <PlanCard key="plan" plan={overview.plan} />,
@@ -68,23 +81,28 @@ export function TeamView({ team }: { team: MyTeam }) {
           ))}
         </div>
       </header>
-      <nav aria-label="Secciones del equipo" className="-mx-1 flex gap-2 overflow-x-auto px-1">
-        {tabs.filter((tab) => tab.show).map((tab, index) => (
-          <ButtonLink key={tab.label} href={tab.href} size="sm" variant={index === 0 ? 'primary' : 'secondary'}>
-            {tab.label}
-          </ButtonLink>
-        ))}
-      </nav>
+      <TeamTabBar tabs={tabs} active={current} onTab={onTab} links={links} />
       {overview.error && (
         <p role="alert" className="text-sm text-[var(--ax-danger-text)]">
           {overview.error}
         </p>
       )}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <ActivitiesCard items={overview.activities} canRespond={athlete || coach || staff} onRespond={(item, response) => void overview.respond(item, response)} />
-        {side}
-      </div>
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{rest}</div>
+      {current === 'resumen' && (
+        <>
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <ActivitiesCard items={overview.activities} canRespond={athlete || coach || staff} onRespond={(item, response) => void overview.respond(item, response)} />
+            {side}
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{rest}</div>
+        </>
+      )}
+      {current === 'plantilla' && <RosterTab team={team} manage={coach} limit={limit} />}
+      {current === 'convocatorias' && <CallupsTab team={team} coach={coach} athlete={athlete} limit={limit} />}
+      {current === 'cuota' && (
+        <div className="max-w-md">
+          <FeeCard fee={overview.fee} />
+        </div>
+      )}
     </div>
   )
 }

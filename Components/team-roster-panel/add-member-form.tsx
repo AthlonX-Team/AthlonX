@@ -111,7 +111,7 @@ export function AddMemberForm({
   }
 
   return (
-    <form onSubmit={inviteMember} className="rounded-xl border border-[#b4ff45]/30 bg-[#0d2730] p-4">
+    <form onSubmit={inviteMember} className="rounded-xl border border-[var(--ax-accent-line)] bg-[var(--ax-surface-raised)] p-4">
       <div className="grid gap-4 sm:grid-cols-[220px_1fr]">
         <StyledSelect
           label="Rol"
@@ -129,15 +129,18 @@ export function AddMemberForm({
           positions={positions}
           label="Cargo o etiqueta visible"
           labelClassName="block text-sm font-semibold"
-          inputClassName="mt-2 h-11 w-full rounded-lg border border-[#31556b] bg-[#071d2c] px-3 text-white outline-none placeholder:text-slate-500 focus:border-[#b4ff45]"
+          inputClassName={[
+            'mt-2 h-11 w-full rounded-lg border border-[var(--ax-line-strong)] bg-[var(--ax-surface-raised)] px-3',
+            'text-[var(--ax-text)] outline-none placeholder:text-[var(--ax-muted)] focus:border-[var(--ax-accent)]',
+          ].join(' ')}
         />
       </div>
 
       <label className="mt-4 block text-sm font-semibold">
         Buscar persona registrada
         <div className="relative mt-2">
-          <div className="flex items-center gap-3 rounded-lg border border-[#31556b] bg-[#071d2c] px-3 py-2.5 focus-within:border-[#b4ff45]">
-            <Search size={17} className="shrink-0 text-[#b4ff45]" />
+          <div className="flex items-center gap-3 rounded-lg border border-[var(--ax-line-strong)] bg-[var(--ax-surface-raised)] px-3 py-2.5 focus-within:border-[var(--ax-accent)]">
+            <Search size={17} className="shrink-0 text-[var(--ax-accent-text)]" />
             <input
               value={selected?.full_name || query}
               onChange={(event) => {
@@ -145,11 +148,11 @@ export function AddMemberForm({
                 setQuery(event.target.value)
                 setMessage('')
               }}
-              className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+              className="w-full bg-transparent text-sm text-[var(--ax-text)] outline-none placeholder:text-[var(--ax-muted)]"
               placeholder="Nombre, @usuario o código AthlonX"
             />
             {selected && (
-              <button type="button" onClick={() => setSelected(null)} aria-label="Quitar persona seleccionada" className="cursor-pointer text-slate-400 hover:text-white">
+              <button type="button" onClick={() => setSelected(null)} aria-label="Quitar persona seleccionada" className="cursor-pointer text-[var(--ax-muted)] hover:text-[var(--ax-text)]">
                 <X size={16} />
               </button>
             )}
@@ -161,7 +164,7 @@ export function AddMemberForm({
 
       {selected && <SelectedCandidateBar name={selected.full_name} loading={loading} />}
       {message && (
-        <p role="status" className="mt-3 rounded-lg bg-[#07131e] px-3 py-2 text-xs font-semibold text-slate-300">
+        <p role="status" className="mt-3 rounded-lg bg-[var(--ax-surface-sunken)] px-3 py-2 text-xs font-semibold text-[var(--ax-text-secondary)]">
           {message}
         </p>
       )}

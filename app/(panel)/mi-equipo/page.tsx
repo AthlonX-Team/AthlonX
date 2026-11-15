@@ -1,5 +1,6 @@
 'use client'
 
+import { MyOrganizations } from '../../../Components/mi-equipo/my-organizations'
 import { MyTeamsList } from '../../../Components/mi-equipo/my-teams-list'
 import { useMyTeams } from '../../../Components/mi-equipo/use-my-teams'
 import { PageHeader } from '../../../Components/mi-equipo/ui'
@@ -18,6 +19,7 @@ export default function MyTeamsPage() {
           </p>
         )}
         {!loading && !error && <MyTeamsList teams={teams} />}
+        <MyOrganizations />
       </div>
     </main>
   )

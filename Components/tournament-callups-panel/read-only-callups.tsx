@@ -20,7 +20,7 @@ export function ReadOnlyCallups({
 }) {
   return (
     <div className="space-y-5">
-      <div className="rounded-[5px] border border-[#29485d] bg-[#07131e] p-4 sm:p-5">
+      <div className="rounded-[5px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4 sm:p-5">
         <StyledSelect
           label="Fecha o jornada"
           value={String(selectedFixture?.dateNumber || selectedDateNumber || '')}
@@ -29,8 +29,8 @@ export function ReadOnlyCallups({
         />
       </div>
       <CountdownCard deadline={deadline} label="Tiempo restante para editar convocatorias" />
-      <p className="rounded-[5px] border border-white/10 bg-[#07131e] p-4 text-sm text-slate-400">
-        La edición de jugadores se realiza desde la sección <strong className="text-[#dfffba]">Mi equipo</strong>. Aquí solo se consulta el tiempo de cierre de la jornada.
+      <p className="rounded-[5px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4 text-sm text-[var(--ax-muted)]">
+        La edición de jugadores se realiza desde la sección <strong className="text-[var(--ax-accent-text)]">Mi equipo</strong>. Aquí solo se consulta el tiempo de cierre de la jornada.
       </p>
     </div>
   )

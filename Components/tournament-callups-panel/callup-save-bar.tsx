@@ -28,7 +28,7 @@ export function CallupSaveBar({
         type="button"
         onClick={onSaveDraft}
         disabled={saving}
-        className="inline-flex cursor-pointer items-center gap-2 rounded-[5px] border border-[#31556b] px-4 py-3 text-sm font-bold text-slate-200 disabled:opacity-50"
+        className="inline-flex cursor-pointer items-center gap-2 rounded-[5px] border border-[var(--ax-line-strong)] px-4 py-3 text-sm font-bold text-[var(--ax-text)] disabled:opacity-50"
       >
         <Save size={16} />
         {isSubmitted ? 'Guardar cambios' : 'Guardar lista'}
@@ -38,13 +38,13 @@ export function CallupSaveBar({
           type="button"
           onClick={onSubmit}
           disabled={saving || selectedCount < 5}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-[5px] bg-[#b4ff45] px-4 py-3 font-bold text-[#07131e] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-[5px] bg-[var(--ax-accent)] px-4 py-3 font-bold text-[var(--ax-on-accent)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send size={16} />
           Enviar lista
         </button>
       )}
-      {allowSubmit && selectedCount < 5 && <p className="w-full text-sm text-amber-200">Selecciona al menos 5 jugadores para enviar la lista.</p>}
+      {allowSubmit && selectedCount < 5 && <p className="w-full text-sm text-[var(--ax-warning-text)]">Selecciona al menos 5 jugadores para enviar la lista.</p>}
     </div>
       )}
     </>

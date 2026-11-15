@@ -31,7 +31,7 @@ export function OwnerDeadlineManager({
   const status = !deadline ? 'Sin configurar' : expired ? 'Bloqueada' : 'Abierta'
   return (
     <div className="space-y-5">
-      <div className="rounded-[5px] border border-[#29485d] bg-[#07131e] p-4 sm:p-5">
+      <div className="rounded-[5px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4 sm:p-5">
         <StyledSelect
           label="Fecha o jornada"
           value={String(selectedFixture?.dateNumber || selectedDateNumber || '')}
@@ -40,42 +40,47 @@ export function OwnerDeadlineManager({
         />
       </div>
       <CountdownCard deadline={deadline} label="Tiempo restante para el cierre" />
-      <div className="rounded-[5px] border border-[#29485d] bg-[#07131e] p-4 sm:p-5">
+      <div className="rounded-[5px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4 sm:p-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-[#b4ff45]">Configuración del organizador</p>
+            <p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--ax-accent-text)]">Configuración del organizador</p>
             <h3 className="mt-2 text-xl font-bold">Cierre de la Fecha {selectedFixture?.dateNumber || ''}</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-400">Define la hora exacta hasta la que los clubes y entrenadores podrán editar sus convocatorias.</p>
+            <p className="mt-2 text-sm leading-6 text-[var(--ax-muted)]">Define la hora exacta hasta la que los clubes y entrenadores podrán editar sus convocatorias.</p>
           </div>
           <span
             className={[
               'rounded-[5px] border px-3 py-2 text-xs font-bold uppercase',
-              status === 'Bloqueada' ? 'border-red-400/40 bg-red-400/10 text-red-200' : 'border-[#b4ff45]/40 bg-[#b4ff45]/10 text-[#dfffba]',
+              status === 'Bloqueada'
+                ? 'border-[var(--ax-danger-line)] bg-[var(--ax-danger-soft)] text-[var(--ax-danger-text)]'
+                : 'border-[var(--ax-accent-line)] bg-[var(--ax-accent-soft)] text-[var(--ax-accent-text)]',
             ].join(' ')}
           >
             {status}
           </span>
         </div>
-        <label className="mt-5 block text-sm font-semibold text-slate-200">
+        <label className="mt-5 block text-sm font-semibold text-[var(--ax-text)]">
           Fecha y hora de bloqueo
           <input
             type="datetime-local"
             value={deadlineDraft}
             onChange={(event) => setDeadlineDraft(event.target.value)}
-            className="mt-2 w-full rounded-[5px] border border-[#31556b] bg-[#0d2232] px-3 py-3 text-white outline-none focus:border-[#b4ff45]"
+            className="mt-2 w-full rounded-[5px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-raised)] px-3 py-3 text-[var(--ax-text)] outline-none focus:border-[var(--ax-accent)]"
           />
         </label>
         <button
           type="button"
           onClick={onSave}
           disabled={saving || !deadlineDraft || !selectedFixture}
-          className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-[5px] bg-[#b4ff45] px-4 py-3 text-sm font-bold text-[#07131e] disabled:cursor-not-allowed disabled:opacity-50"
+          className={[
+            'mt-4 inline-flex cursor-pointer items-center gap-2 rounded-[5px] bg-[var(--ax-accent)] px-4 py-3 text-sm',
+            'font-bold text-[var(--ax-on-accent)] disabled:cursor-not-allowed disabled:opacity-50',
+          ].join(' ')}
         >
           <Save size={16} />
           {saving ? 'Guardando...' : 'Guardar cierre'}
         </button>
       </div>
-      <p className="rounded-[5px] border border-white/10 bg-[#07131e] p-4 text-sm text-slate-400">
+      <p className="rounded-[5px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4 text-sm text-[var(--ax-muted)]">
         El cierre se aplica a toda la jornada seleccionada. Después de esa hora, las listas quedarán bloqueadas automáticamente.
       </p>
     </div>

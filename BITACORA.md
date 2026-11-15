@@ -137,6 +137,24 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista del equipo con pestañas; páginas por cargo redirigidas; paneles a tokens
+
+- **Qué:** la vista del equipo (`/mi-equipo/<id>`) tiene ahora cuatro pestañas propias: Resumen, Plantilla, Convocatorias y Mi cuota. La pestaña abierta queda en la URL (`?tab=…`). Finanzas, Salud y Estadísticas siguen siendo enlaces a sus secciones.
+  - **Plantilla:** el entrenador la gestiona con `TeamRosterPanel`. Staff y directivo la ven en modo lectura con `TeamRosterCard`.
+  - **Convocatorias:** el entrenador arma las listas con `TeamCallupsPanel`. El atleta ve las suyas con `TeamCallupsCard`.
+  - **Límite del plan del entrenador** (`equipos_entrenador`: Free 1, Entrenador Pro y Pro Completo 3), igual que en el `/entrenador` anterior. Los equipos que pasan del límite se ven en modo lectura, con aviso y botón para mejorar el plan (`use-coach-limit.ts`).
+  - **Opción b de Edwin:** Mi equipo muestra también un bloque "Organizaciones que diriges" (`my-organizations.tsx`), que antes estaba en `/directivo`.
+- **Redirecciones.** Los archivos se conservan porque `.next/` los referencia:
+  - `/atleta`, `/entrenador`, `/entrenador/convocatoria` y `/directivo` → `/mi-equipo`.
+  - `/entrenador/equipo/<id>` → `/mi-equipo/<id>?tab=plantilla`, o `convocatorias` si el enlace lo pedía.
+  - Los menús heredados de entrenador y atleta apuntan a `/mi-equipo`.
+- **Paneles a tokens.** Los paneles de plantilla (`Components/team-roster-panel/`) y de convocatorias (`Components/team-callups-panel.tsx`, `Components/tournament-callups-panel/`) ya no usan colores fijos (`#0b1d2c`, `slate-*`, `text-white`, etc.). Ahora usan `--ax-*` y se adaptan al tema claro. Se respetó la hoja de impresión de la convocatoria (`part-2.ts`), que es papel blanco a propósito. Las clases que pasaban de 200 caracteres se partieron en arreglos. De `callup-editor-with-picker-v2.tsx` se sacó `callup-selected-chips.tsx` para que no pase de 175 líneas.
+- **Verificación:** tsc sin errores, lint sin errores (1702 advertencias, una menos), `node --test` 66/66 y build correcto. Se revisaron los tamaños: ningún archivo pasa de 175 líneas ni tiene líneas de más de 200 caracteres. **No se probó en el navegador:** el MCP de Playwright no conectó y no hay una cuenta de prueba.
+- **Pendiente:**
+  - Probar en el navegador las pestañas con coach+atleta, directivo y staff médico, en tema claro y oscuro.
+  - Probar el límite con un entrenador Free que tenga 2 equipos.
+  - Los paneles convertidos también se usan en `/equipo/convocatoria` y en la pestaña Convocatorias del torneo; conviene revisarlos ahí.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada por equipo (`/mi-equipo/[id]`)
 
 - **Qué:** cada equipo de Mi equipo abre una sola vista con lo de todos tus cargos en él, según el diseño de Figma (página MI EQUIPO: `1407:47` coach+atleta, `1408:2` móvil, `1409:2` directivo, `1409:66` staff médico). La cabecera muestra tus cargos (el staff con su cargo, p. ej. "Staff · Médico") y una fila de accesos. Las tarjetas dependen del cargo:

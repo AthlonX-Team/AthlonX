@@ -1,6 +1,6 @@
 'use client'
 
-import { RotateCcw, UserPlus, Users, X } from 'lucide-react'
+import { RotateCcw, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { PlayerRoleIcon } from '../player-role-icon'
 import { CallupEditorV2Props } from './types'
@@ -9,6 +9,7 @@ import { CallupInactivePlayer } from './callup-inactive-player'
 import { CallupPlayerPicker } from './callup-player-picker'
 import { CallupEditorHeader } from './callup-editor-header'
 import { CallupSaveBar } from './callup-save-bar'
+import { CallupSelectedChips } from './callup-selected-chips'
 
 export function CallupEditorWithPickerV2({
   selectedTeam,
@@ -39,7 +40,7 @@ export function CallupEditorWithPickerV2({
 
   if (!selectedTeam || !selectedFixture)
     return (
-      <div className="rounded-[5px] border border-dashed border-[#31556b] p-6 text-sm text-slate-400">
+      <div className="rounded-[5px] border border-dashed border-[var(--ax-line-strong)] p-6 text-sm text-[var(--ax-muted)]">
         Selecciona una fecha y una división para gestionar su lista.
       </div>
     )
@@ -69,29 +70,36 @@ export function CallupEditorWithPickerV2({
     <div className="space-y-5">
       <CallupEditorHeader selectedTeam={selectedTeam} selectedFixture={selectedFixture} selectedCallup={selectedCallup} onPrint={onPrint} />
       {deadline && (
-        <p className={`rounded-[5px] border p-3 text-sm ${canEditSelection ? 'border-[#b4ff45]/20 bg-[#b4ff45]/5 text-slate-300' : 'border-red-400/20 bg-red-400/5 text-red-200'}`}>
+        <p
+          className={[
+            'rounded-[5px] border p-3 text-sm',
+            canEditSelection
+              ? 'border-[var(--ax-accent-line)] bg-[var(--ax-accent-soft)] text-[var(--ax-text-secondary)]'
+              : 'border-[var(--ax-danger-line)] bg-[var(--ax-danger-soft)] text-[var(--ax-danger-text)]',
+          ].join(' ')}
+        >
           {canEditSelection ? `Puedes editar hasta ${formatDeadline(deadline)}.` : `Lista bloqueada desde ${formatDeadline(deadline)}.`}
         </p>
       )}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Jugadores de la jornada</p>
-          <p className={`mt-1 text-2xl font-bold ${selectedPlayers.length >= 5 ? 'text-[#b4ff45]' : 'text-white'}`}>
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--ax-muted)]">Jugadores de la jornada</p>
+          <p className={`mt-1 text-2xl font-bold ${selectedPlayers.length >= 5 ? 'text-[var(--ax-accent-text)]' : 'text-[var(--ax-text)]'}`}>
             {selectedPlayers.length} / {rule.max_players}
           </p>
-          <p className="mt-1 text-xs text-slate-400">Mínimo para enviar: 5</p>
+          <p className="mt-1 text-xs text-[var(--ax-muted)]">Mínimo para enviar: 5</p>
         </div>
         <div className="flex items-center gap-3">
           <PlayerRoleIcon position="Portero" />
           <PlayerRoleIcon position="Jugador" />
-          <Users className="text-[#b4ff45]" size={25} />
+          <Users className="text-[var(--ax-accent-text)]" size={25} />
         </div>
       </div>
       {isSubmitted && !canEditSelection && (
         <button
           type="button"
           onClick={onBeginEdit}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-[5px] border border-[#b4ff45] px-4 py-3 text-sm font-bold text-[#dfffba]"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-[5px] border border-[var(--ax-accent)] px-4 py-3 text-sm font-bold text-[var(--ax-accent-text)]"
         >
           <RotateCcw size={16} />
           Editar lista enviada
@@ -101,7 +109,7 @@ export function CallupEditorWithPickerV2({
         <button
           type="button"
           onClick={() => setShowPlayerPicker((current) => !current)}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-[5px] bg-[#b4ff45] px-4 py-3 text-sm font-bold text-[#07131e]"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-[5px] bg-[var(--ax-accent)] px-4 py-3 text-sm font-bold text-[var(--ax-on-accent)]"
         >
           <UserPlus size={16} />
           {showPlayerPicker ? 'Ocultar jugadores' : 'Añadir jugador'}
@@ -119,25 +127,9 @@ export function CallupEditorWithPickerV2({
         />
       )}
       {selectedPlayers.length > 0 && (
-        <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Jugadores añadidos a la lista</p>
-          <div className="flex flex-wrap gap-2">
-            {selectedPlayers.map((player) => (
-              <button
-                key={player.player_id}
-                type="button"
-                disabled={!canEditSelection}
-                onClick={() => togglePlayer(player.player_id)}
-                className="inline-flex items-center gap-2 rounded-full border border-[#b4ff45]/30 bg-[#b4ff45]/10 px-3 py-1.5 text-xs font-semibold text-[#dfffba] disabled:cursor-default"
-              >
-                {player.full_name} #{playerShirtNumbers[player.player_id] || '--'}
-                {canEditSelection && <X size={13} />}
-              </button>
-            ))}
-          </div>
-        </div>
+        <CallupSelectedChips selectedPlayers={selectedPlayers} playerShirtNumbers={playerShirtNumbers} canEditSelection={canEditSelection} togglePlayer={togglePlayer} />
       )}
-      {!eligiblePlayers.length && <p className="text-sm text-slate-500">No hay jugadores añadidos a este equipo en la división seleccionada.</p>}
+      {!eligiblePlayers.length && <p className="text-sm text-[var(--ax-muted)]">No hay jugadores añadidos a este equipo en la división seleccionada.</p>}
       <CallupSaveBar
         canEditSelection={canEditSelection}
         isSubmitted={isSubmitted}
@@ -163,7 +155,10 @@ export function CallupEditorWithPickerV2({
           type="button"
           onClick={onReopen}
           disabled={saving}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-[5px] border border-[#ffb45c]/50 px-4 py-3 text-sm font-bold text-[#ffd09b] disabled:opacity-50"
+          className={[
+            'inline-flex cursor-pointer items-center gap-2 rounded-[5px] border border-[var(--ax-card-yellow-line)] px-4',
+            'py-3 text-sm font-bold text-[var(--ax-warning-text)] disabled:opacity-50',
+          ].join(' ')}
         >
           <RotateCcw size={16} />
           Reabrir convocatoria

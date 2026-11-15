@@ -25,7 +25,7 @@ export function RoleEditorRow({
   const missingPosition = newRole === 'staff' && !positions.includes(newRoleLabel)
 
   return (
-    <div className="rounded-xl border border-[#29485d] bg-[#07131e] p-3">
+    <div className="rounded-xl border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-3">
       <div className="grid gap-3 sm:grid-cols-[220px_1fr_auto] sm:items-end">
         <StyledSelect label="Rol" value={newRole} onChange={(value) => {
             setNewRole(value as MemberRole)
@@ -37,15 +37,18 @@ export function RoleEditorRow({
           onChange={setNewRoleLabel}
           positions={positions}
           label="Cargo"
-          labelClassName="block text-xs font-bold uppercase tracking-wider text-slate-400"
-          inputClassName="mt-2 h-10 w-full rounded-lg border border-[#31556b] bg-[#071d2c] px-3 text-sm normal-case text-white outline-none focus:border-[#b4ff45]"
+          labelClassName="block text-xs font-bold uppercase tracking-wider text-[var(--ax-muted)]"
+          inputClassName={[
+            'mt-2 h-10 w-full rounded-lg border border-[var(--ax-line-strong)] bg-[var(--ax-surface-raised)] px-3 text-sm',
+            'normal-case text-[var(--ax-text)] outline-none focus:border-[var(--ax-accent)]',
+          ].join(' ')}
         />
         <div className="flex flex-col gap-2">
           <button
             type="button"
             onClick={() => void onSave(member, newRole, newRoleLabel)}
             disabled={loading || missingPosition}
-            className="cursor-pointer rounded-lg bg-[#b4ff45] px-3 py-2 text-xs font-bold text-[#07131e] disabled:opacity-50"
+            className="cursor-pointer rounded-lg bg-[var(--ax-accent)] px-3 py-2 text-xs font-bold text-[var(--ax-on-accent)] disabled:opacity-50"
           >
             Guardar
           </button>
@@ -53,7 +56,7 @@ export function RoleEditorRow({
             type="button"
             onClick={() => onRemove(member)}
             disabled={loading}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#ff7d88]/50 px-3 py-2 text-xs font-bold text-[#ff9ca5] disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--ax-danger-line)] px-3 py-2 text-xs font-bold text-[var(--ax-danger-text)] disabled:opacity-50"
           >
             <Trash2 size={13} />
             Eliminar
