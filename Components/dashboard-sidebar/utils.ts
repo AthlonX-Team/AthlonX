@@ -64,11 +64,11 @@ export function personaNavigation(accountRoles: string[]): NavigationItem[] {
   // Cada rol suma sus secciones; si una sección ya está, no se repite. Más roles, más secciones.
   const roles = accountRoles.length ? accountRoles : allPersonaRoles
   const has = (role: string) => roles.includes(role)
-  const teamHref = has('entrenador') ? '/entrenador' : has('directivo') ? '/directivo' : has('staff') ? '/staff' : '/atleta'
   const items: NavigationItem[] = [
     { label: 'Búsqueda', icon: Search, href: '/busqueda' },
     { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
-    { label: 'Mi equipo', icon: Shield, href: teamHref, match: teamRolePaths },
+    // Mi equipo lista todos los equipos con sus cargos; sigue activo dentro de la vista de cada cargo.
+    { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: teamRolePaths },
     { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
     { label: 'Torneos', icon: Trophy, href: '/eventos' },
     { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },

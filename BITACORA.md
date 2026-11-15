@@ -146,11 +146,20 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 2: página Mi equipo
+
+- **Qué se hizo**: "Mi equipo" del menú lateral de persona lleva a `/mi-equipo`, una página nueva con todos los equipos de la persona y todos sus cargos en cada uno (entrenador, staff, directivo, atleta). Cada cargo tiene su acción: gestionar el equipo, panel de staff, panel de directivo o convocatorias y cuota. Resuelve la regresión de la fase 1: quien tiene varios cargos vuelve a llegar a la vista de cada uno.
+- **Fuente de los datos**: membresías activas en `team_user_memberships` (el owner se muestra como directivo; un cargo de staff suma Staff) y los equipos donde la persona está registrada como jugador (`players.user_id` y `team_players`). Solo equipos oficiales, como `loadManagedTeams`.
+- **Archivos clave**: `app/(panel)/mi-equipo/page.tsx`, `Components/mi-equipo/use-my-teams.ts`, `Components/mi-equipo/my-teams-list.tsx`, `Components/dashboard-sidebar/utils.ts`.
+- **Diseño**: no hay frame en Figma para esta página; se hizo con el lenguaje del panel (tokens `--ax-*`, tarjetas, insignias y botones de `Components/mi-equipo/ui`).
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0 (la ruta `/mi-equipo` compila); `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio). No se probó en navegador.
+- **Pendiente (fase 3)**: vista unificada por equipo en lugar de las vistas por cargo, selector de equipo en Estadísticas, calendario con filtro por equipo (todos por defecto) y dejar de guardar el contexto activo.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Borrado de archivos .fuse_hidden y hallazgo en Mi equipo
 
 - **Qué se hizo**: se borraron 16 archivos `.fuse_hidden*` registrados en git (restos temporales del sistema de archivos, del commit `0fca725` del 2026-10-14; nada los importaba). Se agregó `.fuse_hidden*` a `.gitignore`. Aprobado por Edwin.
 - **Hallazgo de la fase 2**: el menú ya suma las secciones de todos los cargos (`personaNavigation`). Pero "Mi equipo" lleva a una sola página por prioridad (entrenador, directivo, staff, atleta). Sin el selector de roles de la fase 1, una persona con varios cargos ya no llega a la vista de sus otros cargos (por ejemplo, la de atleta si también es entrenador).
-- **Pendiente**: aprobar la página de Mi equipo con la lista de equipos y cargos, que resuelve ese acceso.
+- **Resuelto**: ver la entrada "Vista unificada, fase 2: página Mi equipo".
 
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 1: sin selector de roles
 
