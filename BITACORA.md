@@ -146,6 +146,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 3b: calendario unificado con filtro por equipo
+
+- **Qué se hizo**: con cuenta de persona, el calendario es siempre el unificado, con las actividades de todos los equipos. Antes, si el contexto guardado era de entrenador, abría el calendario de gestión de ese equipo. Hay un selector de equipo junto a los filtros, con "Todos los equipos" por defecto. Al elegir un equipo se ven sus actividades y los feriados; se ocultan las personales y las de otros equipos. La cuenta de equipo y la de organización siguen con su propio calendario.
+- **Sin pérdida de funciones**: el calendario unificado ya deja crear actividades en los equipos que la persona gestiona (campo "Calendario: Personal / equipo").
+- **Datos**: el filtro es solo de interfaz. Se confirmó en la base que `calendar_my_feed` devuelve `owner_id` = id del equipo en las actividades de equipo. No hubo cambios en la base.
+- **Archivos clave**: `app/(panel)/calendario/page.tsx`, `Components/calendario/athlete-calendar/use-athlete-calendar-state.ts`, `Components/calendario/athlete-calendar/sections/calendar-filters.tsx`.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio). No se probó en navegador.
+- **Pendiente**: 3c (quitar el contexto guardado) y 3d (vista unificada por equipo, con diseño primero).
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 3a: Estadísticas con selector de equipo
 
 - **Qué se hizo**: con cuenta de persona, Estadísticas lista los equipos de la persona con sus cargos (`useMyTeams`) y abre el que elija. Antes abría el primer equipo del contexto guardado sin preguntar. Si la persona tiene un solo equipo, no aparece el selector. Si no tiene equipos, ve lo mismo que antes (estadísticas personales o resumen general). La cuenta de equipo y la de organización no cambian.

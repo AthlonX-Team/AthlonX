@@ -6,7 +6,7 @@ import { supabase } from '../../../lib/supabase'
 import AthleteCalendar from '../../../Components/calendario/athlete-calendar'
 import TeamCalendarView from '../../../Components/calendario/team-calendar-view'
 
-// Organización: calendario de la organización según su plan. Cuenta personal y equipo: calendario con sus equipos.
+// Organización y equipo: su propio calendario según su plan. Persona: calendario unificado con filtro por equipo.
 export default function CalendarioPage() {
   const [mode, setMode] = useState<'cargando' | 'atleta' | 'gestion'>('cargando')
   const [organization, setOrganization] = useState<{ id: string; name: string } | null>(null)
@@ -18,6 +18,12 @@ export default function CalendarioPage() {
       if (!supabase) return setMode('gestion')
       const { data } = await supabase.auth.getUser()
       if (!data.user) return setMode('gestion')
+      // Persona: un solo calendario con las actividades de todos sus equipos; el filtro por equipo está dentro.
+      const accountType = data.user.user_metadata?.account_type
+      if (accountType !== 'equipo' && accountType !== 'organizacion') {
+        if (active) setMode('atleta')
+        return
+      }
       const contexts = await loadAccountContexts(data.user.id)
       const stored = window.localStorage.getItem('athlonx-active-context-id')
       const active_ = contexts.find((context) => context.id === stored) ?? contexts[0]

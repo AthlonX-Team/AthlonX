@@ -3,9 +3,14 @@ import Link from 'next/link'
 import { upgradeHref } from '../../../organizacion/plan-ui/utils'
 import { kindColor, monthLabel, teamChipColor, teamEventTypes, views } from '../utils'
 import type { AthleteVm } from '../vm'
+import { Select } from '../../../mi-equipo/ui'
+import { useMyTeams } from '../../../mi-equipo/use-my-teams'
 
 export function CalendarFilters({ vm }: { vm: AthleteVm }) {
   const { anchor, filter, isMgmt, isOrg, items, moveAnchor, navLabel, orgFlag, plan, setAnchor, setFilter, setView, types, view } = vm
+  const { teamFilter, setTeamFilter } = vm
+  const { teams } = useMyTeams()
+  const teamOptions = [{ value: 'todos', label: 'Todos los equipos' }, ...teams.map((team) => ({ value: team.id, label: team.name }))]
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -53,7 +58,12 @@ export function CalendarFilters({ vm }: { vm: AthleteVm }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {!isMgmt && teams.length > 0 && (
+          <div className="w-full sm:w-56">
+            <Select label="Equipo" hideLabel value={teamFilter} onChange={setTeamFilter} options={teamOptions} />
+          </div>
+        )}
         {[
           { id: 'todos', label: 'Todos', color: '#e8eef3' },
           ...(isMgmt

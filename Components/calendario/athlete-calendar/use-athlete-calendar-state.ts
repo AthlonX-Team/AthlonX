@@ -23,6 +23,8 @@ export function useAthleteCalendarState({ organization = null, team = null }: { 
   const [view, setView] = useState<CalendarView>('mes')
   // Filtro: 'todos', el id de un tipo de evento de la persona, o 'equipos' (solo organización).
   const [filter, setFilter] = useState<string>('todos')
+  // Filtro por equipo del calendario unificado de persona: 'todos' o el id de un equipo.
+  const [teamFilter, setTeamFilter] = useState<string>('todos')
   const [anchor, setAnchor] = useState(() => startOfDay(new Date()))
   const [items, setItems] = useState<FeedItem[]>([])
   const [audienceOptions, setAudienceOptions] = useState<AudienceOptions | null>(null)
@@ -75,10 +77,14 @@ export function useAthleteCalendarState({ organization = null, team = null }: { 
   // Equipo y organización filtran por sus cuatro categorías; la cuenta personal, por sus tipos.
   const keyOf = (item: FeedItem) => (isMgmt && item.source !== 'personal' ? item.event_type : typeIdOf(item))
   const validFilters = isMgmt ? teamEventTypes.map((type) => type.id as string) : types.map((type) => type.id)
+  // Con un equipo elegido se ven sus actividades y los feriados; equipo y organización no usan este filtro.
+  const matchesTeam = (item: FeedItem) => isMgmt || teamFilter === 'todos' || item.source === 'holiday' || item.owner_id === teamFilter
+  const matchesType = (item: FeedItem) =>
+    filter === 'todos' || (filter === 'feriados' ? item.source === 'holiday' : filter === 'equipos' ? item.source === 'team' : keyOf(item) === filter)
   const visible = useMemo(
-    () => items.filter((item) => filter === 'todos' || (filter === 'feriados' ? item.source === 'holiday' : filter === 'equipos' ? item.source === 'team' : keyOf(item) === filter)),
+    () => items.filter((item) => matchesTeam(item) && matchesType(item)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [items, filter, types, isMgmt]
+    [items, filter, teamFilter, types, isMgmt]
   )
   const byDay = useMemo(() => groupByDay(visible), [visible])
 
@@ -121,6 +127,8 @@ export function useAthleteCalendarState({ organization = null, team = null }: { 
     setView,
     filter,
     setFilter,
+    teamFilter,
+    setTeamFilter,
     anchor,
     setAnchor,
     items,
