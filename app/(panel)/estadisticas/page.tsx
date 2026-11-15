@@ -36,7 +36,7 @@ export default function StatisticsPage() {
   }, [])
 
   if (ctx.status === 'cargando' || personal === null) return <main className="ax-v2 min-h-screen lg:ml-64" />
-  if (ctx.status === 'listo' && ctx.team) return <EstadisticasShell teamId={ctx.team.id} role={ctx.team.role} partidos={<TeamStatsView ctx={ctx} />} />
+  if (ctx.status === 'listo' && ctx.team) return <EstadisticasShell teamId={ctx.team.id} partidos={<TeamStatsView ctx={ctx} />} />
   if (personal) return <PersonaStatsView />
   return <LegacyStatisticsPage />
 }

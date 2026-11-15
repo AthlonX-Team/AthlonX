@@ -146,6 +146,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Permiso de registro por cargos, no por contexto activo
+
+- **Qué pasó**: los botones de registro dependían del rol del contexto activo. Una persona que es atleta y entrenador del mismo equipo, con el contexto de atleta activo, no veía los botones, aunque la base de datos sí le permite registrar.
+- **Qué se hizo**: `Components/estadisticas/use-team-write-access.ts` lee todos los cargos activos de la persona en el equipo (owner, entrenador o cargo de staff). La pestaña de Estadísticas y la de Tests usan ese permiso. El bloqueo sobre el propio perfil se mantiene.
+- **Archivos clave**: `Components/estadisticas/use-team-write-access.ts`, `Components/estadisticas/estadisticas-shell.tsx`, `app/(panel)/estadisticas/page.tsx`.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
+- **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` (sigue sin aplicar). Confirmar en navegador con la cuenta de atleta y entrenador.
+
 ## 2026-11-14 · `claude/great-ritchie-2n8uq9` · nube → Ficha técnica responsive
 
 - **Qué se hizo**: en celular y tablet, la ficha muestra pestañas Radar y Evolución y una gráfica a la vez, como el diseño móvil. En escritorio se mantienen las dos juntas. La columna de datos físicos y la de gráficas pasan a dos columnas desde 834 px.
