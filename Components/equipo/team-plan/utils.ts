@@ -55,6 +55,33 @@ export function useActiveTeam(): ActiveTeam {
     },
   }
 }
+// Equipo elegido por la persona (sin contexto activo), con su plan. Lo usan las secciones con selector de equipo.
+export function useTeamById(teamId: string | null, teamName: string): ActiveTeam {
+  const [usage, setUsage] = useState<TeamUsage | null>(null)
+  const [loadedId, setLoadedId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!teamId) return
+    let active = true
+    void loadTeamUsage(teamId).then((value) => {
+      if (!active) return
+      setUsage(value)
+      setLoadedId(teamId)
+    })
+    return () => {
+      active = false
+    }
+  }, [teamId])
+
+  if (!teamId) return { status: 'sin-equipo', team: null, usage: null, reload: async () => {} }
+  const ready = loadedId === teamId
+  return {
+    status: ready ? 'listo' : 'cargando',
+    team: { id: teamId, name: teamName, role: '' },
+    usage: ready ? usage : null,
+    reload: async () => setUsage(await loadTeamUsage(teamId)),
+  }
+}
 export function useTeamUsage(teamId: string) {
   const [usage, setUsage] = useState<TeamUsage | null>(null)
   useEffect(() => {

@@ -146,6 +146,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 3a: Estadísticas con selector de equipo
+
+- **Qué se hizo**: con cuenta de persona, Estadísticas lista los equipos de la persona con sus cargos (`useMyTeams`) y abre el que elija. Antes abría el primer equipo del contexto guardado sin preguntar. Si la persona tiene un solo equipo, no aparece el selector. Si no tiene equipos, ve lo mismo que antes (estadísticas personales o resumen general). La cuenta de equipo y la de organización no cambian.
+- **Archivos clave**: `Components/estadisticas/persona-team-stats.tsx` (nuevo), `Components/equipo/team-plan/utils.ts` (`useTeamById`, carga el plan del equipo elegido para la pestaña Partidos), `Components/estadisticas/estadisticas-shell.tsx` (espacio para el selector), `app/(panel)/estadisticas/page.tsx`.
+- **Comportamiento**: al cambiar de equipo, la pantalla vuelve a la pestaña Ficha técnica.
+- **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio). No se probó en navegador.
+- **Pendiente**: 3b (calendario unificado con filtro por equipo), 3c (quitar el contexto guardado) y 3d (vista unificada por equipo, con diseño primero).
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 2: página Mi equipo
 
 - **Qué se hizo**: "Mi equipo" del menú lateral de persona lleva a `/mi-equipo`, una página nueva con todos los equipos de la persona y todos sus cargos en cada uno (entrenador, staff, directivo, atleta). Cada cargo tiene su acción: gestionar el equipo, panel de staff, panel de directivo o convocatorias y cuota. Resuelve la regresión de la fase 1: quien tiene varios cargos vuelve a llegar a la vista de cada uno.

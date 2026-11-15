@@ -8,16 +8,18 @@ import { PersonaStatsView } from '../../../Components/persona/persona-stats-view
 import { useActiveTeam } from '../../../Components/equipo/team-plan/utils'
 import { TeamStatsView } from '../../../Components/equipo/team-stats-view'
 import { EstadisticasShell } from '../../../Components/estadisticas/estadisticas-shell'
+import { PersonaTeamStats } from '../../../Components/estadisticas/persona-team-stats'
 
 type Summary = { points: number; tries: number; matches: number; athletes: number }
 type TournamentStats = { id: string; name: string; matches: number; finished: number; tries: number }
 
 const emptySummary: Summary = { points: 0, tries: 0, matches: 0, athletes: 0 }
 
-// Cuenta de equipo: estadísticas del equipo según su plan. Otras cuentas: resumen general.
+// Cuenta de equipo u organización: su propio equipo o resumen general. Persona: elige entre sus equipos.
 export default function StatisticsPage() {
   const ctx = useActiveTeam()
   const [personal, setPersonal] = useState<boolean | null>(null)
+  const [accountType, setAccountType] = useState<string | null>(null)
 
   // Cuenta personal: atleta o entrenador con equipo vinculado ve sus propias estadísticas.
   useEffect(() => {
@@ -26,6 +28,7 @@ export default function StatisticsPage() {
       if (!supabase) return setPersonal(false)
       const { data } = await supabase.auth.getUser()
       if (!data.user) return setPersonal(false)
+      if (active) setAccountType(data.user.user_metadata?.account_type ?? '')
       const contexts = await loadAccountContexts(data.user.id)
       if (active) setPersonal(contexts.some((context) => context.contextType === 'team' && Boolean(context.teamId) && (context.role === 'atleta' || context.role === 'entrenador')))
     }
@@ -36,6 +39,8 @@ export default function StatisticsPage() {
   }, [])
 
   if (ctx.status === 'cargando' || personal === null) return <main className="ax-v2 min-h-screen lg:ml-64" />
+  const isPersona = accountType !== 'equipo' && accountType !== 'organizacion'
+  if (isPersona) return <PersonaTeamStats fallback={personal ? <PersonaStatsView /> : <LegacyStatisticsPage />} />
   if (ctx.status === 'listo' && ctx.team) return <EstadisticasShell teamId={ctx.team.id} partidos={<TeamStatsView ctx={ctx} />} />
   if (personal) return <PersonaStatsView />
   return <LegacyStatisticsPage />
