@@ -146,6 +146,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente**: aplicar `supabase/stat-tests-self-write-block-migration.sql` en Supabase. Sin ella, la regla de la base no existe y solo rige en la interfaz. No se aplicó: falta tu confirmación.
 - **Verificación**: `tsc` sin errores fuera de `.next`; build exit 0; `node --test tests/*.mjs` 66/66; lint 0 errores, 1704 advertencias (sin cambio).
 
+## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 3d: diseño en Figma (pendiente de aprobación)
+
+- **Qué se hizo**: página nueva **MI EQUIPO** en Figma (la página `Claude` ya no existe en el archivo). Tres frames con datos de ejemplo: lista de equipos con cargos (`1407:3`), vista de un equipo con cargos de entrenador y atleta en escritorio (`1407:47`) y en móvil (`1408:2`).
+- **Propuesta de la vista por equipo**: encabezado con escudo, nombre e insignias de cargos; pestañas Resumen, Plantilla, Convocatorias, Mi cuota y Estadísticas, que dependen de los cargos. El Resumen tiene tarjetas de próximas actividades (con Voy, Tal vez y No voy), Mi cuota (atleta), Plantilla (entrenador), Convocatorias (el entrenador gestiona y el atleta ve la suya) y Ficha técnica. Cada tarjeta lleva la insignia del cargo que la habilita; sin ese cargo, no aparece.
+- **Sin cambios en el código.**
+- **Pendiente**: aprobación de Edwin; definir qué ve el cargo de directivo y el de staff en la vista del equipo.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Vista unificada, fase 3c: sin contexto guardado
 
 - **Qué se hizo**: ya no se guarda ni se lee `athlonx-active-context-id`. El contexto de la cuenta sale siempre de una regla, `accountContextFor` en `lib/account-contexts/utils.ts`: la cuenta de equipo usa su equipo, la de organización su organización y la persona su vista personal (o el primer contexto si su rol ya tiene entidad). Es la misma regla que antes se guardaba, así que el resultado no cambia. Se borran los listeners de `athlonx-context-change`, que nadie emitía. El encabezado borra el valor viejo del navegador.
