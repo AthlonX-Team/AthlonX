@@ -137,6 +137,12 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Selector de test visible con un solo test
+
+- **Qué:** en el registro de resultados, el selector "Test" aparece también cuando el atributo tiene un solo test (p. ej. Velocidad con el sprint de 30 m), para que haya selector cuando se agreguen más. Fuerza sigue mostrando sus tres tests juntos, sin selector.
+- **Archivo:** `Components/estadisticas/ficha/ficha-result-form.tsx`.
+- **Verificación:** tsc sin errores, lint sin errores nuevos, `node --test` 66/66, build correcto. **No se probó en navegador.**
+
 ## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Registrar resultado: atributo primero, cantidades con números, tiempos con minutos opcionales
 
 - **Qué:**

@@ -78,7 +78,7 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
       <div className="sm:col-span-2">
         <Select label="Atributo" value={attribute} onChange={chooseAttribute} options={available.map((item) => ({ value: item.id, label: item.label }))} />
       </div>
-      {!required && attributeTests.length > 1 && (
+      {!required && attributeTests.length > 0 && (
         <div className="sm:col-span-2">
           <Select label="Test" value={currentId} onChange={chooseTest} options={attributeTests.map((test) => ({ value: test.id, label: test.nombre }))} />
         </div>
