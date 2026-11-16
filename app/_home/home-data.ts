@@ -1,0 +1,66 @@
+import { BarChart3, CalendarCheck, ClipboardList, Trophy, UserRound, Users, Wallet } from 'lucide-react'
+import { BasketballIcon, RugbyBallIcon, SoccerBallIcon } from '../../Components/sport-icons'
+
+// Precio del plan Pro, en dólares al mes. Cambiarlo aquí actualiza la portada.
+export const PRO_PRICE = '5.00'
+
+export const pillars = [
+  { title: 'Organiza', text: 'Plantilla, convocatorias por fecha y cuotas de tu equipo, en un solo lugar.' },
+  { title: 'Confirma', text: 'Cada jugador responde Voy, Tal vez o No voy desde el calendario de todos sus equipos.' },
+  { title: 'Mide', text: 'Tests por atributo, estadísticas de partidos y la evolución de cada jugador.' },
+]
+
+export const actions = [
+  { icon: ClipboardList, title: 'Arma tu plantilla y convoca por fecha', text: 'Cada jugador sabe si está convocado y para cuándo.' },
+  { icon: CalendarCheck, title: 'Confirma la asistencia', text: 'Voy, Tal vez o No voy, con el calendario de todos tus equipos.' },
+  { icon: BarChart3, title: 'Mide tu rendimiento', text: 'Tests por atributo y su evolución en el tiempo.' },
+  { icon: Trophy, title: 'Sigue la tabla de posiciones', text: 'Partidos, resultados y tabla en un mismo lugar.' },
+  { icon: Wallet, title: 'Controla las cuotas', text: 'Quién pagó y quién debe, sin hojas de cálculo.' },
+]
+
+export const audiences = [
+  { icon: Users, title: 'Equipos', text: 'Crea tu equipo, añade a tu plantilla y deja que tu directiva lleve cuotas y finanzas.', step: 'Crea tu equipo en pocos minutos' },
+  { icon: ClipboardList, title: 'Entrenadores', text: 'Arma convocatorias por fecha, confirma asistencia y mide a tus jugadores.', step: 'Convoca a tu plantilla para la próxima fecha' },
+  { icon: UserRound, title: 'Jugadores', text: 'Confirma tus convocatorias y tu asistencia, y sigue tu propio rendimiento con su evolución.', step: 'Confirma tu próxima actividad' },
+]
+
+export const plans = [
+  {
+    name: 'Free',
+    price: '0.00',
+    period: 'Gratis',
+    tagline: 'Para empezar, sin pagar.',
+    badge: 'Plan por defecto',
+    highlight: false,
+    features: ['Calendario y agenda de tu club', 'Confirmar asistencia', '5 actividades al mes, incluidas 2 repetidas', 'Perfil personal, de equipo y de organización'],
+  },
+  {
+    name: 'Pro',
+    price: PRO_PRICE,
+    period: 'al mes',
+    tagline: 'Para equipos que llevan su temporada en serio.',
+    badge: 'Recomendado',
+    highlight: true,
+    features: [
+      'Actividades personales ilimitadas',
+      'Sincronización con Google y Outlook',
+      'Actividades repetidas',
+      'Recordatorios personalizados',
+      'Estadísticas de asistencia',
+      'Torneos oficiales por invitación',
+    ],
+  },
+]
+
+export const faqs = [
+  { q: '¿Necesito pagar para empezar?', a: 'No. Tu cuenta arranca en el plan Free y puedes pasar a Pro cuando lo necesites.' },
+  { q: '¿Puedo usarla con mi equipo actual?', a: 'Sí. Crea tu equipo, invita a tu plantilla y empieza a convocar desde el mismo día.' },
+  { q: '¿Cómo cambio de plan?', a: 'Desde Mi perfil, en la sección Suscripción. Ahí ves tu plan actual y lo que incluye.' },
+]
+
+// Disciplinas con su estado. Voleyball y otras futuras no se muestran hasta tener fecha.
+export const disciplines = [
+  { name: 'Rugby', detail: 'Rugby Sevens', status: 'Disponible', Icon: RugbyBallIcon },
+  { name: 'Fútbol', detail: 'Fútbol 8 vs 8', status: 'Disponible', Icon: SoccerBallIcon },
+  { name: 'Baloncesto', detail: '3x3', status: 'En camino', Icon: BasketballIcon },
+]

@@ -137,6 +137,24 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Portada con enfoque en lo que se puede hacer hoy y planes Free y Pro
+
+- **Qué:** se mantuvo el diseño del titular y se cambiaron los textos para vender a equipos, jugadores y entrenadores:
+  - Titular: "Tu equipo, convocado y medido, en un solo lugar". Botones: "Crear mi cuenta gratis" e "Iniciar sesión". Con sesión iniciada queda solo "Mi cuenta".
+  - "¿Qué es AthlonX?" con tres pilares: Organiza, Confirma, Mide.
+  - "Qué puedes hacer desde el primer día": cinco acciones, con "Tabla de posiciones" y "Mide tu rendimiento" según las respuestas de Edwin.
+  - "Para quién": Equipos, Entrenadores y Jugadores, cada uno con su primer paso.
+  - "Planes": Free (por defecto, $0) y Pro ($5.00 al mes). El precio está en `PRO_PRICE` en `app/_home/home-data.ts`.
+  - Preguntas frecuentes y cierre con "Crear mi cuenta gratis".
+  - Voleibol se quitó de la portada; Baloncesto aparece como "En camino".
+- **Archivos:** `app/page.tsx`, `app/_home/home-data.ts` (nuevo), `app/_home/home-cta.tsx` (nuevo), `app/_home/acciones-section.tsx`, `app/_home/para-quien-section.tsx`, `app/_home/planes-section.tsx`, `app/_home/preguntas-section.tsx`, `app/_home/cierre-section.tsx`, `app/_home/que-es-section.tsx`. Se borró `app/_home/que-es-data.ts`.
+- **Diferencias con la base (no se tocaron):**
+  - En `plans` de persona, el plan Pro tiene precio de 4.99 y está inactivo (`is_active = false`). Edwin pidió $5.00.
+  - Hay nueve planes de persona en la base (Free, Atleta Pro, Pro, Entrenador Pro, Pro Completo, Élite, Club Pro, Club Élite). Solo se pidieron dos en la portada.
+  - Las funciones de Pro en la portada son las de la base para persona, no las de equipos.
+- **Verificación:** tsc sin errores, lint sin errores, `node --test` 66/66, build correcto. **No se probó en navegador.**
+- **Pendiente:** confirmar precio y funciones de Pro antes de pasar a `main`; decidir el destino de los planes que sobran en la base.
+
 ## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Portada y menú: "Mi cuenta" cuando hay sesión; Nosotros fuera del menú
 
 - **Qué:**
