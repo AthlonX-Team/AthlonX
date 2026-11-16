@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useEffect, useState } from 'react'
+import { FormEvent, useState } from 'react'
 import { Info } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import type { StatTest } from '../../../lib/stat-scoring'
@@ -18,30 +18,10 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
   const [value, setValue] = useState<number | null>(input.kind === 'tiempo' ? null : input.start)
   const [seconds, setSeconds] = useState('')
   const [millis, setMillis] = useState('')
-  const [bodyWeight, setBodyWeight] = useState<number | null>(null)
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-
-  // Para el 1RM hace falta el último peso del jugador: el resultado se guarda como kg ÷ peso corporal.
-  useEffect(() => {
-    if (!input.bodyRatio || !supabase) return
-    let active = true
-    void supabase
-      .from('player_measurements')
-      .select('peso_kg')
-      .eq('player_id', playerId)
-      .not('peso_kg', 'is', null)
-      .order('medido_en', { ascending: false })
-      .limit(1)
-      .then(({ data }) => {
-        if (active) setBodyWeight(data?.[0]?.peso_kg ?? null)
-      })
-    return () => {
-      active = false
-    }
-  }, [input.bodyRatio, playerId])
 
   function chooseTest(next: string) {
     const nextInput = statInputFor(tests.find((item) => item.id === next))
@@ -57,15 +37,11 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
     setValue(parseTime(nextSeconds, nextMillis))
   }
 
-  const needsWeight = input.bodyRatio && bodyWeight === null
-  const stored = input.bodyRatio && bodyWeight && value !== null ? Number((value / bodyWeight).toFixed(3)) : value
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase) return setError('Supabase no está configurado.')
     if (!testId) return setError('Elige un test.')
-    if (needsWeight) return setError('Registra primero el peso del jugador en Medidas.')
-    if (stored === null) return setError(`Escribe el tiempo en ${input.unit}: segundos y milésimas.`)
+    if (value === null) return setError(`Escribe el tiempo en ${input.unit}: segundos y milésimas.`)
     if (input.kind === 'tiempo' && value !== null && value <= 0) return setError('El tiempo debe ser mayor que 0.')
     if (value !== null && input.min !== undefined && input.max !== undefined && (value < input.min || value > input.max)) {
       return setError(`El valor debe estar entre ${input.min} y ${input.max} ${input.unit}.`)
@@ -73,7 +49,7 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
     setSaving(true)
     setError('')
     const { data: userData } = await supabase.auth.getUser()
-    const row = { team_id: teamId, player_id: playerId, test_id: testId, valor: stored, fecha: date, notas: notes.trim() || null, medido_por: userData.user?.id ?? null }
+    const row = { team_id: teamId, player_id: playerId, test_id: testId, valor: value, fecha: date, notas: notes.trim() || null, medido_por: userData.user?.id ?? null }
     const { error: insertError } = await supabase.from('stat_test_results').insert(row)
     setSaving(false)
     if (insertError) return setError(insertError.message)
@@ -93,16 +69,6 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
           <FichaValueStepper input={input} value={value ?? input.start} onChange={setValue} />
         )}
         <p className="text-[13px] text-[var(--ax-muted)]">{input.hint}</p>
-        {input.bodyRatio && bodyWeight !== null && value !== null && (
-          <p className="text-[13px] text-[var(--ax-muted)]">
-            Se guarda {stored.toFixed(3)} × peso corporal ({bodyWeight} kg).
-          </p>
-        )}
-        {needsWeight && (
-          <Notice tone="warning" icon={Info}>
-            Este test necesita el peso del jugador. Regístralo en Medidas y vuelve aquí.
-          </Notice>
-        )}
       </div>
       <div>
         <FieldLabel>Fecha</FieldLabel>
@@ -120,7 +86,7 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
         </div>
       )}
       <div className="flex gap-2 sm:col-span-2">
-        <Button type="submit" variant="primary" disabled={saving || tests.length === 0 || needsWeight}>
+        <Button type="submit" variant="primary" disabled={saving || tests.length === 0}>
           {saving ? 'Guardando…' : 'Guardar resultado'}
         </Button>
         <Button variant="ghost" onClick={onCancel}>

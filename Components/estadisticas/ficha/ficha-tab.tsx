@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Info, Users } from 'lucide-react'
 import { Button, Card, CardHeader, EmptyState, Notice, Segment, Select } from '../../mi-equipo/ui'
-import { latestResultByTest, previousResultByTest, scoreFromReference, statAttributes, type StatAttribute, type StatResult, type StatTest } from '../../../lib/stat-scoring'
+import { latestResultByTest, previousResultByTest, requiredTestSlugs, scoreFromReference, statAttributes, type StatAttribute, type StatResult, type StatTest } from '../../../lib/stat-scoring'
 import { FichaMeasureForm } from './ficha-measure-form'
 import { FichaPhysical } from './ficha-physical'
 import { FichaRadar, type RadarAxis } from './ficha-radar'
@@ -110,12 +110,26 @@ function buildView(player: FichaPlayer | undefined, tests: StatTest[], results: 
 
 // Eje de un atributo: toma el último resultado de sus tests. Sin referencia no hay puntaje.
 function axisFor(attribute: StatAttribute, latest: Map<string, StatResult>, testById: Map<string, StatTest>, player: FichaPlayer): RadarAxis {
+  const required = requiredTestSlugs[attribute]
+  if (required) return groupAxis(required, latest, testById, player)
   const candidates = [...latest.values()].filter((result) => testById.get(result.test_id)?.atributo === attribute)
   const newest = candidates.sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0]
   if (!newest) return { score: null, valueLabel: null }
   const test = testById.get(newest.test_id)!
   const score = scoreFromReference(newest.valor, test, { gender: player.gender, birthDate: player.birthDate }, new Date())
   return { score, valueLabel: `${newest.valor} ${test.unidad}` }
+}
+
+// Atributo con varios tests obligatorios (Fuerza): sin los tests completos no hay puntaje; con todos, el promedio.
+function groupAxis(slugs: string[], latest: Map<string, StatResult>, testById: Map<string, StatTest>, player: FichaPlayer): RadarAxis {
+  const tests = slugs.map((slug) => [...testById.values()].find((test) => test.slug === slug))
+  const results = tests.map((test) => (test ? latest.get(test.id) : undefined))
+  const missing = results.filter((result) => !result).length
+  if (missing > 0) return { score: null, valueLabel: `Faltan ${missing} de ${slugs.length} tests` }
+  const scores = tests.map((test, index) => (test ? scoreFromReference(results[index]!.valor, test, { gender: player.gender, birthDate: player.birthDate }, new Date()) : null))
+  if (scores.some((score) => score === null)) return { score: null, valueLabel: `${slugs.length} tests registrados` }
+  const average = Math.round(scores.reduce((sum, score) => sum + (score ?? 0), 0) / slugs.length)
+  return { score: average, valueLabel: `${slugs.length} de ${slugs.length} tests` }
 }
 
 function emptyAxes(): Record<StatAttribute, RadarAxis> {

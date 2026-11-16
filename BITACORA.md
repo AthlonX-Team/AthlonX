@@ -137,6 +137,18 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Batería de tests generales (fuerza, velocidad) aplicada
+
+- **Qué:** nueva batería de tests generales, válida para cualquier deporte. Fuerza: flexiones, sentadillas y abdominales en 1 minuto, los tres obligatorios. Velocidad: sprint de 30 m. Se mantienen potencia (salto horizontal), resistencia (Beep 20 m) y agilidad (T-test). Se quitan el 1RM sentadilla y el sprint de 20 m.
+- **Migración aplicada** en el proyecto `mlvtsgseneqzihwkiatg` (AthlonX): `supabase/stat-tests-general-battery-migration.sql`. Borra del catálogo general el 1RM y el sprint de 20 m solo si no tienen resultados (ninguno los tenía). Agrega los cuatro tests nuevos si no existen. Verificado después con una consulta de solo lectura: el catálogo tiene los siete tests.
+- **Fuerza obligatoria:** el atributo solo tiene puntaje si el jugador tiene resultado en los tres tests; el puntaje es el promedio. Si faltan, el radar dice "Faltan N de 3 tests".
+- **Quitado:** la lógica del peso corporal del 1RM en el formulario.
+- **Archivos:** `supabase/stat-tests-general-battery-migration.sql` (nuevo), `lib/stat-inputs.ts`, `lib/stat-scoring.ts` (`requiredTestSlugs`), `Components/estadisticas/ficha/ficha-tab.tsx` (`groupAxis`), `Components/estadisticas/ficha/ficha-result-form.tsx`.
+- **Verificación:** tsc sin errores, `node --test` 66/66, build correcto, lint sin errores (2 advertencias ya existentes en archivos que no toqué). Ningún archivo pasa de 150 líneas ni tiene líneas de más de 200 caracteres. **No se probó en navegador.**
+- **Pendiente:**
+  - Valores de referencia de los cuatro tests nuevos, que dará el preparador. Sin ellos, los tests muestran el valor real sin puntaje.
+  - Confirmar los grupos de edad y los valores de sexo para la tabla de referencia.
+
 ## 2026-11-15 · `claude/great-ritchie-2n8uq9` · nube → Quitar límites de rango a los tiempos de sprint y T-test
 
 - **Problema:** el sprint (2–10 s) y el T-test (5–30 s) tenían límites que puse yo sin respaldo. Bloqueaban tiempos posibles y no había ninguna referencia en el repo para ellos.

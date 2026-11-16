@@ -43,6 +43,11 @@ export function ageOn(birthDate: string | null, on: Date): number | null {
   return age
 }
 
+// Atributos que necesitan todos sus tests para tener puntaje: el puntaje es el promedio de los tres.
+export const requiredTestSlugs: Partial<Record<StatAttribute, string[]>> = {
+  fuerza: ['fuerza-flexiones-1min', 'fuerza-sentadillas-1min', 'fuerza-abdominales-1min'],
+}
+
 // Puntaje 0 a 100 según la banda del sexo y la edad del jugador. Sin banda, devuelve null: no se inventa un puntaje.
 export function scoreFromReference(value: number, test: StatTest, player: PlayerProfile, on: Date): number | null {
   const age = ageOn(player.birthDate, on)
