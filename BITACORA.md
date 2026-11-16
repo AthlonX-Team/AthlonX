@@ -137,6 +137,21 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Registrar resultado: atributo primero, cantidades con números, tiempos con minutos opcionales
+
+- **Qué:**
+  - **Atributo primero.** El formulario pide el atributo (Fuerza, Velocidad, Potencia, Resistencia, Agilidad) y después muestra sus tests.
+  - **Fuerza:** aparecen sus tres tests (flexiones, sentadillas y abdominales) y se registran juntos en un solo guardado. Hay un aviso de que el atributo requiere sus tests obligatorios.
+  - **Cantidades** (repeticiones, cm, nivel): solo se escriben números. Se quitaron los botones − y +.
+  - **Tiempos:** formato `segundos.milésimas`. Si el test pide minutos (`conMinutos`), se muestra `minutos.segundos.milésimas`. Ningún test actual lo usa.
+  - **Límites:** el salto horizontal (50–400 cm) ya no tiene límite, porque no tenía respaldo. El Beep conserva 1–21, que viene del protocolo Léger.
+- **Quitado:** `ficha-value-stepper.tsx` (ya no se usa). `ficha-result-form.tsx` se dividió con `ficha-result-fields.tsx`.
+- **Archivos:** `lib/stat-inputs.ts` (`kind`, `conMinutos`, `parseAmount`), `Components/estadisticas/ficha/ficha-result-form.tsx`, `ficha-result-fields.tsx` (nuevo), `ficha-time-input.tsx` (minutos opcionales).
+- **Verificación:** tsc sin errores, lint sin errores (1 advertencia que ya existía en `use-ficha-data.ts`), `node --test` 66/66, build correcto. Ningún archivo pasa de 150 líneas ni tiene líneas de más de 200 caracteres. **No se probó en navegador.**
+- **Pendiente:**
+  - Confirmar cómo se trata el test de "pechadas". Hoy solo existe la batería de Fuerza. Si quiere un test individual que pida complementos, hay que definirlo.
+  - Confirmar si el salto y el Beep llevan límites del protocolo.
+
 ## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Batería de tests generales (fuerza, velocidad) aplicada
 
 - **Qué:** nueva batería de tests generales, válida para cualquier deporte. Fuerza: flexiones, sentadillas y abdominales en 1 minuto, los tres obligatorios. Velocidad: sprint de 30 m. Se mantienen potencia (salto horizontal), resistencia (Beep 20 m) y agilidad (T-test). Se quitan el 1RM sentadilla y el sprint de 20 m.

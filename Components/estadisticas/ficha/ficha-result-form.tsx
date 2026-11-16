@@ -3,54 +3,71 @@
 import { FormEvent, useState } from 'react'
 import { Info } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
-import type { StatTest } from '../../../lib/stat-scoring'
+import { requiredTestSlugs, statAttributes, type StatAttribute, type StatTest } from '../../../lib/stat-scoring'
 import { statInputFor } from '../../../lib/stat-inputs'
 import { Button, FieldLabel, Notice, Select, inputClass } from '../../mi-equipo/ui'
-import { FichaValueStepper } from './ficha-value-stepper'
-import { FichaTimeInput, parseTime } from './ficha-time-input'
+import { FichaResultFields, type ResultValues } from './ficha-result-fields'
 
-// Panel en línea para registrar el resultado de un test del jugador. El valor se ajusta con botones.
+// Registro de resultados: primero el atributo. Si el atributo tiene tests obligatorios (Fuerza), se piden y guardan todos juntos.
 export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: { teamId: string; playerId: string; tests: StatTest[]; onSaved: () => void; onCancel: () => void }) {
-  const [testId, setTestId] = useState(tests[0]?.id ?? '')
-  const test = tests.find((item) => item.id === testId)
-  const input = statInputFor(test)
-  // Los tests de tiempo empiezan vacíos y se escriben; los demás empiezan en su valor inicial y se ajustan con botones.
-  const [value, setValue] = useState<number | null>(input.kind === 'tiempo' ? null : input.start)
-  const [seconds, setSeconds] = useState('')
-  const [millis, setMillis] = useState('')
+  const available = statAttributes.filter((item) => tests.some((test) => test.atributo === item.id))
+  const [attribute, setAttribute] = useState<StatAttribute>(available[0]?.id ?? 'fuerza')
+  const [testId, setTestId] = useState('')
+  const [values, setValues] = useState<ResultValues>({})
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  function chooseTest(next: string) {
-    const nextInput = statInputFor(tests.find((item) => item.id === next))
-    setTestId(next)
-    setValue(nextInput.kind === 'tiempo' ? null : nextInput.start)
-    setSeconds('')
-    setMillis('')
+  const attributeTests = tests.filter((test) => test.atributo === attribute)
+  const required = requiredTestSlugs[attribute]
+  const group = required ? attributeTests.filter((test) => test.slug && required.includes(test.slug)) : []
+  const currentId = attributeTests.some((test) => test.id === testId) ? testId : (attributeTests[0]?.id ?? '')
+  const chosen = required ? group : attributeTests.filter((test) => test.id === currentId)
+
+  function chooseAttribute(next: string) {
+    setAttribute(next as StatAttribute)
+    setTestId('')
+    setValues({})
   }
 
-  function changeTime(nextSeconds: string, nextMillis: string) {
-    setSeconds(nextSeconds)
-    setMillis(nextMillis)
-    setValue(parseTime(nextSeconds, nextMillis))
+  function chooseTest(next: string) {
+    setTestId(next)
+    setValues({})
+  }
+
+  function changeValue(id: string, value: number | null) {
+    setValues((current) => ({ ...current, [id]: value }))
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase) return setError('Supabase no está configurado.')
-    if (!testId) return setError('Elige un test.')
-    if (value === null) return setError(`Escribe el tiempo en ${input.unit}: segundos y milésimas.`)
-    if (input.kind === 'tiempo' && value !== null && value <= 0) return setError('El tiempo debe ser mayor que 0.')
-    if (value !== null && input.min !== undefined && input.max !== undefined && (value < input.min || value > input.max)) {
-      return setError(`El valor debe estar entre ${input.min} y ${input.max} ${input.unit}.`)
+    if (chosen.length === 0) return setError('Elige un atributo con tests.')
+    const missing = chosen.filter((test) => values[test.id] === null || values[test.id] === undefined)
+    if (missing.length > 0) {
+      return setError(missing.length === chosen.length ? 'Escribe el resultado.' : `Falta el resultado de: ${missing.map((test) => statInputFor(test).label).join(', ')}.`)
+    }
+    for (const test of chosen) {
+      const input = statInputFor(test)
+      const value = values[test.id] ?? 0
+      if (input.kind === 'tiempo' && value <= 0) return setError(`El tiempo de ${input.label.toLowerCase()} debe ser mayor que 0.`)
+      if (input.min !== undefined && value < input.min) return setError(`${input.label}: el valor mínimo es ${input.min} ${input.unit}.`)
+      if (input.max !== undefined && value > input.max) return setError(`${input.label}: el valor máximo es ${input.max} ${input.unit}.`)
     }
     setSaving(true)
     setError('')
     const { data: userData } = await supabase.auth.getUser()
-    const row = { team_id: teamId, player_id: playerId, test_id: testId, valor: value, fecha: date, notas: notes.trim() || null, medido_por: userData.user?.id ?? null }
-    const { error: insertError } = await supabase.from('stat_test_results').insert(row)
+    const rows = chosen.map((test) => ({
+      team_id: teamId,
+      player_id: playerId,
+      test_id: test.id,
+      valor: values[test.id],
+      fecha: date,
+      notas: notes.trim() || null,
+      medido_por: userData.user?.id ?? null,
+    }))
+    const { error: insertError } = await supabase.from('stat_test_results').insert(rows)
     setSaving(false)
     if (insertError) return setError(insertError.message)
     onSaved()
@@ -59,16 +76,22 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" aria-label="Registrar resultado de test">
       <div className="sm:col-span-2">
-        <Select label="Test" value={testId} onChange={chooseTest} options={tests.map((item) => ({ value: item.id, label: item.nombre }))} />
+        <Select label="Atributo" value={attribute} onChange={chooseAttribute} options={available.map((item) => ({ value: item.id, label: item.label }))} />
       </div>
-      <div className="space-y-2 sm:col-span-2">
-        <FieldLabel>{input.label}</FieldLabel>
-        {input.kind === 'tiempo' ? (
-          <FichaTimeInput key={testId} seconds={seconds} millis={millis} onChange={changeTime} unit={input.unit} />
-        ) : (
-          <FichaValueStepper input={input} value={value ?? input.start} onChange={setValue} />
-        )}
-        <p className="text-[13px] text-[var(--ax-muted)]">{input.hint}</p>
+      {!required && attributeTests.length > 1 && (
+        <div className="sm:col-span-2">
+          <Select label="Test" value={currentId} onChange={chooseTest} options={attributeTests.map((test) => ({ value: test.id, label: test.nombre }))} />
+        </div>
+      )}
+      {required && (
+        <div className="sm:col-span-2">
+          <Notice tone="neutral" icon={Info}>
+            Este atributo requiere sus tests obligatorios. Se registran juntos.
+          </Notice>
+        </div>
+      )}
+      <div className="sm:col-span-2">
+        <FichaResultFields key={`${attribute}-${currentId}`} tests={chosen} onValue={changeValue} />
       </div>
       <div>
         <FieldLabel>Fecha</FieldLabel>
@@ -86,7 +109,7 @@ export function FichaResultForm({ teamId, playerId, tests, onSaved, onCancel }: 
         </div>
       )}
       <div className="flex gap-2 sm:col-span-2">
-        <Button type="submit" variant="primary" disabled={saving || tests.length === 0}>
+        <Button type="submit" variant="primary" disabled={saving || chosen.length === 0}>
           {saving ? 'Guardando…' : 'Guardar resultado'}
         </Button>
         <Button variant="ghost" onClick={onCancel}>
