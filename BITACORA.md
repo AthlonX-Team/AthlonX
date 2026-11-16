@@ -137,6 +137,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Portada y menú: "Mi cuenta" cuando hay sesión; Nosotros fuera del menú
+
+- **Qué:**
+  - Con sesión iniciada, el menú y la portada muestran un solo botón, **Mi cuenta**, que lleva a `/busqueda`. Sin sesión siguen "Iniciar sesión" y "Registrarse". Mientras se consulta la sesión se muestran los botones de siempre, para no mostrar un estado equivocado.
+  - "Nosotros" se quitó del menú y del pie. Su contenido ya está debajo de la portada.
+- **Archivos:** `Components/use-signed-in.ts` (nuevo, estado de sesión con `onAuthStateChange`), `app/page.tsx`, `Components/menu-modules/sections/block-1.tsx`, `Components/menu/utils.ts`, `Components/site-footer.tsx`.
+- **Verificación:** tsc sin errores, `node --test` 66/66, build correcto. Las advertencias de lint son de `<img>` y ya existían. **No se probó en navegador.**
+- **Pendiente:** probar con sesión iniciada y sin ella, en escritorio y móvil.
+
 ## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Portada: "¿Qué es AthlonX?" debajo del inicio; Nosotros sale de su página
 
 - **Qué:** la sección Nosotros se movió a la portada, debajo del inicio, con el título "¿Qué es AthlonX?". Ahora describe todo lo que hace la plataforma: torneos, equipos, calendario, estadísticas, entrenamientos, carga y salud, finanzas y organizaciones. Incluye tres pilares (Competencia, Equipo, Rendimiento), los cargos que usan la plataforma y las disciplinas.
