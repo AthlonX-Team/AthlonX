@@ -144,7 +144,8 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **/nosotros** ahora redirige a `/#que-es`. Se quitó de `app/sitemap.ts`.
 - **Archivos:** `app/page.tsx`, `app/_home/que-es-section.tsx` (nuevo), `app/_home/que-es-data.ts` (nuevo), `app/_home/section-head.tsx` (movido desde `app/nosotros/_components/`), `app/nosotros/page.tsx` (redirección), `app/sitemap.ts`.
 - **Verificación:** tsc sin errores, lint sin errores en los archivos tocados, build compila y genera las 53 rutas. **El build termina con código de error** por el chequeo de seguridad de Next.js 16.4.2 (aviso moderado GHSA-mfr8-8qww-v76h, rango 16.3.0–16.4.4). La app no usa `unstable_cache` ni `'use cache'`, así que el aviso no aplica al código, pero el build se detiene igual. **No se cambió la versión de Next**, porque es una dependencia y requiere autorización.
-- **Pendiente:** autorizar la actualización de Next a una versión corregida (dentro de 16.4.x) y verificar el build. Revisar el texto con Edwin antes de pasar a `main`. No se probó en navegador.
+- **Build corregido:** Edwin autorizó la actualización. Next pasa de 16.4.2 a 16.4.6 (`next` y `eslint-config-next`). El aviso de seguridad desaparece de `npm audit` y el build termina con código 0. Tests 66/66 y tsc sin errores.
+- **Pendiente:** `npm audit` aún marca otras dependencias (5 moderadas y 6 altas) fuera de Next; no se tocaron. Revisar el texto de la portada con Edwin. No se probó en navegador.
 
 ## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Mi perfil: sección Suscripción
 
