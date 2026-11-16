@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 
 // Páginas públicas que Google debe rastrear. Las del panel (requieren inicio de sesión) no van aquí.
 const BASE_URL = 'https://athlonx.world'
-const PUBLIC_PAGES = ['', '/nosotros', '/planes', '/novedades', '/contactanos', '/terminos', '/privacidad']
+const PUBLIC_PAGES = ['', '/planes', '/novedades', '/contactanos', '/terminos', '/privacidad']
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PUBLIC_PAGES.map((path) => ({

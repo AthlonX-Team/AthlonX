@@ -1,20 +1,13 @@
 'use client'
 
-import { ArrowRight, BarChart3, CalendarDays, ClipboardList, MapPin, ShieldCheck, Users, UsersRound, Zap } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowRight, BarChart3, CalendarDays, UsersRound } from 'lucide-react'
 import SiteFooter from '../Components/site-footer'
+import { QueEsAthlonX } from './_home/que-es-section'
 
 const highlights = [
   { icon: CalendarDays, title: 'Torneos', text: 'Organiza cada liga y torneo' },
   { icon: UsersRound, title: 'Equipos', text: 'Gestiona tus plantillas y sus jugadores' },
   { icon: BarChart3, title: 'Partidos', text: 'Información en tiempo real de cada partido' },
-]
-
-const benefits = [
-  { icon: Zap, title: 'Organización eficiente', text: 'Todo en un solo lugar' },
-  { icon: ShieldCheck, title: 'Más control', text: 'Información en tiempo real' },
-  { icon: UsersRound, title: 'Mejores torneos', text: 'Equipos más conectados' },
-  { icon: BarChart3, title: 'Crecimiento deportivo', text: 'Impulsa el talento' },
 ]
 
 export default function Home() {
@@ -64,6 +57,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <QueEsAthlonX />
       <SiteFooter />
     </main>
   )

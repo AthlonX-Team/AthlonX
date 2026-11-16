@@ -137,6 +137,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Portada: "¿Qué es AthlonX?" debajo del inicio; Nosotros sale de su página
+
+- **Qué:** la sección Nosotros se movió a la portada, debajo del inicio, con el título "¿Qué es AthlonX?". Ahora describe todo lo que hace la plataforma: torneos, equipos, calendario, estadísticas, entrenamientos, carga y salud, finanzas y organizaciones. Incluye tres pilares (Competencia, Equipo, Rendimiento), los cargos que usan la plataforma y las disciplinas.
+- **Quitado:** el contenido anterior, que solo hablaba de torneos (problemas, formatos de torneo y hoja de ruta). No se mencionan planes, porque su revisión aún no termina.
+- **/nosotros** ahora redirige a `/#que-es`. Se quitó de `app/sitemap.ts`.
+- **Archivos:** `app/page.tsx`, `app/_home/que-es-section.tsx` (nuevo), `app/_home/que-es-data.ts` (nuevo), `app/_home/section-head.tsx` (movido desde `app/nosotros/_components/`), `app/nosotros/page.tsx` (redirección), `app/sitemap.ts`.
+- **Verificación:** tsc sin errores, lint sin errores en los archivos tocados, build compila y genera las 53 rutas. **El build termina con código de error** por el chequeo de seguridad de Next.js 16.4.2 (aviso moderado GHSA-mfr8-8qww-v76h, rango 16.3.0–16.4.4). La app no usa `unstable_cache` ni `'use cache'`, así que el aviso no aplica al código, pero el build se detiene igual. **No se cambió la versión de Next**, porque es una dependencia y requiere autorización.
+- **Pendiente:** autorizar la actualización de Next a una versión corregida (dentro de 16.4.x) y verificar el build. Revisar el texto con Edwin antes de pasar a `main`. No se probó en navegador.
+
 ## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Mi perfil: sección Suscripción
 
 - **Qué:** en Mi perfil de persona hay una sección nueva, **Suscripción**, que muestra el plan actual: nombre, precio, vencimiento, límite de actividades personales y la lista de lo que incluye. Desde ahí se mejora el plan. La tarjeta de plan salió de la sección Cuenta.
