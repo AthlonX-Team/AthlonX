@@ -1,6 +1,6 @@
 'use client'
 
-import { Info } from 'lucide-react'
+import { Check, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { loadAccountPlan, type AccountPlan, type AccountType } from '../../lib/account-plans'
 import { Button, Notice } from '../mi-equipo/ui'
@@ -9,7 +9,7 @@ import { limitLabel, priceLabel } from './plan-labels'
 import { PlanUpgrade } from './plan-upgrade'
 
 // Plan actual de la cuenta, según el diseño aprobado en REDISEÑO (Mi perfil · Cuenta).
-export function PlanCard({ accountType, accountId }: { accountType: AccountType; accountId: string }) {
+export function PlanCard({ accountType, accountId, withFeatures = false }: { accountType: AccountType; accountId: string; withFeatures?: boolean }) {
   const [plan, setPlan] = useState<AccountPlan | null>(null)
   const [upgrading, setUpgrading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -97,6 +97,19 @@ export function PlanCard({ accountType, accountId }: { accountType: AccountType;
               {plan.ends_at ? `Vence el ${new Date(plan.ends_at).toLocaleDateString('es-PA', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Sin vencimiento'}
             </span>
           </div>
+          {withFeatures && plan.features.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-bold uppercase tracking-[.2em] text-[var(--ax-muted)]">Incluye</p>
+              <ul className="grid gap-2 text-sm text-[var(--ax-text-secondary)] sm:grid-cols-2">
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex gap-2">
+                    <Check size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--ax-accent-text)]" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </>
       )}
     </Card>

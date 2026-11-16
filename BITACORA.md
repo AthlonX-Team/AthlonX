@@ -137,6 +137,19 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Mi perfil: sección Suscripción
+
+- **Qué:** en Mi perfil de persona hay una sección nueva, **Suscripción**, que muestra el plan actual: nombre, precio, vencimiento, límite de actividades personales y la lista de lo que incluye. Desde ahí se mejora el plan. La tarjeta de plan salió de la sección Cuenta.
+- **Alcance:** solo el perfil de persona. Los perfiles de equipo y de organización siguen con su tarjeta de plan como antes.
+- **Archivos:**
+  - `Components/mi-perfil/persona-profile-view/utils.ts` (la sección en la lista)
+  - `.../sections/persona-profile-view/persona-subscription-section.tsx` (nuevo)
+  - `.../sections/persona-profile-view/block-1.tsx` (la ruta; quita el plan de Cuenta)
+  - `.../persona-profile-view/persona-profile-view.tsx` (quita un import sin uso)
+  - `Components/mi-perfil/plan-card.tsx` (opción `withFeatures` para listar lo que incluye)
+- **Verificación:** tsc sin errores, `node --test` 66/66, build correcto. Las advertencias de lint ya existían antes del cambio. **No se probó en navegador.**
+- **Pendiente:** no hay datos de uso del mes (cuántas actividades lleva la persona). Si se quieren mostrar, hay que definir la consulta.
+
 ## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Selector de test visible con un solo test
 
 - **Qué:** en el registro de resultados, el selector "Test" aparece también cuando el atributo tiene un solo test (p. ej. Velocidad con el sprint de 30 m), para que haya selector cuando se agreguen más. Fuerza sigue mostrando sus tres tests juntos, sin selector.
