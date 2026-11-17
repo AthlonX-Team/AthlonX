@@ -137,6 +137,17 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Planes de revisión aplicados; pendiente: varios Pro por persona
+
+- **Aplicado en la base** (`mlvtsgseneqzihwkiatg`): `supabase/plans-review-prices-migration.sql`.
+  - Precio de $5.00 y precio definido en `atleta_pro`, `entrenador_pro` y `team_pro`.
+  - Desactivados: `pro`, `elite`, `pro_completo`, `club_pro`, `club_elite`, `team_elite`, `org_pro`, `org_elite`.
+  - Organización queda solo con Free (`org_free`). Persona: Free, Atleta Pro, Entrenador Pro. Equipo: Free y Equipo Pro.
+  - Verificado con consulta de solo lectura. Las cuentas en `pro_completo` (1) siguen con su plan, que ya no se vende. Se eliminarán al lanzar, según Edwin.
+- **Hallazgo:** `account_plans` tiene clave primaria `(account_type, account_id)`, así que cada cuenta tiene un solo plan. Una persona no puede tener Atleta Pro y Entrenador Pro a la vez. Hace falta cambiar el modelo antes de vender los dos.
+- **Portada:** los planes de la portada ya coinciden con la base.
+- **Pendiente:** diseño del modelo de planes por rol y aprobación. Propuesta: clave `(account_type, account_id, plan_code)`, funciones de permiso en la base (no solo en la interfaz) y una marca `origen = 'revision'` en las cuentas de prueba para quitarlas de una vez al lanzar.
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Portada: planes por rol (Atleta Pro, Entrenador Pro, Equipo Pro)
 
 - **Decisión de Edwin:** no existe un "Pro" de persona. El Pro se compra por rol: Atleta Pro y Entrenador Pro. La cuenta de equipo tiene un solo Pro (Equipo Pro). Organización no tiene Pro por ahora. Todos los Pro a $5.00 al mes.
