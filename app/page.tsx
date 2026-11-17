@@ -14,9 +14,9 @@ import { QueEsAthlonX } from './_home/que-es-section'
 
 // Resumen bajo la portada: lo que se hace con AthlonX, en tres datos.
 const highlights = [
-  { icon: ClipboardList, title: 'Convocatorias', text: 'Convoca a tu plantilla por fecha' },
-  { icon: CalendarCheck, title: 'Asistencia', text: 'Confirma en un toque cada actividad' },
-  { icon: BarChart3, title: 'Rendimiento', text: 'Mide a cada jugador con tests por atributo' },
+  { icon: ClipboardList, title: 'Convocatorias', text: 'Plantilla lista por fecha' },
+  { icon: CalendarCheck, title: 'Asistencia', text: 'Respuesta en un toque' },
+  { icon: BarChart3, title: 'Rendimiento', text: 'Tests por atributo y su evolución' },
 ]
 
 export default function Home() {
@@ -27,12 +27,12 @@ export default function Home() {
       <section className="relative isolate flex min-h-[calc(100vh-92px)] items-center bg-cover bg-center px-6 py-16 md:px-14 lg:px-24">
         <div className="mx-auto flex w-full max-w-7xl flex-col">
           <div className="max-w-3xl">
-            <p className="font-heading mb-6 text-xs font-semibold uppercase tracking-[.30em] text-slate-300">Para equipos, jugadores y entrenadores</p>
+            <p className="font-heading mb-6 text-xs font-semibold uppercase tracking-[.30em] text-slate-300">Gestión deportiva de punta a punta</p>
             <h1 className="font-display text-6xl font-black uppercase leading-[.9] tracking-wide md:text-8xl">
-              Tu equipo, convocado y medido, <span className="text-[#B4FF45] md:block">en un solo lugar</span>
+              Tu equipo, <span className="text-[#B4FF45] md:block">en un solo lugar</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-7 text-slate-300 md:text-lg">
-              Convoca a tu plantilla, confirma la asistencia a cada actividad, mide el rendimiento de cada jugador y mantén las cuotas al día. Empieza gratis.
+              Plantilla, asistencia, rendimiento y cuotas en una sola cuenta, pensada para cada rol. Empieza gratis.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               {signedIn ? (

@@ -1,26 +1,33 @@
-import { SectionHead } from './section-head'
 import { pillars } from './home-data'
 
-// "¿Qué es AthlonX?": va justo debajo de la portada. Explica en qué ayuda, en tres palabras.
+// "¿Qué es AthlonX?": diseño editorial. Título grande y fijo a la izquierda; a la derecha, tres pasos numerados.
 export function QueEsAthlonX() {
   return (
-    <section id="que-es" aria-labelledby="que-es-titulo" className="scroll-mt-24 border-t border-white/10 px-6 py-20 md:px-14 lg:px-24">
-      <div className="mx-auto max-w-7xl space-y-16">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-end">
-          <SectionHead id="que-es-titulo" eyebrow="Nosotros" title="¿Qué es AthlonX?" />
-          <p className="max-w-2xl text-base leading-7 text-slate-300 md:text-lg">
-            AthlonX es la plataforma que une a equipos, jugadores y entrenadores. Convocatorias, asistencia, calendario,
-            estadísticas y cuotas viven en una sola cuenta, para que cada persona sepa qué le toca hacer y cuándo.
+    <section id="que-es" aria-labelledby="que-es-titulo" className="scroll-mt-24 border-t border-white/10 px-6 py-24 md:px-14 lg:px-24">
+      <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <p className="font-heading text-xs font-semibold uppercase tracking-[.3em] text-[#B4FF45]">Nosotros</p>
+          <h2 id="que-es-titulo" className="font-display mt-5 text-6xl font-black uppercase leading-[.9] tracking-wide md:text-7xl">
+            ¿Qué es
+            <span className="block text-[#B4FF45]">AthlonX?</span>
+          </h2>
+          <p className="mt-8 max-w-md text-base leading-7 text-slate-300 md:text-lg">
+            Una plataforma que reemplaza los cuadernos de control y los grupos de mensajes. Desde la plantilla hasta las finanzas, cada persona ve lo que le corresponde según su rol.
           </p>
         </div>
-        <div className="grid gap-5 md:grid-cols-3">
-          {pillars.map((pillar) => (
-            <article key={pillar.title} className="rounded-[10px] border border-white/15 bg-[#0b1d2c]/85 p-7 backdrop-blur-sm">
-              <h3 className="font-display text-4xl uppercase text-[#B4FF45]">{pillar.title}</h3>
-              <p className="mt-3 leading-7 text-slate-300">{pillar.text}</p>
-            </article>
+        <ol className="divide-y divide-white/10 border-y border-white/10">
+          {pillars.map((pillar, index) => (
+            <li key={pillar.title} className="grid grid-cols-[auto_1fr] gap-6 py-9 md:gap-10">
+              <span className="font-display text-5xl leading-none text-[#B4FF45]/70 md:text-6xl" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 className="font-display text-4xl uppercase leading-none md:text-5xl">{pillar.title}</h3>
+                <p className="mt-4 max-w-md leading-7 text-slate-300">{pillar.text}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   )

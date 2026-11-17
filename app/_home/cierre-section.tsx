@@ -10,7 +10,7 @@ export function Cierre() {
         <div className="flex flex-col items-start justify-between gap-6 rounded-[10px] border border-[#B4FF45]/30 bg-[#061019]/80 p-10 backdrop-blur-sm md:flex-row md:items-center">
           <div className="space-y-3">
             <h2 className="font-display text-5xl uppercase leading-none md:text-6xl">¿Listo para organizar tu equipo?</h2>
-            <p className="text-slate-300">Crea tu cuenta gratis y empieza a convocar hoy.</p>
+            <p className="text-slate-300">Crea tu cuenta y prepara tu primera fecha hoy mismo.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <HomeCta

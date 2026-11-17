@@ -5,23 +5,23 @@ import { BasketballIcon, RugbyBallIcon, SoccerBallIcon } from '../../Components/
 export const PRO_PRICE = '5.00'
 
 export const pillars = [
-  { title: 'Organiza', text: 'Plantilla, convocatorias por fecha y cuotas de tu equipo, en un solo lugar.' },
-  { title: 'Confirma', text: 'Cada jugador responde Voy, Tal vez o No voy desde el calendario de todos sus equipos.' },
-  { title: 'Mide', text: 'Tests por atributo, estadísticas de partidos y la evolución de cada jugador.' },
+  { title: 'Organiza', text: 'Plantilla, convocatorias por fecha y cuotas, siempre al día.' },
+  { title: 'Responde', text: 'Cada jugador contesta desde el calendario de todos sus equipos.' },
+  { title: 'Mide', text: 'Tests por atributo, estadísticas de partidos y evolución individual.' },
 ]
 
 export const actions = [
-  { icon: ClipboardList, title: 'Arma tu plantilla y convoca por fecha', text: 'Cada jugador sabe si está convocado y para cuándo.' },
-  { icon: CalendarCheck, title: 'Confirma la asistencia', text: 'Voy, Tal vez o No voy, con el calendario de todos tus equipos.' },
+  { icon: ClipboardList, title: 'Arma tu plantilla', text: 'Convocatorias por fecha, con cada jugador a la vista.' },
+  { icon: CalendarCheck, title: 'Confirma la asistencia', text: 'Voy, Tal vez o No voy, desde el calendario de todos tus equipos.' },
   { icon: BarChart3, title: 'Mide tu rendimiento', text: 'Tests por atributo y su evolución en el tiempo.' },
-  { icon: Trophy, title: 'Sigue la tabla de posiciones', text: 'Partidos, resultados y tabla en un mismo lugar.' },
+  { icon: Trophy, title: 'Sigue la tabla de posiciones', text: 'Partidos, resultados y clasificación en un solo panel.' },
   { icon: Wallet, title: 'Controla las cuotas', text: 'Quién pagó y quién debe, sin hojas de cálculo.' },
 ]
 
 export const audiences = [
   { icon: Users, title: 'Equipos', text: 'Crea tu equipo, añade a tu plantilla y deja que tu directiva lleve cuotas y finanzas.', step: 'Crea tu equipo en pocos minutos' },
-  { icon: ClipboardList, title: 'Entrenadores', text: 'Arma convocatorias por fecha, confirma asistencia y mide a tus jugadores.', step: 'Convoca a tu plantilla para la próxima fecha' },
-  { icon: UserRound, title: 'Jugadores', text: 'Confirma tus convocatorias y tu asistencia, y sigue tu propio rendimiento con su evolución.', step: 'Confirma tu próxima actividad' },
+  { icon: ClipboardList, title: 'Entrenadores', text: 'Arma convocatorias por fecha, controla asistencia y evalúa a tus jugadores.', step: 'Prepara la próxima fecha de tu plantilla' },
+  { icon: UserRound, title: 'Jugadores', text: 'Responde a tus convocatorias y sigue tu propio rendimiento, paso a paso.', step: 'Revisa tu próxima actividad' },
 ]
 
 // Planes que se venden. El Pro se compra por rol: una persona con varios roles elige el Pro de cada uno.

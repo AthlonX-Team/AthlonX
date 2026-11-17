@@ -9,7 +9,7 @@ export function PlanesHome() {
     <section id="planes" aria-labelledby="planes-titulo" className="scroll-mt-24 border-y border-white/10 px-6 py-20 md:px-14 lg:px-24">
       <div className="mx-auto max-w-7xl space-y-12">
         <div className="space-y-4">
-          <SectionHead id="planes-titulo" eyebrow="Planes" title="Empieza gratis. Pasa a Pro según tu rol" />
+          <SectionHead id="planes-titulo" eyebrow="Planes" title="Free para empezar, Pro según tu rol" />
           <p className="max-w-3xl text-slate-300">El Pro se compra por rol. Si juegas y entrenas, eliges Atleta Pro y Entrenador Pro. Un equipo tiene su propio Equipo Pro.</p>
         </div>
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">

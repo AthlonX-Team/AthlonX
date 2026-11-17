@@ -137,6 +137,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Portada: titular sin repeticiones y Nosotros con diseño editorial
+
+- **Titular:** "Tu equipo, en un solo lugar" (la frase "en un solo lugar" se conserva en verde). Se quitó "convocado y medido" y se cambió el eyebrow a "Gestión deportiva de punta a punta".
+- **Repeticiones:** se revisaron los textos de la portada. Ya no se repiten "convoca", "mide", "gratis" ni "lugar", y los pasos de cada perfil ya no repiten sus tarjetas.
+- **Nosotros:** diseño editorial. Título grande y fijo a la izquierda, y tres pasos numerados a la derecha separados por líneas. Ya no usa tarjetas. Pilares: Organiza, Responde y Mide.
+- **Archivos:** `app/page.tsx`, `app/_home/que-es-section.tsx`, `app/_home/home-data.ts`, `app/_home/planes-section.tsx`, `app/_home/cierre-section.tsx`.
+- **Verificación:** tsc sin errores, lint sin errores, build correcto. **No se revisó en pantalla**: Playwright no conectó.
+- **Pendiente:** revisar el diseño en escritorio y móvil, en tema oscuro (la portada es oscura).
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Pendiente al eliminar cuentas de revisión; revisión de GHSA-mfr8-8qww-v76h
 
 - **Pendiente para el lanzamiento:** al eliminar las cuentas de revisión, borrar también sus filas en `account_plans`. Sin filas, la cuenta usa su plan Free. Pero las filas quedan sin uso, porque `account_plans` no tiene vínculo con la tabla de usuarios. Ver `supabase/account-multi-plans-migration.sql` para la clave de la tabla.
