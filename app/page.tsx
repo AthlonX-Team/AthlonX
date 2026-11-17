@@ -27,9 +27,9 @@ export default function Home() {
       <section className="relative isolate flex min-h-[calc(100vh-92px)] items-center bg-cover bg-center px-6 py-16 md:px-14 lg:px-24">
         <div className="mx-auto flex w-full max-w-7xl flex-col">
           <div className="max-w-3xl">
-            <p className="font-heading mb-6 text-xs font-semibold uppercase tracking-[.30em] text-slate-300">Gestión deportiva de punta a punta</p>
+            <p className="font-heading mb-6 text-xs font-semibold uppercase tracking-[.30em] text-slate-300">Para equipos, jugadores y entrenadores</p>
             <h1 className="font-display text-6xl font-black uppercase leading-[.9] tracking-wide md:text-8xl">
-              Tu equipo, <span className="text-[#B4FF45] md:block">en un solo lugar</span>
+              Torneos, equipos y rendimiento <span className="text-[#B4FF45] md:block">en un solo lugar</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-7 text-slate-300 md:text-lg">
               Plantilla, asistencia, rendimiento y cuotas en una sola cuenta, pensada para cada rol. Empieza gratis.

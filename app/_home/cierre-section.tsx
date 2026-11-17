@@ -1,18 +1,22 @@
 import Link from 'next/link'
 import { disciplines } from './home-data'
 import { HomeCta } from './home-cta'
+import { PitchLines } from './pitch-lines'
 
-// Cierre: disciplinas disponibles y la llamada final para crear la cuenta.
+// Cierre: un panel con líneas de cancha, la llamada final y las disciplines disponibles.
 export function Cierre() {
   return (
     <section className="px-6 pb-24 md:px-14 lg:px-24">
-      <div className="mx-auto max-w-7xl space-y-10">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-[10px] border border-[#B4FF45]/30 bg-[#061019]/80 p-10 backdrop-blur-sm md:flex-row md:items-center">
-          <div className="space-y-3">
-            <h2 className="font-display text-5xl uppercase leading-none md:text-6xl">¿Listo para organizar tu equipo?</h2>
-            <p className="text-slate-300">Crea tu cuenta y prepara tu primera fecha hoy mismo.</p>
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[14px] border border-[#B4FF45]/30 bg-[#061019]/85 p-10 md:p-16">
+        <PitchLines />
+        <div className="relative grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <div className="space-y-5">
+            <h2 className="font-display text-6xl uppercase leading-[.9] md:text-7xl">
+              ¿Listo para organizar <span className="text-[#B4FF45]">tu equipo?</span>
+            </h2>
+            <p className="max-w-lg text-lg text-slate-300">Crea tu cuenta y prepara tu primera fecha hoy mismo.</p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
             <HomeCta
               mode="register"
               label="Crear mi cuenta gratis"
@@ -23,14 +27,13 @@ export function Cierre() {
             </Link>
           </div>
         </div>
-        <ul className="flex flex-wrap items-center gap-x-8 gap-y-4 text-sm text-slate-400" aria-label="Disciplinas">
-          <li className="font-heading font-bold uppercase tracking-[.2em] text-slate-300">Disciplinas</li>
+        <ul className="relative mt-14 flex flex-wrap gap-3" aria-label="Disciplinas">
           {disciplines.map(({ name, detail, status, Icon }) => (
-            <li key={name} className="flex items-center gap-2">
+            <li key={name} className="flex items-center gap-3 rounded-full border border-white/15 bg-black/20 px-4 py-2 text-sm">
               <Icon className="h-[1.1em] w-auto" aria-hidden="true" />
-              <span className="font-semibold text-slate-200">{name}</span>
-              <span>· {detail}</span>
-              <span className={status === 'Disponible' ? 'text-[#B4FF45]' : 'text-slate-500'}>({status.toLowerCase()})</span>
+              <span className="font-semibold text-white">{name}</span>
+              <span className="text-slate-400">{detail}</span>
+              <span className={status === 'Disponible' ? 'font-bold text-[#B4FF45]' : 'text-slate-500'}>· {status.toLowerCase()}</span>
             </li>
           ))}
         </ul>

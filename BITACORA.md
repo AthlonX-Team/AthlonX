@@ -144,6 +144,19 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Portada: rediseño desde "¿Qué es AthlonX?" hacia abajo
+
+- **Titular:** "Torneos, equipos y rendimiento / en un solo lugar". La frase de abajo va en verde. El eyebrow de arriba es "Para equipos, jugadores y entrenadores".
+- **Nosotros:** se quitó el eyebrow. La sección empieza en "¿Qué es AthlonX?", con el texto de la palabra AthlonX en contorno. Los pilares van escalonados a la derecha, con números grandes en contorno. Debajo hay una franja de palabras clave en movimiento (se detiene con "reducir movimiento").
+- **Acciones:** cuadrícula asimétrica. Las dos primeras acciones son destacadas y ocupan más espacio.
+- **Para quién:** tres columnas altas con su primer paso en un recuadro punteado.
+- **Planes:** tarjetas con barra de color arriba; el Free sin color.
+- **Preguntas:** título fijo a la izquierda y respuestas numeradas.
+- **Cierre:** panel con líneas de cancha. Disciplinas como chips.
+- **Archivos:** `app/page.tsx`, `app/_home/que-es-section.tsx`, `app/_home/acciones-section.tsx`, `app/_home/para-quien-section.tsx`, `app/_home/planes-section.tsx`, `app/_home/preguntas-section.tsx`, `app/_home/cierre-section.tsx`, `app/_home/pitch-lines.tsx` (nuevo), `app/_home/ticker.tsx` (nuevo), `app/_home/ticker.module.css` (nuevo).
+- **Verificación:** tsc sin errores, lint sin errores, `node --test` 66/66, build correcto. **No se revisó en pantalla**: Playwright no conecta.
+- **Pendiente:** revisar en escritorio y móvil, y en tema oscuro, el marquee y el contorno de los títulos.
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Portada: titular sin repeticiones y Nosotros con diseño editorial
 
 - **Titular:** "Tu equipo, en un solo lugar" (la frase "en un solo lugar" se conserva en verde). Se quitó "convocado y medido" y se cambió el eyebrow a "Gestión deportiva de punta a punta".

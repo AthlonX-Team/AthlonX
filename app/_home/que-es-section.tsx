@@ -1,34 +1,44 @@
 import { pillars } from './home-data'
+import { PitchLines } from './pitch-lines'
+import { Ticker } from './ticker'
 
-// "¿Qué es AthlonX?": diseño editorial. Título grande y fijo a la izquierda; a la derecha, tres pasos numerados.
+const keywords = ['Convocatorias', 'Asistencia', 'Tests por atributo', 'Tabla de posiciones', 'Cuotas', 'Calendario', 'Finanzas']
+
+// "¿Qué es AthlonX?": título grande con contorno, pilares escalonados y una franja de palabras clave.
 export function QueEsAthlonX() {
   return (
-    <section id="que-es" aria-labelledby="que-es-titulo" className="scroll-mt-24 border-t border-white/10 px-6 py-24 md:px-14 lg:px-24">
-      <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <p className="font-heading text-xs font-semibold uppercase tracking-[.3em] text-[#B4FF45]">Nosotros</p>
-          <h2 id="que-es-titulo" className="font-display mt-5 text-6xl font-black uppercase leading-[.9] tracking-wide md:text-7xl">
-            ¿Qué es
-            <span className="block text-[#B4FF45]">AthlonX?</span>
-          </h2>
-          <p className="mt-8 max-w-md text-base leading-7 text-slate-300 md:text-lg">
-            Una plataforma que reemplaza los cuadernos de control y los grupos de mensajes. Desde la plantilla hasta las finanzas, cada persona ve lo que le corresponde según su rol.
-          </p>
-        </div>
-        <ol className="divide-y divide-white/10 border-y border-white/10">
-          {pillars.map((pillar, index) => (
-            <li key={pillar.title} className="grid grid-cols-[auto_1fr] gap-6 py-9 md:gap-10">
-              <span className="font-display text-5xl leading-none text-[#B4FF45]/70 md:text-6xl" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
+    <section id="que-es" aria-labelledby="que-es-titulo" className="scroll-mt-24">
+      <div className="relative overflow-hidden px-6 py-24 md:px-14 lg:px-24">
+        <PitchLines />
+        <div className="relative mx-auto grid max-w-7xl gap-16 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <h2 id="que-es-titulo" className="font-display text-7xl font-black uppercase leading-[.85] tracking-wide md:text-8xl">
+              ¿Qué es
+              <span className="block text-transparent" style={{ WebkitTextStroke: '2px #B4FF45' }}>
+                AthlonX?
               </span>
-              <div>
-                <h3 className="font-display text-4xl uppercase leading-none md:text-5xl">{pillar.title}</h3>
-                <p className="mt-4 max-w-md leading-7 text-slate-300">{pillar.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+            </h2>
+            <p className="mt-10 max-w-xl text-lg leading-8 text-slate-300">
+              Una plataforma que reemplaza los cuadernos de control y los grupos de mensajes. Desde la plantilla hasta las finanzas, cada persona ve lo que le corresponde según su rol.
+            </p>
+          </div>
+          <ol className="space-y-5 lg:col-span-5 lg:pt-10">
+            {pillars.map((pillar, index) => (
+              <li
+                key={pillar.title}
+                className={`relative overflow-hidden rounded-[10px] border border-white/10 bg-[#061019]/80 p-7 backdrop-blur-sm ${index % 2 === 1 ? 'lg:ml-12' : ''}`}
+              >
+                <span aria-hidden="true" className="font-display absolute -right-2 -top-4 text-[120px] leading-none text-transparent" style={{ WebkitTextStroke: '1px rgba(180,255,69,.35)' }}>
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 className="font-display relative text-4xl uppercase leading-none">{pillar.title}</h3>
+                <p className="relative mt-3 max-w-sm leading-7 text-slate-300">{pillar.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
+      <Ticker items={keywords} />
     </section>
   )
 }
