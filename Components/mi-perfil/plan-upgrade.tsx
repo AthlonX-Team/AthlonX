@@ -141,13 +141,13 @@ export function PlanUpgrade({
       )}
       {selectedPlan && (
         <section ref={promoRef} className="flex flex-col gap-4 rounded-[20px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-6">
-          <p className="font-display text-[30px] uppercase leading-none text-[var(--ax-accent-text)]">Código promocional para {selectedPlan.name}</p>
+          <p className="font-display text-[30px] uppercase leading-none text-[var(--ax-accent-text)]">Comprar {selectedPlan.name}</p>
           {message && (
             <Notice tone={message.tone === 'success' ? 'success' : 'danger'} icon={Info}>
               {message.text}
             </Notice>
           )}
-          <input className={inputClass} placeholder="Ingresa tu código" value={code} onChange={(e) => setCode(e.target.value)} />
+          <input className={inputClass} placeholder="Código promocional (opcional)" value={code} onChange={(e) => setCode(e.target.value)} />
           <label className="flex items-start gap-3 text-sm text-[var(--ax-text)]">
             <input type="checkbox" checked={autoRenew} onChange={(event) => setAutoRenew(event.target.checked)} className="mt-1 accent-[var(--ax-accent)]" />
             <span>

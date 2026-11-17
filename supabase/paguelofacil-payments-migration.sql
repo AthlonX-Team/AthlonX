@@ -266,7 +266,8 @@ begin
   values (
     v_intent.account_type, v_intent.account_id, v_intent.plan_code, 'mensual', v_start, v_end
   )
-  on conflict (account_type, account_id) do update set
+  -- Un plan por código: pagar Atleta Pro no reemplaza un Entrenador Pro ya comprado.
+  on conflict (account_type, account_id, plan_code) do update set
     plan_code = excluded.plan_code,
     billing_period = excluded.billing_period,
     started_at = excluded.started_at,

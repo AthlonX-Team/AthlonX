@@ -144,6 +144,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Migración de pagos aplicada; corrección del webhook; texto de compra
+
+- **Migración aplicada:** `supabase/paguelofacil-payments-migration.sql` en `mlvtsgseneqzihwkiatg`. Antes de aplicarla, revisé que no tuviera `DROP` ni `DELETE`, y la ejecuté en una transacción con `ROLLBACK` para comprobar que compila. Verificado después: existen las cinco funciones de pago. Las 5 cuentas de planes, los intentos y las suscripciones quedaron como estaban.
+- **Corrección antes de aplicar:** el webhook usaba `on conflict (account_type, account_id)`, la clave de antes del cambio a varios planes por cuenta. Con la clave nueva habría fallado al cobrar, y además un pago habría reemplazado el otro plan de la persona. Ahora usa `on conflict (account_type, account_id, plan_code)`.
+- **Compra:** el campo de código promocional dice "Código promocional (opcional)" y el encabezado "Comprar {plan}". Así queda claro que el pago con tarjeta no depende del código.
+- **Archivos:** `supabase/paguelofacil-payments-migration.sql`, `Components/mi-perfil/plan-upgrade.tsx`.
+- **Verificación:** tsc sin errores, `node --test` 66/66, build correcto. **No se probó el cobro**: faltan las variables de PagueloFacil y registrar el webhook en su panel.
+- **Pendiente:** configurar las variables de PagueloFacil en Cloudflare, corregir el comando de despliegue a `npm run deploy`, registrar el webhook (`/api/pagos/webhook`) y probar un pago en sandbox.
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Portada: rediseño desde "¿Qué es AthlonX?" hacia abajo
 
 - **Titular:** "Torneos, equipos y rendimiento / en un solo lugar". La frase de abajo va en verde. El eyebrow de arriba es "Para equipos, jugadores y entrenadores".
