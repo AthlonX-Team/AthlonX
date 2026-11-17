@@ -43,7 +43,7 @@ export function PlanCard({ accountType, accountId, withFeatures = false }: { acc
       <PlanUpgrade
         accountType={accountType}
         accountId={accountId}
-        currentCode={plan.code}
+        currentCodes={plan.active_codes}
         onBack={() => setUpgrading(false)}
         onActivated={async () => {
           setUpgrading(false)

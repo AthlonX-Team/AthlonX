@@ -137,6 +137,22 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Varios planes por cuenta (un Pro por rol)
+
+- **Decisión de Edwin:** una persona puede tener Atleta Pro y Entrenador Pro a la vez, o solo uno. Pro Completo no se vende. Organización solo tiene Free.
+- **Base (aplicado):** `supabase/account-multi-plans-migration.sql` en `mlvtsgseneqzihwkiatg`.
+  - `account_plans`: clave primaria `(account_type, account_id, plan_code)`. Antes era `(account_type, account_id)`, que permitía un solo plan por cuenta.
+  - Nueva función `account_effective_plans`: planes activos de la cuenta o, si no tiene ninguno, su Free.
+  - Permisos y límites (`persona_flag`, `persona_has_flag`, `persona_limit`, `calendar_current_plan`) se calculan sobre todos los planes activos. Un límite sin tope en cualquier plan vale como sin tope.
+  - `platform_account_plan` devuelve el plan combinado: nombres unidos, precio sumado, funciones y límites combinados, y `active_codes` con los planes comprados.
+  - `platform_redeem_plan_code` agrega o renueva un plan sin reemplazar los demás.
+  - `google_import_event` toma el límite de los planes efectivos, para no fallar cuando hay dos.
+  - Verificado: las 5 filas de `account_plans` se conservan. Una cuenta con Entrenador Pro sigue con permiso (`true`) y límite de 3 equipos.
+- **Aplicación:** `Components/mi-perfil/plan-card.tsx`, `plan-upgrade.tsx` y `lib/account-plans.ts`. "Mejorar plan" marca como actuales todos los planes activos. Free ya no aparece como "Comprar".
+- **Cuentas de revisión:** si se eliminan las cuentas, sus filas de `account_plans` deben borrarse también. Sin filas, la cuenta usa su Free sin problema.
+- **Verificación:** tsc sin errores, lint sin errores (2 advertencias que ya existían en `plan-card.tsx`), `node --test` 66/66, build correcto. **No se probó en navegador.**
+- **Pendiente:** probar la compra de dos planes en una cuenta de prueba. `platform_account_stats` cuenta filas y no cuentas distintas, así que una persona con dos planes suma dos en "con plan pagado".
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Planes de revisión aplicados; pendiente: varios Pro por persona
 
 - **Aplicado en la base** (`mlvtsgseneqzihwkiatg`): `supabase/plans-review-prices-migration.sql`.
