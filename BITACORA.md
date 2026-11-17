@@ -144,6 +144,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Compra: pagar con tarjeta y código promocional en opciones separadas
+
+- **Qué:** al elegir un plan, aparecen dos tarjetas. "Pagar con tarjeta" (con la renovación automática) y "Código promocional" (con su botón "Aplicar código"). El cobro con tarjeta ya no envía ningún código.
+- **Archivos:** `Components/mi-perfil/plan-purchase-options.tsx` (nuevo), `Components/mi-perfil/plan-upgrade.tsx`.
+- **Pendiente:** el error "Falta la configuración secreta de PagueloFacil en el servidor" aparece cuando el despliegue no tiene `PAGUELOFACIL_CCLW` o `PAGUELOFACIL_ACCESS_TOKEN`. Revisar que los nombres estén exactos en Cloudflare y volver a desplegar después de guardarlos.
+- **Verificación:** tsc sin errores, lint sin errores, `node --test` 66/66, build correcto. **No se probó en navegador.**
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Migración de pagos aplicada; corrección del webhook; texto de compra
 
 - **Migración aplicada:** `supabase/paguelofacil-payments-migration.sql` en `mlvtsgseneqzihwkiatg`. Antes de aplicarla, revisé que no tuviera `DROP` ni `DELETE`, y la ejecuté en una transacción con `ROLLBACK` para comprobar que compila. Verificado después: existen las cinco funciones de pago. Las 5 cuentas de planes, los intentos y las suscripciones quedaron como estaban.
