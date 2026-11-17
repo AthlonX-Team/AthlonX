@@ -152,6 +152,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Verificación:** consulta de solo lectura. **No se probó el pago de punta a punta.**
 - **Pendiente:** repetir el intento de pago en `athlonx.world` y revisar la orden en la demo de PagueloFacil.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Dirección obligatoria para comprar un plan
+
+- **Qué:** el perfil de persona tiene el campo Dirección (en Información personal). Antes de crear un cobro, el servidor revisa que la persona tenga dirección. Si no la tiene, responde `direccion_requerida` y la compra muestra un enlace a "Completar mi dirección".
+- **Base (aplicado):** `supabase/profile-address-migration.sql`: columna `address` en `profiles`. Probado con `ROLLBACK` y verificado después.
+- **Archivos:** `supabase/profile-address-migration.sql`, `lib/mi-perfil/types.ts`, `lib/mi-perfil/utils/utils.ts`, hook y acciones de Mi perfil, `persona-identity-section.tsx`, `app/api/pagos/crear/route.ts`, `Components/mi-perfil/plan-upgrade.tsx`, `Components/mi-perfil/plan-message.tsx` (nuevo).
+- **Verificación:** tsc sin errores, `node --test` 66/66, build correcto. **No se probó en navegador.**
+- **Pendiente:** el día 31 en PagueloFacil no se puede verificar hasta que llegue la fecha; hay que confirmarlo con soporte.
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Compra: pagar con tarjeta y código promocional en opciones separadas
 
 - **Qué:** al elegir un plan, aparecen dos tarjetas. "Pagar con tarjeta" (con la renovación automática) y "Código promocional" (con su botón "Aplicar código"). El cobro con tarjeta ya no envía ningún código.

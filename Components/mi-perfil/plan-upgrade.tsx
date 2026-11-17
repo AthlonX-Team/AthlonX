@@ -1,13 +1,13 @@
 'use client'
 
-import { Info } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatUsd } from '../../lib/admin'
 import { loadUpgradePlans, redeemPlanCode, type AccountType, type CatalogPlan } from '../../lib/account-plans'
 import { supabase } from '../../lib/supabase'
-import { Button, Notice } from '../mi-equipo/ui'
+import { Button } from '../mi-equipo/ui'
 import { priceLabel } from './plan-labels'
 import { PlanPurchaseOptions } from './plan-purchase-options'
+import { PlanMessage, type PlanMessageData } from './plan-message'
 
 // Mejorar plan: tres planes, botón Volver a cuenta y tarjeta de código promocional, como en el diseño.
 export function PlanUpgrade({
@@ -28,7 +28,7 @@ export function PlanUpgrade({
   const [code, setCode] = useState('')
   const [autoRenew, setAutoRenew] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
+  const [message, setMessage] = useState<PlanMessageData | null>(null)
   const promoRef = useRef<HTMLDivElement>(null)
   const selectedPlan = plans.find((plan) => plan.code === selected) ?? null
 
@@ -75,7 +75,12 @@ export function PlanUpgrade({
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ accountType, accountId, planCode: selected, promoCode: null, autoRenew }),
       })
-      const result = (await response.json()) as { url?: string; error?: string }
+      const result = (await response.json()) as { url?: string; error?: string; code?: string }
+      if (result.code === 'direccion_requerida') {
+        setMessage({ tone: 'danger', text: result.error ?? '', href: '/mi-perfil?seccion=identidad' })
+        setSaving(false)
+        return
+      }
       if (!response.ok || !result.url) {
         if (result.error?.includes('US$ 0')) {
           await apply()
@@ -135,11 +140,7 @@ export function PlanUpgrade({
         })}
       </div>
 
-      {message && !selectedPlan && (
-        <Notice tone={message.tone === 'success' ? 'success' : 'danger'} icon={Info}>
-          {message.text}
-        </Notice>
-      )}
+      {message && !selectedPlan && <PlanMessage message={message} />}
       {selectedPlan && (
         <div ref={promoRef}>
           <PlanPurchaseOptions
@@ -159,9 +160,7 @@ export function PlanUpgrade({
           />
           {message && (
             <div className="mt-4">
-              <Notice tone={message.tone === 'success' ? 'success' : 'danger'} icon={Info}>
-                {message.text}
-              </Notice>
+              <PlanMessage message={message} />
             </div>
           )}
         </div>

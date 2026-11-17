@@ -16,6 +16,8 @@ export function PersonaIdentitySection({ vm }: { vm: PersonaprofileviewVm }) {
     setLastName,
     phone,
     setPhone,
+    address,
+    setAddress,
     bloodType,
     setBloodType,
     birthDate,
@@ -35,6 +37,7 @@ export function PersonaIdentitySection({ vm }: { vm: PersonaprofileviewVm }) {
           <Field label="Nombre" value={firstName} onChange={setFirstName} disabled={disabled} maxLength={60} />
           <Field label="Apellido" value={lastName} onChange={setLastName} disabled={disabled} maxLength={60} />
           <PhoneField label="Teléfono" value={phone} onChange={setPhone} disabled={disabled} countries={countries} />
+          <Field label="Dirección" value={address} onChange={setAddress} disabled={disabled} maxLength={200} />
           <SelectField
             label="Tipo de sangre"
             value={bloodType}

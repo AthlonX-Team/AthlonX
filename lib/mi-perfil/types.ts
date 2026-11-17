@@ -9,6 +9,7 @@ export type PersonaProfile = {
   lastName: string
   fullName: string
   phone: string
+  address: string
   bloodType: string
   birthDate: string | null
   athlonxCode: string
