@@ -12,13 +12,13 @@ import { priceLabel } from './plan-labels'
 export function PlanUpgrade({
   accountType,
   accountId,
-  currentCode,
+  currentCodes,
   onBack,
   onActivated,
 }: {
   accountType: AccountType
   accountId: string
-  currentCode: string
+  currentCodes: string[]
   onBack: () => void
   onActivated: () => void | Promise<void>
 }) {
@@ -99,8 +99,8 @@ export function PlanUpgrade({
       <p className="font-display text-[44px] uppercase leading-none text-[var(--ax-accent-text)]">Mejorar plan</p>
 
       <div className="grid gap-4 md:grid-cols-3">
-        {plans.map((plan) => {
-          const current = plan.code === currentCode
+        {plans.filter((plan) => Number(plan.monthly_price) > 0 || plan.price_pending).map((plan) => {
+          const current = currentCodes.includes(plan.code)
           return (
             <article key={plan.code} className={`flex flex-col gap-3 rounded-[20px] border bg-[var(--ax-surface)] p-6 ${current ? 'border-[var(--ax-accent)]' : 'border-[var(--ax-line)]'}`}>
               <p className="font-display text-[44px] uppercase leading-none text-[var(--ax-accent-text)]">{plan.name}</p>

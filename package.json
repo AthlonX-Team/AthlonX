@@ -17,7 +17,7 @@
     "country-flag-icons": "^1.6.20",
     "libphonenumber-js": "^1.13.15",
     "lucide-react": "^1.21.0",
-    "next": "^16.4.2",
+    "next": "^16.4.6",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-icons": "^5.7.0"
@@ -28,7 +28,7 @@
     "@types/react": "19.2.17",
     "autoprefixer": "^10.5.0",
     "eslint": "^9.0.0",
-    "eslint-config-next": "^16.4.2",
+    "eslint-config-next": "^16.4.6",
     "postcss": "^8.5.13",
     "tailwindcss": "^4.2.4",
     "typescript": "5.8.2",

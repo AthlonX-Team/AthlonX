@@ -17,6 +17,8 @@ export type AccountPlan = {
   features: string[]
   ends_at: string | null
   is_free: boolean
+  // Códigos de los planes pagados que tiene la cuenta (una persona puede tener varios, uno por rol).
+  active_codes: string[]
 }
 
 export type CatalogPlan = {

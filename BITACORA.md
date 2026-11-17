@@ -144,6 +144,95 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Portada: titular sin repeticiones y Nosotros con diseño editorial
+
+- **Titular:** "Tu equipo, en un solo lugar" (la frase "en un solo lugar" se conserva en verde). Se quitó "convocado y medido" y se cambió el eyebrow a "Gestión deportiva de punta a punta".
+- **Repeticiones:** se revisaron los textos de la portada. Ya no se repiten "convoca", "mide", "gratis" ni "lugar", y los pasos de cada perfil ya no repiten sus tarjetas.
+- **Nosotros:** diseño editorial. Título grande y fijo a la izquierda, y tres pasos numerados a la derecha separados por líneas. Ya no usa tarjetas. Pilares: Organiza, Responde y Mide.
+- **Archivos:** `app/page.tsx`, `app/_home/que-es-section.tsx`, `app/_home/home-data.ts`, `app/_home/planes-section.tsx`, `app/_home/cierre-section.tsx`.
+- **Verificación:** tsc sin errores, lint sin errores, build correcto. **No se revisó en pantalla**: Playwright no conectó.
+- **Pendiente:** revisar el diseño en escritorio y móvil, en tema oscuro (la portada es oscura).
+
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Pendiente al eliminar cuentas de revisión; revisión de GHSA-mfr8-8qww-v76h
+
+- **Pendiente para el lanzamiento:** al eliminar las cuentas de revisión, borrar también sus filas en `account_plans`. Sin filas, la cuenta usa su plan Free. Pero las filas quedan sin uso, porque `account_plans` no tiene vínculo con la tabla de usuarios. Ver `supabase/account-multi-plans-migration.sql` para la clave de la tabla.
+- **Aviso GHSA-mfr8-8qww-v76h (Next.js):** la versión afectada es de 16.3.0 a 16.4.4, y la corregida es 16.4.5. El proyecto usa **16.4.6** (`node_modules/next`), así que ya está corregido. El aviso solo afecta a apps que usan `'use cache'` o `unstable_cache()`. Este proyecto no usa ninguna de las dos (búsqueda en `app`, `Components`, `lib` y la configuración). El texto pegado no incluye el identificador CVE, así que no lo verifiqué.
+- **Auditoría actual (solo dependencias de producción):** Next ya no aparece. Quedan 4 moderadas y 6 altas en otros paquetes. No se tocaron en este cambio.
+- **Pendiente:** revisar las vulnerabilidades restantes de `npm audit` antes del lanzamiento.
+
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Varios planes por cuenta (un Pro por rol)
+
+- **Decisión de Edwin:** una persona puede tener Atleta Pro y Entrenador Pro a la vez, o solo uno. Pro Completo no se vende. Organización solo tiene Free.
+- **Base (aplicado):** `supabase/account-multi-plans-migration.sql` en `mlvtsgseneqzihwkiatg`.
+  - `account_plans`: clave primaria `(account_type, account_id, plan_code)`. Antes era `(account_type, account_id)`, que permitía un solo plan por cuenta.
+  - Nueva función `account_effective_plans`: planes activos de la cuenta o, si no tiene ninguno, su Free.
+  - Permisos y límites (`persona_flag`, `persona_has_flag`, `persona_limit`, `calendar_current_plan`) se calculan sobre todos los planes activos. Un límite sin tope en cualquier plan vale como sin tope.
+  - `platform_account_plan` devuelve el plan combinado: nombres unidos, precio sumado, funciones y límites combinados, y `active_codes` con los planes comprados.
+  - `platform_redeem_plan_code` agrega o renueva un plan sin reemplazar los demás.
+  - `google_import_event` toma el límite de los planes efectivos, para no fallar cuando hay dos.
+  - Verificado: las 5 filas de `account_plans` se conservan. Una cuenta con Entrenador Pro sigue con permiso (`true`) y límite de 3 equipos.
+- **Aplicación:** `Components/mi-perfil/plan-card.tsx`, `plan-upgrade.tsx` y `lib/account-plans.ts`. "Mejorar plan" marca como actuales todos los planes activos. Free ya no aparece como "Comprar".
+- **Cuentas de revisión:** si se eliminan las cuentas, sus filas de `account_plans` deben borrarse también. Sin filas, la cuenta usa su Free sin problema.
+- **Verificación:** tsc sin errores, lint sin errores (2 advertencias que ya existían en `plan-card.tsx`), `node --test` 66/66, build correcto. **No se probó en navegador.**
+- **Pendiente:** probar la compra de dos planes en una cuenta de prueba. `platform_account_stats` cuenta filas y no cuentas distintas, así que una persona con dos planes suma dos en "con plan pagado".
+
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Planes de revisión aplicados; pendiente: varios Pro por persona
+
+- **Aplicado en la base** (`mlvtsgseneqzihwkiatg`): `supabase/plans-review-prices-migration.sql`.
+  - Precio de $5.00 y precio definido en `atleta_pro`, `entrenador_pro` y `team_pro`.
+  - Desactivados: `pro`, `elite`, `pro_completo`, `club_pro`, `club_elite`, `team_elite`, `org_pro`, `org_elite`.
+  - Organización queda solo con Free (`org_free`). Persona: Free, Atleta Pro, Entrenador Pro. Equipo: Free y Equipo Pro.
+  - Verificado con consulta de solo lectura. Las cuentas en `pro_completo` (1) siguen con su plan, que ya no se vende. Se eliminarán al lanzar, según Edwin.
+- **Hallazgo:** `account_plans` tiene clave primaria `(account_type, account_id)`, así que cada cuenta tiene un solo plan. Una persona no puede tener Atleta Pro y Entrenador Pro a la vez. Hace falta cambiar el modelo antes de vender los dos.
+- **Portada:** los planes de la portada ya coinciden con la base.
+- **Pendiente:** diseño del modelo de planes por rol y aprobación. Propuesta: clave `(account_type, account_id, plan_code)`, funciones de permiso en la base (no solo en la interfaz) y una marca `origen = 'revision'` en las cuentas de prueba para quitarlas de una vez al lanzar.
+
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Portada: planes por rol (Atleta Pro, Entrenador Pro, Equipo Pro)
+
+- **Decisión de Edwin:** no existe un "Pro" de persona. El Pro se compra por rol: Atleta Pro y Entrenador Pro. La cuenta de equipo tiene un solo Pro (Equipo Pro). Organización no tiene Pro por ahora. Todos los Pro a $5.00 al mes.
+- **Portada:** muestra Free (por defecto), Atleta Pro, Entrenador Pro y Equipo Pro. Se quitó el "Pro" de persona. Las funciones son las de la base (`atleta_pro`, `entrenador_pro`, `team_pro`). Se dejó fuera "Formaciones, anuncios y reportes" de Entrenador Pro, porque esas secciones están ocultas del menú.
+- **Archivos:** `app/_home/home-data.ts`, `app/_home/planes-section.tsx`.
+- **Base de datos (sin aplicar):** los precios y los planes que se desactivan requieren aprobación. Hoy hay 5 cuentas en planes que siguen vendiéndose: `team_pro` (1), `atleta_pro` (1), `entrenador_pro` (2) y `pro_completo` (1). Desactivar `pro_completo` deja a una cuenta en un plan inactivo.
+- **Verificación:** tsc sin errores, lint sin errores, `node --test` 66/66, build correcto. **No se probó en navegador.**
+- **Pendiente:** aprobar el SQL de precios y desactivación; decidir qué pasa con la cuenta en Pro Completo; decidir el destino de los planes de organización.
+
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Portada con enfoque en lo que se puede hacer hoy y planes Free y Pro
+
+- **Qué:** se mantuvo el diseño del titular y se cambiaron los textos para vender a equipos, jugadores y entrenadores:
+  - Titular: "Tu equipo, convocado y medido, en un solo lugar". Botones: "Crear mi cuenta gratis" e "Iniciar sesión". Con sesión iniciada queda solo "Mi cuenta".
+  - "¿Qué es AthlonX?" con tres pilares: Organiza, Confirma, Mide.
+  - "Qué puedes hacer desde el primer día": cinco acciones, con "Tabla de posiciones" y "Mide tu rendimiento" según las respuestas de Edwin.
+  - "Para quién": Equipos, Entrenadores y Jugadores, cada uno con su primer paso.
+  - "Planes": Free (por defecto, $0) y Pro ($5.00 al mes). El precio está en `PRO_PRICE` en `app/_home/home-data.ts`.
+  - Preguntas frecuentes y cierre con "Crear mi cuenta gratis".
+  - Voleibol se quitó de la portada; Baloncesto aparece como "En camino".
+- **Archivos:** `app/page.tsx`, `app/_home/home-data.ts` (nuevo), `app/_home/home-cta.tsx` (nuevo), `app/_home/acciones-section.tsx`, `app/_home/para-quien-section.tsx`, `app/_home/planes-section.tsx`, `app/_home/preguntas-section.tsx`, `app/_home/cierre-section.tsx`, `app/_home/que-es-section.tsx`. Se borró `app/_home/que-es-data.ts`.
+- **Diferencias con la base (no se tocaron):**
+  - En `plans` de persona, el plan Pro tiene precio de 4.99 y está inactivo (`is_active = false`). Edwin pidió $5.00.
+  - Hay nueve planes de persona en la base (Free, Atleta Pro, Pro, Entrenador Pro, Pro Completo, Élite, Club Pro, Club Élite). Solo se pidieron dos en la portada.
+  - Las funciones de Pro en la portada son las de la base para persona, no las de equipos.
+- **Verificación:** tsc sin errores, lint sin errores, `node --test` 66/66, build correcto. **No se probó en navegador.**
+- **Pendiente:** confirmar precio y funciones de Pro antes de pasar a `main`; decidir el destino de los planes que sobran en la base.
+
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Portada y menú: "Mi cuenta" cuando hay sesión; Nosotros fuera del menú
+
+- **Qué:**
+  - Con sesión iniciada, el menú y la portada muestran un solo botón, **Mi cuenta**, que lleva a `/busqueda`. Sin sesión siguen "Iniciar sesión" y "Registrarse". Mientras se consulta la sesión se muestran los botones de siempre, para no mostrar un estado equivocado.
+  - "Nosotros" se quitó del menú y del pie. Su contenido ya está debajo de la portada.
+- **Archivos:** `Components/use-signed-in.ts` (nuevo, estado de sesión con `onAuthStateChange`), `app/page.tsx`, `Components/menu-modules/sections/block-1.tsx`, `Components/menu/utils.ts`, `Components/site-footer.tsx`.
+- **Verificación:** tsc sin errores, `node --test` 66/66, build correcto. Las advertencias de lint son de `<img>` y ya existían. **No se probó en navegador.**
+- **Pendiente:** probar con sesión iniciada y sin ella, en escritorio y móvil.
+
+## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Portada: "¿Qué es AthlonX?" debajo del inicio; Nosotros sale de su página
+
+- **Qué:** la sección Nosotros se movió a la portada, debajo del inicio, con el título "¿Qué es AthlonX?". Ahora describe todo lo que hace la plataforma: torneos, equipos, calendario, estadísticas, entrenamientos, carga y salud, finanzas y organizaciones. Incluye tres pilares (Competencia, Equipo, Rendimiento), los cargos que usan la plataforma y las disciplinas.
+- **Quitado:** el contenido anterior, que solo hablaba de torneos (problemas, formatos de torneo y hoja de ruta). No se mencionan planes, porque su revisión aún no termina.
+- **/nosotros** ahora redirige a `/#que-es`. Se quitó de `app/sitemap.ts`.
+- **Archivos:** `app/page.tsx`, `app/_home/que-es-section.tsx` (nuevo), `app/_home/que-es-data.ts` (nuevo), `app/_home/section-head.tsx` (movido desde `app/nosotros/_components/`), `app/nosotros/page.tsx` (redirección), `app/sitemap.ts`.
+- **Verificación:** tsc sin errores, lint sin errores en los archivos tocados, build compila y genera las 53 rutas. **El build termina con código de error** por el chequeo de seguridad de Next.js 16.4.2 (aviso moderado GHSA-mfr8-8qww-v76h, rango 16.3.0–16.4.4). La app no usa `unstable_cache` ni `'use cache'`, así que el aviso no aplica al código, pero el build se detiene igual. **No se cambió la versión de Next**, porque es una dependencia y requiere autorización.
+- **Build corregido:** Edwin autorizó la actualización. Next pasa de 16.4.2 a 16.4.6 (`next` y `eslint-config-next`). El aviso de seguridad desaparece de `npm audit` y el build termina con código 0. Tests 66/66 y tsc sin errores.
+- **Pendiente:** `npm audit` aún marca otras dependencias (5 moderadas y 6 altas) fuera de Next; no se tocaron. Revisar el texto de la portada con Edwin. No se probó en navegador.
+
 ## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Mi perfil: sección Suscripción
 
 - **Qué:** en Mi perfil de persona hay una sección nueva, **Suscripción**, que muestra el plan actual: nombre, precio, vencimiento, límite de actividades personales y la lista de lo que incluye. Desde ahí se mejora el plan. La tarjeta de plan salió de la sección Cuenta.

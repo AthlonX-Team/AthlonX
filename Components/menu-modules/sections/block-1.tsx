@@ -3,10 +3,12 @@
 import Link from 'next/link'
 import { Menu as MenuIcon, X, ArrowUpRight } from 'lucide-react'
 import { links } from '../../menu/utils'
+import { useSignedIn } from '../../use-signed-in'
 import type { MenuVm } from '../hooks/use-menu-state'
 
 export function MenuBlock1({ vm }: { vm: MenuVm }) {
   const { open, setOpen, activeLabel, linkRefs, indicator, closeMenu, openAuth } = vm
+  const signedIn = useSignedIn() === true
   return (
     <>
       <header className="relative z-50 px-4 pt-4 md:px-8 md:pt-8">
@@ -39,14 +41,24 @@ export function MenuBlock1({ vm }: { vm: MenuVm }) {
                 style={{ left: indicator.left, width: indicator.width }}
               />
             </div>
-            <button
-              type="button"
-              onClick={() => openAuth('login')}
-              className="inline-flex items-center gap-2 rounded-full border border-[#B4FF45] px-5 py-3 text-sm font-bold text-[#d9ffb1] transition hover:bg-[#B4FF45] hover:text-[#10151b]"
-            >
-              <span>Iniciar sesión</span>
-              <ArrowUpRight size={16} />
-            </button>
+            {signedIn ? (
+              <Link
+                href="/busqueda"
+                className="inline-flex items-center gap-2 rounded-full border border-[#B4FF45] px-5 py-3 text-sm font-bold text-[#d9ffb1] transition hover:bg-[#B4FF45] hover:text-[#10151b]"
+              >
+                <span>Mi cuenta</span>
+                <ArrowUpRight size={16} />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuth('login')}
+                className="inline-flex items-center gap-2 rounded-full border border-[#B4FF45] px-5 py-3 text-sm font-bold text-[#d9ffb1] transition hover:bg-[#B4FF45] hover:text-[#10151b]"
+              >
+                <span>Iniciar sesión</span>
+                <ArrowUpRight size={16} />
+              </button>
+            )}
           </div>
 
           <button
@@ -93,30 +105,47 @@ export function MenuBlock1({ vm }: { vm: MenuVm }) {
                 <ArrowUpRight size={18} />
               </Link>
             ))}
-            <button
-              type="button"
-              onClick={() => openAuth('login')}
-              style={{ transitionDelay: open ? '330ms' : '0ms' }}
-              className={[
-                'mt-2 block w-full rounded-xl bg-[#B4FF45] px-4 py-4 text-center font-bold text-[#10151b]',
-                'transition-all duration-300 ease-out hover:bg-[#c8ff7a] active:scale-[0.98]',
-                open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
-              ].join(' ')}
-            >
-              Iniciar sesión
-            </button>
-            <button
-              type="button"
-              onClick={() => openAuth('register')}
-              style={{ transitionDelay: open ? '390ms' : '0ms' }}
-              className={[
-                'mt-2 block w-full rounded-xl border border-white/20 px-4 py-4 text-center font-bold text-white',
-                'transition-all duration-300 ease-out hover:bg-white/10 active:scale-[0.98]',
-                open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
-              ].join(' ')}
-            >
-              Registrarse
-            </button>
+            {signedIn ? (
+              <Link
+                href="/busqueda"
+                onClick={closeMenu}
+                style={{ transitionDelay: open ? '330ms' : '0ms' }}
+                className={[
+                  'mt-2 block w-full rounded-xl bg-[#B4FF45] px-4 py-4 text-center font-bold text-[#10151b]',
+                  'transition-all duration-300 ease-out hover:bg-[#c8ff7a] active:scale-[0.98]',
+                  open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
+                ].join(' ')}
+              >
+                Mi cuenta
+              </Link>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openAuth('login')}
+                  style={{ transitionDelay: open ? '330ms' : '0ms' }}
+                  className={[
+                    'mt-2 block w-full rounded-xl bg-[#B4FF45] px-4 py-4 text-center font-bold text-[#10151b]',
+                    'transition-all duration-300 ease-out hover:bg-[#c8ff7a] active:scale-[0.98]',
+                    open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
+                  ].join(' ')}
+                >
+                  Iniciar sesión
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuth('register')}
+                  style={{ transitionDelay: open ? '390ms' : '0ms' }}
+                  className={[
+                    'mt-2 block w-full rounded-xl border border-white/20 px-4 py-4 text-center font-bold text-white',
+                    'transition-all duration-300 ease-out hover:bg-white/10 active:scale-[0.98]',
+                    open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
+                  ].join(' ')}
+                >
+                  Registrarse
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>
