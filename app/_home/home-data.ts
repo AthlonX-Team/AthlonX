@@ -2,7 +2,7 @@ import { BarChart3, CalendarCheck, ClipboardList, Trophy, UserRound, Users, Wall
 import { BasketballIcon, RugbyBallIcon, SoccerBallIcon } from '../../Components/sport-icons'
 
 // Precio del plan Pro, en dólares al mes. Cambiarlo aquí actualiza la portada.
-export const PRO_PRICE = '5.00'
+export const PRO_PRICE = '4.99'
 
 export const pillars = [
   { title: 'Organiza', text: 'Plantilla, convocatorias por fecha y cuotas, siempre al día.' },

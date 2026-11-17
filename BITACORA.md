@@ -152,6 +152,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Verificación:** consulta de solo lectura. **No se probó el pago de punta a punta.**
 - **Pendiente:** repetir el intento de pago en `athlonx.world` y revisar la orden en la demo de PagueloFacil.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Precio Pro a 4.99 al mes
+
+- **Qué:** `atleta_pro`, `entrenador_pro` y `team_pro` pasan de 5.00 a 4.99 al mes. La portada toma el precio de `PRO_PRICE` (`app/_home/home-data.ts`), ya en 4.99.
+- **Base (aplicado):** `supabase/plans-price-4-99-migration.sql`. Probado con `ROLLBACK` y verificado después. Solo afecta compras nuevas; las cuentas con el plan no cambian.
+- **Pendiente:** que el plan recurrente en PagueloFacil tenga el mismo monto, 4.99.
+- **Verificación:** tsc sin errores, `node --test` 66/66, build correcto.
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Dirección obligatoria para comprar un plan
 
 - **Qué:** el perfil de persona tiene el campo Dirección (en Información personal). Antes de crear un cobro, el servidor revisa que la persona tenga dirección. Si no la tiene, responde `direccion_requerida` y la compra muestra un enlace a "Completar mi dirección".
