@@ -144,6 +144,14 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Permisos de service_role para los cobros
+
+- **Problema:** al pagar, aparecía `permission denied for function platform_mark_payment_link`. Las funciones que llama el servidor con la clave de servicio no tenían permiso para `service_role`: la migración de pagos quitó los permisos y no los devolvió.
+- **Aplicado** (`supabase/paguelofacil-service-grants-migration.sql`): permiso de ejecución para `service_role` en `platform_mark_payment_link`, `platform_fail_payment_intent` y `platform_process_paguelofacil_webhook`. Probado con `ROLLBACK` antes de aplicar. Verificado después con consulta de solo lectura.
+- **Sin cambio:** `platform_prepare_payment_intent` y `platform_payment_intent_status` las llama la sesión del usuario (rol `authenticated`), que ya tenía permiso.
+- **Verificación:** consulta de solo lectura. **No se probó el pago de punta a punta.**
+- **Pendiente:** repetir el intento de pago en `athlonx.world` y revisar la orden en la demo de PagueloFacil.
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Compra: pagar con tarjeta y código promocional en opciones separadas
 
 - **Qué:** al elegir un plan, aparecen dos tarjetas. "Pagar con tarjeta" (con la renovación automática) y "Código promocional" (con su botón "Aplicar código"). El cobro con tarjeta ya no envía ningún código.
