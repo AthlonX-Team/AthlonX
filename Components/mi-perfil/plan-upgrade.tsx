@@ -4,6 +4,7 @@ import { Info } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatUsd } from '../../lib/admin'
 import { loadUpgradePlans, redeemPlanCode, type AccountType, type CatalogPlan } from '../../lib/account-plans'
+import { supabase } from '../../lib/supabase'
 import { Button, Notice, inputClass } from '../mi-equipo/ui'
 import { priceLabel } from './plan-labels'
 
@@ -24,6 +25,7 @@ export function PlanUpgrade({
   const [plans, setPlans] = useState<CatalogPlan[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [code, setCode] = useState('')
+  const [autoRenew, setAutoRenew] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
   const promoRef = useRef<HTMLElement>(null)
@@ -54,6 +56,35 @@ export function PlanUpgrade({
     } catch (err) {
       setMessage({ tone: 'danger', text: (err as Error).message })
     } finally {
+      setSaving(false)
+    }
+  }
+
+  async function pay() {
+    if (!selected) return
+    setSaving(true)
+    setMessage(null)
+    try {
+      if (!supabase) throw new Error('La conexión no está disponible.')
+      const { data } = await supabase.auth.getSession()
+      const token = data.session?.access_token
+      if (!token) throw new Error('Tu sesión expiró. Inicia sesión nuevamente.')
+      const response = await fetch('/api/pagos/crear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ accountType, accountId, planCode: selected, promoCode: code.trim() || null, autoRenew }),
+      })
+      const result = (await response.json()) as { url?: string; error?: string }
+      if (!response.ok || !result.url) {
+        if (result.error?.includes('US$ 0')) {
+          await apply()
+          return
+        }
+        throw new Error(result.error || 'No se pudo preparar el pago.')
+      }
+      window.location.assign(result.url)
+    } catch (err) {
+      setMessage({ tone: 'danger', text: (err as Error).message })
       setSaving(false)
     }
   }
@@ -117,6 +148,13 @@ export function PlanUpgrade({
             </Notice>
           )}
           <input className={inputClass} placeholder="Ingresa tu código" value={code} onChange={(e) => setCode(e.target.value)} />
+          <label className="flex items-start gap-3 text-sm text-[var(--ax-text)]">
+            <input type="checkbox" checked={autoRenew} onChange={(event) => setAutoRenew(event.target.checked)} className="mt-1 accent-[var(--ax-accent)]" />
+            <span>
+              Activar renovación automática mensual
+              <span className="block text-xs text-[var(--ax-muted)]">Puedes desactivarla después. PagueloFacil procesa el cobro recurrente.</span>
+            </span>
+          </label>
           <div className="flex justify-end gap-3">
             <Button
               variant="secondary"
@@ -128,8 +166,8 @@ export function PlanUpgrade({
             >
               Cancelar
             </Button>
-            <Button variant="primary" className="w-[200px]" disabled={saving || !code.trim()} onClick={() => void apply()}>
-              Aplicar código
+            <Button variant="primary" className="w-[220px]" disabled={saving} onClick={() => void pay()}>
+              Pagar con tarjeta
             </Button>
           </div>
         </section>

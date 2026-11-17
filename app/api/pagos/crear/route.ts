@@ -1,0 +1,47 @@
+import { NextResponse } from 'next/server'
+import { caller } from '../../../../lib/server/caller'
+import { adminClient, createPaguelofacilLink, paymentReturnUrl, type PaymentAccountType } from '../../../../lib/server/paguelofacil'
+
+export const dynamic = 'force-dynamic'
+
+export async function POST(request: Request) {
+  try {
+    const identity = await caller(request)
+    if (!identity) return NextResponse.json({ error: 'Inicia sesión para comprar un plan.' }, { status: 401 })
+    const body = (await request.json()) as { accountType?: PaymentAccountType; accountId?: string; planCode?: string; promoCode?: string; autoRenew?: boolean }
+    if (!body.accountType || !body.accountId || !body.planCode) return NextResponse.json({ error: 'Faltan datos del plan.' }, { status: 400 })
+
+    const { data: intent, error } = await identity.client.rpc('platform_prepare_payment_intent', {
+      p_account_type: body.accountType,
+      p_account_id: body.accountId,
+      p_plan_code: body.planCode,
+      p_promo_code: body.promoCode ?? null,
+      p_auto_renew: body.autoRenew === true,
+    })
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+    const prepared = intent as { id: string; reference: string; amount: number }
+    const returnUrl = `${paymentReturnUrl(request)}?order=${encodeURIComponent(prepared.reference)}`
+    try {
+      const link = await createPaguelofacilLink({
+        amount: Number(prepared.amount),
+        description: `AthlonX | Plan ${body.planCode} | Ref:${prepared.reference}`,
+        reference: prepared.reference,
+        returnUrl,
+      })
+      const admin = adminClient()
+      const { error: saveError } = await admin.rpc('platform_mark_payment_link', {
+        p_intent_id: prepared.id,
+        p_link_code: link.code,
+        p_checkout_url: link.url,
+      })
+      if (saveError) throw new Error(saveError.message)
+      return NextResponse.json({ reference: prepared.reference, url: link.url })
+    } catch (error) {
+      const admin = adminClient()
+      await admin.rpc('platform_fail_payment_intent', { p_intent_id: prepared.id, p_reason: error instanceof Error ? error.message : 'Error creando el checkout.' })
+      throw error
+    }
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'No se pudo crear el pago.' }, { status: 500 })
+  }
+}

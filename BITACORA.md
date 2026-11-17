@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-16 · `eltitox-analisis-paguelo-facil` · local → Base inicial de pagos con PagueloFacil
+
+- **Qué se hizo**: se preparó el flujo de checkout alojado de PagueloFacil para todos los tipos de cuenta, con intención mensual pendiente, precio y código promocional calculados en Supabase, checkout con tarjetas, renovación automática opcional, retorno de UX y consulta de estado.
+- **Seguridad**: el webhook procesa solo `AUTH_CAPTURE`, `CAPTURE` y `RECURRENT` aprobadas, valida el monto, consulta la transacción directamente en PagueloFacil y activa el plan mediante una función SQL bloqueada atómicamente. Los duplicados no vuelven a activar la suscripción.
+- **Archivos clave**: `supabase/paguelofacil-payments-migration.sql`, `lib/server/paguelofacil.ts`, `app/api/pagos/crear/route.ts`, `app/api/pagos/webhook/route.ts`, `app/api/pagos/estado/route.ts`, `app/pago/resultado/page.tsx`, `Components/mi-perfil/plan-upgrade.tsx`, `.env.example`.
+- **Verificación**: `npm run lint -- --quiet`, `npx tsc --noEmit` y `node --test tests/*.mjs` correctos (66/66). `npm run build` compila y lista las rutas, pero Next lo detiene al final por una alerta de seguridad de la versión instalada. No se aplicó la migración remota ni se ejecutó un cobro real; faltan credenciales Sandbox y prueba end-to-end.
+- **Pendiente**: aplicar la migración en Supabase después de revisar las tablas existentes, configurar `PAGUELOFACIL_CCLW` y `PAGUELOFACIL_ACCESS_TOKEN`, registrar el webhook con PagueloFacil y probar aprobados, rechazados, cancelados, expirados y reintentos.
 
 ## Pendientes
 
