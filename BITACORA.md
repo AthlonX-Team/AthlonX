@@ -137,6 +137,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Pendiente al eliminar cuentas de revisión; revisión de GHSA-mfr8-8qww-v76h
+
+- **Pendiente para el lanzamiento:** al eliminar las cuentas de revisión, borrar también sus filas en `account_plans`. Sin filas, la cuenta usa su plan Free. Pero las filas quedan sin uso, porque `account_plans` no tiene vínculo con la tabla de usuarios. Ver `supabase/account-multi-plans-migration.sql` para la clave de la tabla.
+- **Aviso GHSA-mfr8-8qww-v76h (Next.js):** la versión afectada es de 16.3.0 a 16.4.4, y la corregida es 16.4.5. El proyecto usa **16.4.6** (`node_modules/next`), así que ya está corregido. El aviso solo afecta a apps que usan `'use cache'` o `unstable_cache()`. Este proyecto no usa ninguna de las dos (búsqueda en `app`, `Components`, `lib` y la configuración). El texto pegado no incluye el identificador CVE, así que no lo verifiqué.
+- **Auditoría actual (solo dependencias de producción):** Next ya no aparece. Quedan 4 moderadas y 6 altas en otros paquetes. No se tocaron en este cambio.
+- **Pendiente:** revisar las vulnerabilidades restantes de `npm audit` antes del lanzamiento.
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Varios planes por cuenta (un Pro por rol)
 
 - **Decisión de Edwin:** una persona puede tener Atleta Pro y Entrenador Pro a la vez, o solo uno. Pro Completo no se vende. Organización solo tiene Free.
