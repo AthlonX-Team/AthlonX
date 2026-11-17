@@ -137,6 +137,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
 - [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
 
+## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Portada: planes por rol (Atleta Pro, Entrenador Pro, Equipo Pro)
+
+- **Decisión de Edwin:** no existe un "Pro" de persona. El Pro se compra por rol: Atleta Pro y Entrenador Pro. La cuenta de equipo tiene un solo Pro (Equipo Pro). Organización no tiene Pro por ahora. Todos los Pro a $5.00 al mes.
+- **Portada:** muestra Free (por defecto), Atleta Pro, Entrenador Pro y Equipo Pro. Se quitó el "Pro" de persona. Las funciones son las de la base (`atleta_pro`, `entrenador_pro`, `team_pro`). Se dejó fuera "Formaciones, anuncios y reportes" de Entrenador Pro, porque esas secciones están ocultas del menú.
+- **Archivos:** `app/_home/home-data.ts`, `app/_home/planes-section.tsx`.
+- **Base de datos (sin aplicar):** los precios y los planes que se desactivan requieren aprobación. Hoy hay 5 cuentas en planes que siguen vendiéndose: `team_pro` (1), `atleta_pro` (1), `entrenador_pro` (2) y `pro_completo` (1). Desactivar `pro_completo` deja a una cuenta en un plan inactivo.
+- **Verificación:** tsc sin errores, lint sin errores, `node --test` 66/66, build correcto. **No se probó en navegador.**
+- **Pendiente:** aprobar el SQL de precios y desactivación; decidir qué pasa con la cuenta en Pro Completo; decidir el destino de los planes de organización.
+
 ## 2026-11-16 · `claude/great-ritchie-2n8uq9` · nube → Portada con enfoque en lo que se puede hacer hoy y planes Free y Pro
 
 - **Qué:** se mantuvo el diseño del titular y se cambiaron los textos para vender a equipos, jugadores y entrenadores:

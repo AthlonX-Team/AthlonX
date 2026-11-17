@@ -24,6 +24,7 @@ export const audiences = [
   { icon: UserRound, title: 'Jugadores', text: 'Confirma tus convocatorias y tu asistencia, y sigue tu propio rendimiento con su evolución.', step: 'Confirma tu próxima actividad' },
 ]
 
+// Planes que se venden. El Pro se compra por rol: una persona con varios roles elige el Pro de cada uno.
 export const plans = [
   {
     name: 'Free',
@@ -31,29 +32,53 @@ export const plans = [
     period: 'Gratis',
     tagline: 'Para empezar, sin pagar.',
     badge: 'Plan por defecto',
-    highlight: false,
     features: ['Calendario y agenda de tu club', 'Confirmar asistencia', '5 actividades al mes, incluidas 2 repetidas', 'Perfil personal, de equipo y de organización'],
   },
   {
-    name: 'Pro',
+    name: 'Atleta Pro',
     price: PRO_PRICE,
     period: 'al mes',
-    tagline: 'Para equipos que llevan su temporada en serio.',
-    badge: 'Recomendado',
-    highlight: true,
+    tagline: 'Para jugadores que quieren seguir su rendimiento.',
+    badge: 'Para jugadores',
     features: [
-      'Actividades personales ilimitadas',
-      'Sincronización con Google y Outlook',
-      'Actividades repetidas',
-      'Recordatorios personalizados',
-      'Estadísticas de asistencia',
-      'Torneos oficiales por invitación',
+      'Actividades personales sin límite',
+      'Repetir actividades sin límite',
+      'Sincronización con Google Calendar y Outlook',
+      'Recordatorios personalizados (hasta 5 por evento)',
+      'Historial de estadísticas y comparar años',
+    ],
+  },
+  {
+    name: 'Entrenador Pro',
+    price: PRO_PRICE,
+    period: 'al mes',
+    tagline: 'Para entrenadores con varios equipos a cargo.',
+    badge: 'Para entrenadores',
+    features: [
+      'Actividades personales sin límite',
+      'Hasta 3 equipos y eventos de equipo sin límite',
+      'Sincronización con Google Calendar y Outlook',
+      'Recordatorios personalizados (hasta 5 por evento)',
+    ],
+  },
+  {
+    name: 'Equipo Pro',
+    price: PRO_PRICE,
+    period: 'al mes',
+    tagline: 'Para equipos con plantilla, cuotas y temporada completa.',
+    badge: 'Para equipos',
+    features: [
+      'Hasta 3 divisiones y 60 jugadores por división',
+      'Hasta 15 personas en cuerpo técnico y directiva',
+      'Eventos sin límite, con repetición',
+      'Finanzas: presupuesto, estadísticas, comprobantes y patrocinios',
+      'Reportes PDF y CSV con tu logotipo',
     ],
   },
 ]
 
 export const faqs = [
-  { q: '¿Necesito pagar para empezar?', a: 'No. Tu cuenta arranca en el plan Free y puedes pasar a Pro cuando lo necesites.' },
+  { q: '¿Necesito pagar para empezar?', a: 'No. Tu cuenta arranca en Free. Cuando lo necesites, pasas a Atleta Pro, Entrenador Pro o Equipo Pro, según tu rol.' },
   { q: '¿Puedo usarla con mi equipo actual?', a: 'Sí. Crea tu equipo, invita a tu plantilla y empieza a convocar desde el mismo día.' },
   { q: '¿Cómo cambio de plan?', a: 'Desde Mi perfil, en la sección Suscripción. Ahí ves tu plan actual y lo que incluye.' },
 ]
