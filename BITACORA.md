@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Registros de Cloudflare en `wrangler.jsonc`
+
+- **Qué se hizo**: Edwin activó los registros (Logs) del Worker en el panel de Cloudflare. Se copió el bloque `observability` a `wrangler.jsonc` (logs activos con muestreo 1 y registros de invocación; trazas apagadas) para que `npm run deploy` no los vuelva a apagar.
+- **Seguridad (PCI, avance)**: verificación en dos pasos activa en GitHub, Cloudflare (por correo) y Supabase (una app; falta una de respaldo). Se acordó que Edwin revisa cada cambio antes de pasarlo a `main`.
+- **Archivos clave**: `wrangler.jsonc`.
+- **Verificación**: las claves usadas existen en `node_modules/wrangler/config-schema.json` (`issue_detection` no, por eso no se incluyó).
+- **Pendiente**: segundo método MFA en Supabase; cotizar escaneo ASV; redactar las políticas de seguridad (Req. 12) en `documentos/`.
+
 ## 2026-11-16 · `eltitox-analisis-paguelo-facil` · local → Base inicial de pagos con PagueloFacil
 
 - **Qué se hizo**: se preparó el flujo de checkout alojado de PagueloFacil para todos los tipos de cuenta, con intención mensual pendiente, precio y código promocional calculados en Supabase, checkout con tarjetas, renovación automática opcional, retorno de UX y consulta de estado.

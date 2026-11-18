@@ -15,5 +15,20 @@
     { "binding": "R2_PUBLIC", "bucket_name": "athlonx-public" },
     { "binding": "R2_PRIVATE", "bucket_name": "athlonx-private" },
     { "binding": "R2_CATALOG", "bucket_name": "athlonx-catalog" }
-  ]
+  ],
+  // Registros del Worker (activados en el panel el 2026-11-18). Si se quitan de aquí,
+  // el siguiente despliegue los vuelve a apagar.
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": false,
+      "head_sampling_rate": 1,
+      "persist": true
+    }
+  }
 }
