@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Términos: los planes no se renuevan solos
+
+- **Qué se hizo**: la sección de planes de los Términos decía que los planes "se renuevan por el mismo periodo". Con el plan B (un enlace de pago por mes) no es así. Ahora dice que se pagan por mes, que no se renuevan solos y que, si no se paga, la cuenta pasa al plan gratuito sin perder datos. Fecha de actualización: 18 de noviembre de 2026.
+- **Investigación**: la documentación pública de PagueloFacil no pide PCI para el enlace de pago. Tiene un módulo de Pagos Recurrentes en su panel (plan, cliente, suscripción y "enlace de pago recurrente" que el cliente llena en su página). Se le preguntó a PagueloFacil si ese módulo, usado desde el panel, requiere PCI y si sus cobros llegan al webhook como `RECURRENT`.
+- **Archivos clave**: `app/terminos/_components/sections-part-1.tsx`, `app/terminos/_components/utils.ts`.
+- **Verificación**: `npx tsc --noEmit` y eslint del archivo correctos.
+- **Pendiente**: respuesta de PagueloFacil; construir el plan B (recordatorios, enlace mensual, gracia y vencimiento).
+
 ## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Se quita la casilla de renovación automática
 
 - **Qué se hizo**: PagueloFacil solo habilita la recurrencia Onsite con PCI DSS y un asesor calificado (QSA), que hoy no podemos pagar. La casilla "Activar renovación automática mensual… PagueloFacil procesa el cobro recurrente" era falsa: solo guardaba un indicador y nadie cobraba después. Se quitó; la tarjeta de pago dice ahora que es un pago de un mes que no se renueva solo. La API envía siempre `p_auto_renew: false`.

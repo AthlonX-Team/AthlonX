@@ -103,9 +103,9 @@ export const sectionsPart1: LegalSection[] = [
         <List
           items={[
             'Los precios están expresados en dólares de los Estados Unidos de América (moneda de curso legal en Panamá) y pueden incluir o sumar los impuestos que correspondan, como el ITBMS.',
-            'Los planes mensuales o anuales se renuevan por el mismo periodo, salvo que los canceles antes de la fecha de renovación.',
-            'Si cancelas, conservas las funciones de tu plan hasta el final del periodo pagado; después la cuenta pasa al plan gratuito sin perder tus datos.',
-            'Podemos cambiar los precios o las funciones de los planes. Te avisaremos con anticipación y el cambio aplicará desde la siguiente renovación.',
+            'Los planes se pagan por mes y no se renuevan solos. Para mantener tu plan, paga el mes siguiente antes de que venza.',
+            'Si no pagas el mes siguiente, el plan vence y la cuenta pasa al plan gratuito sin perder tus datos.',
+            'Podemos cambiar los precios o las funciones de los planes. Te avisaremos con anticipación y el cambio aplicará desde el siguiente pago.',
             'Los códigos promocionales tienen las condiciones y vigencia indicadas al entregarlos y no son canjeables por dinero.',
           ]}
         />
