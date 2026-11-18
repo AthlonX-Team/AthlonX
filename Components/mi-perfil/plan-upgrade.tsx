@@ -26,7 +26,6 @@ export function PlanUpgrade({
   const [plans, setPlans] = useState<CatalogPlan[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [code, setCode] = useState('')
-  const [autoRenew, setAutoRenew] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<PlanMessageData | null>(null)
   const promoRef = useRef<HTMLDivElement>(null)
@@ -73,7 +72,7 @@ export function PlanUpgrade({
       const response = await fetch('/api/pagos/crear', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ accountType, accountId, planCode: selected, promoCode: null, autoRenew }),
+        body: JSON.stringify({ accountType, accountId, planCode: selected, promoCode: null }),
       })
       const result = (await response.json()) as { url?: string; error?: string; code?: string }
       if (result.code === 'direccion_requerida') {
@@ -147,8 +146,6 @@ export function PlanUpgrade({
             plan={selectedPlan}
             code={code}
             onCode={setCode}
-            autoRenew={autoRenew}
-            onAutoRenew={setAutoRenew}
             saving={saving}
             onPay={() => void pay()}
             onApply={() => void apply()}

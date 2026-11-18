@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   try {
     const identity = await caller(request)
     if (!identity) return NextResponse.json({ error: 'Inicia sesión para comprar un plan.' }, { status: 401 })
-    const body = (await request.json()) as { accountType?: PaymentAccountType; accountId?: string; planCode?: string; promoCode?: string; autoRenew?: boolean }
+    const body = (await request.json()) as { accountType?: PaymentAccountType; accountId?: string; planCode?: string; promoCode?: string }
     if (!body.accountType || !body.accountId || !body.planCode) return NextResponse.json({ error: 'Faltan datos del plan.' }, { status: 400 })
     // PagueloFacil necesita la dirección de la persona que paga: sin ella no se crea el cobro.
     const { data: profile } = await identity.client
@@ -27,7 +27,8 @@ export async function POST(request: Request) {
       p_account_id: body.accountId,
       p_plan_code: body.planCode,
       p_promo_code: body.promoCode ?? null,
-      p_auto_renew: body.autoRenew === true,
+      // Sin recurrencia: PagueloFacil solo la habilita con PCI DSS. Cada mes se paga un enlace nuevo.
+      p_auto_renew: false,
     })
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
     const prepared = intent as { id: string; reference: string; amount: number }

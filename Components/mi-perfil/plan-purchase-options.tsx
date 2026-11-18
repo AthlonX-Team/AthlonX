@@ -9,8 +9,6 @@ export function PlanPurchaseOptions({
   plan,
   code,
   onCode,
-  autoRenew,
-  onAutoRenew,
   saving,
   onPay,
   onApply,
@@ -19,8 +17,6 @@ export function PlanPurchaseOptions({
   plan: CatalogPlan
   code: string
   onCode: (value: string) => void
-  autoRenew: boolean
-  onAutoRenew: (value: boolean) => void
   saving: boolean
   onPay: () => void
   onApply: () => void
@@ -33,13 +29,9 @@ export function PlanPurchaseOptions({
         <article className="flex flex-col gap-4 rounded-[20px] border border-[var(--ax-accent)] bg-[var(--ax-surface)] p-6">
           <p className="font-display text-[26px] uppercase leading-none">Pagar con tarjeta</p>
           <p className="text-[22px] font-semibold text-[var(--ax-text)]">{priceLabel(plan)}</p>
-          <label className="flex items-start gap-3 text-sm text-[var(--ax-text)]">
-            <input type="checkbox" checked={autoRenew} onChange={(event) => onAutoRenew(event.target.checked)} className="mt-1 accent-[var(--ax-accent)]" />
-            <span>
-              Activar renovación automática mensual
-              <span className="block text-xs text-[var(--ax-muted)]">Puedes desactivarla después. PagueloFacil procesa el cobro recurrente.</span>
-            </span>
-          </label>
+          <p className="text-sm text-[var(--ax-muted)]">
+            Pago de un mes. No se renueva solo: para mantener el plan, vuelve a pagar antes de que venza.
+          </p>
           <Button variant="primary" className="mt-auto w-full" disabled={saving} onClick={onPay}>
             Pagar con tarjeta
           </Button>

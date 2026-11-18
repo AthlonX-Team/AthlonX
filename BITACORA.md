@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Se quita la casilla de renovación automática
+
+- **Qué se hizo**: PagueloFacil solo habilita la recurrencia Onsite con PCI DSS y un asesor calificado (QSA), que hoy no podemos pagar. La casilla "Activar renovación automática mensual… PagueloFacil procesa el cobro recurrente" era falsa: solo guardaba un indicador y nadie cobraba después. Se quitó; la tarjeta de pago dice ahora que es un pago de un mes que no se renueva solo. La API envía siempre `p_auto_renew: false`.
+- **Decisión**: plan B. Cada mes se paga un enlace nuevo del checkout alojado (no requiere PCI de nuestra parte), con aviso antes del vencimiento, 1 día de gracia y pérdida automática del plan. Las políticas de seguridad (Req. 12) quedan para cuando se retome la recurrencia Onsite.
+- **Archivos clave**: `Components/mi-perfil/plan-purchase-options.tsx`, `Components/mi-perfil/plan-upgrade.tsx`, `app/api/pagos/crear/route.ts`.
+- **Verificación**: `npx tsc --noEmit`, eslint de los archivos, `node --test tests/*.mjs` (66/66) y `npm run build` correctos.
+- **Pendiente**: construir el plan B (recordatorios por correo, enlace mensual, gracia y vencimiento); revisar en `app/terminos` la cláusula que dice que los planes "se renuevan".
+
 ## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Registros de Cloudflare en `wrangler.jsonc`
 
 - **Qué se hizo**: Edwin activó los registros (Logs) del Worker en el panel de Cloudflare. Se copió el bloque `observability` a `wrangler.jsonc` (logs activos con muestreo 1 y registros de invocación; trazas apagadas) para que `npm run deploy` no los vuelva a apagar.
