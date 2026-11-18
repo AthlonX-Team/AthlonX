@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { sendPendingNotices } from '../../../../lib/server/billing'
 import { adminClient, verifyPaguelofacilTransaction } from '../../../../lib/server/paguelofacil'
 
 export const dynamic = 'force-dynamic'
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
     const admin = adminClient()
     const { error } = await admin.rpc('platform_process_paguelofacil_webhook', { p_payload: verifiedPayload })
     if (error) console.error('PagueloFacil webhook:', error.message)
+    // El correo de pago aprobado o rechazado sale de inmediato; si falla, lo reintenta la tarea diaria.
+    else await sendPendingNotices(admin).catch((err: Error) => console.error('Avisos de pago:', err.message))
   } catch (error) {
     console.error('PagueloFacil webhook inválido:', error)
   }

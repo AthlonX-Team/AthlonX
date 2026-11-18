@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "athlonx",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2026-06-22",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -16,6 +16,8 @@
     { "binding": "R2_PRIVATE", "bucket_name": "athlonx-private" },
     { "binding": "R2_CATALOG", "bucket_name": "athlonx-catalog" }
   ],
+  // Avisos de renovación de planes: todos los días a las 7:00 de Panamá (12:00 UTC). Ver worker.ts.
+  "triggers": { "crons": ["0 12 * * *"] },
   // Registros del Worker (activados en el panel el 2026-11-18). Si se quitan de aquí,
   // el siguiente despliegue los vuelve a apagar.
   "observability": {

@@ -14,17 +14,19 @@ export function PlanUpgrade({
   accountType,
   accountId,
   currentCodes,
+  initialSelected = null,
   onBack,
   onActivated,
 }: {
   accountType: AccountType
   accountId: string
   currentCodes: string[]
+  initialSelected?: string | null
   onBack: () => void
   onActivated: () => void | Promise<void>
 }) {
   const [plans, setPlans] = useState<CatalogPlan[]>([])
-  const [selected, setSelected] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string | null>(initialSelected)
   const [code, setCode] = useState('')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<PlanMessageData | null>(null)
@@ -117,22 +119,16 @@ export function PlanUpgrade({
                 ))}
               </ul>
               <div className="mt-auto pt-3">
-                {current ? (
-                  <Button variant="secondary" disabled className="w-full">
-                    Plan actual
-                  </Button>
-                ) : (
-                  <Button
-                    variant="primary"
-                    className="w-full"
-                    onClick={() => {
-                      setSelected(plan.code)
-                      setMessage(null)
-                    }}
-                  >
-                    Comprar {plan.name}
-                  </Button>
-                )}
+                <Button
+                  variant={current ? 'secondary' : 'primary'}
+                  className="w-full"
+                  onClick={() => {
+                    setSelected(plan.code)
+                    setMessage(null)
+                  }}
+                >
+                  {current ? `Renovar ${plan.name}` : `Comprar ${plan.name}`}
+                </Button>
               </div>
             </article>
           )
@@ -144,6 +140,7 @@ export function PlanUpgrade({
         <div ref={promoRef}>
           <PlanPurchaseOptions
             plan={selectedPlan}
+            renewal={currentCodes.includes(selectedPlan.code)}
             code={code}
             onCode={setCode}
             saving={saving}

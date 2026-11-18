@@ -55,6 +55,18 @@ export function loadAccountPlan(accountType: AccountType, accountId: string) {
   return rpc<AccountPlan>('platform_account_plan', { p_account_type: accountType, p_account_id: accountId })
 }
 
+// Planes pagados con vencimiento: fecha (AAAA-MM-DD, el plan sigue activo todo ese día) y si recibe recordatorios.
+export type PlanRenewal = { code: string; name: string; due_date: string; renewal_reminders: boolean }
+
+export function loadRenewals(accountType: AccountType, accountId: string) {
+  return rpc<PlanRenewal[]>('platform_account_renewals', { p_account_type: accountType, p_account_id: accountId })
+}
+
+// "No renovar" apaga los recordatorios; el plan sigue activo hasta su vencimiento.
+export function setRenewalReminders(accountType: AccountType, accountId: string, planCode: string, enabled: boolean) {
+  return rpc<null>('platform_set_renewal_reminders', { p_account_type: accountType, p_account_id: accountId, p_plan_code: planCode, p_enabled: enabled })
+}
+
 export function redeemPlanCode(accountType: AccountType, accountId: string, planCode: string, promoCode: string) {
   return rpc<{ activated: boolean; plan: string; ends_at: string }>('platform_redeem_plan_code', {
     p_account_type: accountType,

@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Plan B: renovación mensual con avisos por correo
+
+- **Qué se hizo**: sin cobro automático (PagueloFacil solo lo habilita con PCI o con su módulo de panel, que pide Aviso de Operación). Cada mes el cliente paga un enlace nuevo.
+  - **Fechas por calendario**: el plan vence el mismo día del mes (31 ene → 28 feb → 31 mar, con `billing_anchor` + `billing_cycles`) y sigue activo todo ese día; `ends_at` es el inicio del día siguiente en hora de Panamá. Renovar antes de vencer suma el mes desde el vencimiento; pagar ya vencido empieza un ciclo nuevo desde ese día.
+  - **Avisos** (tabla `billing_notices`): 3 días antes, el día que vence, el día siguiente (el plan ya pasó a Free), cada 3 días hasta el día 28 y uno de cierre el día 31. Además, un correo por cada pago aprobado ("se realizó tu renovación" o "tu plan está activo") o rechazado.
+  - **"No renovar"** en Mi perfil apaga los recordatorios; el plan sigue hasta su vencimiento. "Renovar" abre el pago del mismo plan.
+  - **Envío**: Resend (`lib/server/billing.ts`, textos en `lib/server/billing-emails.ts`). El webhook envía en el momento; un cron de Cloudflare (`worker.ts`, 12:00 UTC = 7:00 Panamá) agenda los avisos del día y reintenta los fallidos (hasta 5 veces).
+- **Migración aplicada**: `supabase/billing-renewals-migration.sql` (columnas en `account_plans`, `billing_notices`, funciones `platform_billing_*`, `platform_account_renewals`, `platform_set_renewal_reminders` y webhook actualizado). Los 5 planes existentes pasaron a vencer al final de su día.
+- **Archivos clave**: `worker.ts` (fuera de `tsconfig`), `wrangler.jsonc` (`main` y `triggers`), `app/api/pagos/webhook/route.ts`, `Components/mi-perfil/plan-renewals.tsx`, `plan-card.tsx`, `plan-upgrade.tsx`, `plan-purchase-options.tsx`, `lib/account-plans.ts`, `.env.example`.
+- **Verificación**: simulación en transacción con rollback (renovación anticipada suma desde el vencimiento, duplicado ignorado, rechazo con aviso, avisos de los días -3, 0, 1 y 4); después se aplicó y se comprobó que existen la tabla y las funciones. `tsc`, eslint, pruebas 66/66, `opennextjs-cloudflare build` y `wrangler deploy --dry-run` correctos (el bundle incluye el cron). Correo de ejemplo revisado en captura. No se revisó la UI en navegador: Playwright MCP no conectó.
+- **Pendiente**: cuenta de Resend, verificar `athlonx.world` en Resend (DNS en Cloudflare) y crear `RESEND_API_KEY` como secreto Runtime; probar un pago demo y el cron. Los avisos que se intenten sin clave quedan pendientes y salen cuando exista.
+
 ## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Términos: los planes no se renuevan solos
 
 - **Qué se hizo**: la sección de planes de los Términos decía que los planes "se renuevan por el mismo periodo". Con el plan B (un enlace de pago por mes) no es así. Ahora dice que se pagan por mes, que no se renuevan solos y que, si no se paga, la cuenta pasa al plan gratuito sin perder datos. Fecha de actualización: 18 de noviembre de 2026.

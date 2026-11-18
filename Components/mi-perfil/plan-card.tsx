@@ -6,12 +6,14 @@ import { loadAccountPlan, type AccountPlan, type AccountType } from '../../lib/a
 import { Button, Notice } from '../mi-equipo/ui'
 import { Card } from './ui'
 import { limitLabel, priceLabel } from './plan-labels'
+import { PlanRenewals } from './plan-renewals'
 import { PlanUpgrade } from './plan-upgrade'
 
 // Plan actual de la cuenta, según el diseño aprobado en REDISEÑO (Mi perfil · Cuenta).
 export function PlanCard({ accountType, accountId, withFeatures = false }: { accountType: AccountType; accountId: string; withFeatures?: boolean }) {
   const [plan, setPlan] = useState<AccountPlan | null>(null)
   const [upgrading, setUpgrading] = useState(false)
+  const [renewing, setRenewing] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   async function refresh() {
@@ -44,9 +46,14 @@ export function PlanCard({ accountType, accountId, withFeatures = false }: { acc
         accountType={accountType}
         accountId={accountId}
         currentCodes={plan.active_codes}
-        onBack={() => setUpgrading(false)}
+        initialSelected={renewing}
+        onBack={() => {
+          setUpgrading(false)
+          setRenewing(null)
+        }}
         onActivated={async () => {
           setUpgrading(false)
+          setRenewing(null)
           await refresh()
         }}
       />
@@ -97,6 +104,14 @@ export function PlanCard({ accountType, accountId, withFeatures = false }: { acc
               {plan.ends_at ? `Vence el ${new Date(plan.ends_at).toLocaleDateString('es-PA', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Sin vencimiento'}
             </span>
           </div>
+          <PlanRenewals
+            accountType={accountType}
+            accountId={accountId}
+            onRenew={(code) => {
+              setRenewing(code)
+              setUpgrading(true)
+            }}
+          />
           {withFeatures && plan.features.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-bold uppercase tracking-[.2em] text-[var(--ax-muted)]">Incluye</p>

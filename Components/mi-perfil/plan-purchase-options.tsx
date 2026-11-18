@@ -7,6 +7,7 @@ import type { CatalogPlan } from '../../lib/account-plans'
 // Dos opciones separadas para comprar un plan: pagar con tarjeta, o aplicar un código promocional.
 export function PlanPurchaseOptions({
   plan,
+  renewal = false,
   code,
   onCode,
   saving,
@@ -15,6 +16,7 @@ export function PlanPurchaseOptions({
   onCancel,
 }: {
   plan: CatalogPlan
+  renewal?: boolean
   code: string
   onCode: (value: string) => void
   saving: boolean
@@ -24,13 +26,15 @@ export function PlanPurchaseOptions({
 }) {
   return (
     <section className="flex flex-col gap-5">
-      <p className="font-display text-[30px] uppercase leading-none text-[var(--ax-accent-text)]">Comprar {plan.name}</p>
+      <p className="font-display text-[30px] uppercase leading-none text-[var(--ax-accent-text)]">{renewal ? 'Renovar' : 'Comprar'} {plan.name}</p>
       <div className="grid gap-4 md:grid-cols-2">
         <article className="flex flex-col gap-4 rounded-[20px] border border-[var(--ax-accent)] bg-[var(--ax-surface)] p-6">
           <p className="font-display text-[26px] uppercase leading-none">Pagar con tarjeta</p>
           <p className="text-[22px] font-semibold text-[var(--ax-text)]">{priceLabel(plan)}</p>
           <p className="text-sm text-[var(--ax-muted)]">
-            Pago de un mes. No se renueva solo: para mantener el plan, vuelve a pagar antes de que venza.
+            {renewal
+              ? 'Pago de un mes. Si tu plan sigue activo, el mes nuevo se suma desde tu vencimiento: no pierdes días.'
+              : 'Pago de un mes. No se renueva solo: te avisaremos por correo 3 días antes de que venza.'}
           </p>
           <Button variant="primary" className="mt-auto w-full" disabled={saving} onClick={onPay}>
             Pagar con tarjeta
