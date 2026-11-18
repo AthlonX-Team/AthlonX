@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Plan B: día de gracia y aviso 1 día antes
+
+- **Qué se hizo** (flujo aprobado por Edwin): el plan sigue activo el día de vencimiento y todo el día siguiente (día de gracia); vence al empezar el segundo día. Ejemplo: vence el 15 de febrero → activo hasta el final del 16 → Free el 17. Avisos: día -3, -1, 0 ("vence hoy"), +1 ("hoy es el último día"), +2 ("se desactivó"), cada 3 días hasta el día 29 y cierre el día 32. El correo de pago rechazado dice hasta cuándo sigue activo el plan.
+- **Migración aplicada**: `supabase/billing-grace-migration.sql` (cambia `platform_billing_end` y `platform_billing_due_date`, suma un día a los planes guardados una sola vez, agrega los avisos `vence_manana` y `ultimo_dia`, actualiza la tarea diaria y el webhook).
+- **Archivos clave**: `lib/server/billing-emails.ts`, `Components/mi-perfil/plan-renewals.tsx`, `plan-card.tsx` (ahora muestra "Activo hasta el" con el último día real) y `plan-purchase-options.tsx`.
+- **Verificación**: simulación con rollback ejecutando la migración dos veces (idempotente) y la tarea diaria del 4 al 12 de diciembre con los planes de prueba: los avisos salen en los días esperados. Después se aplicó y se comprobó. Textos de los correos revisados; `tsc`, eslint, pruebas 66/66 y `npm run build` correctos.
+- **Pendiente**: la factura no sale con el correo (el Facturador Gratuito es manual; automatizarla requiere un PAC). Resend y la prueba de pago demo siguen pendientes.
+
 ## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Plan B: renovación mensual con avisos por correo
 
 - **Qué se hizo**: sin cobro automático (PagueloFacil solo lo habilita con PCI o con su módulo de panel, que pide Aviso de Operación). Cada mes el cliente paga un enlace nuevo.

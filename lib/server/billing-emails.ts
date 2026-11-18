@@ -3,7 +3,7 @@
 
 export type BillingNotice = {
   id: string
-  kind: 'vence_pronto' | 'vence_hoy' | 'vencido' | 'pendiente' | 'cerrado' | 'pago_aprobado' | 'pago_rechazado'
+  kind: 'vence_pronto' | 'vence_manana' | 'vence_hoy' | 'ultimo_dia' | 'vencido' | 'pendiente' | 'cerrado' | 'pago_aprobado' | 'pago_rechazado'
   account_type: 'persona' | 'equipo' | 'organizacion'
   account_name: string | null
   plan_code: string
@@ -15,12 +15,20 @@ export type BillingNotice = {
   email: string | null
 }
 
-const reminderKinds = new Set(['vence_pronto', 'vence_hoy', 'vencido', 'pendiente'])
+const reminderKinds = new Set(['vence_pronto', 'vence_manana', 'vence_hoy', 'ultimo_dia', 'vencido', 'pendiente'])
 
 function dateLabel(value: string | null) {
   if (!value) return ''
   const [year, month, day] = value.split('-').map(Number)
   return new Intl.DateTimeFormat('es-PA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, day)))
+}
+
+// Día de gracia: el plan sigue activo hasta el final del día siguiente al vencimiento.
+function graceLabel(value: string | null) {
+  if (!value) return ''
+  const [year, month, day] = value.split('-').map(Number)
+  const next = new Date(Date.UTC(year, month - 1, day + 1))
+  return dateLabel(next.toISOString().slice(0, 10))
 }
 
 function escapeHtml(value: string) {
@@ -40,6 +48,7 @@ function renewUrl(notice: BillingNotice) {
 function content(notice: BillingNotice): { subject: string; lines: string[]; button: string | null } {
   const plan = planLabel(notice)
   const due = dateLabel(notice.due_date)
+  const grace = graceLabel(notice.due_date)
   const amount = notice.amount !== null ? `US$ ${Number(notice.amount).toFixed(2)}` : ''
   switch (notice.kind) {
     case 'vence_pronto':
@@ -48,10 +57,22 @@ function content(notice: BillingNotice): { subject: string; lines: string[]; but
         lines: [`Tu plan ${plan} vence el ${due}. Renueva antes para no perder sus funciones.`, `Si renuevas ahora, el mes nuevo empieza a contar desde el ${due}.`],
         button: 'Renovar plan',
       }
+    case 'vence_manana':
+      return {
+        subject: `Tu plan ${plan} vence mañana`,
+        lines: [`Tu plan ${plan} vence mañana, ${due}. Renueva hoy para no perder sus funciones.`],
+        button: 'Renovar plan',
+      }
     case 'vence_hoy':
       return {
         subject: `Tu plan ${plan} vence hoy`,
-        lines: [`Tu plan ${plan} vence hoy, ${due}. Tienes hasta el final del día para renovar.`, 'Mañana tu cuenta pasará al plan Free.'],
+        lines: [`Tu plan ${plan} vence hoy, ${due}. Renueva para mantener sus funciones.`, `Si no renuevas, tienes 1 día más: hasta el final del ${grace}. Después tu cuenta pasará al plan Free.`],
+        button: 'Renovar plan',
+      }
+    case 'ultimo_dia':
+      return {
+        subject: `Hoy es el último día para renovar ${plan}`,
+        lines: [`Tu plan ${plan} venció ayer, ${due}, y sigue activo solo hasta el final del día de hoy.`, 'Si no renuevas hoy, mañana tu cuenta pasará automáticamente al plan Free.'],
         button: 'Renovar plan',
       }
     case 'vencido':
@@ -77,7 +98,7 @@ function content(notice: BillingNotice): { subject: string; lines: string[]; but
         subject: notice.is_renewal ? `Tu renovación de ${plan} se realizó` : `Tu plan ${plan} está activo`,
         lines: [
           `Recibimos tu pago de ${amount}. Tu plan ${plan} vence el ${due}.`,
-          'Te avisaremos 3 días antes del vencimiento para que renueves.',
+          'Te avisaremos 3 días y 1 día antes del vencimiento para que renueves.',
           `Referencia: ${notice.reference ?? ''}`,
         ],
         button: null,
@@ -85,7 +106,13 @@ function content(notice: BillingNotice): { subject: string; lines: string[]; but
     case 'pago_rechazado':
       return {
         subject: `No se completó el pago de ${plan}`,
-        lines: [`El pago de ${amount} por tu plan ${plan} no se aprobó y no se hizo ningún cobro.`, 'Puedes intentarlo de nuevo con la misma tarjeta o con otra.', `Referencia: ${notice.reference ?? ''}`],
+        lines: [
+          `El pago de ${amount} por tu plan ${plan} no se aprobó y no se hizo ningún cobro.`,
+          notice.due_date
+            ? `Tu plan sigue activo hasta el final del ${grace}. Si no renuevas antes, vencerá automáticamente y tu cuenta pasará al plan Free.`
+            : 'Puedes intentarlo de nuevo con la misma tarjeta o con otra.',
+          `Referencia: ${notice.reference ?? ''}`,
+        ],
         button: 'Intentar de nuevo',
       }
   }

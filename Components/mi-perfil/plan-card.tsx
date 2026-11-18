@@ -101,7 +101,10 @@ export function PlanCard({ accountType, accountId, withFeatures = false }: { acc
               </span>
             )}
             <span className="text-[var(--ax-muted)]">
-              {plan.ends_at ? `Vence el ${new Date(plan.ends_at).toLocaleDateString('es-PA', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Sin vencimiento'}
+              {/* ends_at es el primer instante sin plan: se muestra el último día activo (incluye el día de gracia). */}
+              {plan.ends_at
+                ? `Activo hasta el ${new Date(new Date(plan.ends_at).getTime() - 1).toLocaleDateString('es-PA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Panama' })}`
+                : 'Sin vencimiento'}
             </span>
           </div>
           <PlanRenewals

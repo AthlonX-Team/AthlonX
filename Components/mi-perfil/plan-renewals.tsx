@@ -40,7 +40,7 @@ export function PlanRenewals({ accountType, accountId, onRenew }: { accountType:
   return (
     <div className="space-y-3">
       <p className="text-xs font-bold uppercase tracking-[.2em] text-[var(--ax-muted)]">Renovación</p>
-      <p className="text-sm text-[var(--ax-muted)]">Los planes no se renuevan solos. Te avisamos por correo 3 días antes de que venzan.</p>
+      <p className="text-sm text-[var(--ax-muted)]">Los planes no se renuevan solos. Te avisamos por correo 3 días y 1 día antes. Si no renuevas, el plan sigue activo 1 día más y luego pasa a Free.</p>
       {error && (
         <p role="alert" className="text-sm text-[var(--ax-danger-text)]">
           {error}
@@ -52,7 +52,7 @@ export function PlanRenewals({ accountType, accountId, onRenew }: { accountType:
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold text-[var(--ax-text)]">{row.name}</p>
-                <p className="text-[13px] text-[var(--ax-muted)]">Activo hasta el {dueLabel(row.due_date)}</p>
+                <p className="text-[13px] text-[var(--ax-muted)]">Vence el {dueLabel(row.due_date)}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {!row.renewal_reminders && <Badge tone="warning">No se renovará</Badge>}
@@ -72,7 +72,7 @@ export function PlanRenewals({ accountType, accountId, onRenew }: { accountType:
             </div>
             {confirming === row.code && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-[var(--ax-surface-raised)] p-3 text-sm text-[var(--ax-text)]">
-                <span>Dejarás de recibir recordatorios. El plan sigue activo hasta el {dueLabel(row.due_date)}.</span>
+                <span>Dejarás de recibir recordatorios. El plan sigue activo hasta su vencimiento, el {dueLabel(row.due_date)}.</span>
                 <div className="flex gap-2">
                   <Button size="sm" variant="secondary" onClick={() => setConfirming(null)}>
                     Cancelar

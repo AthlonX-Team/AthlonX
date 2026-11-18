@@ -34,7 +34,7 @@ export function PlanPurchaseOptions({
           <p className="text-sm text-[var(--ax-muted)]">
             {renewal
               ? 'Pago de un mes. Si tu plan sigue activo, el mes nuevo se suma desde tu vencimiento: no pierdes días.'
-              : 'Pago de un mes. No se renueva solo: te avisaremos por correo 3 días antes de que venza.'}
+              : 'Pago de un mes. No se renueva solo: te avisaremos por correo 3 días y 1 día antes de que venza.'}
           </p>
           <Button variant="primary" className="mt-auto w-full" disabled={saving} onClick={onPay}>
             Pagar con tarjeta
