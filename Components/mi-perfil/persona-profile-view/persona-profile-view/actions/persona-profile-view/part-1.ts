@@ -25,6 +25,12 @@ export function createPersonaprofileviewPart1(ctx: ReturnType<typeof usePersonap
     setPhone,
     address,
     setAddress,
+    addressCity,
+    setAddressCity,
+    addressProvince,
+    setAddressProvince,
+    addressCountry,
+    setAddressCountry,
     bloodType,
     setBloodType,
     birthDate,
@@ -61,6 +67,9 @@ export function createPersonaprofileviewPart1(ctx: ReturnType<typeof usePersonap
     setLastName(profile.lastName)
     setPhone(profile.phone)
     setAddress(profile.address)
+    setAddressCity(profile.addressCity)
+    setAddressProvince(profile.addressProvince)
+    setAddressCountry(profile.addressCountry)
     setBloodType(profile.bloodType)
     setBirthDate(profile.birthDate ?? '')
     setTournaments(profile.tournaments)
@@ -74,6 +83,7 @@ export function createPersonaprofileviewPart1(ctx: ReturnType<typeof usePersonap
     if (!firstName.trim() || !lastName.trim()) return 'Nombre y apellido son obligatorios.'
     if (phoneError(phone)) return phoneError(phone)
     if (address.trim().length > 200) return 'La dirección no puede tener más de 200 caracteres.'
+    if (addressCity.trim().length > 100 || addressProvince.trim().length > 100) return 'Ciudad y provincia no pueden tener más de 100 caracteres.'
     const today = new Date().toLocaleDateString('en-CA')
     if (birthDate && (birthDate > today || birthDate < '1900-01-01')) return 'La fecha de nacimiento no es válida.'
     const { error: profileError } = await supabase
@@ -84,6 +94,9 @@ export function createPersonaprofileviewPart1(ctx: ReturnType<typeof usePersonap
         full_name: `${firstName.trim()} ${lastName.trim()}`,
         phone: phone.trim() || null,
         address: address.trim() || null,
+        address_city: addressCity.trim() || null,
+        address_province: addressProvince.trim() || null,
+        address_country: addressCountry || null,
         blood_type: bloodType || null,
         birth_date: birthDate || null,
       })

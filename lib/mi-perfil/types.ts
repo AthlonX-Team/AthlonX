@@ -10,6 +10,9 @@ export type PersonaProfile = {
   fullName: string
   phone: string
   address: string
+  addressCity: string
+  addressProvince: string
+  addressCountry: string
   bloodType: string
   birthDate: string | null
   athlonxCode: string

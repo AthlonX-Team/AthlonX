@@ -11,9 +11,15 @@ export async function POST(request: Request) {
     const body = (await request.json()) as { accountType?: PaymentAccountType; accountId?: string; planCode?: string; promoCode?: string; autoRenew?: boolean }
     if (!body.accountType || !body.accountId || !body.planCode) return NextResponse.json({ error: 'Faltan datos del plan.' }, { status: 400 })
     // PagueloFacil necesita la dirección de la persona que paga: sin ella no se crea el cobro.
-    const { data: profile } = await identity.client.from('profiles').select('address').eq('id', identity.user.id).maybeSingle()
-    if (!profile?.address?.trim()) {
-      return NextResponse.json({ code: 'direccion_requerida', error: 'Agrega tu dirección en Información personal antes de comprar un plan.' }, { status: 400 })
+    const { data: profile } = await identity.client
+      .from('profiles')
+      .select('address, address_country, address_province, address_city')
+      .eq('id', identity.user.id)
+      .maybeSingle()
+    const direccionCompleta = [profile?.address, profile?.address_country, profile?.address_province, profile?.address_city].every((valor) => !!valor?.trim())
+    if (!direccionCompleta) {
+      const error = 'Completa tu dirección (país, provincia, ciudad y dirección) en Información personal antes de comprar un plan.'
+      return NextResponse.json({ code: 'direccion_requerida', error }, { status: 400 })
     }
 
     const { data: intent, error } = await identity.client.rpc('platform_prepare_payment_intent', {

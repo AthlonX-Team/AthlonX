@@ -159,6 +159,15 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente:** que el plan recurrente en PagueloFacil tenga el mismo monto, 4.99.
 - **Verificación:** tsc sin errores, `node --test` 66/66, build correcto.
 
+## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Dirección con formato de tarjeta y permiso de escritura
+
+- **Problema:** al guardar Información personal salía "permission denied for table profiles". Los permisos de `profiles` son por columna, y la columna `address` nueva no tenía permiso de escritura para `authenticated`.
+- **Base (aplicado):** `supabase/profile-address-fields-migration.sql`. Agrega `address_country`, `address_province` y `address_city`, y da `select` y `update` sobre los cuatro campos de dirección. Probado con `ROLLBACK`; verificado después con consulta de solo lectura.
+- **Dirección:** País (selector), Provincia / Estado, Ciudad y Dirección, como en un formulario de tarjeta. La compra solo se permite si los cuatro campos están completos; el servidor lo valida.
+- **Archivos:** `supabase/profile-address-fields-migration.sql`, `lib/mi-perfil/types.ts`, `lib/mi-perfil/utils/utils.ts`, hook y acciones de Mi perfil, `persona-identity-section.tsx`, `app/api/pagos/crear/route.ts`.
+- **Verificación:** tsc sin errores, `node --test` 66/66, build correcto. **No se probó en navegador.**
+- **Pendiente:** clientes que ya tienen dirección solo en el campo anterior deben completar provincia, ciudad y país antes de comprar.
+
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Dirección obligatoria para comprar un plan
 
 - **Qué:** el perfil de persona tiene el campo Dirección (en Información personal). Antes de crear un cobro, el servidor revisa que la persona tenga dirección. Si no la tiene, responde `direccion_requerida` y la compra muestra un enlace a "Completar mi dirección".

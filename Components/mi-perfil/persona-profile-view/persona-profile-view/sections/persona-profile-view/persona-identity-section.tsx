@@ -18,6 +18,12 @@ export function PersonaIdentitySection({ vm }: { vm: PersonaprofileviewVm }) {
     setPhone,
     address,
     setAddress,
+    addressCity,
+    setAddressCity,
+    addressProvince,
+    setAddressProvince,
+    addressCountry,
+    setAddressCountry,
     bloodType,
     setBloodType,
     birthDate,
@@ -37,6 +43,15 @@ export function PersonaIdentitySection({ vm }: { vm: PersonaprofileviewVm }) {
           <Field label="Nombre" value={firstName} onChange={setFirstName} disabled={disabled} maxLength={60} />
           <Field label="Apellido" value={lastName} onChange={setLastName} disabled={disabled} maxLength={60} />
           <PhoneField label="Teléfono" value={phone} onChange={setPhone} disabled={disabled} countries={countries} />
+          <SelectField
+            label="País"
+            value={addressCountry}
+            onChange={setAddressCountry}
+            disabled={disabled}
+            options={[{ value: '', label: 'Selecciona un país' }, ...countries.map((country) => ({ value: country.name, label: country.name }))]}
+          />
+          <Field label="Provincia / Estado" value={addressProvince} onChange={setAddressProvince} disabled={disabled} maxLength={100} />
+          <Field label="Ciudad" value={addressCity} onChange={setAddressCity} disabled={disabled} maxLength={100} />
           <Field label="Dirección" value={address} onChange={setAddress} disabled={disabled} maxLength={200} />
           <SelectField
             label="Tipo de sangre"
