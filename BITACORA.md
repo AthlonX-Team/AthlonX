@@ -159,6 +159,12 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente:** que el plan recurrente en PagueloFacil tenga el mismo monto, 4.99.
 - **Verificación:** tsc sin errores, `node --test` 66/66, build correcto.
 
+## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Webhook sin datos de tarjeta guardados
+
+- **Problema:** `platform_process_paguelofacil_webhook` guardaba el payload completo de PagueloFacil en `payment_intents.raw_webhook_payload`. Ese payload trae el nombre y correo del titular, los últimos dígitos, la marca, el banco emisor y un `cardToken`. AthlonX no debe almacenar datos de tarjeta.
+- **Aplicado** (`supabase/paguelofacil-webhook-minimal-migration.sql`): la función guarda solo `codOper`, `status`, `operationType`, `totalPay`, `date` y `messageSys`. Probada con `ROLLBACK` y verificada en la base con consulta de solo lectura. Al momento del cambio no había registros con payload.
+- **Pendiente:** confirmar con PagueloFacil si la recurrencia puede hacerse con la tarjeta que ellos guardan, sin que nuestro servidor envíe datos de tarjeta, y si eso encaja en SAQ A. Revisar también si el campo `raw_return_params` debe quedar vacío.
+
 ## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Dirección con formato de tarjeta y permiso de escritura
 
 - **Problema:** al guardar Información personal salía "permission denied for table profiles". Los permisos de `profiles` son por columna, y la columna `address` nueva no tenía permiso de escritura para `authenticated`.
