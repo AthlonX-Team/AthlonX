@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Plan B: sin recordatorios después del cierre
+
+- **Qué se hizo**: Edwin pidió menos correos. Se quitaron los recordatorios cada 3 días; el aviso de cierre sale el día +3. Avisos finales: -3, -1, 0, +1 (último día), +2 (se desactivó), +3 (cerramos la renovación). Ejemplo: vence el 15 → Free el 17 → cierre el 18.
+- **Migración aplicada**: `supabase/billing-close-early-migration.sql` (solo `platform_billing_daily`). El tipo `pendiente` queda permitido en la tabla, pero ya no se agenda.
+- **Verificación**: simulación con rollback del 4 al 20 de diciembre para `team_pro` (vence el 7): avisos el 4, 6, 7, 8, 9 y 10, y ninguno después. Aplicada y comprobada. `tsc` y eslint correctos.
+- **Pendiente**: Resend; PAC cuando el volumen de facturas lo exija.
+
 ## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Plan B: día de gracia y aviso 1 día antes
 
 - **Qué se hizo** (flujo aprobado por Edwin): el plan sigue activo el día de vencimiento y todo el día siguiente (día de gracia); vence al empezar el segundo día. Ejemplo: vence el 15 de febrero → activo hasta el final del 16 → Free el 17. Avisos: día -3, -1, 0 ("vence hoy"), +1 ("hoy es el último día"), +2 ("se desactivó"), cada 3 días hasta el día 29 y cierre el día 32. El correo de pago rechazado dice hasta cuándo sigue activo el plan.

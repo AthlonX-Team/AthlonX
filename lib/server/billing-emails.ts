@@ -90,7 +90,7 @@ function content(notice: BillingNotice): { subject: string; lines: string[]; but
     case 'cerrado':
       return {
         subject: `Cerramos tu renovación de ${plan}`,
-        lines: [`No te enviaremos más recordatorios sobre tu plan ${plan}.`, 'Puedes volver a comprarlo cuando quieras desde AthlonX. Tus datos siguen guardados.'],
+        lines: [`Tu plan ${plan} venció el ${due} y tu cuenta sigue en el plan Free. No te enviaremos más recordatorios.`, 'Puedes volver a comprarlo cuando quieras desde AthlonX. Tus datos siguen guardados.'],
         button: 'Ver planes',
       }
     case 'pago_aprobado':
