@@ -159,6 +159,13 @@ Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivo
 - **Pendiente:** que el plan recurrente en PagueloFacil tenga el mismo monto, 4.99.
 - **Verificación:** tsc sin errores, `node --test` 66/66, build correcto.
 
+## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Dependencias: correcciones de seguridad compatibles
+
+- **Qué:** `npm audit fix` (sin `--force`). Solo cambia `package-lock.json`. Los avisos bajan de 29 a 21 en total.
+- **Lo que queda (21):** vienen de `@opennextjs/cloudflare` (construcción y despliegue) y `eslint-config-next` (revisión de código). Ya están en su versión más reciente; npm solo propone bajarlas a versiones viejas (`@opennextjs/cloudflare@0.3.0`, `eslint-config-next@14`), lo que rompería el despliegue y Next 16. No se aplicó. En el código del sitio publicado no corren.
+- **Para PCI (Requisito 6.3):** documentar estos avisos como riesgo aceptado y revisarlos cada mes hasta que salga una versión corregida.
+- **Verificación:** tsc sin errores, lint sin errores, `node --test` 66/66, build correcto.
+
 ## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Webhook sin datos de tarjeta guardados
 
 - **Problema:** `platform_process_paguelofacil_webhook` guardaba el payload completo de PagueloFacil en `payment_intents.raw_webhook_payload`. Ese payload trae el nombre y correo del titular, los últimos dígitos, la marca, el banco emisor y un `cardToken`. AthlonX no debe almacenar datos de tarjeta.
