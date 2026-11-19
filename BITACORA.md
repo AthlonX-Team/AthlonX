@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: nota del selector
+
+- **Qué se hizo**: en la portada, la nota bajo el selector de planes dice "El Pro se compra por rol. Si juegas y entrenas, eliges Atleta Pro y Entrenador Pro. Un equipo tiene su propio Equipo Pro." y se quitó ese mismo texto de la derecha del título, que ahora va solo. /planes conserva su nota "¿No sabes cuál?…". `PlanTabs` acepta `hint` para reemplazar la nota.
+- **Archivos clave**: `app/_home/planes-section.tsx`, `app/planes/_components/plan-tabs.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos; capturas locales de la portada (escritorio y móvil) y de /planes.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: selector por tipo de cuenta
 
 - **Qué se hizo**: la sección Planes de la portada tiene el mismo selector que /planes (Para ti, Para tu equipo, Para tu organización). Para ti muestra Free, Atleta Pro y Entrenador Pro; Para tu equipo, los planes de equipo; Para tu organización, los de organización. El selector es un componente compartido.

@@ -17,13 +17,10 @@ export function PlanesHome() {
   return (
     <section id="planes" aria-labelledby="planes-titulo" className="scroll-mt-24 px-6 py-24 md:px-14 lg:px-24">
       <div className="mx-auto max-w-7xl space-y-14">
-        <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
-          <h2 id="planes-titulo" className="font-display text-6xl uppercase leading-[.9] md:text-7xl">
-            Empieza gratis, <span className="text-[#B4FF45]">sube de nivel</span>
-          </h2>
-          <p className="max-w-lg leading-7 text-slate-300">El Pro se compra por rol. Si juegas y entrenas, eliges Atleta Pro y Entrenador Pro. Un equipo tiene su propio Equipo Pro.</p>
-        </div>
-        <PlanTabs tab={tab} onTab={setTab} />
+        <h2 id="planes-titulo" className="font-display text-6xl uppercase leading-[.9] md:text-7xl">
+          Empieza gratis, <span className="text-[#B4FF45]">sube de nivel</span>
+        </h2>
+        <PlanTabs tab={tab} onTab={setTab} hint="El Pro se compra por rol. Si juegas y entrenas, eliges Atleta Pro y Entrenador Pro. Un equipo tiene su propio Equipo Pro." />
         {loading && <p className="text-slate-300">Cargando planes…</p>}
         {!loading && visible.length === 0 && <p className="text-slate-300">Todavía no hay planes publicados para este tipo de cuenta.</p>}
         <div className={`grid gap-5 md:grid-cols-2 ${visible.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
