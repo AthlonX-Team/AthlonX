@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: selector por tipo de cuenta
+
+- **Qué se hizo**: la sección Planes de la portada tiene el mismo selector que /planes (Para ti, Para tu equipo, Para tu organización). Para ti muestra Free, Atleta Pro y Entrenador Pro; Para tu equipo, los planes de equipo; Para tu organización, los de organización. El selector es un componente compartido.
+- **Archivos clave**: `app/planes/_components/plan-tabs.tsx` (nuevo), `app/_home/planes-section.tsx`, `app/planes/page.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos. Capturas locales con la base real: portada en las tres pestañas, móvil y /planes.
+- **Pendiente**: el plan Free de equipo y el de organización no tienen frase en el panel; su tarjeta sale sin ella.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: mismas tarjetas que /planes
 
 - **Qué se hizo**: la sección Planes de la portada usa el mismo componente y la misma carga que /planes (`PlanCard` y el nuevo `usePublicPlans`). Muestra los planes activos de persona (Free, Atleta Pro, Entrenador Pro) y Equipo Pro, con lo que se configura en Panel admin → Planes. Se borraron los planes escritos en código (`plans` y `PRO_PRICE` de `home-data.ts`) y `use-home-plans.ts`.
