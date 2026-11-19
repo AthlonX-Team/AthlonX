@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Rutinas: nuevos límites del atleta Free
+
+- **Qué se hizo**: Free pasa a 3 rutinas, **6** ejercicios por rutina (antes 8) y **10** ejercicios propios (antes 15). Atleta Pro sigue con 50, 50 y 300, y ahora la pantalla y los mensajes muestran esos números en vez de "∞" o "sin límite".
+- **Dónde viven los límites**: solo en Supabase, en `athlete_training_limits()`. `save_athlete_routine`, `save_athlete_exercise`, `my_routines` y `my_exercises` los leen de ahí; el código solo los muestra (el 6 de `part-1.tsx` es el valor mientras carga).
+- **Migración aplicada**: `supabase/athlete-routine-limits-migration.sql`. Antes se comprobó que ninguna rutina tenía más de 6 ejercicios ni nadie más de 10 propios. Después se comprobaron los tres cambios en la base.
+- **Archivos clave**: `Components/persona/gym-routines/.../sections/block-1.tsx`, `.../actions/part-1.tsx`, `Components/persona/exercise-picker/selector-ejercicios.tsx`.
+- **Verificación**: `tsc` y eslint correctos.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Se quita Outlook
 
 - **Qué se hizo**: solo existe la sincronización con Google Calendar, y Edwin pidió no mostrar lo que no tenemos. Se quitó la fila "Outlook · Próximamente" de Mi perfil → Conexiones y del calendario, y "Outlook" de las descripciones de la sección Conexiones, de la página principal, del panel de administración de planes y de las funciones de los planes en la base.

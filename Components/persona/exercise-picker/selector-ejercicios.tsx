@@ -73,7 +73,7 @@ export function SelectorEjercicios({
         <span className="flex-1" />
         {limites && (
           <Badge tone="success">
-            {usados} de {limites.pro ? '∞' : limites.propios} propios
+            {usados} de {limites.propios} propios
           </Badge>
         )}
         <Button variant="primary" onClick={() => setCreando((c) => !c)}>
@@ -85,7 +85,7 @@ export function SelectorEjercicios({
         <div className="grid gap-3 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4">
           {sinCupo && (
             <Notice tone="neutral" icon={Info}>
-              Llegaste al límite de {limites?.propios} ejercicios propios del plan Free. Con Atleta Pro no hay límite.
+              Llegaste al límite de {limites?.propios} ejercicios propios del plan Free. Con Atleta Pro, hasta 300.
             </Notice>
           )}
           <div className="grid gap-3 sm:grid-cols-[1fr_180px_180px]">

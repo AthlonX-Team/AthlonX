@@ -53,7 +53,7 @@ export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
                 subtitle="Las creas tú. AthlonX no las verifica."
                 actions={
                   <div className="flex flex-wrap items-center gap-2">
-                    {limites && <Badge tone="success">{rutinas.length} de {limites.pro ? '∞' : limites.rutinas}{limites.pro ? '' : ' · Free'}</Badge>}
+                    {limites && <Badge tone="success">{rutinas.length} de {limites.rutinas}{limites.pro ? '' : ' · Free'}</Badge>}
                     <Button variant="primary" onClick={() => (armando ? cerrar() : abrirNueva())}>
                       {armando ? 'Cerrar' : <><Plus size={14} /> Nueva rutina</>}
                     </Button>
@@ -78,7 +78,7 @@ export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
       
                   <div className="flex flex-wrap items-center gap-3">
                     <p className="text-sm font-semibold text-[var(--ax-text)]">Ejercicios de la rutina</p>
-                    <Badge tone={lineas.length >= topeLineas ? 'warning' : 'success'}>{lineas.length} de {limites?.pro ? '∞' : topeLineas}</Badge>
+                    <Badge tone={lineas.length >= topeLineas ? 'warning' : 'success'}>{lineas.length} de {topeLineas}</Badge>
                     <span className="flex-1" />
                     <Button variant="secondary" onClick={() => setEligiendo((v) => !v)}>
                       {eligiendo ? 'Cerrar catálogo' : <><Plus size={14} /> Agregar ejercicio</>}
@@ -148,7 +148,7 @@ export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
               {!armando && limites && !limites.pro && rutinas.length >= limites.rutinas && (
                 <div className="mt-4">
                   <Notice tone="neutral" icon={Info}>
-                    Llegaste al límite de {limites.rutinas} rutinas del plan Free. Con Atleta Pro las rutinas y los ejercicios son ilimitados. <Link href="/planes#personas" className={[
+                    Llegaste al límite de {limites.rutinas} rutinas del plan Free. Con Atleta Pro tienes hasta 50 rutinas, 50 ejercicios por rutina y 300 ejercicios propios. <Link href="/planes#personas" className={[
                       'font-semibold text-[var(--ax-accent-text)] underline-offset-4',
                       'hover:underline',
                     ].join(' ')}>Mejora tu plan</Link>.

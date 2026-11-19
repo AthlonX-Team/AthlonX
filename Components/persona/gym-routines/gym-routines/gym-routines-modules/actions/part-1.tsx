@@ -125,7 +125,7 @@ export function createGymroutinesPart1(ctx: ReturnType<typeof useGymroutinesStat
     await cargar()
   }
   const sinCupo = Boolean(limites && !limites.pro && rutinas.length >= limites.rutinas && !editando)
-  const topeLineas = limites ? limites.por_rutina : 8
+  const topeLineas = limites ? limites.por_rutina : 6
 
   return {
     cargar,
