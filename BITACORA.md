@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: nuevo texto de la nota de planes
+
+- **Qué se hizo**: la nota bajo el selector de planes de la portada dice ahora "Elige tu plan Pro según cómo participes. ¿Compites y además diriges? Combina Atleta Pro y Entrenador Pro. ¿Gestionas un grupo? Los equipos cuentan con su propio plan: Equipo Pro." (texto de Edwin).
+- **Archivos clave**: `app/_home/planes-section.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: nota del selector
 
 - **Qué se hizo**: en la portada, la nota bajo el selector de planes dice "El Pro se compra por rol. Si juegas y entrenas, eliges Atleta Pro y Entrenador Pro. Un equipo tiene su propio Equipo Pro." y se quitó ese mismo texto de la derecha del título, que ahora va solo. /planes conserva su nota "¿No sabes cuál?…". `PlanTabs` acepta `hint` para reemplazar la nota.

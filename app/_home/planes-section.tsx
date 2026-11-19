@@ -20,7 +20,7 @@ export function PlanesHome() {
         <h2 id="planes-titulo" className="font-display text-6xl uppercase leading-[.9] md:text-7xl">
           Empieza gratis, <span className="text-[#B4FF45]">sube de nivel</span>
         </h2>
-        <PlanTabs tab={tab} onTab={setTab} hint="El Pro se compra por rol. Si juegas y entrenas, eliges Atleta Pro y Entrenador Pro. Un equipo tiene su propio Equipo Pro." />
+        <PlanTabs tab={tab} onTab={setTab} hint="Elige tu plan Pro según cómo participes. ¿Compites y además diriges? Combina Atleta Pro y Entrenador Pro. ¿Gestionas un grupo? Los equipos cuentan con su propio plan: Equipo Pro." />
         {loading && <p className="text-slate-300">Cargando planes…</p>}
         {!loading && visible.length === 0 && <p className="text-slate-300">Todavía no hay planes publicados para este tipo de cuenta.</p>}
         <div className={`grid gap-5 md:grid-cols-2 ${visible.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
