@@ -9,6 +9,7 @@ import { loadAccountContexts } from '../lib/account-contexts/utils'
 import { supabase } from '../lib/supabase'
 import { Button, Card, CardHeader, Notice, cx } from './mi-equipo/ui'
 import { ChooseRolePanel } from './choose-role-panel';
+import { PanelOnlyNotice } from './panel-only-notice'
 
 // Secciones que se pueden usar sin rol deportivo: buscar, ver avisos (por ejemplo, una invitación) y el perfil.
 const freePaths = ['/busqueda', '/notificaciones', '/mi-perfil', '/perfil', '/configuracion']
@@ -25,7 +26,7 @@ export const roleOptions: Array<{ value: string; label: string; description: str
 // por el panel "Elige tu rol deportivo". Al guardar, se muestra la sección según los roles elegidos.
 export function RoleGate({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? ''
-  const [state, setState] = useState<'loading' | 'ok' | 'norole'>('loading')
+  const [state, setState] = useState<'loading' | 'ok' | 'norole' | 'panel'>('loading')
 
   useLayoutEffect(() => {
     try {
@@ -45,6 +46,8 @@ export function RoleGate({ children }: { children: ReactNode }) {
       if (!active) return
       const user = data.user
       const accountType = user?.user_metadata?.account_type
+      // Cuenta solo del panel administrativo: en la plataforma su correo no está registrado.
+      if (user?.app_metadata?.panel_only === true) return setState('panel')
       if (!user || accountType === 'equipo' || accountType === 'organizacion') return setState('ok')
       const [{ data: roles }, contexts] = await Promise.all([supabase.from('user_roles').select('role').eq('user_id', user.id), loadAccountContexts(user.id)])
       if (!active) return
@@ -67,6 +70,7 @@ export function RoleGate({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  if (state === 'panel') return <PanelOnlyNotice />
   const free = freePaths.some((path) => pathname === path || pathname.startsWith(`${path}/`))
   if (state !== 'norole' || free) return <>{children}</>
   return <ChooseRolePanel onSaved={() => setState('ok')} />

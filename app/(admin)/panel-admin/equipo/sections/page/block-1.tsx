@@ -44,7 +44,7 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
           <CardHeader id="equipo-nuevo" title="Agregar a la cuenta" />
           <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
             <label className="block">
-              <FieldLabel>Correo de una cuenta de AthlonX</FieldLabel>
+              <FieldLabel>Correo (si no tiene cuenta de AthlonX, se crea una solo para el panel)</FieldLabel>
               <input className={inputClass} type="email" placeholder="persona@correo.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
             <div>

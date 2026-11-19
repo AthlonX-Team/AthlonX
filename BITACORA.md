@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Cuentas solo del panel administrativo
+
+- **Qué se hizo**: en Panel admin → Equipo y roles ya no hace falta que el correo esté registrado en AthlonX. La nueva ruta `POST /api/panel/staff` valida el rol de quien crea (`platform_my_access` + `canCreateRole`), y si el correo no existe crea con la clave de servicio una cuenta confirmada con `app_metadata.panel_only = true` y `user_metadata.account_type = 'panel'` (los disparadores de equipo, organización y Google la ignoran) y le pone `profiles.is_searchable = false`. Después llama a `platform_create_staff` como la persona que crea; si falla, borra la cuenta recién creada. La contraseña temporal sigue saliendo de `platform_reset_staff_password`.
+- **En la plataforma**: `RoleGate` detecta `panel_only` y muestra "Este correo no está registrado en AthlonX" con botones para ir al panel o cerrar sesión (`Components/panel-only-notice.tsx`). El inicio de sesión ya manda al panel (o a cambiar contraseña) a quien tiene rol en el panel.
+- **Archivos clave**: `app/api/panel/staff/route.ts`, `app/(admin)/panel-admin/equipo/actions/page/part-1.ts`, `.../sections/page/block-1.tsx`, `Components/role-gate.tsx`, `Components/panel-only-notice.tsx`.
+- **Verificación**: `tsc`, eslint, pruebas 66/66 y `npm run build` correctos. No se probó la creación real (necesita la clave de servicio, que solo está en Cloudflare).
+- **Pendiente**: probar en producción agregando un correo nuevo. La cuenta de joseisaisg3102g@gmail.com sigue sin borrarse (el script se entregó a Edwin).
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Rediseño de Novedades
 
 - **Qué se hizo**: /novedades ordena las versiones para que se lean bien aunque haya muchas. Cada versión: número en una píldora (la más reciente con "Última versión"), título principal grande, fecha debajo y un bloque numerado por tema (01, 02…) en dos columnas. A la izquierda, un índice de versiones fijo en escritorio que salta a cada una; en móvil es una fila desplazable.

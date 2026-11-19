@@ -2,6 +2,7 @@
 
 import { callPanel } from '../../../../../../Components/admin/admin-shell'
 import { canCreateRole, StaffRole } from '../../../../../../lib/admin'
+import { supabase } from '../../../../../../lib/supabase'
 import { Member } from '../../_components/types'
 import type { usePageState } from '../../_hooks/use-page-state'
 
@@ -35,7 +36,18 @@ export function createPagePart1(ctx: ReturnType<typeof usePageState>) {
     setSaving(true)
     setMessage(null)
     try {
-      const userId = await callPanel<string>('platform_create_staff', { p_email: target, p_role: newRole })
+      // Si el correo no tiene cuenta de AthlonX, el servidor crea una cuenta solo del panel.
+      const { data: session } = supabase ? await supabase.auth.getSession() : { data: { session: null } }
+      const token = session.session?.access_token
+      if (!token) throw new Error('Tu sesión expiró. Inicia sesión nuevamente.')
+      const response = await fetch('/api/panel/staff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ email: target, role: newRole }),
+      })
+      const result = (await response.json()) as { userId?: string; error?: string }
+      if (!response.ok || !result.userId) throw new Error(result.error || 'No se pudo agregar la cuenta.')
+      const userId = result.userId
       const password = await callPanel<string>('platform_reset_staff_password', { p_user: userId })
       setTemp({ email: target, password })
       setEmail('')
