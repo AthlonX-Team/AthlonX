@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: los planes salen de la base
+
+- **Problema**: la sección Planes de la portada tenía los textos fijos en `app/_home/home-data.ts`, así que lo que Edwin cambiaba en Panel admin → Planes no se veía ahí (seguía diciendo Outlook, que ya se había quitado de la base).
+- **Qué se hizo**: `app/_home/use-home-plans.ts` lee de `plans` (lectura pública de planes activos) el nombre, la frase, el precio y las funciones de libre, atleta_pro, entrenador_pro y team_pro. `home-data.ts` queda como respaldo mientras carga o si falla, y aporta la insignia y el periodo. Equipo Pro conserva su nombre de portada porque en la base se llama "Pro"; su frase está vacía en la base y usa la de respaldo.
+- **Archivos clave**: `app/_home/use-home-plans.ts`, `app/_home/planes-section.tsx`, `app/_home/home-data.ts` (campo `code`).
+- **Verificación**: `tsc`, eslint, pruebas 66/66 y `npm run build` correctos. No se probó en navegador (Playwright no conecta).
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Planes: límites de rutinas en el texto
 
 - **Qué se hizo**: las funciones de los planes muestran los límites de rutinas. Free: "3 rutinas de gimnasio, de hasta 6 ejercicios" y "10 ejercicios propios". Atleta Pro: "Hasta 50 rutinas, de hasta 50 ejercicios" y "Hasta 300 ejercicios propios".

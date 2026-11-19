@@ -1,9 +1,12 @@
+'use client'
+
 import { Check } from 'lucide-react'
-import { plans } from './home-data'
 import { HomeCta } from './home-cta'
+import { useHomePlans } from './use-home-plans'
 
 // Planes: Free por defecto y tres Pro por rol. Los Pro llevan una barra de color arriba.
 export function PlanesHome() {
+  const plans = useHomePlans()
   return (
     <section id="planes" aria-labelledby="planes-titulo" className="scroll-mt-24 px-6 py-24 md:px-14 lg:px-24">
       <div className="mx-auto max-w-7xl space-y-14">

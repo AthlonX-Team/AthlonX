@@ -25,8 +25,11 @@ export const audiences = [
 ]
 
 // Planes que se venden. El Pro se compra por rol: una persona con varios roles elige el Pro de cada uno.
+// Nombre, frase, precio y funciones se leen de la base (Panel admin → Planes); esto es el respaldo si no carga.
+// La insignia y el periodo son propios de la portada.
 export const plans = [
   {
+    code: 'libre',
     name: 'Free',
     price: '0.00',
     period: 'Gratis',
@@ -42,6 +45,7 @@ export const plans = [
     ],
   },
   {
+    code: 'atleta_pro',
     name: 'Atleta Pro',
     price: PRO_PRICE,
     period: 'al mes',
@@ -58,6 +62,7 @@ export const plans = [
     ],
   },
   {
+    code: 'entrenador_pro',
     name: 'Entrenador Pro',
     price: PRO_PRICE,
     period: 'al mes',
@@ -71,6 +76,7 @@ export const plans = [
     ],
   },
   {
+    code: 'team_pro',
     name: 'Equipo Pro',
     price: PRO_PRICE,
     period: 'al mes',
