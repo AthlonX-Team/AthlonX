@@ -3,6 +3,11 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Los cambios pasan directo a main
+
+- **Qué se hizo**: Edwin pidió que desde ahora todo pase directamente a `main` una vez verificado, sin esperar su revisión (antes se había acordado que él revisaba cada cambio). Quedó anotado en `CLAUDE.md`, sección Git.
+- **Archivos clave**: `CLAUDE.md`.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → /planes con la tarjeta de la portada
 
 - **Qué se hizo**: la tarjeta de /planes usa el mismo diseño que la sección Planes de la portada: barra superior, insignia ("Plan por defecto", "Para jugadores", etc.), nombre grande, precio en Bebas, funciones con check y botón (Empezar gratis / Elegir …; con sesión, Mi cuenta). Mantiene "Todo lo de Free, más:", el precio anual y los cupos de los planes de grupo.
