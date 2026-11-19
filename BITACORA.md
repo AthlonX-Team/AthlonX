@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → /planes con la tarjeta de la portada
+
+- **Qué se hizo**: la tarjeta de /planes usa el mismo diseño que la sección Planes de la portada: barra superior, insignia ("Plan por defecto", "Para jugadores", etc.), nombre grande, precio en Bebas, funciones con check y botón (Empezar gratis / Elegir …; con sesión, Mi cuenta). Mantiene "Todo lo de Free, más:", el precio anual y los cupos de los planes de grupo.
+- **Archivos clave**: `app/planes/_components/plan-card.tsx`.
+- **Verificación**: `tsc` y eslint correctos; `next dev` local con la clave pública de Supabase y capturas de /planes en escritorio (1440) y móvil (390), y de la portada para comparar.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: los planes salen de la base
 
 - **Problema**: la sección Planes de la portada tenía los textos fijos en `app/_home/home-data.ts`, así que lo que Edwin cambiaba en Panel admin → Planes no se veía ahí (seguía diciendo Outlook, que ya se había quitado de la base).
