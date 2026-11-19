@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Rediseño de Novedades
+
+- **Qué se hizo**: /novedades ordena las versiones para que se lean bien aunque haya muchas. Cada versión: número en una píldora (la más reciente con "Última versión"), título principal grande, fecha debajo y un bloque numerado por tema (01, 02…) en dos columnas. A la izquierda, un índice de versiones fijo en escritorio que salta a cada una; en móvil es una fila desplazable.
+- **Archivos clave**: `app/novedades/page.tsx`, `app/novedades/_components/release-article.tsx`, `versions-index.tsx`, `types.ts`. Los datos siguen saliendo de `platform_public_releases` (panel → Novedades).
+- **Verificación**: `tsc`, eslint y `npm run build` correctos. Capturas locales en escritorio (1440) y móvil (390) con tres versiones de ejemplo inyectadas solo en el navegador; sin desbordamiento horizontal en 390 px.
+- **Aparte**: Edwin pidió el SQL para borrar ya la cuenta de panel de joseisaisg3102g@gmail.com (administrador, sin equipos ni organizaciones propias). Se probó dentro de una transacción con rollback; no se ejecutó.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Tarjeta de plan: aire sobre el botón
 
 - **Qué se hizo**: el botón de la tarjeta de plan (portada y /planes) quedaba pegado a la última función: `mt-auto` y `mt-10` chocaban en el mismo elemento y ganaba `mt-auto`. Ahora el botón va en un contenedor con `mt-auto pt-10`: siempre abajo y con 40 px fijos sobre la lista.
