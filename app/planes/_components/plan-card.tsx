@@ -54,14 +54,17 @@ export function PlanCard({ plan, baseName }: { plan: PublicPlan; baseName: strin
           </li>
         ))}
       </ul>
-      <HomeCta
-        mode="register"
-        label={free ? 'Empezar gratis' : `Elegir ${name}`}
-        className={[
-          'mt-auto inline-flex w-full cursor-pointer items-center justify-center rounded-full px-6 py-3.5 font-bold transition',
-          free ? 'mt-10 border border-white/75 text-white hover:bg-white/10' : 'mt-10 bg-[#B4FF45] text-[#10151b] hover:bg-[#c8ff7a]',
-        ].join(' ')}
-      />
+      {/* El botón queda abajo de la tarjeta, con aire fijo sobre la última función. */}
+      <div className="mt-auto pt-10">
+        <HomeCta
+          mode="register"
+          label={free ? 'Empezar gratis' : `Elegir ${name}`}
+          className={[
+            'inline-flex w-full cursor-pointer items-center justify-center rounded-full px-6 py-3.5 font-bold transition',
+            free ? 'border border-white/75 text-white hover:bg-white/10' : 'bg-[#B4FF45] text-[#10151b] hover:bg-[#c8ff7a]',
+          ].join(' ')}
+        />
+      </div>
     </article>
   )
 }

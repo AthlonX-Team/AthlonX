@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Tarjeta de plan: aire sobre el botón
+
+- **Qué se hizo**: el botón de la tarjeta de plan (portada y /planes) quedaba pegado a la última función: `mt-auto` y `mt-10` chocaban en el mismo elemento y ganaba `mt-auto`. Ahora el botón va en un contenedor con `mt-auto pt-10`: siempre abajo y con 40 px fijos sobre la lista.
+- **Archivos clave**: `app/planes/_components/plan-card.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos; captura local de /planes a 1880 px.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: nuevo texto de la nota de planes
 
 - **Qué se hizo**: la nota bajo el selector de planes de la portada dice ahora "Elige tu plan Pro según cómo participes. ¿Compites y además diriges? Combina Atleta Pro y Entrenador Pro. ¿Gestionas un grupo? Los equipos cuentan con su propio plan: Equipo Pro." (texto de Edwin).
