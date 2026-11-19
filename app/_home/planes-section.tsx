@@ -9,7 +9,7 @@ export function PlanesHome() {
       <div className="mx-auto max-w-7xl space-y-14">
         <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
           <h2 id="planes-titulo" className="font-display text-6xl uppercase leading-[.9] md:text-7xl">
-            Free para empezar, <span className="text-[#B4FF45]">Pro según tu rol</span>
+            Empieza gratis, <span className="text-[#B4FF45]">sube de nivel</span>
           </h2>
           <p className="max-w-lg leading-7 text-slate-300">El Pro se compra por rol. Si juegas y entrenas, eliges Atleta Pro y Entrenador Pro. Un equipo tiene su propio Equipo Pro.</p>
         </div>

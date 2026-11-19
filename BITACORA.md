@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Inicio: nuevo título de Planes
+
+- **Qué se hizo**: el título de la sección Planes pasó de "Free para empezar, Pro según tu rol" a "Empieza gratis, sube de nivel" (pedido por Edwin). El párrafo que explica la compra por rol no cambió.
+- **Archivos clave**: `app/_home/planes-section.tsx`.
+- **Verificación**: eslint del archivo correcto.
+- **Pendiente**: prueba de Resend y de la pasarela en demo.
+
 ## 2026-11-18 · `claude/great-ritchie-2n8uq9` · nube → Plan B: sin recordatorios después del cierre
 
 - **Qué se hizo**: Edwin pidió menos correos. Se quitaron los recordatorios cada 3 días; el aviso de cierre sale el día +3. Avisos finales: -3, -1, 0, +1 (último día), +2 (se desactivó), +3 (cerramos la renovación). Ejemplo: vence el 15 → Free el 17 → cierre el 18.
