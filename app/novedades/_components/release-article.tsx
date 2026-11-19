@@ -20,7 +20,7 @@ export function ReleaseArticle({ release, latest }: { release: Release; latest: 
         </p>
       )}
       {release.sections.length > 0 && (
-        <ol className="mt-10 grid gap-4 md:grid-cols-2">
+        <ol className="mt-10 grid max-w-3xl gap-4">
           {release.sections.map((section, index) => (
             <li key={`${section.title}-${index}`} className="rounded-[14px] border border-white/10 bg-[#061019]/80 p-6 backdrop-blur-sm">
               <p className="font-heading text-xs font-bold uppercase tracking-[.2em] text-[#B4FF45]">{String(index + 1).padStart(2, '0')}</p>

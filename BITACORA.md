@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Novedades: temas en una columna
+
+- **Qué se hizo**: los bloques de cada tema de una versión van uno debajo del otro (una columna de hasta 768 px), en vez de dos columnas.
+- **Archivos clave**: `app/novedades/_components/release-article.tsx`.
+- **Verificación**: eslint y `npm run build` correctos.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Cuentas solo del panel administrativo
 
 - **Qué se hizo**: en Panel admin → Equipo y roles ya no hace falta que el correo esté registrado en AthlonX. La nueva ruta `POST /api/panel/staff` valida el rol de quien crea (`platform_my_access` + `canCreateRole`), y si el correo no existe crea con la clave de servicio una cuenta confirmada con `app_metadata.panel_only = true` y `user_metadata.account_type = 'panel'` (los disparadores de equipo, organización y Google la ignoran) y le pone `profiles.is_searchable = false`. Después llama a `platform_create_staff` como la persona que crea; si falla, borra la cuenta recién creada. La contraseña temporal sigue saliendo de `platform_reset_staff_password`.
