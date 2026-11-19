@@ -43,7 +43,7 @@ export const plans = [
     features: [
       'Actividades personales sin límite',
       'Repetir actividades sin límite',
-      'Sincronización con Google Calendar y Outlook',
+      'Sincronización con Google Calendar',
       'Recordatorios personalizados (hasta 5 por evento)',
       'Historial de estadísticas y comparar años',
     ],
@@ -57,7 +57,7 @@ export const plans = [
     features: [
       'Actividades personales sin límite',
       'Hasta 3 equipos y eventos de equipo sin límite',
-      'Sincronización con Google Calendar y Outlook',
+      'Sincronización con Google Calendar',
       'Recordatorios personalizados (hasta 5 por evento)',
     ],
   },

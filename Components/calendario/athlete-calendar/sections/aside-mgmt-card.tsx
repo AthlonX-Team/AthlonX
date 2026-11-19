@@ -13,7 +13,7 @@ export function AsideMgmtCard({ vm }: { vm: AthleteVm }) {
           <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-[var(--ax-muted)]">Conexiones</p>
           {!orgFlag('sincronizacion') ? (
             <div className="mt-3 flex flex-col gap-2.5">
-              <p className="text-[13px] text-[var(--ax-muted)]">Sincronizar con Google y Outlook · Disponible en Pro</p>
+              <p className="text-[13px] text-[var(--ax-muted)]">Sincronizar con Google Calendar · Disponible en Pro</p>
               <ButtonLink href={upgradeHref} variant="secondary">
                 Mejorar plan
               </ButtonLink>
@@ -21,7 +21,6 @@ export function AsideMgmtCard({ vm }: { vm: AthleteVm }) {
           ) : (
             <div className="mt-3 flex flex-col gap-1.5 text-sm text-[var(--ax-text)]">
               <p>Google Calendar · {googleConnected ? <span className="font-semibold text-[var(--ax-accent-text)]">Conectado</span> : 'No conectado'}</p>
-              <p>Outlook · Próximamente</p>
               <Link href="/mi-perfil?seccion=conexiones" className="mt-1 text-[13px] font-semibold text-[var(--ax-accent-text)] underline-offset-4 hover:underline">
                 {googleConnected ? 'Administrar en Mi perfil' : 'Conectar en Mi perfil'}
               </Link>

@@ -10,7 +10,7 @@ export const personaSections: SectionItem[] = [
   { id: 'participacion', label: 'Equipo y roles', description: 'Equipos y cargos', icon: Users },
   { id: 'configuracion', label: 'Configuración', description: 'Privacidad y preferencias', icon: SlidersHorizontal },
   { id: 'suscripcion', label: 'Suscripción', description: 'Plan, precio y vencimiento', icon: CreditCard },
-  { id: 'conexiones', label: 'Conexiones', description: 'Google, Outlook y avisos', icon: Link2 },
+  { id: 'conexiones', label: 'Conexiones', description: 'Google Calendar y avisos', icon: Link2 },
   { id: 'seguridad', label: 'Seguridad', description: 'Contraseña y correo', icon: ShieldCheck },
   { id: 'cuenta', label: 'Cuenta', description: 'Correo, acceso y salida', icon: UserCog },
 ]

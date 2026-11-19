@@ -16,7 +16,7 @@ export async function sessionToken() {
   return data.session?.access_token ?? null
 }
 
-// Mi perfil · Conexiones: calendarios externos (Google y Outlook) y cómo le llegan los avisos.
+// Mi perfil · Conexiones: calendario externo (Google Calendar) y cómo le llegan los avisos.
 // Persona: la sincronización depende de su plan Pro (calendario_pro). Equipo y organización: de la función 'sincronizacion' de su plan.
 
 export type Channel = 'app' | 'app_email'

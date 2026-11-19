@@ -20,7 +20,7 @@ export const flagLabels: Record<string, string> = {
   planes_grupo: 'Planes de grupo',
   participantes: 'Participantes',
   vista_equipos: 'Vista de todos los equipos',
-  sincronizacion: 'Sincronización con Google y Outlook',
+  sincronizacion: 'Sincronización con Google Calendar',
   repetir_eventos: 'Repetir eventos',
   torneos_oficiales: 'Torneos oficiales',
   asistencia_equipos: 'Asistencia por equipo',

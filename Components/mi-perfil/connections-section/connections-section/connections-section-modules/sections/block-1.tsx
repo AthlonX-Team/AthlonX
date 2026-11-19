@@ -2,7 +2,6 @@
 
 import { BellRing, CheckCircle2, Info } from 'lucide-react'
 import { FcGoogle } from 'react-icons/fc'
-import { PiMicrosoftOutlookLogo } from 'react-icons/pi'
 import Link from 'next/link'
 import { Badge, Button, Notice } from '../../../../../mi-equipo/ui'
 import { Card, Hint, InlineConfirm, RowList, SaveStatus, Segmented, SettingRow } from '../../../../ui'
@@ -105,23 +104,6 @@ export function ConnectionssectionBlock1({ vm }: { vm: ConnectionssectionVm }) {
                 onCancel={() => setConfirmDisconnect(false)}
               />
             )}
-          </div>
-          <div className="flex flex-wrap items-center gap-3.5 py-3.5">
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] text-[22px] text-[#0a64d8]"
-            >
-              <PiMicrosoftOutlookLogo />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--ax-text)]">
-                Outlook<Badge>No conectado</Badge>
-              </p>
-              <p className="mt-0.5 text-[13px] leading-[18px] text-[var(--ax-muted)]">Tus actividades y eventos de equipo en tu calendario de Outlook.</p>
-            </div>
-            <Button variant="secondary" disabled>
-              Próximamente
-            </Button>
           </div>
         </RowList>
         <Hint>

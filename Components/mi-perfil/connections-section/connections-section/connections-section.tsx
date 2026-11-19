@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { BellRing, CheckCircle2, Info } from 'lucide-react'
 import { FcGoogle } from 'react-icons/fc'
-import { PiMicrosoftOutlookLogo } from 'react-icons/pi'
 import Link from 'next/link'
 import { supabase } from '../../../../lib/supabase'
 import { loadAccountPlan, planFlag } from '../../../../lib/account-plans'

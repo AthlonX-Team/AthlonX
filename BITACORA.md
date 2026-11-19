@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Se quita Outlook
+
+- **Qué se hizo**: solo existe la sincronización con Google Calendar, y Edwin pidió no mostrar lo que no tenemos. Se quitó la fila "Outlook · Próximamente" de Mi perfil → Conexiones y del calendario, y "Outlook" de las descripciones de la sección Conexiones, de la página principal, del panel de administración de planes y de las funciones de los planes en la base.
+- **Migración aplicada**: `supabase/plans-remove-outlook-migration.sql` (reemplaza en `plans.features` el texto con Outlook por "Sincronización con Google Calendar"; afectó a atleta_pro, entrenador_pro, team_pro, org_pro y pro). Comprobado: ningún plan menciona Outlook.
+- **Archivos clave**: `Components/mi-perfil/connections-section/...`, `Components/calendario/athlete-calendar/sections/aside-mgmt-card.tsx`, `Components/mi-perfil/*-profile-view/utils.ts`, `app/_home/home-data.ts`, `app/(admin)/panel-admin/planes/_components/utils.ts`.
+- **Verificación**: `tsc` y eslint correctos; ninguna mención de Outlook en `app`, `Components` ni `lib`.
+- **Pendiente**: trabajar el plan del atleta.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Inicio: nuevo título de Planes
 
 - **Qué se hizo**: el título de la sección Planes pasó de "Free para empezar, Pro según tu rol" a "Empieza gratis, sube de nivel" (pedido por Edwin). El párrafo que explica la compra por rol no cambió.

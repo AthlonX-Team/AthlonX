@@ -7,7 +7,7 @@ export const organizationSections: SectionItem[] = [
   { id: 'identidad', label: 'Información general', description: 'Datos, logotipo y disciplinas', icon: Building2 },
   { id: 'equipos', label: 'Equipos y roles', description: 'Equipos afiliados y administración', icon: Users },
   { id: 'configuracion', label: 'Configuración', description: 'Visibilidad, torneos y preferencias', icon: SlidersHorizontal },
-  { id: 'conexiones', label: 'Conexiones', description: 'Google, Outlook y avisos', icon: Link2 },
+  { id: 'conexiones', label: 'Conexiones', description: 'Google Calendar y avisos', icon: Link2 },
   { id: 'seguridad', label: 'Seguridad', description: 'Contraseña y correo', icon: ShieldCheck },
   { id: 'cuenta', label: 'Cuenta', description: 'Correo, acceso y salida', icon: UserCog },
 ]
