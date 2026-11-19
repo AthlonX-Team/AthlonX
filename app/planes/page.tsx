@@ -2,38 +2,18 @@
 
 import { useEffect, useState } from 'react'
 import SiteFooter from '../../Components/site-footer'
-import { supabase } from '../../lib/supabase'
 import { PlanCard } from './_components/plan-card'
-import { AccountKind, PublicPlan } from './_components/types'
+import { AccountKind } from './_components/types'
 import { tabs } from './_components/utils'
+import { usePublicPlans } from './_components/use-public-plans'
 
 export default function PlanesPage() {
-  const [plans, setPlans] = useState<PublicPlan[]>([])
-  const [loading, setLoading] = useState(true)
+  const { plans, loading } = usePublicPlans()
   const [tab, setTab] = useState<AccountKind>('persona')
 
   useEffect(() => {
     const fromHash = tabs.find((item) => `#${item.hash}` === window.location.hash)
     if (fromHash) setTab(fromHash.id)
-  }, [])
-
-  useEffect(() => {
-    let active = true
-    async function load() {
-      if (!supabase) return setLoading(false)
-      const { data } = await supabase
-        .from('plans')
-        .select('code, name, tagline, includes_plan, kind, account_type, price_pending, monthly_price, annual_enabled, annual_price, seats, features')
-        .eq('is_active', true)
-        .order('sort_order')
-      if (!active) return
-      setPlans((data ?? []) as PublicPlan[])
-      setLoading(false)
-    }
-    void load()
-    return () => {
-      active = false
-    }
   }, [])
 
   function choose(next: AccountKind) {

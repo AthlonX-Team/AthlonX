@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Portada: mismas tarjetas que /planes
+
+- **Qué se hizo**: la sección Planes de la portada usa el mismo componente y la misma carga que /planes (`PlanCard` y el nuevo `usePublicPlans`). Muestra los planes activos de persona (Free, Atleta Pro, Entrenador Pro) y Equipo Pro, con lo que se configura en Panel admin → Planes. Se borraron los planes escritos en código (`plans` y `PRO_PRICE` de `home-data.ts`) y `use-home-plans.ts`.
+- **Archivos clave**: `app/_home/planes-section.tsx`, `app/planes/_components/use-public-plans.ts`, `app/planes/page.tsx`, `app/_home/home-data.ts`.
+- **Verificación**: `tsc`, eslint, pruebas 66/66 y `npm run build` correctos. `next dev` local con la base real y capturas de la portada en escritorio (1440) y móvil (390).
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Los cambios pasan directo a main
 
 - **Qué se hizo**: Edwin pidió que desde ahora todo pase directamente a `main` una vez verificado, sin esperar su revisión (antes se había acordado que él revisaba cada cambio). Quedó anotado en `CLAUDE.md`, sección Git.
