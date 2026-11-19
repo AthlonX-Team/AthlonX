@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Planes: límites de rutinas en el texto
+
+- **Qué se hizo**: las funciones de los planes muestran los límites de rutinas. Free: "3 rutinas de gimnasio, de hasta 6 ejercicios" y "10 ejercicios propios". Atleta Pro: "Hasta 50 rutinas, de hasta 50 ejercicios" y "Hasta 300 ejercicios propios".
+- **Dónde**: `plans.features` en Supabase (Mi perfil, Mejorar plan, /planes) y `app/_home/home-data.ts` (página principal).
+- **Migración aplicada**: `supabase/plans-routine-features-migration.sql` (solo agrega si falta). Comprobado en la base.
+- **Verificación**: eslint correcto.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Rutinas: nuevos límites del atleta Free
 
 - **Qué se hizo**: Free pasa a 3 rutinas, **6** ejercicios por rutina (antes 8) y **10** ejercicios propios (antes 15). Atleta Pro sigue con 50, 50 y 300, y ahora la pantalla y los mensajes muestran esos números en vez de "∞" o "sin límite".

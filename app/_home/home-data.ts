@@ -32,7 +32,14 @@ export const plans = [
     period: 'Gratis',
     tagline: 'Para empezar, sin pagar.',
     badge: 'Plan por defecto',
-    features: ['Calendario y agenda de tu club', 'Confirmar asistencia', '5 actividades al mes, incluidas 2 repetidas', 'Perfil personal, de equipo y de organización'],
+    features: [
+      'Calendario y agenda de tu club',
+      'Confirmar asistencia',
+      '5 actividades al mes, incluidas 2 repetidas',
+      '3 rutinas de gimnasio, de hasta 6 ejercicios',
+      '10 ejercicios propios',
+      'Perfil personal, de equipo y de organización',
+    ],
   },
   {
     name: 'Atleta Pro',
@@ -46,6 +53,8 @@ export const plans = [
       'Sincronización con Google Calendar',
       'Recordatorios personalizados (hasta 5 por evento)',
       'Historial de estadísticas y comparar años',
+      'Hasta 50 rutinas, de hasta 50 ejercicios',
+      'Hasta 300 ejercicios propios',
     ],
   },
   {
