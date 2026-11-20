@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Novedades: filtro y últimas 8 versiones
+
+- **Qué se hizo**: sobre el índice de versiones hay un buscador por número de versión (acepta "2.5" o "v2.5") y un selector de mes de publicación (solo los meses que tienen versiones). Se muestran las 8 versiones más recientes que coinciden, en el índice y en el contenido; si hay más, una nota dice "Las 8 más recientes de N". "Última versión" marca siempre la más reciente publicada.
+- **Archivos clave**: `app/novedades/_components/release-filters.tsx` (nuevo), `versions-index.tsx`, `app/novedades/page.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos. Prueba local con 11 versiones de ejemplo inyectadas en el navegador: 8 visibles, "2.1" deja 2, un mes deja 3; sin desbordamiento a 390 px; capturas en escritorio y móvil.
+
 ## 2026-11-19 · `claude/great-ritchie-2n8uq9` · nube → Novedades: temas en una columna
 
 - **Qué se hizo**: los bloques de cada tema de una versión van uno debajo del otro (una columna de hasta 768 px), en vez de dos columnas.

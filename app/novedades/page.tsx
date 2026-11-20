@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import SiteFooter from '../../Components/site-footer'
 import { supabase } from '../../lib/supabase'
 import { ReleaseArticle } from './_components/release-article'
+import { filterReleases, MAX_VISIBLE, ReleaseFilters } from './_components/release-filters'
 import { Release } from './_components/types'
 import { VersionsIndex } from './_components/versions-index'
 
@@ -11,6 +12,10 @@ import { VersionsIndex } from './_components/versions-index'
 export default function NovedadesPage() {
   const [releases, setReleases] = useState<Release[]>([])
   const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState('')
+  const [month, setMonth] = useState('')
+  const matches = filterReleases(releases, query, month)
+  const shown = matches.slice(0, MAX_VISIBLE)
 
   useEffect(() => {
     let active = true
@@ -45,10 +50,14 @@ export default function NovedadesPage() {
           {!loading && releases.length === 0 && <p className="text-slate-300">Todavía no hay versiones publicadas.</p>}
           {releases.length > 0 && (
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-16">
-              <VersionsIndex releases={releases} />
+              <VersionsIndex
+                releases={shown}
+                total={matches.length}
+                filters={<ReleaseFilters releases={releases} query={query} onQuery={setQuery} month={month} onMonth={setMonth} />}
+              />
               <div className="min-w-0 space-y-16">
-                {releases.map((release, index) => (
-                  <ReleaseArticle key={release.version} release={release} latest={index === 0} />
+                {shown.map((release) => (
+                  <ReleaseArticle key={release.version} release={release} latest={release.version === releases[0]?.version} />
                 ))}
               </div>
             </div>
