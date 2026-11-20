@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Contáctanos: rediseño del formulario
+
+- **Qué se hizo**: el formulario usa el lenguaje de Planes y Novedades: tarjeta de 20 px con barra verde arriba, título "Cuéntanos qué necesitas", campos de 10 px con foco verde, etiquetas en Inter y una píldora "Opcional" en vez de "(OPCIONAL)", y botón redondo "Enviar por WhatsApp" con icono. Nuevo: chips "¿Sobre qué quieres hablar?" (Planes y pagos, Torneos y ligas, Mi equipo, Soporte, Otro); el tema elegido va en el mensaje de WhatsApp. A la derecha, "O escríbenos directo": WhatsApp (Abrir), Instagram (Ver) y Correo (Copiar al portapapeles; si no se puede, abre mailto). Los campos tienen `autoComplete`.
+- **Archivos clave**: `app/contactanos/page.tsx`, `app/contactanos/_components/contact-form.tsx`, `contact-channels.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos. Capturas locales en escritorio (1440) y móvil (390); sin desbordamiento; el correo cabe en una línea a 390 px.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Novedades: transición al desplegar los temas
 
 - **Qué se hizo**: los temas ya no usan `<details>` (que abre de golpe). `release-section.tsx` usa un botón con `aria-expanded` y un panel que pasa de `grid-rows-[0fr]` a `[1fr]` con opacidad y un pequeño desplazamiento del texto (300 ms, curva ease-out), además del giro de la flecha y el cambio de borde. Respeta "reducir movimiento". El título no se selecciona al hacer doble clic (`select-none`).
