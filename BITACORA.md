@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Novedades: transición al desplegar los temas
+
+- **Qué se hizo**: los temas ya no usan `<details>` (que abre de golpe). `release-section.tsx` usa un botón con `aria-expanded` y un panel que pasa de `grid-rows-[0fr]` a `[1fr]` con opacidad y un pequeño desplazamiento del texto (300 ms, curva ease-out), además del giro de la flecha y el cambio de borde. Respeta "reducir movimiento". El título no se selecciona al hacer doble clic (`select-none`).
+- **Archivos clave**: `app/novedades/_components/release-section.tsx` (nuevo), `release-article.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos. En local con la versión real: el panel mide 0 px cerrado, ~49 px a los 120 ms y 52 px al terminar; captura en escritorio.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Novedades: rango de fechas y temas desplegables
 
 - **Qué se hizo**: el filtro de fecha es un rango por mes ("Desde" y "Hasta", incluidos; si quedan al revés, el otro extremo se ajusta). Los selectores son propios (`filter-dropdown.tsx`): botón con flecha, lista con el mes elegido marcado, se cierra con Escape o clic fuera; ya no se usa el `<select>` nativo. Los temas de cada versión son desplegables (`<details>`, cerrados por defecto, flecha verde que gira) y se quitó el número 01, 02…
