@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Send Email Hook: lectura tolerante del secreto
+
+- **Problema**: al activar el hook en producción, "¿Olvidaste tu contraseña?" mostró "Unexpected status code returned from hook: 500". El log de Cloudflare dijo `InvalidCharacterError: atob() called with invalid base64-encoded data`: el secreto guardado no era base64 estricto (espacio o salto de línea al pegarlo, comillas, base64url o sin relleno) y la ruta se caía antes de verificar la firma.
+- **Qué se hizo**: `secretKey()` limpia espacios y comillas, quita todo hasta `whsec_`, convierte base64url y agrega el relleno. Si aun así no se puede leer, registra "SEND_EMAIL_HOOK_SECRET no tiene el formato v1,whsec_<base64>" y responde 401 en vez de caerse.
+- **Archivos clave**: `app/api/auth/email-hook/route.ts`.
+- **Verificación**: en local, con el secreto entre comillas, con salto de línea, en base64url y sin relleno, la firma válida pasa (llega al envío; 500 solo porque no hay `RESEND_API_KEY` local). `tsc`, eslint y `npm run build` correctos.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Correos de cuenta enviados por AthlonX (Send Email Hook)
 
 - **Qué se hizo** (punto "Reset your password by Supabase's Mail"): `POST /api/auth/email-hook` recibe el Send Email Hook de Supabase Auth, verifica la firma Standard Webhooks (HMAC-SHA256 de `id.timestamp.cuerpo` con `SEND_EMAIL_HOOK_SECRET`, ventana de 5 minutos) y envía con Resend desde `cuenta@athlonx.world` un correo en español con el diseño de AthlonX: registro, recuperación de contraseña, invitación, enlace de acceso, cambio de correo y código de verificación. El enlace es `…/auth/v1/verify?token=<token_hash>&type=<acción>&redirect_to=…`, así que la recuperación sigue igual. En el cambio de correo seguro, según la documentación de Supabase, `token_hash_new` va al correo actual y `token_hash` al nuevo. `sendEmail` de `lib/server/billing.ts` ahora se exporta y acepta el remitente.

@@ -21,8 +21,13 @@ function fail(status: number, message: string) {
   return NextResponse.json({ error: { http_code: status, message } }, { status })
 }
 
-function base64ToBytes(value: string) {
-  return Uint8Array.from(atob(value), (char) => char.charCodeAt(0))
+// Clave del secreto "v1,whsec_<base64>". Acepta espacios o saltos de línea al pegarlo, comillas,
+// base64url (- y _) y relleno faltante.
+function secretKey(secret: string) {
+  const raw = secret.trim().replace(/^["']|["']$/g, '').replace(/^.*whsec_/, '').replace(/\s+/g, '')
+  const normalized = raw.replace(/-/g, '+').replace(/_/g, '/')
+  const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4)
+  return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0))
 }
 
 // Firma de Standard Webhooks: HMAC-SHA256 de "id.timestamp.cuerpo" con el secreto (v1,whsec_<base64>).
@@ -33,7 +38,14 @@ async function validSignature(request: Request, body: string) {
   const signatures = request.headers.get('webhook-signature')
   if (!secret || !id || !timestamp || !signatures) return false
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 5 * 60) return false
-  const key = await crypto.subtle.importKey('raw', base64ToBytes(secret.replace(/^v1,whsec_/, '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  let keyBytes: Uint8Array
+  try {
+    keyBytes = secretKey(secret)
+  } catch {
+    console.error('Correo de cuenta: SEND_EMAIL_HOOK_SECRET no tiene el formato v1,whsec_<base64>.')
+    return false
+  }
+  const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   const signed = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}.${timestamp}.${body}`))
   const expected = btoa(String.fromCharCode(...new Uint8Array(signed)))
   return signatures.split(' ').some((part) => part.split(',')[1] === expected)
