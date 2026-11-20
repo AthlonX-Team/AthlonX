@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Carga y salud: cuentas sin equipo
+
+- **Problema** (punto "Carga y Salud semi-broken"): una cuenta nueva veía la página vacía. Todas las pestañas dependían de pertenecer a un equipo (atleta, entrenador o personal médico) y no había mensaje para quien no tiene equipo.
+- **Qué se hizo**: "Mis lesiones" aparece siempre para la persona: las lesiones se guardan con `athlete_id` y la política `can_see_athlete_health` ya deja a cada persona ver las suyas, sin equipo. Sin equipo se muestra un aviso "Encuestas y carga del equipo · Aparecen cuando te unes a un equipo…" con el botón "Buscar equipo" (a /busqueda). Mientras se leen los equipos hay filas de carga en vez de la página en blanco. Si solo hay una pestaña, no se muestra la barra de pestañas.
+- **Archivos clave**: `app/(panel)/carga-salud/page.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos. No se probó con sesión en el navegador (requiere una cuenta de prueba sin equipo).
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Correos con el logo horizontal
 
 - **Qué se hizo**: los correos de cuenta y de pagos muestran el logo horizontal en vez del texto "ATHLONX". Se usa `https://athlonx.world/Logo/Horizontal-claro.png` (el mismo del menú y el pie del sitio) en PNG, porque Gmail y la mayoría de los clientes de correo no muestran SVG. El correo de recuperación ya llegaba bien (Edwin lo confirmó con captura).
