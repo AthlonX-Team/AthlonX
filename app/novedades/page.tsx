@@ -38,7 +38,7 @@ export default function NovedadesPage() {
         <div className="mx-auto max-w-7xl">
           <p className="font-heading mb-6 text-xs font-semibold uppercase tracking-[.30em] text-slate-300">Novedades</p>
           <h1 className="font-display text-6xl font-black uppercase leading-[.9] tracking-wide md:text-8xl">
-            Lo que hay de nuevo
+            Lo nuevo
             <span className="block text-[#B4FF45]">en AthlonX</span>
           </h1>
         </div>
