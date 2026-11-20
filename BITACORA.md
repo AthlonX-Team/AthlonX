@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Correos de cuenta enviados por AthlonX (Send Email Hook)
+
+- **Qué se hizo** (punto "Reset your password by Supabase's Mail"): `POST /api/auth/email-hook` recibe el Send Email Hook de Supabase Auth, verifica la firma Standard Webhooks (HMAC-SHA256 de `id.timestamp.cuerpo` con `SEND_EMAIL_HOOK_SECRET`, ventana de 5 minutos) y envía con Resend desde `cuenta@athlonx.world` un correo en español con el diseño de AthlonX: registro, recuperación de contraseña, invitación, enlace de acceso, cambio de correo y código de verificación. El enlace es `…/auth/v1/verify?token=<token_hash>&type=<acción>&redirect_to=…`, así que la recuperación sigue igual. En el cambio de correo seguro, según la documentación de Supabase, `token_hash_new` va al correo actual y `token_hash` al nuevo. `sendEmail` de `lib/server/billing.ts` ahora se exporta y acepta el remitente.
+- **Archivos clave**: `app/api/auth/email-hook/route.ts`, `lib/server/auth-emails.ts`, `lib/server/billing.ts`, `.env.example`.
+- **Verificación**: `tsc`, pruebas 66/66 y `npm run build` correctos. En local con un secreto de prueba: firma válida → llega a enviar (500 porque no hay `RESEND_API_KEY` local), firma alterada → 401, marca de tiempo de hace una hora → 401.
+- **Pendiente (Edwin)**: crear el hook en Supabase (Authentication → Auth Hooks → Send Email, HTTPS, `https://athlonx.world/api/auth/email-hook`), guardar el secreto como `SEND_EMAIL_HOOK_SECRET` y confirmar `RESEND_API_KEY` en Cloudflare (Runtime), y probar "¿Olvidaste tu contraseña?". Activarlo solo después de que este código esté desplegado.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Contraseña para cuentas de Google
 
 - **Qué se hizo** (punto "Password Verifier" de la lista de correcciones):

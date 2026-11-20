@@ -4,13 +4,14 @@ import { adminClient } from './paguelofacil'
 
 // Renovación mensual sin cobro automático: la base agenda los avisos y aquí se envían con Resend.
 
-async function sendEmail(to: string, email: { subject: string; html: string; text: string }) {
+// Envía un correo con Resend. `from` debe ser de un dominio verificado en Resend (athlonx.world).
+export async function sendEmail(to: string, email: { subject: string; html: string; text: string }, from = process.env.RESEND_FROM || 'AthlonX <pagos@athlonx.world>') {
   const key = process.env.RESEND_API_KEY
   if (!key) throw new Error('Falta RESEND_API_KEY en el servidor.')
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.RESEND_FROM || 'AthlonX <pagos@athlonx.world>', to: [to], ...email }),
+    body: JSON.stringify({ from, to: [to], ...email }),
   })
   if (!response.ok) throw new Error(`Resend respondió ${response.status}: ${(await response.text()).slice(0, 300)}`)
 }
