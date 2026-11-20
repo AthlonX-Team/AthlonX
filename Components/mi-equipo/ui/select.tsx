@@ -60,7 +60,8 @@ export function Select({
           id={listId}
           role="listbox"
           aria-label={label}
-          className={'ax-drop-in absolute left-0 right-0 z-40 mt-2 max-h-64 overflow-y-auto rounded-xl border border-[var(--ax-line-strong)] ' +
+          // La lista mide al menos lo que el campo y crece con la opción más larga, para que no se corte el texto.
+          className={'ax-drop-in absolute left-0 z-40 mt-2 max-h-64 w-max min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-[var(--ax-line-strong)] ' +
             'bg-[var(--ax-surface-raised)] p-1.5 shadow-[var(--ax-shadow-pop)]'}
         >
           {options.map((option) => (

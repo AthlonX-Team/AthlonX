@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Invitar al equipo: columna angosta y equipo sin divisiones
+
+- **Qué se hizo**: en "Invitar al cuerpo técnico o la directiva" (columna derecha de Equipo) los campos Rol, División y Cargo iban en 3 columnas apretadas y la lista de roles se cortaba ("Entrenad…") con barra horizontal. Ahora las columnas dependen del ancho del panel con container queries (`@container`, `@md`/`@xl`): en la columna angosta van uno debajo de otro; en el panel ancho siguen en fila. El editor de rol de un miembro hace lo mismo (`@lg`). La lista del `Select` compartido mide al menos lo que el campo y crece con la opción más larga (`w-max min-w-full`), sin cortar texto. Si el equipo no tiene divisiones y el rol la necesita, se ve el aviso "Este equipo todavía no tiene divisiones. Crea una en Plantilla → Divisiones…" y el botón de enviar queda desactivado (directivo no necesita división).
+- **Archivos clave**: `Components/mi-equipo/invite-panel.tsx`, `member-role-editor.tsx`, `ui/select.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos. Página de prueba temporal (borrada) con los dos paneles sin divisiones, ancho y angosto, y la lista de roles abierta.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Carga y salud: cuentas sin equipo
 
 - **Problema** (punto "Carga y Salud semi-broken"): una cuenta nueva veía la página vacía. Todas las pestañas dependían de pertenecer a un equipo (atleta, entrenador o personal médico) y no había mensaje para quien no tiene equipo.

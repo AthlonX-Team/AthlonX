@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, Send, X } from 'lucide-react'
+import { Check, Layers, Send, X } from 'lucide-react'
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Button, FieldLabel, Notice, Select, cx, inputClass } from './ui'
@@ -90,7 +90,7 @@ export function InvitePanel({
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="ax-drop-in rounded-[14px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] p-4">
+    <form onSubmit={(event) => void submit(event)} className="@container ax-drop-in rounded-[14px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[15px] font-semibold text-[var(--ax-text)]">{title}</p>
         <button
@@ -102,7 +102,8 @@ export function InvitePanel({
           <X size={16} />
         </button>
       </div>
-      <div className={cx('mt-4 grid gap-3', columns === 3 ? 'sm:grid-cols-3' : columns === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-1')}>
+      {/* Las columnas dependen del ancho del panel (no de la pantalla): en la columna angosta van una debajo de otra. */}
+      <div className={cx('mt-4 grid gap-3', columns === 3 ? '@xl:grid-cols-3' : columns === 2 ? '@md:grid-cols-2' : 'grid-cols-1')}>
         {roles.length > 1 && (
           <Select label="Rol" value={role} onChange={(value) => setRole(value as MemberRole)} options={roles.map((item) => ({ value: item, label: roleNames[item] }))} />
         )}
@@ -116,7 +117,7 @@ export function InvitePanel({
             options={divisions.map((division) => ({ value: division.id, label: division.name }))}
           />
         ) : (
-          <div className="hidden sm:block" />
+          <div className="hidden @md:block" />
         )}
         {role === 'staff' && (
           <Select label="Cargo" value={roleLabel} onChange={setRoleLabel} placeholder="Elegir cargo" options={positions.map((name) => ({ value: name, label: name }))} />
@@ -128,6 +129,13 @@ export function InvitePanel({
           </label>
         )}
       </div>
+      {needsDivision && !divisions.length && (
+        <div className="mt-3">
+          <Notice tone="warning" icon={Layers}>
+            Este equipo todavía no tiene divisiones. Crea una en Plantilla → Divisiones para invitar jugadores, entrenadores o staff. Los directivos no necesitan división.
+          </Notice>
+        </div>
+      )}
       <InvitePersonSearch
         selected={selected}
         query={query}
@@ -149,7 +157,7 @@ export function InvitePanel({
         <Button variant="ghost" onClick={onClose}>
           Cancelar
         </Button>
-        <Button type="submit" variant="primary" icon={Send} disabled={!selected || sending || (role === 'staff' && !positions.includes(roleLabel))}>
+        <Button type="submit" variant="primary" icon={Send} disabled={!selected || sending || (needsDivision && !divisions.length) || (role === 'staff' && !positions.includes(roleLabel))}>
           {sending ? 'Enviando…' : 'Enviar invitación'}
         </Button>
       </div>

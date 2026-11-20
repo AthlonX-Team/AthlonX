@@ -59,8 +59,9 @@ function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMemb
   }
 
   return (
-    <div className="space-y-2">
-      <div className="grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)_auto] sm:items-end">
+    <div className="@container space-y-2">
+      {/* En la columna angosta del cuerpo técnico los campos van uno debajo de otro. */}
+      <div className="grid gap-3 @lg:grid-cols-[180px_minmax(0,1fr)_auto] @lg:items-end">
         <Select
           label={member.division_name ? `Rol · ${member.division_name}` : 'Rol'}
           value={role}
