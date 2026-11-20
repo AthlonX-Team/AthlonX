@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Correos con el logo horizontal
+
+- **Qué se hizo**: los correos de cuenta y de pagos muestran el logo horizontal en vez del texto "ATHLONX". Se usa `https://athlonx.world/Logo/Horizontal-claro.png` (el mismo del menú y el pie del sitio) en PNG, porque Gmail y la mayoría de los clientes de correo no muestran SVG. El correo de recuperación ya llegaba bien (Edwin lo confirmó con captura).
+- **Archivos clave**: `lib/server/email-brand.ts` (nuevo), `lib/server/auth-emails.ts`, `lib/server/billing-emails.ts`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos; vista previa del correo de recuperación renderizada en local con el logo real.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Send Email Hook: lectura tolerante del secreto
 
 - **Problema**: al activar el hook en producción, "¿Olvidaste tu contraseña?" mostró "Unexpected status code returned from hook: 500". El log de Cloudflare dijo `InvalidCharacterError: atob() called with invalid base64-encoded data`: el secreto guardado no era base64 estricto (espacio o salto de línea al pegarlo, comillas, base64url o sin relleno) y la ruta se caía antes de verificar la firma.

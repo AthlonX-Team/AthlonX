@@ -1,5 +1,6 @@
 // Correos de cuenta de Supabase Auth (registro, recuperación, cambio de correo…) con el diseño de AthlonX.
 // Los arma la ruta /api/auth/email-hook, que Supabase llama en vez de enviar sus propios correos.
+import { emailLogoHtml } from './email-brand'
 
 export type AuthEmailAction = 'signup' | 'recovery' | 'invite' | 'magiclink' | 'email_change' | 'email' | 'reauthentication'
 
@@ -45,7 +46,7 @@ export function authEmail(action: AuthEmailAction, link: string, code: string, t
   const footer = 'Si no pediste este correo, puedes ignorarlo.'
   const html = `<!doctype html><html lang="es"><body style="margin:0;background:#0b0d0a;font-family:Inter,Arial,sans-serif;color:#f2f5ee">
 <div style="max-width:520px;margin:0 auto;padding:32px 20px">
-<p style="margin:0 0 24px;font-size:22px;font-weight:700;letter-spacing:.04em">ATHLON<span style="color:#b4ff45">X</span></p>
+${emailLogoHtml()}
 <div style="background:#15180f;border:1px solid #2a2f22;border-radius:14px;padding:24px">
 <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3">${escapeHtml(subject)}</h1>
 ${lines.map((line) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#d5dbcc">${escapeHtml(line)}</p>`).join('\n')}
