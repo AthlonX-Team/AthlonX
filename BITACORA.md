@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Calendario: flechas de mes y selector de año no funcionaban
+
+- **Problema** (punto "Birthday broken" de la lista de correcciones): en el calendario propio (`DateField`) las flechas de mes anterior/siguiente y el botón de mes/año tenían `onClick={() => onPrev}`, que devuelve la función sin llamarla. Solo se podía elegir un día del mes actual, así que la fecha de nacimiento era imposible de poner. Entró con el commit `7c1d613` ("Repartir 15 archivos más con líneas largas en subcomponentes"). Afecta a todos los `DateField` de la plataforma.
+- **Qué se hizo**: `onClick={onPrev}`, `onClick={onToggleView}` y `onClick={onNext}`. Se buscó el mismo patrón en `app` y `Components`: no hay más casos.
+- **Archivos clave**: `Components/mi-perfil/ui/date-field-parts.tsx`.
+- **Verificación**: página de prueba temporal en local (borrada después) con Playwright: mes anterior → octubre, siguiente → noviembre, selector de año → 1998, elegir el 12 de octubre guarda `1998-10-12`. `tsc`, eslint y `npm run build` correctos.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Correos: largo máximo de 254 caracteres
 
 - **Qué se hizo** (punto "Mail Length" de la lista de correcciones): ningún campo de correo tenía límite, así que se podía pegar un texto enorme y trabar la página. Ahora `EMAIL_MAX_LENGTH = 254` (`lib/email.ts`) limita todos los campos de correo: inicio de sesión y registro, cambiar correo, eliminar cuenta, correo de contacto de equipo y de organización (los `Field` de Mi perfil y de ajustes de equipo lo ponen solos cuando `type="email"`), panel → Equipo y roles y Contáctanos. La ruta `/api/panel/staff` también lo rechaza.

@@ -30,7 +30,7 @@ export function DateMonthHeader({
     <div className="mb-3 flex items-center justify-between gap-2">
       <button
         type="button"
-        onClick={() => onPrev}
+        onClick={onPrev}
         disabled={prevDisabled || view === 'years'}
         aria-label="Mes anterior"
         className={roundIconButton}
@@ -39,7 +39,7 @@ export function DateMonthHeader({
       </button>
       <button
         type="button"
-        onClick={() => onToggleView}
+        onClick={onToggleView}
         className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold capitalize text-[var(--ax-text)] hover:bg-[var(--ax-hover)]"
       >
         {view === 'days' ? `${monthNames[viewMonth]} ${viewYear}` : 'Seleccionar año'}
@@ -51,7 +51,7 @@ export function DateMonthHeader({
       </button>
       <button
         type="button"
-        onClick={() => onNext}
+        onClick={onNext}
         disabled={nextDisabled || view === 'years'}
         aria-label="Mes siguiente"
         className={roundIconButton}
