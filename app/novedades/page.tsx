@@ -13,8 +13,9 @@ export default function NovedadesPage() {
   const [releases, setReleases] = useState<Release[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
-  const [month, setMonth] = useState('')
-  const matches = filterReleases(releases, query, month)
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const matches = filterReleases(releases, query, from, to)
   const shown = matches.slice(0, MAX_VISIBLE)
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function NovedadesPage() {
               <VersionsIndex
                 releases={shown}
                 total={matches.length}
-                filters={<ReleaseFilters releases={releases} query={query} onQuery={setQuery} month={month} onMonth={setMonth} />}
+                filters={<ReleaseFilters releases={releases} query={query} onQuery={setQuery} from={from} onFrom={setFrom} to={to} onTo={setTo} />}
               />
               <div className="min-w-0 space-y-16">
                 {shown.map((release) => (

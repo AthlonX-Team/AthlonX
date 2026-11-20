@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Novedades: rango de fechas y temas desplegables
+
+- **Qué se hizo**: el filtro de fecha es un rango por mes ("Desde" y "Hasta", incluidos; si quedan al revés, el otro extremo se ajusta). Los selectores son propios (`filter-dropdown.tsx`): botón con flecha, lista con el mes elegido marcado, se cierra con Escape o clic fuera; ya no se usa el `<select>` nativo. Los temas de cada versión son desplegables (`<details>`, cerrados por defecto, flecha verde que gira) y se quitó el número 01, 02…
+- **Archivos clave**: `app/novedades/_components/filter-dropdown.tsx` (nuevo), `release-filters.tsx`, `release-article.tsx`, `app/novedades/page.tsx`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos. Prueba local con 11 versiones de ejemplo inyectadas: rango septiembre–octubre deja 6, temas se abren y cierran, sin desbordamiento a 390 px; capturas en escritorio y móvil.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Novedades: título "Lo nuevo en AthlonX"
 
 - **Qué se hizo**: el título de /novedades pasó de "Lo que hay de nuevo / en AthlonX" a "Lo nuevo / en AthlonX" (pedido por Edwin).
