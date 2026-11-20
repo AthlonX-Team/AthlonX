@@ -3,6 +3,17 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Contraseña para cuentas de Google
+
+- **Qué se hizo** (punto "Password Verifier" de la lista de correcciones):
+  - **Base**: `my_has_password()` responde si la cuenta tiene contraseña mirando `auth.users.encrypted_password` (sin exponerla). No basta con el proveedor: quien entra con Google y crea una contraseña sigue figurando como "google". Hoy hay 5 cuentas solo de Google sin contraseña.
+  - **Mi perfil → Seguridad**: con contraseña se ve "Cambiar contraseña" como antes; sin contraseña se ve "Crear contraseña" ("Entras con Google. Si creas una contraseña, también podrás entrar con tu correo y esa contraseña."), sin pedir la actual. Si el inicio de sesión tiene más de 10 minutos, primero pide "Confirmar con Google" y vuelve a Seguridad.
+  - **Aviso**: en la plataforma, quien entra con Google y no tiene contraseña ve una tarjeta pequeña abajo a la derecha, "Crea una contraseña · Por si algún día no puedes entrar con Google", con enlace a Seguridad. Se cierra con la X y vuelve a salir en la siguiente sesión (sessionStorage). No sale en Mi perfil ni bloquea nada.
+  - **Eliminar cuenta** usa la misma consulta: si la cuenta de Google ya tiene contraseña, se confirma con la contraseña.
+- **Migración aplicada**: `supabase/my-has-password-migration.sql` (probada con rollback; ejecutable por `authenticated`, no por `anon`).
+- **Archivos clave**: `lib/password-status.ts`, `Components/mi-perfil/create-password-card.tsx`, `password-strength.tsx`, `password-card.tsx`, `delete-account-card.tsx`, `Components/password-suggestion.tsx`, `app/(panel)/layout.tsx`.
+- **Verificación**: `tsc`, eslint, pruebas 66/66 y `npm run build` correctos. Captura local de "Crear contraseña" en sus dos estados (página temporal, borrada). No se probó con una cuenta real de Google: falta que Edwin lo pruebe en producción.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Calendario: flechas de mes y selector de año no funcionaban
 
 - **Problema** (punto "Birthday broken" de la lista de correcciones): en el calendario propio (`DateField`) las flechas de mes anterior/siguiente y el botón de mes/año tenían `onClick={() => onPrev}`, que devuelve la función sin llamarla. Solo se podía elegir un día del mes actual, así que la fecha de nacimiento era imposible de poner. Entró con el commit `7c1d613` ("Repartir 15 archivos más con líneas largas en subcomponentes"). Afecta a todos los `DateField` de la plataforma.

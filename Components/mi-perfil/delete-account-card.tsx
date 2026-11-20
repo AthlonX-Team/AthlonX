@@ -41,10 +41,13 @@ export function DeleteAccountCard({ warning }: { warning?: string } = {}) {
 
   useEffect(() => {
     let active = true
-    void supabase?.auth.getUser().then(({ data }) => {
+    void supabase?.auth.getUser().then(async ({ data }) => {
       if (!active || !data.user) return
       const providers = (data.user.app_metadata?.providers as string[] | undefined) ?? [data.user.app_metadata?.provider as string]
-      const onlyGoogle = providers.includes('google') && !providers.includes('email')
+      // Si entra con Google pero ya creó una contraseña, se confirma con la contraseña.
+      const { data: hasPassword } = supabase ? await supabase.rpc('my_has_password') : { data: false }
+      if (!active) return
+      const onlyGoogle = providers.includes('google') && hasPassword !== true
       setGoogleOnly(onlyGoogle)
       const lastSignIn = data.user.last_sign_in_at ? new Date(data.user.last_sign_in_at).getTime() : 0
       const recent = Date.now() - lastSignIn < RECENT_MS

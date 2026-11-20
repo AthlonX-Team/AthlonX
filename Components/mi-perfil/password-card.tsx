@@ -2,32 +2,27 @@
 
 import { Check, Lock, Mail } from 'lucide-react'
 import { useState } from 'react'
+import { usePasswordStatus } from '../../lib/password-status'
 import { supabase } from '../../lib/supabase'
 import { Button, Notice as InlineNotice } from '../mi-equipo/ui'
 import { Card, CardRow, Field, Hint, LockedField } from './ui'
-import { EmailChangeCard } from './email-change-card';
+import { EmailChangeCard } from './email-change-card'
+import { CreatePasswordCard } from './create-password-card'
+import { StrengthMeter } from './password-strength'
 
 // Seguridad de cualquier cuenta (Persona, Equipo u Organización).
+// Si la cuenta no tiene contraseña (entra con Google), la tarjeta pasa a "Crear contraseña" sin pedir la actual.
 export function SecurityCards({ email }: { email: string }) {
+  const [refresh, setRefresh] = useState(0)
+  const status = usePasswordStatus(refresh)
   return (
     <CardRow>
-      <PasswordCard email={email} />
+      {status.hasPassword === false && <CreatePasswordCard recentSignIn={status.recentSignIn} onCreated={() => setRefresh((value) => value + 1)} />}
+      {status.hasPassword === true && <PasswordCard email={email} />}
       <EmailChangeCard email={email} />
     </CardRow>
   )
 }
-
-// Fuerza simple: largo, números y mezcla de mayúsculas y símbolos.
-function strengthOf(password: string) {
-  if (!password) return 0
-  let score = password.length >= 8 ? 1 : 0
-  if (/\d/.test(password)) score += 1
-  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1
-  if (/[^A-Za-z0-9]/.test(password) || password.length >= 12) score += 1
-  return score
-}
-
-const strengthLabels = ['Muy corta', 'Débil', 'Aceptable', 'Segura', 'Muy segura']
 
 function PasswordCard({ email }: { email: string }) {
   const [current, setCurrent] = useState('')
@@ -36,7 +31,6 @@ function PasswordCard({ email }: { email: string }) {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState<{ field: 'current' | 'password' | 'repeat' | 'form'; text: string } | null>(null)
-  const strength = strengthOf(password)
 
   async function changePassword() {
     if (!supabase) return
@@ -106,16 +100,7 @@ function PasswordCard({ email }: { email: string }) {
           autoComplete="new-password"
           error={errorFor('repeat')}
         />
-        {password && (
-          <div className="space-y-1.5" aria-live="polite">
-            <div aria-hidden="true" className="flex gap-1">
-              {[1, 2, 3, 4].map((step) => (
-                <span key={step} className={`h-1 flex-1 rounded-full ${strength >= step ? 'bg-[var(--ax-accent)]' : 'bg-[var(--ax-line-strong)]'}`} />
-              ))}
-            </div>
-            <p className="text-xs text-[var(--ax-muted)]">{strengthLabels[strength]} · 8 caracteres o más, con números</p>
-          </div>
-        )}
+        <StrengthMeter password={password} />
         {error?.field === 'form' && (
           <p role="alert" className="text-[13px] font-medium text-[var(--ax-danger-text)]">
             {error.text}
