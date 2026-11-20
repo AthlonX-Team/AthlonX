@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { canCreateRole, type PlatformAccess, type StaffRole } from '../../../../lib/admin'
+import { EMAIL_MAX_LENGTH } from '../../../../lib/email'
 import { caller } from '../../../../lib/server/caller'
 import { adminClient } from '../../../../lib/server/paguelofacil'
 
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
     const body = (await request.json()) as { email?: string; role?: StaffRole }
     const email = body.email?.trim().toLowerCase() ?? ''
     const role = body.role
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (role !== 'administrador' && role !== 'colaborador')) {
+    if (email.length > EMAIL_MAX_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (role !== 'administrador' && role !== 'colaborador')) {
       return NextResponse.json({ error: 'Escribe un correo válido y elige el rol.' }, { status: 400 })
     }
     const { data: access } = await identity.client.rpc('platform_my_access')

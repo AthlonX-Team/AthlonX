@@ -1,5 +1,7 @@
 'use client'
 
+import { EMAIL_MAX_LENGTH } from '../../lib/email'
+
 export function Field({
   label,
   value,
@@ -21,6 +23,7 @@ export function Field({
       <input
         required={required}
         type={type}
+        maxLength={type === 'email' ? EMAIL_MAX_LENGTH : undefined}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}

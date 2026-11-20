@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import { FaWhatsapp } from 'react-icons/fa6'
 import { ATHLONX_WHATSAPP_NUMBER } from '../../../Components/site-footer'
+import { EMAIL_MAX_LENGTH } from '../../../lib/email'
 
 type ContactForm = { topic: string; name: string; email: string; phone: string; organization: string; message: string }
 
@@ -85,7 +86,7 @@ export function ContactForm() {
           <input required autoComplete="name" value={form.name} onChange={(e) => update('name', e.target.value)} placeholder="Tu nombre completo" className={inputClass} />
         </Field>
         <Field label="Correo" optional>
-          <input type="email" autoComplete="email" value={form.email} onChange={(e) => update('email', e.target.value)} placeholder="tu@correo.com" className={inputClass} />
+          <input type="email" maxLength={EMAIL_MAX_LENGTH} autoComplete="email" value={form.email} onChange={(e) => update('email', e.target.value)} placeholder="tu@correo.com" className={inputClass} />
         </Field>
         <Field label="Teléfono" optional>
           <input type="tel" autoComplete="tel" value={form.phone} onChange={(e) => update('phone', e.target.value)} placeholder="+507 0000-0000" className={inputClass} />

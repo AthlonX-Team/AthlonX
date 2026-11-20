@@ -5,6 +5,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { cx, inputClass } from '../../mi-equipo/ui'
 import { ReadValue } from './read-value'
 import { labelClass } from './utils'
+import { EMAIL_MAX_LENGTH } from '../../../lib/email'
 
 export function Field({
   label,
@@ -32,6 +33,7 @@ export function Field({
   error?: string
 }) {
   const [revealed, setRevealed] = useState(false)
+  const limit = maxLength ?? (type === 'email' ? EMAIL_MAX_LENGTH : undefined)
   const isPassword = type === 'password'
   if (disabled && !isPassword) {
     if (as === 'textarea')
@@ -51,7 +53,7 @@ export function Field({
         <textarea
           className={cx(fieldClass, 'h-auto min-h-[120px] resize-y py-2.5 leading-6')}
           value={value}
-          maxLength={maxLength}
+          maxLength={limit}
           placeholder={placeholder}
           onChange={(event) => onChange?.(event.target.value)}
         />
@@ -62,7 +64,7 @@ export function Field({
             type={isPassword && revealed ? 'text' : type}
             value={value}
             disabled={disabled}
-            maxLength={maxLength}
+            maxLength={limit}
             placeholder={placeholder}
             autoComplete={autoComplete}
             aria-invalid={Boolean(error)}

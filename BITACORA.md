@@ -3,6 +3,13 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Correos: largo máximo de 254 caracteres
+
+- **Qué se hizo** (punto "Mail Length" de la lista de correcciones): ningún campo de correo tenía límite, así que se podía pegar un texto enorme y trabar la página. Ahora `EMAIL_MAX_LENGTH = 254` (`lib/email.ts`) limita todos los campos de correo: inicio de sesión y registro, cambiar correo, eliminar cuenta, correo de contacto de equipo y de organización (los `Field` de Mi perfil y de ajustes de equipo lo ponen solos cuando `type="email"`), panel → Equipo y roles y Contáctanos. La ruta `/api/panel/staff` también lo rechaza.
+- **Migración aplicada**: `supabase/email-length-migration.sql`: `check (char_length(...) <= 254)` en `google_calendar_connections.google_email`, `organizations.institutional_email` y `contact_email`, `pending_profiles.email`, `players.contact_email` y `teams.contact_email`. Antes se comprobó que el correo guardado más largo tiene 28 caracteres; después, que existen las 6 restricciones. `auth.users` lo administra Supabase Auth y no se tocó.
+- **Archivos clave**: `lib/email.ts`, `Components/mi-perfil/ui/field.tsx`, `Components/team-profile-settings/field.tsx`, `Components/auth-panel/auth-panel-fields.tsx`, `app/(admin)/panel-admin/equipo/sections/page/block-1.tsx`, `app/contactanos/_components/contact-form.tsx`, `app/api/panel/staff/route.ts`.
+- **Verificación**: `tsc`, eslint y `npm run build` correctos; migración probada con rollback y luego aplicada.
+
 ## 2026-11-20 · `claude/great-ritchie-2n8uq9` · nube → Contáctanos: rediseño del formulario
 
 - **Qué se hizo**: el formulario usa el lenguaje de Planes y Novedades: tarjeta de 20 px con barra verde arriba, título "Cuéntanos qué necesitas", campos de 10 px con foco verde, etiquetas en Inter y una píldora "Opcional" en vez de "(OPCIONAL)", y botón redondo "Enviar por WhatsApp" con icono. Nuevo: chips "¿Sobre qué quieres hablar?" (Planes y pagos, Torneos y ligas, Mi equipo, Soporte, Otro); el tema elegido va en el mensaje de WhatsApp. A la derecha, "O escríbenos directo": WhatsApp (Abrir), Instagram (Ver) y Correo (Copiar al portapapeles; si no se puede, abre mailto). Los campos tienen `autoComplete`.

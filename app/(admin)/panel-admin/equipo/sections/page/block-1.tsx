@@ -1,6 +1,7 @@
 'use client'
 
 import { Info } from 'lucide-react'
+import { EMAIL_MAX_LENGTH } from '../../../../../../lib/email'
 import { callPanel } from '../../../../../../Components/admin/admin-shell'
 import { Button, Card, CardHeader, FieldLabel, Notice, PageHeader, Segment, inputClass } from '../../../../../../Components/mi-equipo/ui'
 import { permissionLabels, roleLabels } from '../../../../../../lib/admin'
@@ -45,7 +46,7 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
           <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
             <label className="block">
               <FieldLabel>Correo (si no tiene cuenta de AthlonX, se crea una solo para el panel)</FieldLabel>
-              <input className={inputClass} type="email" placeholder="persona@correo.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input className={inputClass} type="email" maxLength={EMAIL_MAX_LENGTH} placeholder="persona@correo.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
             <div>
               <FieldLabel>Rol</FieldLabel>

@@ -1,6 +1,7 @@
 'use client'
 
 import { Mail } from 'lucide-react'
+import { EMAIL_MAX_LENGTH } from '../../lib/email'
 import { FieldWithIcon } from './field-with-icon'
 import { PasswordField } from './password-field'
 import type { AuthVm } from './use-auth-panel'
@@ -16,6 +17,7 @@ export function AuthAccessFields({ vm }: { vm: AuthVm }) {
             required
             name="email"
             type="email"
+            maxLength={EMAIL_MAX_LENGTH}
             autoComplete="email"
             value={email}
             onChange={(event) => vm.setEmail(event.target.value)}
