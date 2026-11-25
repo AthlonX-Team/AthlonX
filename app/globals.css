@@ -9,3 +9,18 @@
 @import "./styles/shared-tokens.css";
 @import "./styles/boot-indicator.css";
 @import "./styles/auth-tokens.css";
+
+/* Botón de Pago Yappy: su fondo y su ventana (app-dialog, junto al botón) vienen con z-index 5 y 10
+   y pegados arriba a la izquierda, así que quedaban debajo del menú lateral y la cabecera del panel.
+   Se suben por encima de todo y la ventana se centra en la pantalla. */
+.yappy-backdrop {
+  z-index: 2147483000 !important;
+}
+app-dialog dialog {
+  z-index: 2147483001 !important;
+  inset: 0 !important;
+  margin: auto !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow: auto !important;
+}

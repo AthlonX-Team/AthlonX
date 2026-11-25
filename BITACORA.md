@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-25 · claude/great-ritchie-2n8uq9 → main · nube — Ventana de Yappy encima del menú
+
+**Qué se hizo**: la ventana de pago de Yappy (elemento `app-dialog`, que el botón inserta a su lado) venía con z-index 10, pegada arriba a la izquierda, y quedaba tapada por el menú lateral (z-20) y la cabecera. En `app/globals.css` se sube su fondo (`.yappy-backdrop`) y la ventana por encima de todo y se centra en la pantalla, con márgenes en móvil.
+
+**Verificación**: página temporal con un menú simulado; captura con la ventana abierta en escritorio (1280) y móvil (390): centrada y encima del menú. tsc y build.
+
+**Pendiente**: pago real de punta a punta.
+
 ## 2026-11-25 · claude/great-ritchie-2n8uq9 → main · nube — Cobros con Yappy, etapa 2: el jugador paga su cuota
 
 **Qué se hizo**
