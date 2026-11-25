@@ -18,6 +18,8 @@ create table if not exists public.team_yappy_accounts (
 
 alter table public.team_yappy_accounts enable row level security;
 revoke all on public.team_yappy_accounts from public, anon, authenticated;
+-- Solo el servidor (clave de servicio) lee y escribe las credenciales.
+grant select, insert, update, delete on public.team_yappy_accounts to service_role;
 
 -- Estado de la conexión para Finanzas, sin la clave. Lo ven quienes ven las finanzas del equipo.
 create or replace function public.team_yappy_status(p_team uuid)

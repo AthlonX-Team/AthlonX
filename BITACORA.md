@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-25 · `claude/great-ritchie-2n8uq9` · nube → Yappy: permiso del servidor sobre team_yappy_accounts
+
+- **Problema**: al conectar Yappy en producción salió "permission denied for table team_yappy_accounts". La migración quitó todos los permisos (`revoke all … from public, anon, authenticated`) y `service_role` no tenía permiso explícito.
+- **Qué se hizo**: `grant select, insert, update, delete on public.team_yappy_accounts to service_role` (aplicado y agregado a `supabase/team-yappy-migration.sql`). Comprobado: `service_role` puede escribir; `authenticated` y `anon` siguen sin acceso.
+- **Contexto**: antes de este error, Yappy ya había validado el comercio de Edwin en Producción y `PAYMENTS_ENCRYPTION_KEY` ya estaba creada (el error anterior era esa clave faltante).
+
 ## 2026-11-25 · `claude/great-ritchie-2n8uq9` · nube → Cobros con Yappy: el equipo conecta su Yappy Comercial
 
 - **Decisión** (con Edwin): una sola forma de cobro en línea, el Botón de Pago Yappy (nueva integración, no Tilopay). Cada equipo conecta su propio Yappy Comercial y el dinero va directo al equipo; AthlonX no lo recibe. Free: cuotas manuales como hoy; Equipo Pro: cobro de la mensualidad con Yappy; Élite (inactivo por ahora): otros cobros, becas, recordatorios y reporte de morosidad. Los pagos en efectivo se siguen marcando a mano.
