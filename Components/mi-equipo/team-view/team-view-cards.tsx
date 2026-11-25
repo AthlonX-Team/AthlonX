@@ -3,6 +3,7 @@
 import type { FeedItem } from '../../../lib/athlete-calendar'
 import { Badge, Button, Card, CardHeader } from '../ui'
 import type { Attendance, TeamFee } from './use-team-overview'
+import { YappyPay } from './yappy-pay'
 
 const responses: Array<{ value: Attendance; label: string }> = [
   { value: 'voy', label: 'Voy' },
@@ -56,8 +57,8 @@ export function ActivitiesCard({ items, canRespond, onRespond }: { items: FeedIt
   )
 }
 
-// Cuota del atleta en el mes actual.
-export function FeeCard({ fee }: { fee: TeamFee | null }) {
+// Cuota del atleta en el mes actual. Si el equipo conectó Yappy y la cuota está pendiente, se puede pagar aquí.
+export function FeeCard({ fee, teamId }: { fee: TeamFee | null; teamId?: string }) {
   const paid = fee?.status === 'pagado'
   return (
     <Card labelledBy="equipo-cuota" className="space-y-3">
@@ -65,6 +66,7 @@ export function FeeCard({ fee }: { fee: TeamFee | null }) {
       <p className="font-display text-[48px] leading-none">{fee ? `$${fee.fee.toFixed(2)}` : '—'}</p>
       <p className="text-[13px] text-[var(--ax-muted)]">al mes</p>
       {fee && <Badge tone={paid ? 'success' : 'warning'}>{paid ? 'Pagada este mes' : `Pendiente${fee.pending_months > 1 ? ` · ${fee.pending_months} meses` : ''}`}</Badge>}
+      {teamId && fee && !paid && <YappyPay teamId={teamId} />}
     </Card>
   )
 }

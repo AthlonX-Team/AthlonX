@@ -54,7 +54,7 @@ export function TeamView({ team, tab, onTab }: { team: MyTeam; tab: TeamTab; onT
 
   const healthCard = overview.health && <HealthCard health={overview.health} roleLabel={coach ? 'Entrenador' : positionLabels[code] ?? 'Staff'} />
   // La tarjeta principal va junto a las actividades: cuota (atleta), plan (directivo) o salud.
-  const side: ReactNode = athlete ? <FeeCard fee={overview.fee} /> : director ? <PlanCard plan={overview.plan} /> : healthCard
+  const side: ReactNode = athlete ? <FeeCard fee={overview.fee} teamId={team.id} /> : director ? <PlanCard plan={overview.plan} /> : healthCard
   const rosterLabel = coach ? 'Entrenador' : director ? 'Directivo' : 'Staff'
   const rest: ReactNode[] = [
     (coach || staff || director) && <RosterCard key="plantilla" players={overview.players} manage={coach} roleLabel={rosterLabel} onOpen={() => onTab('plantilla')} />,
@@ -100,7 +100,7 @@ export function TeamView({ team, tab, onTab }: { team: MyTeam; tab: TeamTab; onT
       {current === 'convocatorias' && <CallupsTab team={team} coach={coach} athlete={athlete} limit={limit} />}
       {current === 'cuota' && (
         <div className="max-w-md">
-          <FeeCard fee={overview.fee} />
+          <FeeCard fee={overview.fee} teamId={team.id} />
         </div>
       )}
     </div>

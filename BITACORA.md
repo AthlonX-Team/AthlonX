@@ -3,6 +3,20 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-25 · claude/great-ritchie-2n8uq9 → main · nube — Cobros con Yappy, etapa 2: el jugador paga su cuota
+
+**Qué se hizo**
+- Botón "Pagar US$ X con Yappy" en la tarjeta Mi cuota (Mi equipo). Sale solo si el jugador debe el mes, el equipo tiene Equipo Pro/Élite y conectó Yappy. Pide el número de Yappy (se precarga del perfil si empieza con 6) y monta el botón oficial `<btn-yappy>` del CDN del ambiente del equipo (producción o pruebas).
+- Al pulsar: `POST /api/equipos/yappy/pagar` crea la orden en `team_yappy_orders` y la orden en Yappy (`payments/validate/merchant` + `payments/payment-wc`); el botón llama `eventPayment` y el jugador confirma en su app.
+- `GET /api/equipos/yappy/ipn`: Yappy avisa el resultado; se valida el hash HMAC con la clave secreta del equipo y `team_yappy_complete_order` marca la cuota pagada y registra el ingreso en Finanzas (categoría Cuotas). Es idempotente. Se manda comprobante por correo al jugador.
+- El dinero va directo al Yappy Comercial del equipo; AthlonX nunca lo toca.
+
+**Archivos**: `supabase/team-yappy-orders-migration.sql` (aplicada y verificada), `lib/server/yappy.ts`, `lib/server/fee-emails.ts`, `app/api/equipos/yappy/pagar/route.ts`, `app/api/equipos/yappy/ipn/route.ts`, `Components/mi-equipo/team-view/yappy-pay.tsx`, `team-view-cards.tsx`, `team-view.tsx`.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, `npm run build`. Simulación del pago en transacción con rollback. Captura local con la cotización simulada: el botón oficial de Yappy carga (pruebas) en móvil y escritorio.
+
+**Pendiente**: probar un pago real de punta a punta (en pruebas, el número que paga debe estar registrado en el programa de pruebas de Yappy). Élite (otros cobros, becas, morosidad) sigue inactivo.
+
 ## 2026-11-25 · `claude/great-ritchie-2n8uq9` · nube → Yappy: permiso del servidor sobre team_yappy_accounts
 
 - **Problema**: al conectar Yappy en producción salió "permission denied for table team_yappy_accounts". La migración quitó todos los permisos (`revoke all … from public, anon, authenticated`) y `service_role` no tenía permiso explícito.

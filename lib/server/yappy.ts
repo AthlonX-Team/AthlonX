@@ -38,3 +38,52 @@ export async function validateYappyMerchant(merchantId: string, environment: Yap
   }
   return { token, epochTime: data.body?.epochTime ?? null }
 }
+
+type OrderResponse = { status?: { code?: string; description?: string }; body?: { transactionId?: string; token?: string; documentName?: string } }
+
+// Paso 2 de Yappy: crea la orden de cobro a nombre del comercio del equipo.
+export async function createYappyOrder(input: {
+  merchantId: string
+  environment: YappyEnvironment
+  orderId: string
+  amount: number
+  phone: string
+  ipnUrl: string
+}) {
+  const { token, epochTime } = await validateYappyMerchant(input.merchantId, input.environment)
+  const total = input.amount.toFixed(2)
+  const response = await fetch(`${yappyHosts[input.environment].api}/payments/payment-wc`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: token },
+    body: JSON.stringify({
+      merchantId: input.merchantId,
+      orderId: input.orderId,
+      domain: yappyDomain(),
+      paymentDate: epochTime ?? Date.now(),
+      aliasYappy: input.phone,
+      ipnUrl: input.ipnUrl,
+      discount: '0.00',
+      taxes: '0.00',
+      subtotal: total,
+      total,
+    }),
+  })
+  const data = (await response.json().catch(() => ({}))) as OrderResponse
+  const body = data.body
+  if (!response.ok || !body?.transactionId || !body.token || !body.documentName) {
+    const detail = (data.status?.description || `Yappy respondió ${response.status}`).replace(/\.$/, '')
+    throw new Error(`Yappy no creó el cobro: ${detail}.`)
+  }
+  return { transactionId: body.transactionId, token: body.token, documentName: body.documentName }
+}
+
+// Firma del aviso de pago (IPN): HMAC-SHA256 en hexadecimal de orderId + status + domain con la clave del comercio.
+export async function validYappyHash(secret: string, orderId: string, status: string, domain: string, hash: string) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(yappySigningKey(secret)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const signed = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(orderId + status + domain)))
+  const expected = Array.from(signed, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  if (expected.length !== hash.length) return false
+  let diff = 0
+  for (let i = 0; i < expected.length; i += 1) diff |= expected.charCodeAt(i) ^ hash.toLowerCase().charCodeAt(i)
+  return diff === 0
+}
