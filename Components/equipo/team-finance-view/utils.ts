@@ -12,4 +12,5 @@ export const TABS: Array<[FinanceTab, string]> = [
   ['cuotas', 'Cuotas'],
   ['presupuesto', 'Presupuesto'],
   ['estadisticas', 'Estadísticas'],
+  ['yappy', 'Cobros con Yappy'],
 ]

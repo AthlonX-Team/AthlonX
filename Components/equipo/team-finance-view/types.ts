@@ -2,7 +2,7 @@
 
 import { ActiveTeam } from '../team-plan/types'
 
-export type FinanceTab = 'resumen' | 'movimientos' | 'cuotas' | 'presupuesto' | 'estadisticas'
+export type FinanceTab = 'resumen' | 'movimientos' | 'cuotas' | 'presupuesto' | 'estadisticas' | 'yappy'
 export type Msg = { tone: 'success' | 'danger'; text: string } | null
 export type Usage = ActiveTeam['usage']
 export type FeeRow = { user_id: string; player_name: string; division_id: string | null; division_name: string | null; fee: number; status: 'pagado' | 'pendiente' | 'exento'; pending_months: number }

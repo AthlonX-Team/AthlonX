@@ -10,7 +10,7 @@ import { useActiveTeam, useTeamById } from '../../../Components/equipo/team-plan
 import { TeamFinanceView } from '../../../Components/equipo/team-finance-view/team-finance-view'
 import { type FinanceTab } from '../../../Components/equipo/team-finance-view/types'
 
-const TABS: FinanceTab[] = ['resumen', 'movimientos', 'cuotas', 'presupuesto', 'estadisticas']
+const TABS: FinanceTab[] = ['resumen', 'movimientos', 'cuotas', 'presupuesto', 'estadisticas', 'yappy']
 
 // Finanzas de un equipo: la cuenta de equipo ve las suyas; un directivo, las del equipo que abre (?equipo).
 export default function FinancePage() {
