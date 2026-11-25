@@ -28,7 +28,7 @@ function loadScript(src: string) {
 
 // Pago de la cuota con el Botón de Pago Yappy del equipo. Aparece solo si el jugador debe y el equipo conectó Yappy.
 // El dinero va directo al Yappy Comercial del equipo; la cuota se marca pagada cuando Yappy avisa al servidor.
-export function YappyPay({ teamId }: { teamId: string }) {
+export function YappyPay({ teamId, onPaid }: { teamId: string; onPaid?: () => void }) {
   const [quote, setQuote] = useState<Quote | null>(null)
   const [open, setOpen] = useState(false)
   const [phone, setPhone] = useState('')
@@ -37,6 +37,8 @@ export function YappyPay({ teamId }: { teamId: string }) {
   const holder = useRef<HTMLDivElement>(null)
   const phoneRef = useRef('')
   phoneRef.current = phone
+  const onPaidRef = useRef(onPaid)
+  onPaidRef.current = onPaid
 
   useEffect(() => {
     void (async () => {
@@ -106,6 +108,7 @@ export function YappyPay({ teamId }: { teamId: string }) {
       if (data?.length) {
         window.clearInterval(timer)
         setState('pagado')
+        onPaidRef.current?.()
         setMessage({ tone: 'success', text: 'Cuota pagada. Te enviamos el comprobante por correo.' })
       } else if (tries >= 20) {
         window.clearInterval(timer)
@@ -129,7 +132,7 @@ export function YappyPay({ teamId }: { teamId: string }) {
     <div className="space-y-3">
       {!open ? (
         <Button variant="primary" className="w-full" onClick={() => setOpen(true)}>
-          Pagar US$ {Number(quote.amount).toFixed(2)} con Yappy
+          Pagar {months[monthNumber - 1]} con Yappy · US$ {Number(quote.amount).toFixed(2)}
         </Button>
       ) : (
         <div className="space-y-3 rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] p-4">

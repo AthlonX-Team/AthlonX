@@ -3,6 +3,23 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-25 · claude/great-ritchie-2n8uq9 → main · nube — Mi cuota con desglose completo
+
+**Qué se hizo**: la pestaña Mi cuota del jugador ya no es solo el monto. Ahora tiene:
+- **Este mes**: monto, estado, explicación y el botón de Yappy. El botón dice qué mes paga (Yappy cobra el mes pendiente más antiguo).
+- Aviso de meses vencidos sin pagar.
+- Resumen: total pagado, total pendiente y meses exonerados.
+- **Historial** mes por mes desde que entró al equipo, con filtros (Todos, Pagadas, Pendientes, Exoneradas). Cada mes dice cómo y cuándo se pagó (Yappy con referencia, o registrada por el equipo), si fue exonerado o si no hubo cobro.
+- Al confirmarse un pago con Yappy, el historial se recarga solo.
+
+**Base de datos**: `supabase/team-my-fee-history-migration.sql` → `team_my_fee_history(p_team)` (jsonb, solo los datos del propio jugador). Probada en transacción sin guardar con el jugador de TITANES, aplicada y verificada en pg_proc.
+
+**Archivos**: `Components/mi-equipo/team-view/fee-detail.tsx` (nuevo), `team-view.tsx`, `yappy-pay.tsx` (prop `onPaid`, mes en el botón).
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build. Capturas con datos de ejemplo de todos los estados en escritorio y móvil (390), tema oscuro y claro.
+
+**Pendiente**: el historial no muestra motivo de la exoneración porque `team_fee_payments` no guarda nota; si se quiere, agregar un campo de nota que el tesorero llene.
+
 ## 2026-11-25 · claude/great-ritchie-2n8uq9 → main · nube — Ventana de Yappy encima del menú
 
 **Qué se hizo**: la ventana de pago de Yappy (elemento `app-dialog`, que el botón inserta a su lado) venía con z-index 10, pegada arriba a la izquierda, y quedaba tapada por el menú lateral (z-20) y la cabecera. En `app/globals.css` se sube su fondo (`.yappy-backdrop`) y la ventana por encima de todo y se centra en la pantalla, con márgenes en móvil.

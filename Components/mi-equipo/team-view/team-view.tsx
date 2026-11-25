@@ -4,6 +4,7 @@ import { ReactNode } from 'react'
 import { Badge, ButtonLink, EntityMark } from '../ui'
 import type { MyTeam } from '../use-my-teams'
 import { ActivitiesCard, CallupsCard, FeeCard, RosterCard } from './team-view-cards'
+import { FeeDetail } from './fee-detail'
 import { FichaCard, FinanceCard, HealthCard, PlanCard } from './team-view-manage-cards'
 import { CallupsTab, RosterTab, TeamTab, TeamTabBar } from './team-view-tabs'
 import { useCoachLimit } from './use-coach-limit'
@@ -99,9 +100,7 @@ export function TeamView({ team, tab, onTab }: { team: MyTeam; tab: TeamTab; onT
       {current === 'plantilla' && <RosterTab team={team} manage={coach} limit={limit} />}
       {current === 'convocatorias' && <CallupsTab team={team} coach={coach} athlete={athlete} limit={limit} />}
       {current === 'cuota' && (
-        <div className="max-w-md">
-          <FeeCard fee={overview.fee} teamId={team.id} />
-        </div>
+        <FeeDetail teamId={team.id} />
       )}
     </div>
   )
