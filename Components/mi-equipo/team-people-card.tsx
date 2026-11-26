@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { InvitePanel } from './invite-panel'
 import { MemberRoleEditor, RemoveConfirm } from './member-role-editor'
+import { PendingInvitationsList } from './pending-invitations-list'
 import { Avatar, Badge, Card, CardHeader, IconButton, MenuItem, Notice, RowMenu, SkeletonRows } from './ui'
 import { PendingInvitation, TeamDivision, TeamMember } from './use-team-roster/types';
 import { announceTeamChange, roleNames } from './use-team-roster/utils/utils';
@@ -130,17 +131,7 @@ export function TeamPeopleCard({
       {group('Directiva', board, 'board')}
       {invitations.length > 0 && <>
         <div className="h-px bg-[var(--ax-line)]" />
-        <div>
-          <p className="text-xs font-semibold text-[var(--ax-muted)]">Invitaciones pendientes</p>
-          <ul className="mt-1">{invitations.map((invitation) => <li key={invitation.id} className="flex items-center gap-3 py-2.5">
-            <Avatar name={invitation.fullName} src={invitation.avatarUrl} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-[var(--ax-text)]">{invitation.fullName}</p>
-              <p className="truncate text-xs text-[var(--ax-muted)]">{invitation.roleLabel || roleNames[invitation.role]}</p>
-            </div>
-            <Badge tone="warning">Pendiente</Badge>
-          </li>)}</ul>
-        </div>
+        <PendingInvitationsList invitations={invitations} reload={reload} />
       </>}
     </>}
     {error && <Notice tone="danger" icon={Users}>{error}</Notice>}

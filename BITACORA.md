@@ -3,6 +3,24 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/laughing-brahmagupta-5f68q1 · nube — Cancelar invitaciones pendientes del cuerpo técnico y de jugadores
+
+**Qué se hizo**: en Mi equipo › Cuerpo técnico y directiva, cada invitación pendiente tiene una X para cancelarla. Al pulsarla aparece una confirmación en línea ("¿Cancelar la invitación a …?") con "Volver" y "Cancelar invitación". Las invitaciones de jugador (atleta) ahora también aparecen en "Invitaciones pendientes", con su nombre, foto y rol. Antes solo salían en la plantilla.
+
+**Archivos clave**:
+- `supabase/team-cancel-member-invitation-migration.sql` (nueva): función `team_cancel_member_invitation(p_request)`. Solo owner o directivo activo del equipo puede cancelar. Marca la solicitud como `revoked` y borra la notificación no leída de la persona invitada.
+- `Components/mi-equipo/pending-invitations-list.tsx` (nuevo): lista y confirmación en línea.
+- `Components/mi-equipo/team-people-card.tsx`: usa la lista nueva (139 líneas).
+- `Components/mi-equipo/use-team-roster/utils/utils.ts`: quitado el filtro que excluía atletas de las invitaciones pendientes. Este archivo ya tenía 159 líneas antes del cambio; ahora tiene 158. Hay que dividirlo, pero no lo toqué por iniciativa propia.
+
+**Verificación**: `tsc` sin errores; `npm run lint` sin errores (las advertencias son previas); `npm run build` correcto; `node --test tests/*.mjs` 64/66. Los 2 fallos (`buildFootballDivisionSchedule is not defined`, en `tests/tournament-regression.test.mjs`) son previos y no tocan estos archivos. Restaurados `.next` y `tsconfig.tsbuildinfo`.
+
+**Pendiente**:
+- La migración **no está aplicada** al proyecto `mlvtsgseneqzihwkiatg`. Sin ella, la X devuelve error. Aplicarla requiere confirmación.
+- Probar en navegador (escritorio y 390 px) con una invitación real: cancelar, verificar que desaparece y que la persona invitada ya no ve la notificación.
+- No se ha pasado a `main`: se espera la migración y la prueba visual.
+- Revisar `affiliation_requests`: según el comentario en `utils.ts`, la lectura solo devuelve las invitaciones creadas por la persona actual. No verificado contra la política RLS. Si es así, un directivo no ve las invitaciones que creó otro directivo del mismo equipo.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Plan Pro de organización: fuera Participantes y AX Club
 
 **Qué se hizo**: en `org_pro` (inactivo, sin precio) se apagaron `participantes` y `planes_grupo` y se quitó el texto "Planes de grupo (AX Club)". Edwin no quiere AX Club por ahora; los planes Club Pro y Club Élite ya estaban inactivos, así que /planes no muestra esa sección. Migración `supabase/org-pro-cleanup-migration.sql`, aplicada y verificada.

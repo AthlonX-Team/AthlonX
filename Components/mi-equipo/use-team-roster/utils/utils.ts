@@ -129,7 +129,6 @@ export function useTeamRoster(teamId: string | undefined) {
     setMembers(nextMembers)
     setInvitations(
       pendingRows
-        .filter((row) => row.role !== 'atleta')
         .map((row) => {
           const profile = profiles.get(row.target_user_id)
           return {
