@@ -16,7 +16,7 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 **Verificación**: `tsc` sin errores; `npm run lint` sin errores (las advertencias son previas); `npm run build` correcto; `node --test tests/*.mjs` 64/66. Los 2 fallos (`buildFootballDivisionSchedule is not defined`, en `tests/tournament-regression.test.mjs`) son previos y no tocan estos archivos. Restaurados `.next` y `tsconfig.tsbuildinfo`.
 
 **Pendiente**:
-- La migración **no está aplicada** al proyecto `mlvtsgseneqzihwkiatg`. Sin ella, la X devuelve error. Aplicarla requiere confirmación.
+- Migración **aplicada** al proyecto `mlvtsgseneqzihwkiatg` (HTTP 201). Antes se verificó con consultas de solo lectura que existían las columnas de las que depende. Después: función `security definer`, ejecutable por `authenticated` y no por `anon`.
 - Probar en navegador (escritorio y 390 px) con una invitación real: cancelar, verificar que desaparece y que la persona invitada ya no ve la notificación.
 - No se ha pasado a `main`: se espera la migración y la prueba visual.
 - Revisar `affiliation_requests`: según el comentario en `utils.ts`, la lectura solo devuelve las invitaciones creadas por la persona actual. No verificado contra la política RLS. Si es así, un directivo no ve las invitaciones que creó otro directivo del mismo equipo.
