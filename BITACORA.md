@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Plan Pro de organización: fuera Participantes y AX Club
+
+**Qué se hizo**: en `org_pro` (inactivo, sin precio) se apagaron `participantes` y `planes_grupo` y se quitó el texto "Planes de grupo (AX Club)". Edwin no quiere AX Club por ahora; los planes Club Pro y Club Élite ya estaban inactivos, así que /planes no muestra esa sección. Migración `supabase/org-pro-cleanup-migration.sql`, aplicada y verificada.
+
+**Pendiente**: Edwin decide si quita el CSV de Reportes en Equipos y Torneos de la organización (en Finanzas del equipo ya se quitó). El plan Pro de organización sigue inactivo y sin precio.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Participantes oculta
 
 **Qué se hizo**: Edwin considera innecesaria la sección Participantes. Las personas de la organización ya están en Organización › Personas de la organización, y las de cada equipo en su perfil (plantilla y cuerpo técnico), al que se llega desde la jerarquía. `/participantes` se agregó a `hiddenNavigationHrefs` (sale del menú de organización y del de persona con rol directivo) y `next.config.mjs` la redirige a `/busqueda`, igual que Formaciones y Anuncios. El código y `platform_org_participants` siguen por si se retoma. Con `supabase/plans-remove-participants-migration.sql` (aplicada) se quitó "Lista de participantes" del texto de org_pro.
