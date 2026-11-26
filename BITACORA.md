@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Borrados los 3 torneos de prueba sin dueño
+
+**Qué se hizo**: a pedido de Edwin se borraron "Liga Rugby Sevens de prueba", "Liga Rugby Sevens rápido de prueba" y "Liga Rugby Sevens Panamá" (sin organización, sin equipo organizador y sin creador). En cascada se fueron 6 equipos temporales, 72 jugadores temporales y 124 partidos. Los 26 equipos de prueba no temporales ("Prueba Fem 1"…, "Rápido Pri 1"…) siguen; solo perdieron la inscripción. Quedan 2 torneos, los dos de organización.
+
+**Base de datos**: `supabase/tournaments-orphans-delete-migration.sql`. Probada sin guardar, aplicada y verificada.
+
+**Hallazgo (para decidir con Edwin)**: el permiso de staff de torneo (`tournament_staff_grants`, rol "arbitro") se guarda pero no da ningún permiso real. Las políticas de matches, match_events, fixtures, fixture_players, tournament_teams y tournament_divisions solo dejan escribir al creador del torneo (`tournaments.created_by`), y la página del torneo solo muestra "Editar" a ese creador. Tampoco pueden editar los otros administradores de la organización dueña.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Torneos solo para cuentas de organización
 
 **Qué se hizo** (pedido de Edwin)
