@@ -7,11 +7,11 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 
 **Qué se hizo**: la lista mostraba "Persona invitada" y "PI" porque `profiles` solo deja leer el propio perfil. Nueva función `get_team_pending_invitations(p_team_id)` (owner o directivo) que devuelve nombre, usuario y foto. `utils.ts` la usa en lugar de leer `affiliation_requests` y `profiles`. La confirmación de cancelar ahora va en columna (texto arriba, botones abajo) para que no se salga del recuadro.
 
-**Archivos clave**: `supabase/team-pending-invitations-migration.sql` (nueva, **sin aplicar**), `Components/mi-equipo/use-team-roster/utils/utils.ts` (156 líneas; ya superaba 150 antes), `Components/mi-equipo/use-team-roster/types.ts` (tipo `PendingInvitationRow`), `Components/mi-equipo/pending-invitations-list.tsx`.
+**Archivos clave**: `supabase/team-pending-invitations-migration.sql` (nueva, aplicada en `mlvtsgseneqzihwkiatg`, HTTP 201; función `security definer`, ejecutable por `authenticated`, no por `anon`), `Components/mi-equipo/use-team-roster/utils/utils.ts` (156 líneas; ya superaba 150 antes), `Components/mi-equipo/use-team-roster/types.ts` (tipo `PendingInvitationRow`), `Components/mi-equipo/pending-invitations-list.tsx`.
 
 **Verificación**: `tsc` sin errores; lint sin errores; `npm run build` correcto. Sin probar en pantalla.
 
-**Pendiente**: aplicar la migración **antes** de subir a `main`. Sin ella, la lista de invitaciones queda vacía sin mensaje de error. Revisar la confirmación en escritorio y 390 px.
+**Pendiente**: revisar la confirmación y la foto en escritorio y 390 px con una invitación real. La prueba con un usuario directivo real no se pudo hacer desde aquí.
 
 ## 2026-11-26 · claude/laughing-brahmagupta-5f68q1 · nube — Cancelar invitaciones pendientes del cuerpo técnico y de jugadores
 
