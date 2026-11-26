@@ -3,6 +3,17 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Textos de planes de equipo al día con Finanzas
+
+**Qué se hizo**: a pedido de Edwin se actualizaron en la tabla `plans` los textos de los planes de equipo, para que no prometan lo que se ocultó (cajas, presupuesto, patrocinios, CSV):
+- team_free: "Finanzas: 30 movimientos al mes, cajas y cuotas" → "Finanzas: 30 movimientos al mes y cuotas".
+- team_pro: "Finanzas: presupuesto, estadísticas, comprobantes y patrocinios" → "Finanzas: estadísticas, comprobantes y cobro de cuotas con Yappy"; "Reportes PDF y CSV con tu logotipo" → "Reportes en PDF con tu logotipo".
+Cada texto queda en su misma posición. No se tocaron los `feature_flags`.
+
+**Base de datos**: `supabase/plans-finance-texts-migration.sql`. Probada en transacción sin guardar, aplicada y verificada con una consulta de solo lectura.
+
+**Pendiente**: Edwin lo revisa en el panel admin y en /planes.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Finanzas: fuera Presupuesto y gráfica que sí muestra montos pequeños
 
 **Qué se hizo**
