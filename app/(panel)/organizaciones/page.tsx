@@ -18,7 +18,7 @@ export default function OrganizationsPage() {
           actions={
             organization && (
               <ButtonLink href="/equipos" variant="primary">
-                Agregar equipo
+                Invitar equipo
               </ButtonLink>
             )
           }

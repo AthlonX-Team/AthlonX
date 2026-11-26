@@ -1,7 +1,8 @@
 'use client'
 
 import { Info } from 'lucide-react'
-import { Button, ButtonLink, Card, CardHeader, FieldLabel, Notice, PageHeader, Select, inputClass } from '../../../../../mi-equipo/ui'
+import { Button, ButtonLink, Card, CardHeader, Notice, PageHeader } from '../../../../../mi-equipo/ui'
+import { OrgTeamInvitePanel } from '../../../org-team-invite-panel'
 import { Chip } from '../../../../plan-ui/chip'
 import { LimitMeter } from '../../../../plan-ui/limit-meter'
 import { LockedFeature } from '../../../../plan-ui/locked-feature'
@@ -16,44 +17,21 @@ export function OrgteamsviewBlock1({ vm }: { vm: OrgteamsviewVm }) {
     plan,
     usage,
     attendance,
-    disciplines,
     logoUrl,
-    creating,
-    setCreating,
-    form,
-    setForm,
-    saving,
+    teams,
+    reload,
     message,
-    setMessage,
     attendanceOn,
     reportsOn,
     logoOn,
     byGroup,
-    ownLimit,
-    ownUsed,
-    ownAtLimit,
-    createTeam,
     reportRows,
     reportHeader,
   } = vm
   return (
     <>
       <div className="mx-auto max-w-[1184px] space-y-5 px-4 pb-16 pt-5 sm:space-y-6 sm:px-8 sm:pt-8 lg:px-10">
-        <PageHeader
-          title="Equipos"
-          actions={
-            <Button
-              variant="primary"
-              aria-expanded={creating}
-              onClick={() => {
-                setCreating((open) => !open)
-                setMessage(null)
-              }}
-            >
-              + Crear equipo
-            </Button>
-          }
-        />
+        <PageHeader title="Equipos" description="Equipos que forman parte de tu organización. Cada equipo lo administra su propia cuenta." />
         <TeamsTabs active="equipos" />
 
         {message && (
@@ -62,53 +40,18 @@ export function OrgteamsviewBlock1({ vm }: { vm: OrgteamsviewVm }) {
           </Notice>
         )}
 
-        {creating && (
-          <Card>
-            <CardHeader
-              id="crear-equipo"
-              title="Nuevo equipo propio"
-              actions={
-                <Button variant="secondary" onClick={() => setCreating(false)}>
-                  Cancelar
-                </Button>
-              }
-            />
-            {ownAtLimit ? (
-              <div className="mt-5">
-                <LockedFeature label={`Tu plan ${plan?.name ?? ''} permite ${ownLimit} equipos propios`} />
-              </div>
-            ) : (
-              <div className="mt-5 grid gap-5 md:grid-cols-3">
-                <label className="block">
-                  <FieldLabel>Nombre</FieldLabel>
-                  <input className={inputClass} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-                </label>
-                <Select label="Disciplina" value={form.discipline} options={disciplines} onChange={(value) => setForm({ ...form, discipline: value })} />
-                <label className="block">
-                  <FieldLabel>Ciudad</FieldLabel>
-                  <input className={inputClass} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-                </label>
-                <div className="flex justify-end md:col-span-3">
-                  <Button variant="primary" disabled={saving} onClick={() => void createTeam()}>
-                    {saving ? 'Creando…' : 'Crear equipo'}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </Card>
+        {organization && (
+          <OrgTeamInvitePanel
+            organizationId={organization.id}
+            limit={usage?.limits?.equipos_afiliados ?? null}
+            affiliated={usage?.usage?.equipos_afiliados ?? 0}
+            planName={plan?.name ?? ''}
+            teamIds={teams.map((team) => team.team_id)}
+            onChanged={() => void reload()}
+          />
         )}
 
-        <Card className="flex flex-col gap-3.5">
-          <CardHeader id="limites" title="Límites del plan" />
-          {usage && (
-            <>
-              <LimitMeter label="Equipos propios" used={ownUsed} limit={usage.limits?.equipos_propios ?? null} />
-              <LimitMeter label="Equipos afiliados" used={usage.usage?.equipos_afiliados ?? 0} limit={usage.limits?.equipos_afiliados ?? null} />
-            </>
-          )}
-        </Card>
-
-        {groups.map((group) => {
+        {groups.filter((group) => group.id !== 'propio' || (byGroup.get('propio') ?? []).length > 0).map((group) => {
           const list = byGroup.get(group.id) ?? []
           return (
             <Card key={group.id} className="flex flex-col gap-3.5">

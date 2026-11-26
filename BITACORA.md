@@ -3,6 +3,27 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Organizaciones: equipos solo por invitación (Free 1, Pro 3) y equipos en la jerarquía
+
+**Decisión de Edwin**: las organizaciones no crean equipos; invitan equipos que ya existen, y cada equipo lo sigue administrando su propia cuenta. Free: 1 equipo; Pro: hasta 3.
+
+**Base de datos** (`supabase/org-teams-invite-only-migration.sql`, aplicada):
+- `plans`: org_free `equipos_afiliados` = 1 y org_pro = 3, `equipos_propios` = 0. Textos: "1 equipo afiliado por invitación" y "Hasta 3 equipos afiliados por invitación".
+- `org_create_team` ahora siempre rechaza. Se borró la política "Organization managers can create teams". "Directivos can create teams" exige `organization_id is null`; antes un directivo podía crear un equipo asignado a cualquier organización.
+- `create_affiliation_request` (invitar equipo): una invitación pendiente por equipo, y el límite cuenta los afiliados más las invitaciones pendientes.
+- Notificación al equipo: "… invita a tu equipo a formar parte de su organización. Si aceptas, tu equipo aparecerá en su jerarquía y lo seguirás administrando tú."
+- Nuevas `org_team_invitations(p_org)` y `org_cancel_team_invitation(p_request)` (estado 'revoked'). La tabla `affiliation_requests` no tiene GRANT, así que se lee por funciones.
+- No había ningún equipo propio ni afiliado en ninguna organización: no hubo datos que mover.
+
+**Pantallas**:
+- Equipos (organización): sin "Crear equipo". Nuevo panel "Invitar equipo" (`Components/organizacion/org-teams-view/org-team-invite-panel.tsx`) con búsqueda, envío, contador "X de Y", pendientes con "Cancelar" y bloqueo al llegar al límite. Se quitaron la tarjeta de límites y el grupo "Equipos propios", que solo sale si hubiera alguno.
+- Jerarquía: debajo de cada organización aparecen sus equipos afiliados (con enlace al perfil) y el contador suma equipos.
+- Organización: el botón dice "Invitar equipo". En Mi perfil › Límites del plan se quitó "Equipos propios".
+
+**Verificación**: migración probada sin guardar, como la organización "aaa" (Free). Crear equipo queda bloqueado; invitar a TITANES funciona; repetirla se bloquea; un segundo equipo se bloquea por el límite; la invitación se lista; TITANES acepta y queda en "aaa". Aplicada y verificada; TITANES sigue sin organización. Panel y jerarquía probados en local con datos simulados (escritorio y móvil) sin errores. tsc, `node --test` 66/66, build.
+
+**Pendiente**: el plan Pro de organización está inactivo (`is_active = false`), así que hoy ninguna organización puede pasar de 1 equipo, y "Participantes" (solo Pro) no se puede usar.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Rediseño de los perfiles públicos (persona, equipo, organización)
 
 **Qué se hizo**: los tres perfiles (`/perfil/[id]`, `/equipos/[id]`, `/organizaciones/[id]`) tenían un estilo propio (títulos de 80 px, marca de agua del deporte, línea diagonal, esquinas de 24–32 px, botones píldora) y estaban fuera de `.ax-v2`. Ahora usan un kit común, `app/(panel)/_components/profile-kit.tsx`, con el lenguaje del resto del panel:

@@ -1,13 +1,35 @@
 'use client'
 
-import { ChevronRight, Search } from 'lucide-react'
+import { ChevronRight, Search, Shield } from 'lucide-react'
 import Link from 'next/link'
+import { Fragment, useEffect, useState } from 'react'
+import { supabase } from '../../../../../lib/supabase'
 import { Button, CardHeader, cx, initialsOf } from '../../../../mi-equipo/ui'
 import { Chip } from '../../../../organizacion/plan-ui/chip'
 import type { OrganizationhierarchypanelVm } from '../hooks/use-organization-hierarchy-panel-state'
 
+type HierarchyTeam = { id: string; name: string; logo_url: string | null; organization_id: string }
+
+// Equipos afiliados a cada organización de la jerarquía: aparecen solos cuando aceptan la invitación.
+function useTeamsByOrganization(ids: string[]) {
+  const [teams, setTeams] = useState<HierarchyTeam[]>([])
+  const key = ids.join(',')
+  useEffect(() => {
+    if (!supabase || !key) return
+    void supabase
+      .from('teams')
+      .select('id, name, logo_url, organization_id')
+      .in('organization_id', key.split(','))
+      .is('temporary_tournament_id', null)
+      .order('name')
+      .then(({ data }) => setTeams((data ?? []) as HierarchyTeam[]))
+  }, [key])
+  return teams
+}
+
 export function OrganizationhierarchypanelBlock1({ vm }: { vm: OrganizationhierarchypanelVm }) {
   const { nodes, query, setQuery, options, setOptions, selectedOrganization, setSelectedOrganization, loading, searching, message, searchOrganizations, sendOrganizationInvitation, ordered } = vm
+  const teams = useTeamsByOrganization(nodes.map((node) => node.organization_id))
   return (
     <>
       <CardHeader id="jerarquia" title="Jerarquía organizacional" />
@@ -15,11 +37,13 @@ export function OrganizationhierarchypanelBlock1({ vm }: { vm: Organizationhiera
         <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-[var(--ax-muted)]">Mapa de autoridad</p>
         <Chip>
           {nodes.length} {nodes.length === 1 ? 'organización' : 'organizaciones'}
+          {teams.length > 0 && ` · ${teams.length} ${teams.length === 1 ? 'equipo' : 'equipos'}`}
         </Chip>
       </div>
       <div className="flex flex-col gap-2.5">
         {ordered.map((node) => (
-          <div key={node.organization_id} style={{ paddingLeft: `${Math.min(node.depth, 5) * 24}px` }}>
+          <Fragment key={node.organization_id}>
+          <div style={{ paddingLeft: `${Math.min(node.depth, 5) * 24}px` }}>
             <Link
               href={`/organizaciones/${node.organization_id}`}
               className="group flex items-center gap-3 rounded-[14px] border border-[var(--ax-line)] px-3.5 py-3 transition-colors hover:border-[var(--ax-accent-text)]"
@@ -36,6 +60,26 @@ export function OrganizationhierarchypanelBlock1({ vm }: { vm: Organizationhiera
               <ChevronRight size={18} aria-hidden="true" className="text-[var(--ax-muted)] group-hover:text-[var(--ax-accent-text)]" />
             </Link>
           </div>
+          {teams
+            .filter((team) => team.organization_id === node.organization_id)
+            .map((team) => (
+              <div key={team.id} style={{ paddingLeft: `${Math.min(node.depth + 1, 6) * 24}px` }}>
+                <Link
+                  href={`/equipos/${team.id}`}
+                  className="group flex items-center gap-3 rounded-[14px] border border-dashed border-[var(--ax-line-strong)] px-3.5 py-2.5 transition-colors hover:border-[var(--ax-accent-text)]"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] text-[var(--ax-text-secondary)]">
+                    {team.logo_url ? <img src={team.logo_url} alt="" className="h-full w-full object-cover" /> : <Shield size={15} aria-hidden="true" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block truncate text-sm font-semibold text-[var(--ax-text)]">{team.name}</strong>
+                    <span className="text-xs text-[var(--ax-muted)]">Equipo afiliado · {node.organization_name}</span>
+                  </span>
+                  <ChevronRight size={16} aria-hidden="true" className="text-[var(--ax-muted)] group-hover:text-[var(--ax-accent-text)]" />
+                </Link>
+              </div>
+            ))}
+          </Fragment>
         ))}
         {!nodes.length && <p className="text-sm text-[var(--ax-muted)]">No se pudo cargar la jerarquía visible.</p>}
       </div>
@@ -102,7 +146,7 @@ export function OrganizationhierarchypanelBlock1({ vm }: { vm: Organizationhiera
           {message}
         </p>
       )}
-      <p className="text-xs leading-5 text-[var(--ax-muted)]">Los equipos se agregan desde Equipos. Las organizaciones aparecen aquí cuando aceptan la invitación.</p>
+      <p className="text-xs leading-5 text-[var(--ax-muted)]">Los equipos se invitan desde Equipos. Equipos y organizaciones aparecen aquí cuando aceptan la invitación.</p>
     </>
   )
 }

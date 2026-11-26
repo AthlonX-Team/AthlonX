@@ -9,7 +9,6 @@ type Usage = { plan: string; code: string; limits: Record<string, number | null>
 
 const ROWS: Array<[string, string]> = [
   ['equipos_afiliados', 'Equipos afiliados'],
-  ['equipos_propios', 'Equipos propios'],
   ['directivos_staff', 'Directivos y staff'],
   ['eventos_mes', 'Eventos de la organización este mes'],
   ['torneos_rapidos', 'Torneos rápidos activos'],
