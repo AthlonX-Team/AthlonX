@@ -19,12 +19,11 @@ import { usePageSync } from './_hooks/use-page-sync'
 import { PageBlock1 } from './sections/page/block-1'
 
 export default function PublicPersonaPage() {
+  // Primero los hooks y la carga; los valores derivados (createPagePart1) se calculan solo cuando ya llegaron
+  // los datos, porque leen campos que al inicio son null (antes la página se caía al abrirla).
   const estado = usePageState()
-  const r0 = createPagePart1({ ...estado })
-  const todo = { ...estado, ...r0 }
-  const { data, loading, error } = todo
-
-  usePageSync(todo)
+  usePageSync(estado)
+  const { data, loading, error } = estado
   if (loading)
     return (
       <Shell showBack>
@@ -37,6 +36,7 @@ export default function PublicPersonaPage() {
         <div className="rounded-[10px] border border-red-400/30 bg-red-500/10 p-5 text-red-200">{error || 'Este perfil no está disponible.'}</div>
       </Shell>
     )
+  const todo = { ...estado, ...createPagePart1({ ...estado }) }
   return (
     <main className="min-h-screen bg-[var(--ax-bg)] pb-16 text-[var(--ax-text)] lg:ml-64">
       <PageBlock1 vm={todo} />

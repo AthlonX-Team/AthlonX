@@ -31,11 +31,11 @@ export function OrgPageHero({ vm }: { vm: PageVm }) {
           </p>
           <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] sm:text-6xl lg:text-[80px]">{organization.name}</h1>
           {organization.description && <p className="max-w-3xl text-lg leading-8 text-[var(--ax-muted)]">{organization.description}</p>}
-          <div className="flex flex-wrap gap-2.5">
-            {[organization.city, organization.country, organization.athlonx_code]
-              .filter(Boolean)
+          <div className="relative z-10 flex flex-wrap gap-2.5">
+            {/* Sin repetir: muchos equipos guardan "Panamá" como ciudad y como país. */}
+            {[...new Set([organization.city, organization.country, organization.athlonx_code].filter(Boolean))]
               .map((item) => (
-                <span key={item} className="rounded-full border border-[var(--ax-line)] px-4 py-2 text-sm font-medium">
+                <span key={item} className="rounded-full border border-[var(--ax-line)] bg-[var(--ax-surface)] px-4 py-2 text-sm font-medium">
                   {item}
                 </span>
               ))}

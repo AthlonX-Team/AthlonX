@@ -4,10 +4,11 @@ import { useEffect } from 'react'
 import { supabase } from '../../../../../lib/supabase'
 import { PersonaPayload, TeamAffiliation } from '../_components/types'
 import { normalizePayload, pickRandom } from '../_components/utils'
-import type { PageVm } from './page-vm'
+import type { usePageState } from './use-page-state'
 
 // Efectos de page: sincronizan con el estado y con los datos.
-export function usePageSync(vm: PageVm) {
+// Solo usa el estado (no los derivados de createPagePart1), así puede llamarse antes de que lleguen los datos.
+export function usePageSync(vm: ReturnType<typeof usePageState>) {
   const { params, data, setData, setWatermark, setLoading, error, setError } = vm
   useEffect(() => {
     async function loadPersonaProfile() {

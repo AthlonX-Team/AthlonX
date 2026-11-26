@@ -30,11 +30,11 @@ export function TeamPageHero({ vm }: { vm: PageVm }) {
             {['Equipo', team.discipline?.name].filter(Boolean).join(' · ')}
           </p>
           <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] sm:text-6xl lg:text-[80px]">{team.name}</h1>
-          <div className="flex flex-wrap gap-2.5">
-            {[team.city, team.country, team.athlonx_code]
-              .filter(Boolean)
+          <div className="relative z-10 flex flex-wrap gap-2.5">
+            {/* Sin repetir: muchos equipos guardan "Panamá" como ciudad y como país. */}
+            {[...new Set([team.city, team.country, team.athlonx_code].filter(Boolean))]
               .map((item) => (
-                <span key={item} className="rounded-full border border-[var(--ax-line)] px-4 py-2 text-sm font-medium">
+                <span key={item} className="rounded-full border border-[var(--ax-line)] bg-[var(--ax-surface)] px-4 py-2 text-sm font-medium">
                   {item}
                 </span>
               ))}

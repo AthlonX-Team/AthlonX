@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Perfiles públicos (persona, equipo, organización) se caían al abrirse
+
+**Qué pasaba**: `/perfil/[id]`, `/equipos/[id]` y `/organizaciones/[id]` mostraban "This page couldn't load". Cada página llamaba a `createPagePart1` (valores derivados) antes de esperar los datos, y esa función lee `data.organization`, `data.profile` o `team.name`, que al inicio son `null`: `TypeError: Cannot read properties of null (reading 'organization')`. Venía del commit f0f9c17 ("Configurar ESLint y corregir orden de hooks"), que adelantó ese cálculo para dejar los hooks antes de los `return`.
+
+**Qué se hizo**: en las tres páginas los hooks van primero (`usePageState`, `usePageSync`), luego las salidas de carga y error, y `createPagePart1` se calcula solo con los datos ya cargados. `usePageSync` ahora recibe solo el estado, que es lo único que usa. De paso:
+- Los chips del encabezado de equipo y de organización ya no repiten valores. Muchos equipos tienen "Panamá" como ciudad y como país, lo que además daba el error de React de llaves duplicadas.
+- Los chips tienen fondo y quedan sobre la línea decorativa verde.
+
+**Archivos**: `app/(panel)/{perfil,equipos,organizaciones}/[id]/page.tsx` y `_hooks/use-page-sync.ts`, `team-page-hero.tsx`, `org-page-hero.tsx`.
+
+**Verificación**: en local, perfil de persona y de organización cargan sin errores con datos reales. El de equipo se probó con los datos reales de TITANES leídos como usuario autenticado, porque `get_public_team_profile` no permite anónimos y el panel siempre tiene sesión. tsc, eslint, `node --test` 66/66, build.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Error "permission denied for table tournament_staff_grants"
 
 **Qué pasaba**: en Torneos (cuenta de organización) la tarjeta "Torneos que gestionas" mostraba `permission denied for table tournament_staff_grants`. La tabla tenía política de lectura pero ningún `GRANT`, así que toda lectura desde la app fallaba. Eso también afectaba al botón "Editar" de Búsqueda para staff (agregado hoy).
