@@ -17,6 +17,7 @@ export function Cuotas({ teamId, usage, divisions, onChange, setMessage }: { tea
   const [general, setGeneral] = useState('')
   const [perDivision, setPerDivision] = useState<Record<string, string>>({})
   const [reminders, setReminders] = useState(true)
+  const [reminderDay, setReminderDay] = useState(5)
   const byDivision = teamFlag(usage, 'cuota_por_division')
   const monthDate = `${month}-01`
 
@@ -28,8 +29,10 @@ export function Cuotas({ teamId, usage, divisions, onChange, setMessage }: { tea
     const s = (settings ?? []) as Array<{ division_id: string | null; amount: number }>
     setGeneral(String(s.find((x) => !x.division_id)?.amount ?? ''))
     setPerDivision(Object.fromEntries(s.filter((x) => x.division_id).map((x) => [x.division_id!, String(x.amount)])))
-    const { data: t } = await supabase.from('teams').select('fee_reminders_enabled').eq('id', teamId).maybeSingle()
-    setReminders((t as { fee_reminders_enabled?: boolean } | null)?.fee_reminders_enabled ?? true)
+    const { data: t } = await supabase.from('teams').select('fee_reminders_enabled, fee_reminder_day').eq('id', teamId).maybeSingle()
+    const team = t as { fee_reminders_enabled?: boolean; fee_reminder_day?: number } | null
+    setReminders(team?.fee_reminders_enabled ?? true)
+    setReminderDay(team?.fee_reminder_day ?? 5)
   }
   useEffect(() => {
     void load()
@@ -58,24 +61,34 @@ export function Cuotas({ teamId, usage, divisions, onChange, setMessage }: { tea
     await onChange()
   }
 
+  // Guarda el monto. Una división sin monto vuelve a usar la cuota del equipo (se borra su fila, no se guarda $0).
   async function saveFee(divisionId: string | null, value: string) {
-    if (!supabase) return
-    const { error } = await supabase
-      .from('team_fee_settings')
-      .upsert({ team_id: teamId, division_id: divisionId, amount: Number(value) || 0 }, { onConflict: 'team_id,division_id' })
-    if (error) return setMessage({ tone: 'danger', text: error.message })
+    if (!supabase) return false
+    const { error } =
+      divisionId && value === ''
+        ? await supabase.from('team_fee_settings').delete().eq('team_id', teamId).eq('division_id', divisionId)
+        : await supabase.from('team_fee_settings').upsert({ team_id: teamId, division_id: divisionId, amount: Number(value) }, { onConflict: 'team_id,division_id' })
+    if (error) {
+      setMessage({ tone: 'danger', text: error.message })
+      return false
+    }
     setMessage({ tone: 'success', text: 'Cuota guardada.' })
     await load()
+    return true
   }
 
-  async function toggleReminders(value: boolean) {
+  // Recordatorio: se guarda con la función de la base, que valida el acceso a finanzas.
+  async function saveReminders(enabled: boolean, day: number) {
     if (!supabase) return
-    setReminders(value)
-    const { error } = await supabase.from('teams').update({ fee_reminders_enabled: value }).eq('id', teamId)
+    const before = { reminders, reminderDay }
+    setReminders(enabled)
+    setReminderDay(day)
+    const { error } = await supabase.rpc('team_set_fee_reminders', { p_team: teamId, p_enabled: enabled, p_day: day })
     if (error) {
-      setReminders(!value)
+      setReminders(before.reminders)
+      setReminderDay(before.reminderDay)
       setMessage({ tone: 'danger', text: error.message })
-    }
+    } else setMessage({ tone: 'success', text: enabled ? `Recordatorio guardado: día ${day} de cada mes.` : 'Recordatorio desactivado.' })
   }
 
   const counted = rows.filter((r) => r.status !== 'exento')
@@ -97,15 +110,13 @@ export function Cuotas({ teamId, usage, divisions, onChange, setMessage }: { tea
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <CuotasAmounts
           general={general}
-          setGeneral={setGeneral}
           perDivision={perDivision}
-          setPerDivision={setPerDivision}
           byDivision={byDivision}
           divisions={divisions}
-          onSave={(divisionId, value) => void saveFee(divisionId, value)}
+          onSave={saveFee}
         />
         <div className="flex flex-col gap-6">
-          <CuotasSideCards reminders={reminders} toggleReminders={(value) => void toggleReminders(value)} />
+          <CuotasSideCards reminders={reminders} day={reminderDay} onChange={(enabled, day) => void saveReminders(enabled, day)} />
         </div>
       </div>
     </>

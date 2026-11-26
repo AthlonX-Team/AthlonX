@@ -3,6 +3,23 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Cuotas: monto con "Editar", día del recordatorio y fuera el CSV
+
+**Qué se hizo**
+- **Monto de cuota protegido**: la cuota del equipo y la de cada división se ven fijas ("$0.01 al mes") y solo cambian con **Editar** → campo + Cancelar / Guardar (Enter guarda, Esc cancela). Valida el monto (hasta 2 decimales). Antes el campo estaba siempre abierto y una tecla suelta cambiaba el monto.
+- **Corrección**: dejar vacía la cuota de una división guardaba $0. Ahora borra el monto de la división y vuelve a usar la cuota del equipo.
+- **Día del recordatorio**: el equipo elige el día (1 a 28) en que sale el aviso de cuota pendiente. Columna nueva `teams.fee_reminder_day` (por defecto 5) y `team_send_fee_reminders` usa el día de cada equipo.
+- **Corrección**: el interruptor del recordatorio hacía `update` directo a `teams`, pero la única política de UPDATE es para administradores de organización; en equipos sin organización (como TITANES) no se guardaba y no daba error. Ahora se guarda con `team_set_fee_reminders(p_team, p_enabled, p_day)`, que exige `team_finance_access`.
+- **Reportes**: se quitó "Descargar CSV"; queda solo el PDF.
+
+**Base de datos**: `supabase/team-fee-reminder-day-migration.sql`. Probada sin guardar (dueño de TITANES cambia a día 12; un atleta queda bloqueado), aplicada y verificada (columna, función nueva y envío usando el día). Datos reales sin cambios: TITANES sigue en día 5, activado.
+
+**Archivos**: `Components/equipo/team-finance-view/cuotas-settings.tsx`, `cuotas.tsx`, `resumen-info-cards.tsx`.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build. Capturas en escritorio y móvil del monto fijo, del modo edición con monto inválido y del selector de día abierto.
+
+**Pendiente (no se tocó)**: el recordatorio solo llega a jugadores cuya cuota del mes está marcada "Pendiente" en la tabla; si el tesorero no marcó a nadie, no se avisa a nadie.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Reportes de Finanzas por año o por mes
 
 **Qué se hizo**: la tarjeta Reportes (Resumen) ahora deja elegir el periodo: **Año** (selector con los años que tienen movimientos más el actual) o **Mes** (`MonthField`). El PDF y el CSV salen solo con los movimientos de ese periodo; el título dice el periodo ("Estado de resultados · TITANES · noviembre 2026") y el CSV se llama `estado-de-resultados-2026.csv` o `estado-de-resultados-2026-11.csv`.

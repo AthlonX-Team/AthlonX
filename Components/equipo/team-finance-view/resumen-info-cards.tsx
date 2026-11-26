@@ -9,7 +9,7 @@ import { LimitMeter } from '../../organizacion/plan-ui/limit-meter'
 import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
 import { Usage } from './types'
 
-// Tesoreros (límite de cuenta) y reportes en PDF y CSV por año o por mes, según el plan del equipo.
+// Tesoreros (límite de cuenta) y reporte en PDF por año o por mes, según el plan del equipo.
 // Reporte de un año completo o de un mes: ingresos, gastos y neto por categoría.
 function ReportPicker({ years, onReport }: { years: number[]; onReport: (pdf: boolean, period: ReportPeriod) => void }) {
   const today = new Date()
@@ -33,9 +33,6 @@ function ReportPicker({ years, onReport }: { years: number[]; onReport: (pdf: bo
         <Button variant="secondary" onClick={() => onReport(true, period)}>
           Descargar PDF
         </Button>
-        <Button variant="secondary" onClick={() => onReport(false, period)}>
-          Descargar CSV
-        </Button>
       </div>
     </>
   )
@@ -58,7 +55,7 @@ export function ResumenInfoCards({ usage, reportsOn, onReport, years }: { usage:
       <Card className="flex flex-col gap-3">
         <CardHeader id="reportes" title="Reportes" />
         {!reportsOn ? (
-          <LockedFeature label="Estado de resultados en PDF y CSV" />
+          <LockedFeature label="Estado de resultados en PDF" />
         ) : (
           <ReportPicker years={years} onReport={onReport} />
         )}
