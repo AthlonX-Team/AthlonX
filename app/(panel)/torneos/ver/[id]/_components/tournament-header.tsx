@@ -7,6 +7,7 @@ import type { TournamentVm } from '../_actions/tournament-vm'
 export function TournamentHeader({ vm }: { vm: TournamentVm }) {
   const {
     canManage,
+    canRunMatches,
     discardUnsavedChanges,
     editMode,
     error,
@@ -62,7 +63,7 @@ export function TournamentHeader({ vm }: { vm: TournamentVm }) {
             tournament.organization?.name || tournament.organizer_team?.name
           )}
           actions={
-            canManage &&
+            canRunMatches &&
             (editMode ? (
               <>
                 <Badge tone="warning">Modo edición</Badge>
@@ -77,9 +78,11 @@ export function TournamentHeader({ vm }: { vm: TournamentVm }) {
                 onClick={() => {
                   setEditMode(true)
                   setMessage('')
+                  // El staff solo dirige partidos: se lleva directo a esa sección.
+                  if (!canManage) requestSection('partidos')
                 }}
               >
-                Editar torneo
+                {canManage ? 'Editar torneo' : 'Editar partidos'}
               </Button>
             ))
           }

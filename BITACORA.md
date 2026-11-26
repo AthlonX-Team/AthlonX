@@ -3,6 +3,21 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Staff de torneo puede dirigir los partidos
+
+**Decisión de Edwin**: quien tiene permiso de staff vigente (rol "arbitro" en `tournament_staff_grants`) puede dirigir **solo los partidos**. Los otros directivos de la organización **no** ganan edición: el torneo completo lo sigue editando solo su creador.
+
+**Base de datos** (`supabase/tournament-match-staff-migration.sql`, aplicada):
+- Nueva `tournament_runs_matches(p_tournament)`: el creador, o un permiso de árbitro no revocado y dentro de sus fechas.
+- Políticas que pasan a usarla: actualizar `matches`; crear y borrar `match_events` (editar una jugada sigue siendo de quien la anotó); crear, editar y borrar `fixture_players`; borrar `substitution_requests`. Las de crear o borrar partidos, fixtures, equipos, divisiones y datos del torneo no se tocaron.
+- Funciones que pasan a usarla: `basketball_match_action`, `complete_fixture_substitution`, `correct_match_scoring_event`, `register_football_shootout_kick`. `get_basketball_tournament` devuelve además `can_run_matches` y deja ver el torneo al staff.
+
+**Pantallas**:
+- Página del torneo: `runsMatches` se carga con la RPC y `canRunMatches = canManage || runsMatches`. Al staff le aparece "Editar partidos", que activa el modo edición y lo lleva a Partidos; solo esa sección (y los partidos de baloncesto) usan `canRunMatches`. Con `?editar=1` el staff entra directo a Partidos en edición.
+- Búsqueda: el botón "Editar" del resultado también sale si hay permiso de árbitro vigente.
+
+**Verificación**: migración probada sin guardar, con un permiso falso para el dueño de TITANES sobre un torneo de organización. Puede actualizar el partido y anotar y borrar una jugada; no puede cambiar el fixture ni los datos del torneo; con el permiso vencido queda bloqueado. Aplicada y verificada (función, 7 políticas nuevas, 0 viejas, 5 funciones). tsc, eslint, `node --test` 66/66, build. La página del torneo carga sin errores y sin botón para quien no tiene permiso. **No se probó la pantalla con sesión de un staff real** (no hay permisos otorgados todavía).
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Borrados los 3 torneos de prueba sin dueño
 
 **Qué se hizo**: a pedido de Edwin se borraron "Liga Rugby Sevens de prueba", "Liga Rugby Sevens rápido de prueba" y "Liga Rugby Sevens Panamá" (sin organización, sin equipo organizador y sin creador). En cascada se fueron 6 equipos temporales, 72 jugadores temporales y 124 partidos. Los 26 equipos de prueba no temporales ("Prueba Fem 1"…, "Rápido Pri 1"…) siguen; solo perdieron la inscripción. Quedan 2 torneos, los dos de organización.

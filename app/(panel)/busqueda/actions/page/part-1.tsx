@@ -45,6 +45,21 @@ export function createPagePart1(ctx: ReturnType<typeof usePageState>) {
     const { data: userData } = await supabase.auth.getUser()
     const { data: ownedTournaments } = tournamentIds.length && userData.user ? await supabase.from('tournaments').select('id, created_by').in('id', tournamentIds) : { data: [] }
     const ownedIds = new Set((ownedTournaments ?? []).filter((tournament) => tournament.created_by === userData.user?.id).map((tournament) => tournament.id))
+    // Staff con permiso de árbitro vigente: también ve "Editar" (dirige los partidos del torneo).
+    const now = new Date().toISOString()
+    const { data: grants } =
+      tournamentIds.length && userData.user
+        ? await supabase
+            .from('tournament_staff_grants')
+            .select('tournament_id')
+            .in('tournament_id', tournamentIds)
+            .eq('staff_user_id', userData.user.id)
+            .eq('role', 'arbitro')
+            .is('revoked_at', null)
+            .lte('starts_at', now)
+            .gt('ends_at', now)
+        : { data: [] }
+    for (const grant of (grants ?? []) as Array<{ tournament_id: string }>) ownedIds.add(grant.tournament_id)
     setResults(merged.map((result) => ({ ...result, can_edit: result.result_type === 'torneo' && ownedIds.has(result.entity_id) })))
     setSearchedQuery(term)
     setVisible(PAGE_SIZE)

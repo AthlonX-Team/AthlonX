@@ -2,7 +2,7 @@ import { BasketballTournamentPanels } from '../../../../../../Components/basketb
 import type { useTournamentData } from '../_hooks/use-tournament-data'
 
 export function createTournamentBase(ctx: ReturnType<typeof useTournamentData>) {
-  const { availableDisciplines, availableModalities, competitionFormat, currentUserId, data, editMode, isFootballEightKnockout, ownerId, section, storedFixtureDates } = ctx
+  const { availableDisciplines, availableModalities, competitionFormat, currentUserId, data, editMode, isFootballEightKnockout, ownerId, runsMatches, section, storedFixtureDates } = ctx
 
   const tournament = { ...data.tournament, fixtureMatches: data.matches ?? [] }
   const teams = data.teams ?? []
@@ -14,9 +14,17 @@ export function createTournamentBase(ctx: ReturnType<typeof useTournamentData>) 
   )
   const showKnockout = competitionFormat !== 'quick_league'
   const showFixtureSections = !isFootballEightKnockout
+  // canManage: el creador, que edita todo el torneo. canRunMatches: además el staff con permiso de árbitro vigente,
+  // que solo dirige los partidos (la base de datos aplica la misma regla con tournament_runs_matches).
   const canManage = Boolean(currentUserId && currentUserId === ownerId)
+  const canRunMatches = canManage || runsMatches
   const basketballPanel = (value: 'resumen' | 'tablas' | 'fixtures' | 'partidos' | 'equipos' | 'general') => (
-    <BasketballTournamentPanels tournamentId={tournament.id} tournamentName={tournament.name} section={value} canManage={canManage && (value !== 'partidos' || editMode)} />
+    <BasketballTournamentPanels
+      tournamentId={tournament.id}
+      tournamentName={tournament.name}
+      section={value}
+      canManage={value === 'partidos' ? canRunMatches && editMode : canManage}
+    />
   )
   const disciplines = availableDisciplines.length ? availableDisciplines : tournament.discipline ? [tournament.discipline] : []
   const modalities = availableModalities.length ? availableModalities : tournament.modality ? [{ ...tournament.modality, discipline_id: tournament.discipline?.id }] : []
@@ -31,6 +39,7 @@ export function createTournamentBase(ctx: ReturnType<typeof useTournamentData>) 
     showKnockout,
     showFixtureSections,
     canManage,
+    canRunMatches,
     basketballPanel,
     disciplines,
     modalities,

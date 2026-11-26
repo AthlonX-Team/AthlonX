@@ -105,6 +105,8 @@ export function BasketballTournamentPanels({
     )
 
   const owner = canManage && data.can_manage
+  // Partidos: también el staff con permiso de árbitro vigente (can_run_matches); llaves y configuración, solo el creador.
+  const runsMatches = canManage && Boolean(data.can_run_matches ?? data.can_manage)
   // La configuración inválida se muestra en Información general; aquí solo se evita que rompa la vista.
   try {
     basketballSchedule(data.settings)
@@ -134,7 +136,7 @@ export function BasketballTournamentPanels({
             se registran manualmente y no generan sanciones automáticas.
           </p>
           {data.matches.map((m) => (
-            <BasketballGame key={m.id} match={m} data={data} owner={owner} pending={pending || Boolean(error)} run={run} />
+            <BasketballGame key={m.id} match={m} data={data} owner={runsMatches} pending={pending || Boolean(error)} run={run} />
           ))}
           {!data.matches.length && <p className="py-6 text-slate-400">Publica el cuadro desde Llaves para crear los partidos.</p>}
         </div>

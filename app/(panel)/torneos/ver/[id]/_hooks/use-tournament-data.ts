@@ -28,6 +28,7 @@ export function useTournamentData() {
     setStandingAdjustments,
     ownerId,
     setOwnerId,
+    runsMatches,
     availableDisciplines,
     setAvailableDisciplines,
     availableModalities,
@@ -156,9 +157,10 @@ export function useTournamentData() {
     }
   }, [competitionFormat, data?.tournament?.discipline?.code, data?.tournament?.is_quick, isFootballEightKnockout, section])
 
+  // El modo edición es del creador; el staff de partidos también lo usa, pero solo para dirigir partidos.
   useEffect(() => {
-    if (!currentUserId || currentUserId !== ownerId) setEditMode(false)
-  }, [currentUserId, ownerId])
+    if (!currentUserId || (currentUserId !== ownerId && !runsMatches)) setEditMode(false)
+  }, [currentUserId, ownerId, runsMatches])
 
   return {
     ...estado,

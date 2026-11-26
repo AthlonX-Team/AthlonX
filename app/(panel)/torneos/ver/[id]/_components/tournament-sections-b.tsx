@@ -7,6 +7,7 @@ import type { TournamentVm } from '../_actions/tournament-vm'
 export function TournamentSectionsB({ vm }: { vm: TournamentVm }) {
   const {
     canManage,
+    canRunMatches,
     competitionFormat,
     data,
     dates,
@@ -71,7 +72,7 @@ export function TournamentSectionsB({ vm }: { vm: TournamentVm }) {
           corrections={matchEventCorrections}
           rosters={rosters}
           onOpenFixtures={() => requestSection(canManage ? 'generador' : 'fixtures')}
-          canManage={canManage && editMode}
+          canManage={canRunMatches && editMode}
         />
       )}
 

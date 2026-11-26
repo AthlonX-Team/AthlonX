@@ -17,6 +17,8 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     setHistory,
     setStandingAdjustments,
     setOwnerId,
+    setRunsMatches,
+    setSection,
     setAvailableDisciplines,
     setAvailableModalities,
     setAvailablePlayers,
@@ -123,6 +125,8 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     setStandingAdjustments((adjustmentRows ?? []) as StandingAdjustment[])
     setCurrentUserId(userData.user?.id || '')
     setOwnerId(ownerRow?.created_by || '')
+    const { data: runs } = userData.user ? await supabase.rpc('tournament_runs_matches', { p_tournament: params.id }) : { data: false }
+    setRunsMatches(Boolean(runs))
     setAvailableDisciplines((disciplineRows ?? []) as Discipline[])
     setAvailableModalities((modalityRows ?? []) as Modality[])
     const officialPlayers = (playerRows ?? []) as PlayerSummary[]
@@ -136,7 +140,13 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     setTournamentInvitations((invitationRows ?? []) as TournamentInvitation[])
 
     await loadAvailableTeams(estado, teamRows, teamDivisionRows)
-    if (ownerRow?.created_by === userData.user?.id) setEditMode(new URLSearchParams(window.location.search).get('editar') === '1')
+    const wantsEdit = new URLSearchParams(window.location.search).get('editar') === '1'
+    if (ownerRow?.created_by === userData.user?.id) setEditMode(wantsEdit)
+    // Staff de partidos (no creador): ?editar=1 abre directo la sección Partidos en modo edición.
+    else if (runs && wantsEdit) {
+      setEditMode(true)
+      setSection('partidos')
+    }
     if (normalizedPayload.tournament) await loadTournamentDetails(estado, payload, normalizedPayload, teamDivisionRows, ownerRow, userData)
     if (!normalizedPayload.tournament) setError('Este torneo no está disponible.')
     setLoading(false)

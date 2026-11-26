@@ -35,6 +35,8 @@ export function useTournamentState() {
   const [matchEventCorrections, setMatchEventCorrections] = useState<MatchEventCorrection[]>([])
   const [standingAdjustments, setStandingAdjustments] = useState<StandingAdjustment[]>([])
   const [ownerId, setOwnerId] = useState('')
+  // Creador o staff con permiso de árbitro vigente: puede dirigir los partidos (tournament_runs_matches).
+  const [runsMatches, setRunsMatches] = useState(false)
   const [availableDisciplines, setAvailableDisciplines] = useState<Discipline[]>([])
   const [availableModalities, setAvailableModalities] = useState<Modality[]>([])
   const [availablePlayers, setAvailablePlayers] = useState<PlayerSummary[]>([])
@@ -92,6 +94,8 @@ export function useTournamentState() {
     standingAdjustments,
     setStandingAdjustments,
     ownerId,
+    runsMatches,
+    setRunsMatches,
     setOwnerId,
     availableDisciplines,
     setAvailableDisciplines,

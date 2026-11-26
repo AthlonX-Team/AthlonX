@@ -18,6 +18,8 @@ export type Lineup = { fixture_id: string; team_id: string; player_id: string; i
 export type Data = {
   settings: BasketballSettings
   can_manage: boolean
+  // Creador o staff con permiso de árbitro vigente (get_basketball_tournament).
+  can_run_matches?: boolean
   teams: Team[]
   matches: Game[]
   stages: BasketballStage[]
