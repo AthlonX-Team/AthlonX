@@ -12,6 +12,8 @@ const nextConfig = {
       { source: '/dashboard', destination: '/busqueda', permanent: false },
       { source: '/formaciones', destination: '/busqueda', permanent: false },
       { source: '/anuncios', destination: '/busqueda', permanent: false },
+      // Participantes: oculta (Edwin, 2026-11-26); las personas están en Organización y en el perfil de cada equipo.
+      { source: '/participantes', destination: '/busqueda', permanent: false },
     ]
   },
 }

@@ -81,7 +81,7 @@ export function personaNavigation(accountRoles: string[]): NavigationItem[] {
 export type NavigationItem = { label: string; icon: LucideIcon; href?: string; disabled?: boolean; notice?: string; match?: string[] }
 
 // Secciones ocultas por ahora: su código sigue, y sus rutas redirigen a /busqueda (next.config.mjs).
-export const hiddenNavigationHrefs = ['/formaciones', '/anuncios']
+export const hiddenNavigationHrefs = ['/formaciones', '/anuncios', '/participantes']
 export function visibleNavigation(items: NavigationItem[]): NavigationItem[] {
   return items.filter((item) => !hiddenNavigationHrefs.includes(item.href ?? ''))
 }
