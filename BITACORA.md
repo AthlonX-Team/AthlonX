@@ -3,6 +3,20 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Reporte PDF de Finanzas con escudo y nuevo diseño
+
+**Qué se hizo**: el plan Pro dice "Reportes en PDF con tu logotipo", pero el estado de resultados nunca recibía el escudo (`printReport` lo aceptaba y no se le pasaba). Se rehizo el reporte del equipo como un documento propio:
+- Encabezado con el escudo del equipo (`teams.logo_url`, o su inicial si no tiene), nombre, "Estado de resultados", logo de AthlonX y el periodo.
+- Resumen: ingresos, gastos y resultado neto.
+- Tabla por categoría con total.
+- Detalle de movimientos con fecha, concepto, categoría y monto.
+- `@page { margin: 0 }` para que el navegador no imprima "about:blank" ni la fecha en los bordes.
+- El escudo se carga al abrir Resumen, porque la ventana del reporte tiene que abrirse en el mismo clic o el navegador la bloquea. Solo sale si el plan tiene `logo_reportes`.
+
+**Archivos**: `Components/equipo/team-finance-view/resumen-report.ts` (reescrito, ya sin CSV), `resumen.tsx`, `resumen-info-cards.tsx`.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build. Se generó el PDF con el escudo real de TITANES y movimientos de ejemplo: las dos imágenes cargan y el PDF queda en una hoja A4.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Textos de planes de equipo al día con Finanzas
 
 **Qué se hizo**: a pedido de Edwin se actualizaron en la tabla `plans` los textos de los planes de equipo, para que no prometan lo que se ocultó (cajas, presupuesto, patrocinios, CSV):

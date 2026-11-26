@@ -42,12 +42,20 @@ export function Resumen({
   const [sponsors, setSponsors] = useState<SponsorRow[]>([])
   const [sponsorForm, setSponsorForm] = useState<SponsorForm | null>(null)
   const reportsOn = teamFlag(usage, 'reportes')
+  const logoOn = teamFlag(usage, 'logo_reportes')
+  const [teamLogo, setTeamLogo] = useState<string | null>(null)
   // Años con movimientos (más el actual) para el selector de reportes.
   const years = [...new Set([new Date().getFullYear(), ...movements.map((m) => Number(m.occurred_on.slice(0, 4)))])].sort((a, b) => b - a)
   const sponsorsOn = teamFlag(usage, 'patrocinios')
 
   useEffect(() => {
     if (!supabase) return
+    supabase
+      .from('teams')
+      .select('logo_url')
+      .eq('id', teamId)
+      .maybeSingle()
+      .then(({ data }) => setTeamLogo((data as { logo_url: string | null } | null)?.logo_url ?? null))
     supabase.rpc('team_fee_board', { p_team: teamId, p_month: monthStart() }).then(({ data }) => {
       const rows = (data ?? []) as Array<{ status: string }>
       setFees({ paid: rows.filter((r) => r.status === 'pagado').length, total: rows.filter((r) => r.status !== 'exento').length })
@@ -82,8 +90,9 @@ export function Resumen({
     }
   }
 
-  function report(pdf: boolean, period: ReportPeriod) {
-    downloadPeriodReport(movements, period, teamName, pdf)
+  // El reporte se abre en el mismo clic (si no, el navegador bloquea la ventana), así que el escudo se carga antes.
+  function report(period: ReportPeriod) {
+    downloadPeriodReport(movements, period, { name: teamName, logoUrl: logoOn ? teamLogo : null })
   }
 
   return (

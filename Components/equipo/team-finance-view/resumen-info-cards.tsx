@@ -11,7 +11,7 @@ import { Usage } from './types'
 
 // Tesoreros (límite de cuenta) y reporte en PDF por año o por mes, según el plan del equipo.
 // Reporte de un año completo o de un mes: ingresos, gastos y neto por categoría.
-function ReportPicker({ years, onReport }: { years: number[]; onReport: (pdf: boolean, period: ReportPeriod) => void }) {
+function ReportPicker({ years, onReport }: { years: number[]; onReport: (period: ReportPeriod) => void }) {
   const today = new Date()
   const [kind, setKind] = useState<'anio' | 'mes'>('anio')
   const [year, setYear] = useState(String(today.getFullYear()))
@@ -19,7 +19,7 @@ function ReportPicker({ years, onReport }: { years: number[]; onReport: (pdf: bo
   const period: ReportPeriod = kind === 'anio' ? { kind, year: Number(year) } : { kind, month }
   return (
     <>
-      <p className="text-[13px] text-[var(--ax-muted)]">Estado de resultados con el logotipo del equipo: ingresos, gastos y neto por categoría.</p>
+      <p className="text-[13px] text-[var(--ax-muted)]">Estado de resultados con el escudo del equipo: resumen, totales por categoría y detalle de movimientos.</p>
       <div className="flex gap-2" role="group" aria-label="Periodo del reporte">
         <Segment active={kind === 'anio'} label="Año" onClick={() => setKind('anio')} />
         <Segment active={kind === 'mes'} label="Mes" onClick={() => setKind('mes')} />
@@ -30,7 +30,7 @@ function ReportPicker({ years, onReport }: { years: number[]; onReport: (pdf: bo
         <MonthField label="Mes" value={month} onChange={setMonth} />
       )}
       <div className="flex flex-wrap gap-2.5">
-        <Button variant="secondary" onClick={() => onReport(true, period)}>
+        <Button variant="secondary" onClick={() => onReport(period)}>
           Descargar PDF
         </Button>
       </div>
@@ -38,7 +38,7 @@ function ReportPicker({ years, onReport }: { years: number[]; onReport: (pdf: bo
   )
 }
 
-export function ResumenInfoCards({ usage, reportsOn, onReport, years }: { usage: Usage; reportsOn: boolean; onReport: (pdf: boolean, period: ReportPeriod) => void; years: number[] }) {
+export function ResumenInfoCards({ usage, reportsOn, onReport, years }: { usage: Usage; reportsOn: boolean; onReport: (period: ReportPeriod) => void; years: number[] }) {
   return (
     <>
       <Card className="flex flex-col gap-3">
