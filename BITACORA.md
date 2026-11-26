@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Estadísticas › Partidos: contenido corrido a la derecha
+
+**Qué se hizo**: `TeamStatsView` (pestaña Partidos) traía su propio contenedor con `lg:ml-64`, ancho máximo y padding, y se pinta dentro de `EstadisticasShell`, que ya los pone. En escritorio el contenido quedaba corrido 256 px más a la derecha que las pestañas. Ahora `TeamStatsView` solo pone el espaciado vertical. Se usa únicamente dentro del shell (cuenta de equipo y `persona-team-stats`).
+
+**Descartado**: Edwin decidió no cambiar a quién le llega el recordatorio de cuota (sigue siendo solo a quienes están marcados "Pendiente"); no se escribió ni se aplicó nada.
+
+**Archivos**: `Components/equipo/team-stats-view.tsx`.
+
+**Verificación**: tsc, `node --test` 66/66, build. Página temporal con el shell y la pestaña Partidos: pestañas y título alineados (372 / 376 px en 1600 px de ancho; 12 / 16 px en móvil).
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Reporte PDF de Finanzas con escudo y nuevo diseño
 
 **Qué se hizo**: el plan Pro dice "Reportes en PDF con tu logotipo", pero el estado de resultados nunca recibía el escudo (`printReport` lo aceptaba y no se le pasaba). Se rehizo el reporte del equipo como un documento propio:
