@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Card, CardHeader } from '../../mi-equipo/ui'
 import { money, monthName, monthStart, shortDate, totals, uploadFile, Movement } from '../finance-shared'
-import { downloadSeasonReport } from './resumen-report'
+import { downloadPeriodReport, type ReportPeriod } from './resumen-report'
 import { teamFlag } from '../team-plan/utils'
 import { Kpis } from './kpis'
 import { Msg, Usage } from './types'
@@ -21,6 +21,7 @@ export function Resumen({
   usage,
   monthMovs,
   seasonMovs,
+  movements,
   names,
   onChange,
   setMessage,
@@ -30,6 +31,7 @@ export function Resumen({
   usage: Usage
   monthMovs: Movement[]
   seasonMovs: Movement[]
+  movements: Movement[]
   names: Record<string, string>
   onChange: () => Promise<void>
   setMessage: (m: Msg) => void
@@ -40,6 +42,8 @@ export function Resumen({
   const [sponsors, setSponsors] = useState<SponsorRow[]>([])
   const [sponsorForm, setSponsorForm] = useState<SponsorForm | null>(null)
   const reportsOn = teamFlag(usage, 'reportes')
+  // Años con movimientos (más el actual) para el selector de reportes.
+  const years = [...new Set([new Date().getFullYear(), ...movements.map((m) => Number(m.occurred_on.slice(0, 4)))])].sort((a, b) => b - a)
   const sponsorsOn = teamFlag(usage, 'patrocinios')
 
   useEffect(() => {
@@ -78,8 +82,8 @@ export function Resumen({
     }
   }
 
-  function report(pdf: boolean) {
-    downloadSeasonReport(seasonMovs, season, teamName, pdf)
+  function report(pdf: boolean, period: ReportPeriod) {
+    downloadPeriodReport(movements, period, teamName, pdf)
   }
 
   return (
@@ -106,7 +110,7 @@ export function Resumen({
           <ResumenMovementsCard seasonMovs={seasonMovs} names={names} />
         </div>
         <div className="flex flex-col gap-6">
-          <ResumenInfoCards usage={usage} reportsOn={reportsOn} onReport={report} />
+          <ResumenInfoCards usage={usage} reportsOn={reportsOn} onReport={report} years={years} />
           {SHOW_SPONSORS && (
             <ResumenSponsorsCard
               sponsorsOn={sponsorsOn}

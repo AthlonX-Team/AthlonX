@@ -125,7 +125,7 @@ export function TeamFinanceView({ ctx, tab }: { ctx: ActiveTeam; tab: FinanceTab
               />
             )}
             {tab === 'resumen' && (
-              <Resumen teamId={team.id} teamName={team.name} usage={usage} monthMovs={monthMovs} seasonMovs={seasonMovs} names={names} onChange={refresh} setMessage={setMessage} />
+              <Resumen teamId={team.id} teamName={team.name} usage={usage} monthMovs={monthMovs} seasonMovs={seasonMovs} movements={movements} names={names} onChange={refresh} setMessage={setMessage} />
             )}
             {tab === 'movimientos' && (
               <Movimientos teamId={team.id} usage={usage} movements={movements} divisions={divisions} categories={categories} names={names} onChange={refresh} setMessage={setMessage} />

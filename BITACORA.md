@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Reportes de Finanzas por año o por mes
+
+**Qué se hizo**: la tarjeta Reportes (Resumen) ahora deja elegir el periodo: **Año** (selector con los años que tienen movimientos más el actual) o **Mes** (`MonthField`). El PDF y el CSV salen solo con los movimientos de ese periodo; el título dice el periodo ("Estado de resultados · TITANES · noviembre 2026") y el CSV se llama `estado-de-resultados-2026.csv` o `estado-de-resultados-2026-11.csv`.
+
+**Archivos**: `Components/equipo/team-finance-view/resumen-report.ts` (`downloadPeriodReport`, `ReportPeriod`, `inPeriod`), `resumen-info-cards.tsx` (`ReportPicker`), `resumen.tsx`, `team-finance-view.tsx` (pasa todos los movimientos).
+
+**Verificación**: tsc, `node --test` 66/66, build. En una página temporal se descargaron los CSV de 2026, 2025 y noviembre 2026 con datos de ejemplo: cada uno trae solo sus movimientos y los totales cuadran. Capturas del selector en Año y Mes.
+
+**Ojo**: la pantalla carga como máximo los últimos 2000 movimientos del equipo; si un equipo pasa de eso, los reportes de años viejos quedarían incompletos y habría que pedirlos a la base por periodo.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Finanzas: fuera Patrocinios y "Cobro en línea"
 
 **Qué se hizo**: a pedido de Edwin se ocultan dos tarjetas que no se van a ofrecer por ahora.
