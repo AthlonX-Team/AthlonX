@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · jose-web-functions · nube — Invitaciones pendientes: nombre y foto de la persona, confirmación ajustada
+
+**Qué se hizo**: la lista mostraba "Persona invitada" y "PI" porque `profiles` solo deja leer el propio perfil. Nueva función `get_team_pending_invitations(p_team_id)` (owner o directivo) que devuelve nombre, usuario y foto. `utils.ts` la usa en lugar de leer `affiliation_requests` y `profiles`. La confirmación de cancelar ahora va en columna (texto arriba, botones abajo) para que no se salga del recuadro.
+
+**Archivos clave**: `supabase/team-pending-invitations-migration.sql` (nueva, **sin aplicar**), `Components/mi-equipo/use-team-roster/utils/utils.ts` (156 líneas; ya superaba 150 antes), `Components/mi-equipo/use-team-roster/types.ts` (tipo `PendingInvitationRow`), `Components/mi-equipo/pending-invitations-list.tsx`.
+
+**Verificación**: `tsc` sin errores; lint sin errores; `npm run build` correcto. Sin probar en pantalla.
+
+**Pendiente**: aplicar la migración **antes** de subir a `main`. Sin ella, la lista de invitaciones queda vacía sin mensaje de error. Revisar la confirmación en escritorio y 390 px.
+
 ## 2026-11-26 · claude/laughing-brahmagupta-5f68q1 · nube — Cancelar invitaciones pendientes del cuerpo técnico y de jugadores
 
 **Qué se hizo**: en Mi equipo › Cuerpo técnico y directiva, cada invitación pendiente tiene una X para cancelarla. Al pulsarla aparece una confirmación en línea ("¿Cancelar la invitación a …?") con "Volver" y "Cancelar invitación". Las invitaciones de jugador (atleta) ahora también aparecen en "Invitaciones pendientes", con su nombre, foto y rol. Antes solo salían en la plantilla.

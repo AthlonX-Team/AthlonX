@@ -34,7 +34,7 @@ export function PendingInvitationsList({ invitations, reload }: { invitations: P
           const confirming = confirmingId === invitation.id
           const busy = busyId === invitation.id
           return (
-            <li key={invitation.id} className="py-2.5">
+            <li key={invitation.id} className="py-3">
               <div className="flex items-center gap-3">
                 <Avatar name={invitation.fullName} src={invitation.avatarUrl} />
                 <div className="min-w-0 flex-1">
@@ -47,9 +47,9 @@ export function PendingInvitationsList({ invitations, reload }: { invitations: P
               </div>
               {confirming && (
                 <div role="alertdialog" aria-label={`Cancelar la invitación a ${invitation.fullName}`}
-                  className="ax-drop-in mt-2 flex flex-col gap-3 rounded-[14px] border border-[var(--ax-danger-line)] bg-[var(--ax-danger-soft)] p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm font-semibold text-[var(--ax-text)]">¿Cancelar la invitación a {invitation.fullName}?</p>
-                  <div className="flex shrink-0 gap-2">
+                  className="ax-drop-in mt-3 flex w-full min-w-0 flex-col gap-4 rounded-[14px] border border-[var(--ax-danger-line)] bg-[var(--ax-danger-soft)] p-4">
+                  <p className="text-sm font-semibold leading-5 text-[var(--ax-text)] [overflow-wrap:anywhere]">¿Cancelar la invitación a {invitation.fullName}?</p>
+                  <div className="flex flex-wrap justify-end gap-2">
                     <Button variant="ghost" size="sm" onClick={() => setConfirmingId(null)} disabled={busy}>Volver</Button>
                     <Button variant="danger" size="sm" onClick={() => void cancelInvitation(invitation)} disabled={busy}>
                       {busy ? 'Cancelando…' : 'Cancelar invitación'}
