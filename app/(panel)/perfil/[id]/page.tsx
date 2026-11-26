@@ -1,18 +1,6 @@
 'use client'
 
-import Link from 'next/link'
-import { useParams, useRouter } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight, Mail, Phone } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { supabase } from '../../../../lib/supabase'
-import { ContactRow } from './_components/contact-row'
-import { Datum } from '../../_components/datum'
-import { SectionTitle } from '../../_components/section-title'
 import { Shell } from '../../_components/shell'
-import { Stat } from '../../_components/stat'
-import { TournamentCard } from './_components/tournament-card'
-import { PersonaPayload, TeamAffiliation } from './_components/types'
-import { initialsOf, normalizePayload, pickRandom, roleNames, visibleRoles } from './_components/utils'
 import { createPagePart1 } from './actions/page/part-1'
 import { usePageState } from './_hooks/use-page-state'
 import { usePageSync } from './_hooks/use-page-sync'
@@ -37,9 +25,5 @@ export default function PublicPersonaPage() {
       </Shell>
     )
   const todo = { ...estado, ...createPagePart1({ ...estado }) }
-  return (
-    <main className="min-h-screen bg-[var(--ax-bg)] pb-16 text-[var(--ax-text)] lg:ml-64">
-      <PageBlock1 vm={todo} />
-    </main>
-  )
+  return <PageBlock1 vm={todo} />
 }

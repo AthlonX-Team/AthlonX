@@ -3,6 +3,23 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Rediseño de los perfiles públicos (persona, equipo, organización)
+
+**Qué se hizo**: los tres perfiles (`/perfil/[id]`, `/equipos/[id]`, `/organizaciones/[id]`) tenían un estilo propio (títulos de 80 px, marca de agua del deporte, línea diagonal, esquinas de 24–32 px, botones píldora) y estaban fuera de `.ax-v2`. Ahora usan un kit común, `app/(panel)/_components/profile-kit.tsx`, con el lenguaje del resto del panel:
+- `ProfilePage`: `.ax-v2`, el ancho y los márgenes de Mi equipo o Finanzas, y "Volver".
+- `ProfileHero`: tarjeta con foto o escudo (persona redonda; equipo y organización con esquinas de 20 px), rótulo en verde, nombre en Bebas, datos como `Badge` sin repetir y una franja de acento arriba.
+- `ProfileStats`: cifras como los indicadores de Finanzas; las columnas siguen la cantidad de cifras.
+- `ProfileSection` (`Card` + `CardHeader` con contador), `ProfileFacts`, `ProfileList`/`ProfileRow` (filas enlazadas como las listas del panel), `ProfileContact`, `TournamentRow`, `ProfileEmpty`.
+- Filtros con `Segment`. `Shell` (carga y error) pasa al mismo contenedor.
+- Se borraron los componentes viejos: héroes, tarjetas de torneo, filas de contacto y redes, sección de jerarquía, `stat`, `datum`, `section-title`, `empty-state` y los bloques 2 y 3 del equipo.
+
+**Correcciones de paso**:
+- Los jugadores de la plantilla enlazaban a `/jugadores/…`, una ruta que no existe. Ahora van a `/perfil/<profile_id>`, o se muestran sin enlace si no tienen cuenta.
+- En la organización se listan todos los equipos afiliados, no 3 al azar.
+- Plantilla duplicada: `get_public_team_divisions` juntaba fichas de `team_players` y miembros atletas, y quien tenía las dos salía dos veces (TITANES mostraba 6 jugadores siendo 3). `supabase/team-public-divisions-dedupe-migration.sql` (aplicada y verificada) solo agrega al miembro si no tiene ficha.
+
+**Verificación**: los tres perfiles en local con datos reales (el de equipo con los datos de TITANES leídos como usuario autenticado): sin errores ni desborde horizontal en escritorio (1440) y móvil (390), y equipo también en tema claro. tsc, eslint, `node --test` 66/66, build.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Perfiles públicos (persona, equipo, organización) se caían al abrirse
 
 **Qué pasaba**: `/perfil/[id]`, `/equipos/[id]` y `/organizaciones/[id]` mostraban "This page couldn't load". Cada página llamaba a `createPagePart1` (valores derivados) antes de esperar los datos, y esa función lee `data.organization`, `data.profile` o `team.name`, que al inicio son `null`: `TypeError: Cannot read properties of null (reading 'organization')`. Venía del commit f0f9c17 ("Configurar ESLint y corregir orden de hooks"), que adelantó ese cálculo para dejar los hooks antes de los `return`.
