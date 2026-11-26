@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Cuotas: foto y perfil del jugador
+
+**Qué se hizo**: en la tabla "Cuotas de <mes>" cada jugador sale con su foto (o sus iniciales) y el nombre lleva a su perfil (`/perfil/<user_id>`, igual que en la plantilla). Las fotos se leen de `profiles.avatar_url` en el cliente, sin cambiar `team_fee_board`. El KPI "Cuotas al día" pasó a llamarse "Pagadas (sin exentos)" porque Edwin no entendía el "1 de 1": cuenta solo a quienes deben pagar.
+
+**Archivos**: `Components/equipo/team-finance-view/cuotas-table.tsx`, `cuotas.tsx`, `types.ts`.
+
+**Verificación**: tsc, `node --test` 66/66, build. Captura de la tabla con foto e iniciales; el enlace apunta a `/perfil/<id>`.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Cuotas: monto con "Editar", día del recordatorio y fuera el CSV
 
 **Qué se hizo**

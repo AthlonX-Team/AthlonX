@@ -1,11 +1,12 @@
 'use client'
 
-import { Card, CardHeader, Segment } from '../../mi-equipo/ui'
+import Link from 'next/link'
+import { Avatar, Card, CardHeader, Segment } from '../../mi-equipo/ui'
 import { LimitMeter } from '../../organizacion/plan-ui/limit-meter'
 import { money, monthName } from '../finance-shared'
 import { FeeRow, Usage } from './types'
 
-// Tabla de cuotas del mes: estado de cada jugador (pagado, pendiente o exento) y meses pendientes.
+// Tabla de cuotas del mes: cada jugador con su foto (lleva a su perfil), estado (pagado, pendiente o exento) y meses pendientes.
 export function CuotasTable({
   rows,
   monthDate,
@@ -42,7 +43,16 @@ export function CuotasTable({
             <tbody>
               {rows.map((r) => (
                 <tr key={r.user_id} className="border-b border-[var(--ax-line)] last:border-0">
-                  <td className="py-3 pr-3 font-semibold">{r.player_name}</td>
+                  <td className="py-3 pr-3">
+                    <Link
+                      href={`/perfil/${r.user_id}`}
+                      className="group flex min-w-0 items-center gap-3 font-semibold text-[var(--ax-text)]"
+                      title={`Ver el perfil de ${r.player_name}`}
+                    >
+                      <Avatar name={r.player_name} src={r.avatar_url} size={36} />
+                      <span className="truncate decoration-[var(--ax-accent-text)] underline-offset-4 group-hover:underline">{r.player_name}</span>
+                    </Link>
+                  </td>
                   <td className="py-3 pr-3 text-[var(--ax-text-secondary)]">{r.division_name ?? '—'}</td>
                   <td className="py-3 pr-3 tabular-nums">{money(r.fee)}</td>
                   <td className="py-3 pr-3">

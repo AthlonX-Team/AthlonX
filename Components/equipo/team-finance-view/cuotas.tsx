@@ -24,7 +24,12 @@ export function Cuotas({ teamId, usage, divisions, onChange, setMessage }: { tea
   async function load() {
     if (!supabase) return
     const { data } = await supabase.rpc('team_fee_board', { p_team: teamId, p_month: monthDate })
-    setRows(((data ?? []) as FeeRow[]).map((r) => ({ ...r, fee: Number(r.fee) })))
+    const board = ((data ?? []) as FeeRow[]).map((r) => ({ ...r, fee: Number(r.fee) }))
+    // Foto de perfil de cada jugador, para mostrarla junto a su nombre.
+    const ids = board.map((r) => r.user_id)
+    const { data: profiles } = ids.length ? await supabase.from('profiles').select('id, avatar_url').in('id', ids) : { data: [] }
+    const avatars = new Map(((profiles ?? []) as Array<{ id: string; avatar_url: string | null }>).map((p) => [p.id, p.avatar_url]))
+    setRows(board.map((r) => ({ ...r, avatar_url: avatars.get(r.user_id) ?? null })))
     const { data: settings } = await supabase.from('team_fee_settings').select('division_id, amount').eq('team_id', teamId)
     const s = (settings ?? []) as Array<{ division_id: string | null; amount: number }>
     setGeneral(String(s.find((x) => !x.division_id)?.amount ?? ''))
@@ -100,7 +105,7 @@ export function Cuotas({ teamId, usage, divisions, onChange, setMessage }: { tea
       <MonthField label="Mes" value={month} onChange={setMonth} className="max-w-[280px]" />
       <Kpis
         items={[
-          ['Cuotas al día', `${paid.length} de ${counted.length}`],
+          ['Pagadas (sin exentos)', `${paid.length} de ${counted.length}`],
           ['Pendientes', String(rows.filter((r) => r.status === 'pendiente').length)],
           [`Cobrado en ${monthName(monthDate).toLowerCase()}`, money(paid.reduce((s, r) => s + r.fee, 0))],
           ['Exentos', String(rows.filter((r) => r.status === 'exento').length)],
