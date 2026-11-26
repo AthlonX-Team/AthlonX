@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Error "permission denied for table tournament_staff_grants"
+
+**Qué pasaba**: en Torneos (cuenta de organización) la tarjeta "Torneos que gestionas" mostraba `permission denied for table tournament_staff_grants`. La tabla tenía política de lectura pero ningún `GRANT`, así que toda lectura desde la app fallaba. Eso también afectaba al botón "Editar" de Búsqueda para staff (agregado hoy).
+
+**Qué se hizo**: `grant select on public.tournament_staff_grants to authenticated`. La política sigue limitando las filas: permisos propios, otorgados por uno o de torneos que uno creó. Otorgar y revocar siguen por sus funciones. Se aplicó con `supabase/tournament-staff-grants-select-migration.sql` y se agregó también a `tournament-staff-grants-migration.sql` para instalaciones nuevas. Con la lectura arreglada, la tarjeta se oculta sola cuando no hay permisos vigentes.
+
+**Verificación**: como el creador de la organización "aaa", la consulta devuelve 0 filas sin error.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Staff de torneo puede dirigir los partidos
 
 **Decisión de Edwin**: quien tiene permiso de staff vigente (rol "arbitro" en `tournament_staff_grants`) puede dirigir **solo los partidos**. Los otros directivos de la organización **no** ganan edición: el torneo completo lo sigue editando solo su creador.

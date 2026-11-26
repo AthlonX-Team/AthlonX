@@ -23,6 +23,8 @@ create index if not exists tournament_staff_grants_tournament_idx
   on public.tournament_staff_grants (tournament_id);
 
 alter table public.tournament_staff_grants enable row level security;
+-- Lectura desde la app (la política limita qué filas); otorgar y revocar van por funciones security definer.
+grant select on public.tournament_staff_grants to authenticated;
 
 drop policy if exists "tournament_staff_grants_select" on public.tournament_staff_grants;
 create policy "tournament_staff_grants_select"
