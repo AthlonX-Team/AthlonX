@@ -3,6 +3,23 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Finanzas: sin cajas, selectores con diseño y sin rastro de Élite
+
+**Qué se hizo**
+- **Cajas fuera**: se quitó la tarjeta Cajas (crear y transferir) del Resumen y el campo Caja del formulario de movimiento. Los movimientos nuevos se guardan con `account_id` nulo. La tabla `team_finance_accounts` y el cálculo siguen en la base y en `finance-shared` por si se retoman.
+- **Selectores con diseño** (adiós a los controles nativos del navegador en Finanzas):
+  - `MonthField` nuevo (`Components/mi-perfil/ui/month-field.tsx`): año con flechas, 12 meses, "Este mes". Se usa en los filtros de Movimientos y de Cuotas.
+  - Categoría y División (filtros y formulario) usan `Select` del sistema.
+  - Las fechas (movimiento, presupuesto, vencimiento de patrocinio) usan `DateField`.
+  - `FilePick` nuevo para comprobante y contrato (antes salía "Choose File" en inglés).
+- **Élite oculto**: como Élite aún no se vende, ya no se muestra "Disponible en Élite". Las tarjetas se ocultan completas si el plan no tiene la función: Registro de cambios (Movimientos), Costo por jugador y Comparativa (Estadísticas), Alertas de presupuesto y Patrocinios en torneos de organización. `LockedFeature` ahora solo acepta `plan="Pro"`, así que TypeScript impide volver a anunciar Élite.
+
+**Archivos**: `Components/equipo/team-finance-view/` (movimientos, movement-form, cuotas, presupuesto-form, presupuesto-alerts, estadisticas, resumen, resumen-sponsors-card, file-pick nuevo; resumen-cajas-card borrado), `Components/mi-perfil/ui/month-field.tsx`, `Components/organizacion/plan-ui/locked-feature.tsx`, `Components/organizacion/org-tournaments-view/.../block-1.tsx`.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build. Página temporal con Movimientos y el formulario: capturas con el selector de mes, el de categoría y el calendario abiertos, en escritorio, móvil (390) y tema claro.
+
+**Pendiente**: la tarjeta "Cobro en línea · Próximamente" (Resumen y Cuotas) quedó desactualizada con Yappy; Edwin no ha decidido si se cambia.
+
 ## 2026-11-25 · claude/great-ritchie-2n8uq9 → main · nube — Mi cuota con desglose completo
 
 **Qué se hizo**: la pestaña Mi cuota del jugador ya no es solo el monto. Ahora tiene:

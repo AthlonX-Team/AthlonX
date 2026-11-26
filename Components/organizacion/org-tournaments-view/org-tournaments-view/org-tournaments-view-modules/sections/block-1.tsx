@@ -96,11 +96,10 @@ export function OrgtournamentsviewBlock1({ vm }: { vm: OrgtournamentsviewVm }) {
           )}
         </Card>
 
+        {/* Patrocinios: solo si el plan los incluye; no se anuncian a quien no los tiene. */}
+        {sponsorsOn && (
         <Card className="flex flex-col gap-3.5">
           <CardHeader id="patrocinios" title="Patrocinios" />
-          {!sponsorsOn ? (
-            <LockedFeature label="Patrocinios visibles en las páginas de torneos" plan="Élite" />
-          ) : (
             <>
               <p className="text-[13px] text-[var(--ax-muted)]">Muestra los logotipos de tus patrocinadores en la página pública del torneo.</p>
               {sponsors.map((sponsor) => (
@@ -146,8 +145,8 @@ export function OrgtournamentsviewBlock1({ vm }: { vm: OrgtournamentsviewVm }) {
                 </div>
               )}
             </>
-          )}
         </Card>
+        )}
 
         <Card className="flex flex-col gap-3.5">
           <CardHeader id="reportes-torneos" title="Reportes de torneos" />

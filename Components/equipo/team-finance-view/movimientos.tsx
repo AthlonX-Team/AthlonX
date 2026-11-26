@@ -1,6 +1,7 @@
 'use client'
 
-import { Button, Card, CardHeader, Segment, inputClass } from '../../mi-equipo/ui'
+import { Button, Card, CardHeader, Segment, Select } from '../../mi-equipo/ui'
+import { MonthField } from '../../mi-perfil/ui'
 import { Chip } from '../../organizacion/plan-ui/chip'
 import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
 import { money, monthName, openFile, shortDate, Division, Movement } from '../finance-shared';
@@ -48,7 +49,7 @@ export function Movimientos({
   } = useMovimientos({ teamId, usage, movements, divisions, categories, names, onChange, setMessage })
   return (
     <>
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="space-y-3">
         <div className="flex gap-2">
           {(
             [
@@ -60,27 +61,15 @@ export function Movimientos({
             <Segment key={id} active={kind === id} label={label} onClick={() => setKind(id)} />
           ))}
         </div>
-        <input type="month" className={`${inputClass} w-auto`} value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Mes" />
-        {fullFilters && (
-          <select className={`${inputClass} w-auto`} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Categoría">
-            <option value="">Categoría: todas</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        )}
-        {fullFilters && (
-          <select className={`${inputClass} w-auto`} value={division} onChange={(e) => setDivision(e.target.value)} aria-label="División">
-            <option value="">División: todas</option>
-            {divisions.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        )}
+        <div className="grid gap-3 sm:grid-cols-3">
+          <MonthField label="Mes" value={month} onChange={setMonth} />
+          {fullFilters && (
+            <Select label="Categoría" value={category} onChange={setCategory} options={[{ value: '', label: 'Todas' }, ...categories.map((c) => ({ value: c, label: c }))]} />
+          )}
+          {fullFilters && (
+            <Select label="División" value={division} onChange={setDivision} options={[{ value: '', label: 'Todas' }, ...divisions.map((d) => ({ value: d.id, label: d.name }))]} />
+          )}
+        </div>
       </div>
       <Card>
         <CardHeader id="lista" title={`Movimientos de ${monthName(`${month}-01`).toLowerCase()}`} />
@@ -142,11 +131,11 @@ export function Movimientos({
           </div>
         )}
       </Card>
+      {/* Registro de cambios: solo se muestra si el plan lo incluye; no se anuncia a quien no lo tiene. */}
+      {auditOn && (
       <Card className="flex flex-col gap-3">
         <CardHeader id="auditoria" title="Registro de cambios" />
-        {!auditOn ? (
-          <LockedFeature label="Quién creó, editó o eliminó cada movimiento" plan="Élite" />
-        ) : audit.length === 0 ? (
+        {audit.length === 0 ? (
           <p className="text-sm text-[var(--ax-muted)]">Sin cambios registrados.</p>
         ) : (
           audit.map((a) => (
@@ -161,6 +150,7 @@ export function Movimientos({
           ))
         )}
       </Card>
+      )}
     </>
   )
 }

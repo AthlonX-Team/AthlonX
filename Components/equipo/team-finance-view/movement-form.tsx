@@ -1,7 +1,12 @@
 'use client'
 
 import { Info } from 'lucide-react'
-import { Button, Card, CardHeader, FieldLabel, Notice, Segment, inputClass } from '../../mi-equipo/ui'
+import { Button, Card, CardHeader, FieldLabel, Notice, Segment, Select, inputClass } from '../../mi-equipo/ui'
+import { DateField } from '../../mi-perfil/ui'
+import { FilePick } from './file-pick'
+
+// Los movimientos se pueden fechar hasta fin del año que viene (pagos programados).
+const futureLimit = `${new Date().getFullYear() + 1}-12-31`
 import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
 import { Division, FinanceAccount } from '../finance-shared';
 import { Usage } from './types'
@@ -79,21 +84,8 @@ export function MovementForm({
           <FieldLabel>Monto</FieldLabel>
           <input className={inputClass} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="40.00" />
         </label>
-        <label className="block">
-          <FieldLabel>Fecha</FieldLabel>
-          <input className={inputClass} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
-        </label>
-        <label className="block">
-          <FieldLabel>División</FieldLabel>
-          <select className={inputClass} value={division} onChange={(e) => setDivision(e.target.value)}>
-            <option value="">Todo el equipo</option>
-            {divisions.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <DateField label="Fecha" value={day} onChange={setDay} max={futureLimit} showToday />
+        <Select label="División" value={division} onChange={setDivision} options={[{ value: '', label: 'Todo el equipo' }, ...divisions.map((d) => ({ value: d.id, label: d.name }))]} />
         <div className="md:col-span-3">
           <FieldLabel>Categoría</FieldLabel>
           <div className="flex flex-wrap gap-2">
@@ -112,20 +104,9 @@ export function MovementForm({
             <p className="mt-2 text-xs text-[var(--ax-muted)]">Plan {usage?.plan}: categorías base. Las categorías propias son del plan Pro.</p>
           )}
         </div>
-        <label className="block md:col-span-2">
+        <label className="block md:col-span-3">
           <FieldLabel>Concepto</FieldLabel>
           <input className={inputClass} value={concept} onChange={(e) => setConcept(e.target.value)} placeholder="Cuota de noviembre · Camila Vega" />
-        </label>
-        <label className="block">
-          <FieldLabel>Caja</FieldLabel>
-          <select className={inputClass} value={account} onChange={(e) => setAccount(e.target.value)}>
-            <option value="">Sin caja</option>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
         </label>
         <label className="block md:col-span-3">
           <FieldLabel>Nota</FieldLabel>
@@ -134,7 +115,7 @@ export function MovementForm({
         <div className="md:col-span-3">
           <FieldLabel>Comprobante</FieldLabel>
           {receipts ? (
-            <input type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm text-[var(--ax-text)]" />
+            <FilePick file={file} onChange={setFile} accept="image/*,application/pdf" label="Adjuntar comprobante" />
           ) : (
             <LockedFeature label="Adjuntar comprobante (foto o PDF)" />
           )}

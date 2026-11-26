@@ -1,6 +1,10 @@
 'use client'
 
-import { Button, Card, CardHeader, FieldLabel, inputClass } from '../../mi-equipo/ui'
+import { Button, Card, CardHeader, FieldLabel, Select, inputClass } from '../../mi-equipo/ui'
+import { DateField } from '../../mi-perfil/ui'
+
+// Un presupuesto puede planificar hasta cinco años hacia adelante.
+const futureLimit = `${new Date().getFullYear() + 5}-12-31`
 
 export type BudgetDraft = { name: string; start: string; end: string; lines: Array<{ category: string; amount: string }> }
 
@@ -26,28 +30,18 @@ export function PresupuestoForm({
           <FieldLabel>Nombre</FieldLabel>
           <input className={inputClass} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Temporada 2026" />
         </label>
-        <label className="block">
-          <FieldLabel>Inicio</FieldLabel>
-          <input type="date" className={inputClass} value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} />
-        </label>
-        <label className="block">
-          <FieldLabel>Fin</FieldLabel>
-          <input type="date" className={inputClass} value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} />
-        </label>
+        <DateField label="Inicio" value={form.start} onChange={(start) => setForm({ ...form, start })} max={futureLimit} />
+        <DateField label="Fin" value={form.end} onChange={(end) => setForm({ ...form, end })} min={form.start || undefined} max={futureLimit} />
       </div>
       {form.lines.map((l, i) => (
-        <div key={i} className="flex gap-2">
-          <select
-            className={inputClass}
+        <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-2">
+          <Select
+            label="Categoría"
+            hideLabel={i > 0}
             value={l.category}
-            onChange={(e) => setForm({ ...form, lines: form.lines.map((x, j) => (j === i ? { ...x, category: e.target.value } : x)) })}
-          >
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+            onChange={(category) => setForm({ ...form, lines: form.lines.map((x, j) => (j === i ? { ...x, category } : x)) })}
+            options={categories.map((c) => ({ value: c, label: c }))}
+          />
           <input
             className={inputClass}
             inputMode="decimal"

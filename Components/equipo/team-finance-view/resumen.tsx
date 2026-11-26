@@ -4,12 +4,11 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Card, CardHeader } from '../../mi-equipo/ui'
 import { Chip } from '../../organizacion/plan-ui/chip'
-import { accountBalances, money, monthName, monthStart, shortDate, totals, uploadFile, FinanceAccount, Movement } from '../finance-shared'
+import { money, monthName, monthStart, shortDate, totals, uploadFile, Movement } from '../finance-shared'
 import { downloadSeasonReport } from './resumen-report'
 import { teamFlag } from '../team-plan/utils'
 import { Kpis } from './kpis'
 import { Msg, Usage } from './types'
-import { ResumenCajasCard } from './resumen-cajas-card'
 import { ResumenSponsorsCard, SponsorForm, SponsorRow } from './resumen-sponsors-card'
 import { ResumenMovementsCard } from './resumen-movements-card'
 import { ResumenInfoCards } from './resumen-info-cards'
@@ -18,7 +17,6 @@ export function Resumen({
   teamId,
   teamName,
   usage,
-  accounts,
   monthMovs,
   seasonMovs,
   names,
@@ -28,7 +26,6 @@ export function Resumen({
   teamId: string
   teamName: string
   usage: Usage
-  accounts: FinanceAccount[]
   monthMovs: Movement[]
   seasonMovs: Movement[]
   names: Record<string, string>
@@ -37,10 +34,7 @@ export function Resumen({
 }) {
   const month = totals(monthMovs)
   const season = totals(seasonMovs)
-  const balances = accountBalances(accounts, seasonMovs)
   const [fees, setFees] = useState<{ paid: number; total: number }>({ paid: 0, total: 0 })
-  const [newAccount, setNewAccount] = useState('')
-  const [transfer, setTransfer] = useState<{ from: string; to: string; amount: string } | null>(null)
   const [sponsors, setSponsors] = useState<SponsorRow[]>([])
   const [sponsorForm, setSponsorForm] = useState<SponsorForm | null>(null)
   const reportsOn = teamFlag(usage, 'reportes')
@@ -60,33 +54,6 @@ export function Resumen({
         .order('created_at')
         .then(({ data }) => setSponsors((data ?? []) as SponsorRow[]))
   }, [teamId, sponsorsOn])
-
-  async function addAccount() {
-    if (!supabase || !newAccount.trim()) return
-    const { error } = await supabase.from('team_finance_accounts').insert({ team_id: teamId, name: newAccount.trim() })
-    if (error) return setMessage({ tone: 'danger', text: error.message })
-    setNewAccount('')
-    await onChange()
-  }
-
-  async function doTransfer() {
-    if (!supabase || !transfer) return
-    const value = Number(transfer.amount)
-    const from = accounts.find((a) => a.id === transfer.from)?.name
-    const to = accounts.find((a) => a.id === transfer.to)?.name
-    const { error } = await supabase.from('team_finance_movements').insert({
-      team_id: teamId,
-      kind: 'transferencia',
-      amount: value,
-      account_id: transfer.from,
-      to_account_id: transfer.to,
-      concept: `Transferencia de ${from} a ${to}`,
-    })
-    if (error) return setMessage({ tone: 'danger', text: error.message })
-    setTransfer(null)
-    setMessage({ tone: 'success', text: 'Transferencia registrada.' })
-    await onChange()
-  }
 
   async function saveSponsor() {
     if (!supabase || !sponsorForm) return
@@ -137,16 +104,6 @@ export function Resumen({
           <ResumenMovementsCard seasonMovs={seasonMovs} names={names} />
         </div>
         <div className="flex flex-col gap-6">
-          <ResumenCajasCard
-            accounts={accounts}
-            balances={balances}
-            newAccount={newAccount}
-            setNewAccount={setNewAccount}
-            addAccount={addAccount}
-            transfer={transfer}
-            setTransfer={setTransfer}
-            doTransfer={doTransfer}
-          />
           <ResumenInfoCards usage={usage} reportsOn={reportsOn} onReport={report} />
           <ResumenSponsorsCard
             sponsorsOn={sponsorsOn}

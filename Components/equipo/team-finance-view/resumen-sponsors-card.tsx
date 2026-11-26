@@ -1,6 +1,8 @@
 'use client'
 
-import { Button, Card, CardHeader, FieldLabel, inputClass } from '../../mi-equipo/ui'
+import { Button, Card, CardHeader, FieldLabel, Select, inputClass } from '../../mi-equipo/ui'
+import { DateField } from '../../mi-perfil/ui'
+import { FilePick } from './file-pick'
 import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
 import { Chip } from '../../organizacion/plan-ui/chip'
 import { Row } from './row'
@@ -67,24 +69,22 @@ export function ResumenSponsorsCard({
                 value={sponsorForm.amount}
                 onChange={(e) => setSponsorForm({ ...sponsorForm, amount: e.target.value })}
               />
-              <select className={inputClass} value={sponsorForm.period} onChange={(e) => setSponsorForm({ ...sponsorForm, period: e.target.value })}>
-                <option value="mensual">Mensual</option>
-                <option value="anual">Anual</option>
-                <option value="unico">Pago único</option>
-              </select>
-              <label className="block">
-                <FieldLabel>Vence</FieldLabel>
-                <input type="date" className={inputClass} value={sponsorForm.ends} onChange={(e) => setSponsorForm({ ...sponsorForm, ends: e.target.value })} />
-              </label>
-              <label className="block">
+              <Select
+                label="Periodo"
+                hideLabel
+                value={sponsorForm.period}
+                onChange={(period) => setSponsorForm({ ...sponsorForm, period })}
+                options={[
+                  { value: 'mensual', label: 'Mensual' },
+                  { value: 'anual', label: 'Anual' },
+                  { value: 'unico', label: 'Pago único' },
+                ]}
+              />
+              <DateField label="Vence" value={sponsorForm.ends} onChange={(ends) => setSponsorForm({ ...sponsorForm, ends })} min={new Date().toISOString().slice(0, 10)} max={`${new Date().getFullYear() + 10}-12-31`} placeholder="Sin fecha de fin" />
+              <div>
                 <FieldLabel>Contrato (opcional)</FieldLabel>
-                <input
-                  type="file"
-                  accept="application/pdf,image/*"
-                  onChange={(e) => setSponsorForm({ ...sponsorForm, file: e.target.files?.[0] ?? null })}
-                  className="text-sm"
-                />
-              </label>
+                <FilePick file={sponsorForm.file} onChange={(file) => setSponsorForm({ ...sponsorForm, file })} accept="application/pdf,image/*" label="Adjuntar contrato" />
+              </div>
               <div className="flex gap-2">
                 <Button variant="secondary" onClick={() => setSponsorForm(null)}>
                   Cancelar

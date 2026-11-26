@@ -108,11 +108,10 @@ export function Estadisticas({ teamId, usage }: { teamId: string; usage: Usage }
           <p className="font-display text-[56px] leading-none text-[var(--ax-text)]">{money(stats.proyeccion)}</p>
           <p className="text-[13px] text-[var(--ax-muted)]">Saldo estimado al {shortDate(stats.temporada.hasta)}, según el promedio de los últimos 3 meses.</p>
         </Card>
+        {/* Costo por jugador y comparativa: solo si el plan los incluye; no se anuncian a quien no los tiene. */}
+        {teamFlag(usage, 'costo_jugador') && (
         <Card className="flex flex-col gap-3">
           <CardHeader id="costo" title="Costo por jugador y por partido" />
-          {!teamFlag(usage, 'costo_jugador') ? (
-            <LockedFeature label="Costo por jugador y por partido" plan="Élite" />
-          ) : (
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="font-display text-[44px] leading-none">{stats.costo_jugador_mes != null ? money(stats.costo_jugador_mes) : '—'}</p>
@@ -123,23 +122,21 @@ export function Estadisticas({ teamId, usage }: { teamId: string; usage: Usage }
                 <p className="text-[13px] text-[var(--ax-muted)]">Costo por partido</p>
               </div>
             </div>
-          )}
         </Card>
+        )}
+        {teamFlag(usage, 'comparativa_finanzas') && (
         <Card className="flex flex-col gap-3.5">
           <CardHeader id="comp" title="Comparativa entre temporadas" />
-          {!teamFlag(usage, 'comparativa_finanzas') ? (
-            <LockedFeature label="Comparativa financiera entre temporadas" plan="Élite" />
-          ) : (
-            (stats.temporadas ?? []).map((t) => (
+            {(stats.temporadas ?? []).map((t) => (
               <Row
                 key={t.anio}
                 title={`Temporada ${t.anio}`}
                 sub={`Ingresos ${money(t.ingresos)} · Gastos ${money(t.gastos)}`}
                 right={<span className="text-sm font-semibold tabular-nums">{money(Number(t.ingresos) - Number(t.gastos))}</span>}
               />
-            ))
-          )}
+            ))}
         </Card>
+        )}
       </div>
     </>
   )

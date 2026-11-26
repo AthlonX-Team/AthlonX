@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { FieldLabel, inputClass } from '../../mi-equipo/ui'
+import { MonthField } from '../../mi-perfil/ui'
 import { money, monthName, monthStart, Division } from '../finance-shared'
 import { teamFlag } from '../team-plan/utils'
 import { Kpis } from './kpis'
@@ -83,12 +84,7 @@ export function Cuotas({ teamId, usage, divisions, onChange, setMessage }: { tea
 
   return (
     <>
-      <div className="flex items-end gap-3">
-        <label className="block">
-          <FieldLabel>Mes</FieldLabel>
-          <input type="month" className={`${inputClass} w-auto`} value={month} onChange={(e) => setMonth(e.target.value)} />
-        </label>
-      </div>
+      <MonthField label="Mes" value={month} onChange={setMonth} className="max-w-[280px]" />
       <Kpis
         items={[
           ['Cuotas al día', `${paid.length} de ${counted.length}`],

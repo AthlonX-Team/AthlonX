@@ -2,20 +2,18 @@
 
 import { Card, CardHeader } from '../../mi-equipo/ui'
 import { Chip } from '../../organizacion/plan-ui/chip'
-import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
 import { Row } from './row'
 import { Budget } from './types'
 
 export type BudgetAlert = { b: Budget; l: Budget['team_budget_lines'][number]; s: number }
 
-// Alertas de presupuesto: categorías que ya gastaron el 90 % o más de lo presupuestado (plan Élite).
+// Alertas de presupuesto: categorías que ya gastaron el 90 % o más de lo presupuestado. Solo si el plan las incluye.
 export function PresupuestoAlerts({ alertsOn, alerts }: { alertsOn: boolean; alerts: BudgetAlert[] }) {
+  if (!alertsOn) return null
   return (
     <Card className="flex flex-col gap-3">
       <CardHeader id="alertas" title="Alertas de presupuesto" />
-      {!alertsOn ? (
-        <LockedFeature label="Aviso cuando un gasto supera lo presupuestado" plan="Élite" />
-      ) : alerts.length === 0 ? (
+      {alerts.length === 0 ? (
         <p className="text-sm text-[var(--ax-muted)]">Ninguna categoría pasa del 90 % de su presupuesto.</p>
       ) : (
         alerts.map(({ b, l, s }) => (
