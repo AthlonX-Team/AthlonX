@@ -2,7 +2,6 @@
 
 import { Button, Card, CardHeader, inputClass } from '../../mi-equipo/ui'
 import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
-import { Chip } from '../../organizacion/plan-ui/chip'
 import { Division } from '../finance-shared'
 
 // Montos de cuota: la del equipo y, con el plan que lo permite, una por división.
@@ -58,7 +57,7 @@ export function CuotasAmounts({
   )
 }
 
-// Recordatorio automático de cuota pendiente y el cobro en línea (próximamente).
+// Recordatorio automático de cuota pendiente. El cobro en línea está en la pestaña Cobros con Yappy.
 export function CuotasSideCards({ reminders, toggleReminders }: { reminders: boolean; toggleReminders: (value: boolean) => void }) {
   return (
     <>
@@ -78,13 +77,6 @@ export function CuotasSideCards({ reminders, toggleReminders }: { reminders: boo
         <p className="text-[13px] text-[var(--ax-muted)]">
           Se envía desde el día 5 de cada mes a quienes tienen la cuota pendiente. Cada jugador ve solo el estado de su cuota.
         </p>
-      </Card>
-      <Card className="flex flex-col gap-3">
-        <CardHeader id="cobro-linea" title="Cobro en línea" />
-        <p className="text-[13px] text-[var(--ax-muted)]">Cobro de cuotas con tarjeta o transferencia.</p>
-        <div>
-          <Chip tone="violet">Próximamente</Chip>
-        </div>
       </Card>
     </>
   )

@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Card, CardHeader } from '../../mi-equipo/ui'
-import { Chip } from '../../organizacion/plan-ui/chip'
 import { money, monthName, monthStart, shortDate, totals, uploadFile, Movement } from '../finance-shared'
 import { downloadSeasonReport } from './resumen-report'
 import { teamFlag } from '../team-plan/utils'
@@ -12,6 +11,9 @@ import { Msg, Usage } from './types'
 import { ResumenSponsorsCard, SponsorForm, SponsorRow } from './resumen-sponsors-card'
 import { ResumenMovementsCard } from './resumen-movements-card'
 import { ResumenInfoCards } from './resumen-info-cards'
+
+// Patrocinios: oculto por ahora (Edwin, 2026-11-26). Cambiar a true para volver a mostrarlo.
+const SHOW_SPONSORS = false
 
 export function Resumen({
   teamId,
@@ -46,7 +48,7 @@ export function Resumen({
       const rows = (data ?? []) as Array<{ status: string }>
       setFees({ paid: rows.filter((r) => r.status === 'pagado').length, total: rows.filter((r) => r.status !== 'exento').length })
     })
-    if (sponsorsOn)
+    if (SHOW_SPONSORS && sponsorsOn)
       supabase
         .from('team_finance_sponsors')
         .select('*')
@@ -105,20 +107,15 @@ export function Resumen({
         </div>
         <div className="flex flex-col gap-6">
           <ResumenInfoCards usage={usage} reportsOn={reportsOn} onReport={report} />
-          <ResumenSponsorsCard
-            sponsorsOn={sponsorsOn}
-            sponsors={sponsors}
-            sponsorForm={sponsorForm}
-            setSponsorForm={setSponsorForm}
-            saveSponsor={saveSponsor}
-          />
-          <Card className="flex flex-col gap-3">
-            <CardHeader id="cobro" title="Cobro en línea" />
-            <p className="text-[13px] text-[var(--ax-muted)]">Cobro de cuotas con tarjeta o transferencia.</p>
-            <div>
-              <Chip tone="violet">Próximamente</Chip>
-            </div>
-          </Card>
+          {SHOW_SPONSORS && (
+            <ResumenSponsorsCard
+              sponsorsOn={sponsorsOn}
+              sponsors={sponsors}
+              sponsorForm={sponsorForm}
+              setSponsorForm={setSponsorForm}
+              saveSponsor={saveSponsor}
+            />
+          )}
         </div>
       </div>
     </>

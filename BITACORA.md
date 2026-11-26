@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Finanzas: fuera Patrocinios y "Cobro en línea"
+
+**Qué se hizo**: a pedido de Edwin se ocultan dos tarjetas que no se van a ofrecer por ahora.
+- **Patrocinios** (Resumen): oculta con la constante `SHOW_SPONSORS = false` en `resumen.tsx`; tampoco se consulta la tabla. Para volver a mostrarla, ponerla en `true`.
+- **Cobro en línea · Próximamente** (Resumen y Cuotas): eliminada. El cobro en línea real está en la pestaña Cobros con Yappy.
+
+**Archivos**: `Components/equipo/team-finance-view/resumen.tsx`, `cuotas-settings.tsx`.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Finanzas: sin cajas, selectores con diseño y sin rastro de Élite
 
 **Qué se hizo**
