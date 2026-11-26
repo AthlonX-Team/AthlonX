@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Finanzas: fuera Presupuesto y gráfica que sí muestra montos pequeños
+
+**Qué se hizo**
+- **Presupuesto oculto**: la pestaña se quitó de las dos listas (`team-finance-view/utils.ts` y `app/(panel)/finanzas/page.tsx`), así que `?tab=presupuesto` cae en Resumen. El componente `presupuesto.tsx` y la tabla siguen, sin mostrarse. El subtítulo de la tarjeta Finanzas en Mi equipo decía "Cajas, cuotas, movimientos y presupuesto"; ahora "Movimientos, cuotas, reportes y cobros con Yappy".
+- **Gráfica "Ingresos contra gastos"**: la escala tenía un mínimo de $1, así que el cobro de $0.01 de noviembre medía menos de 2 px y no se veía. Ahora escala al monto más alto real, todo monto distinto de cero mide al menos 6 px, y encima de cada mes van los montos (ingreso en verde, gasto en azul) para que el tamaño tenga contexto.
+
+**Archivos**: `Components/equipo/team-finance-view/estadisticas.tsx`, `utils.ts`, `team-finance-view.tsx`, `app/(panel)/finanzas/page.tsx`, `Components/mi-equipo/team-view/team-view-manage-cards.tsx`.
+
+**Verificación**: tsc, `node --test` 66/66, build. Captura de la gráfica con $0.01 en noviembre y con un mes de $120 / $45.50.
+
+**Pendiente (decisión de Edwin)**: los textos de los planes activos (tabla `plans`, se editan en el panel admin) siguen prometiendo lo que se ocultó: team_free "Finanzas: 30 movimientos al mes, cajas y cuotas"; team_pro "Finanzas: presupuesto, estadísticas, comprobantes y patrocinios" y "Reportes PDF y CSV con tu logotipo".
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Cuotas: foto y perfil del jugador
 
 **Qué se hizo**: en la tabla "Cuotas de <mes>" cada jugador sale con su foto (o sus iniciales) y el nombre lleva a su perfil (`/perfil/<user_id>`, igual que en la plantilla). Las fotos se leen de `profiles.avatar_url` en el cliente, sin cambiar `team_fee_board`. El KPI "Cuotas al día" pasó a llamarse "Pagadas (sin exentos)" porque Edwin no entendía el "1 de 1": cuenta solo a quienes deben pagar.

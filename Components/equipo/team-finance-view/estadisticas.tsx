@@ -41,7 +41,10 @@ export function Estadisticas({ teamId, usage }: { teamId: string; usage: Usage }
         <p className="text-sm text-[var(--ax-muted)]">Cargando estadísticas…</p>
       </Card>
     )
-  const max = Math.max(1, ...stats.monthly.flatMap((m) => [Number(m.ingresos), Number(m.gastos)]))
+  // Escala al monto más alto real (antes tenía un mínimo de $1 y un cobro de $0.01 medía menos de 2 px).
+  const max = Math.max(...stats.monthly.flatMap((m) => [Number(m.ingresos), Number(m.gastos)]), 0) || 1
+  // Un monto distinto de cero siempre se ve: al menos 6 px.
+  const barHeight = (value: number) => (value > 0 ? Math.max(6, (164 * value) / max) : 0)
   const sumG = stats.gastos_categoria.reduce((s, x) => s + Number(x.total), 0) || 1
   const sumI = stats.ingresos_fuente.reduce((s, x) => s + Number(x.total), 0) || 1
   const pct = (v: number, t: number) => Math.round((100 * v) / t)
@@ -54,12 +57,21 @@ export function Estadisticas({ teamId, usage }: { teamId: string; usage: Usage }
           <Chip tone="accent">Ingresos</Chip>
           <Chip tone="blue">Gastos</Chip>
         </div>
-        <div className="flex h-[220px] items-end justify-between gap-1 overflow-x-auto" role="img" aria-label="Ingresos y gastos de los últimos 12 meses">
+        <div className="flex h-[228px] items-end justify-between gap-1 overflow-x-auto" role="img" aria-label="Ingresos y gastos de los últimos 12 meses">
           {stats.monthly.map((m) => (
             <div key={m.mes} className="flex min-w-[36px] flex-1 flex-col items-center gap-2">
-              <div className="flex h-[180px] items-end gap-1">
-                <span className="w-3.5 rounded-t-[4px] bg-[var(--ax-accent)]" style={{ height: `${(180 * Number(m.ingresos)) / max}px` }} title={`Ingresos ${money(m.ingresos)}`} />
-                <span className="w-3.5 rounded-t-[4px] bg-[var(--ax-info-text)]" style={{ height: `${(180 * Number(m.gastos)) / max}px` }} title={`Gastos ${money(m.gastos)}`} />
+              {/* Montos encima del par de barras (ingreso arriba, gasto abajo), para que su tamaño tenga contexto. */}
+              <div className="flex h-[196px] flex-col items-center justify-end">
+                {(Number(m.ingresos) > 0 || Number(m.gastos) > 0) && (
+                  <div className="mb-1 flex flex-col items-center text-[10px] font-semibold leading-tight tabular-nums">
+                    {Number(m.ingresos) > 0 && <span className="text-[var(--ax-accent-text)]">{money(m.ingresos)}</span>}
+                    {Number(m.gastos) > 0 && <span className="text-[var(--ax-info-text)]">{money(m.gastos)}</span>}
+                  </div>
+                )}
+                <div className="flex items-end gap-1">
+                  <span className="w-3.5 rounded-t-[4px] bg-[var(--ax-accent)]" style={{ height: `${barHeight(Number(m.ingresos))}px` }} title={`Ingresos ${money(m.ingresos)}`} />
+                  <span className="w-3.5 rounded-t-[4px] bg-[var(--ax-info-text)]" style={{ height: `${barHeight(Number(m.gastos))}px` }} title={`Gastos ${money(m.gastos)}`} />
+                </div>
               </div>
               <span className="text-xs text-[var(--ax-muted)]">{monthName(`${m.mes}-01`).slice(0, 3)}</span>
             </div>

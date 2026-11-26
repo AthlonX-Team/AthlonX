@@ -35,7 +35,7 @@ export function PlanCard({ plan }: { plan: TeamUsage | null }) {
 export function FinanceCard({ teamId }: { teamId: string }) {
   return (
     <Card labelledBy="equipo-finanzas" className="flex flex-col gap-3">
-      <CardHeader id="equipo-finanzas" title="Finanzas" subtitle="Cajas, cuotas, movimientos y presupuesto." actions={<Badge tone="success">Directivo</Badge>} />
+      <CardHeader id="equipo-finanzas" title="Finanzas" subtitle="Movimientos, cuotas, reportes y cobros con Yappy." actions={<Badge tone="success">Directivo</Badge>} />
       <div className="mt-auto">
         <ButtonLink href={`/finanzas?equipo=${teamId}`} variant="primary">
           Abrir finanzas

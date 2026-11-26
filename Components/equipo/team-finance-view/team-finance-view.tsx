@@ -10,7 +10,6 @@ import { Cuotas } from './cuotas'
 import { Estadisticas } from './estadisticas'
 import { MovementForm } from './movement-form'
 import { Movimientos } from './movimientos'
-import { Presupuesto } from './presupuesto'
 import { Resumen } from './resumen'
 import { Tabs } from './tabs'
 import { YappySettings } from './yappy-settings'
@@ -131,7 +130,6 @@ export function TeamFinanceView({ ctx, tab }: { ctx: ActiveTeam; tab: FinanceTab
               <Movimientos teamId={team.id} usage={usage} movements={movements} divisions={divisions} categories={categories} names={names} onChange={refresh} setMessage={setMessage} />
             )}
             {tab === 'cuotas' && <Cuotas teamId={team.id} usage={usage} divisions={divisions} onChange={refresh} setMessage={setMessage} />}
-            {tab === 'presupuesto' && <Presupuesto teamId={team.id} usage={usage} movements={movements} categories={categories} onChange={refresh} setMessage={setMessage} />}
             {tab === 'estadisticas' && <Estadisticas teamId={team.id} usage={usage} />}
             {tab === 'yappy' && <YappySettings teamId={team.id} />}
           </>
