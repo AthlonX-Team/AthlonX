@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · jose-web-functions · nube — Plantilla del entrenador: jugadores y divisiones, no gestión de personas
+
+**Qué se hizo**: la pestaña Plantilla de Mi equipo para el entrenador mostraba `TeamRosterPanel` (bloque "Miembros del equipo": personas, roles y "Definir miembros"), que es gestión de personas y es de la cuenta del equipo. Ahora muestra `TeamRosterCard` (jugadores y divisiones). El entrenador la gestiona dentro del límite de su plan; si está fuera del límite, la ve en modo lectura. La gestión de personas queda en /equipo, para owner y directivo.
+
+**Archivos clave**: `Components/mi-equipo/team-view/team-view-tabs.tsx` (`RosterTab`). `TeamRosterPanel` ya no se usa, pero se conserva en `Components/team-roster-panel/`; no se borró.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores en el archivo; `node --test` 64/66 (los 2 fallos son los de torneos, previos).
+
+**Pendiente**: probar con una cuenta de entrenador que añadir y editar jugadores funciona (las RPC de `TeamRosterCard` no se revisaron contra permisos de entrenador). Decidir si `TeamRosterPanel` se borra.
+
 ## 2026-11-26 · jose-web-functions · nube — Invitaciones pendientes: nombre y foto de la persona, confirmación ajustada
 
 **Qué se hizo**: la lista mostraba "Persona invitada" y "PI" porque `profiles` solo deja leer el propio perfil. Nueva función `get_team_pending_invitations(p_team_id)` (owner o directivo) que devuelve nombre, usuario y foto. `utils.ts` la usa en lugar de leer `affiliation_requests` y `profiles`. La confirmación de cancelar ahora va en columna (texto arriba, botones abajo) para que no se salga del recuadro.
