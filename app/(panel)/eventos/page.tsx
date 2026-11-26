@@ -17,6 +17,7 @@ import { createPagePart1 } from './actions/page/part-1'
 import { usePageState } from './_hooks/use-page-state'
 import { usePageSync } from './_hooks/use-page-sync'
 import { PageBlock1 } from './sections/page/block-1'
+import { OrganizationOnly } from '../../../Components/organization-only'
 
 export default function EventsPage() {
   const estado = usePageState()
@@ -26,7 +27,9 @@ export default function EventsPage() {
   usePageSync(todo)
   return (
     <main className="ax-v2 min-h-screen bg-transparent text-[var(--ax-text)] lg:ml-64">
-      <PageBlock1 vm={todo} />
+      <OrganizationOnly>
+        <PageBlock1 vm={todo} />
+      </OrganizationOnly>
     </main>
   )
 }

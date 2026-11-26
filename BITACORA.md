@@ -3,6 +3,22 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Torneos solo para cuentas de organización
+
+**Qué se hizo** (pedido de Edwin)
+- **Base de datos** (`supabase/tournaments-organizations-only-migration.sql`, aplicada):
+  - Se borraron los 5 torneos organizados por cuentas de equipo: "Liga prueba 01", "basket no oficial", "RUGBY", "Futbol PRUEBA" y "bas". En cascada se fueron 73 equipos temporales, 228 jugadores temporales y 70 partidos, todos de esos torneos. El único equipo real inscrito (Titanes RC) solo perdió la inscripción.
+  - Para poder borrar: antes del torneo se borran sus reglas de baloncesto, sus fases de llaves y sus partidos. Los triggers `guard_basketball_*` bloquean el cuadro publicado y las jugadas apuntan sin cascada a los equipos temporales.
+  - Crear torneos: la política "Authorized accounts can create tournaments" (directivo o dueño de equipo) se cambió por "Organizations can create tournaments" (`organization_id` obligatorio e `is_organization_manager`). `create_basketball_tournament` ahora exige organización.
+  - Se quitó "1 torneo rápido activo, hasta 8 equipos" de team_free (y la línea equivalente de team_elite, inactivo).
+- **Pantallas**: "Torneos" salió del menú de cuenta de equipo, entrenador, atleta y persona; queda solo en organización. `/eventos` (y `/torneos` y `/staff`, que redirigen ahí) manda a Búsqueda a quien no es cuenta de organización (`Components/organization-only.tsx`). La página de cada torneo (`/torneos/ver/…`) sigue abierta: la usan Búsqueda (filtro Torneos), las notificaciones y el calendario.
+
+**Verificación**: migración probada en transacción sin guardar. Un dueño de equipo queda bloqueado al crear por inserción directa y con la función de baloncesto. El administrador de Unión Panameña de Rugby pasa la regla en su organización y no en otra. Aplicada y verificada: 5 torneos, 0 de equipo, regla nueva activa y la vieja eliminada. tsc, `node --test` 66/66, build. En local, `/eventos` sin cuenta de organización termina en `/busqueda` y el menú no muestra Torneos.
+
+**Pendiente / decisión de Edwin**:
+- Quedan 3 torneos sin dueño ni creador ("Liga Rugby Sevens de prueba", "… rápido de prueba", "Liga Rugby Sevens Panamá"); no se tocaron.
+- Las personas con permiso de staff en un torneo (anotadores) lo veían en la lista de `/eventos`; ahora entran desde la notificación o desde Búsqueda.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Estadísticas › Partidos: contenido corrido a la derecha
 
 **Qué se hizo**: `TeamStatsView` (pestaña Partidos) traía su propio contenedor con `lg:ml-64`, ancho máximo y padding, y se pinta dentro de `EstadisticasShell`, que ya los pone. En escritorio el contenido quedaba corrido 256 px más a la derecha que las pestañas. Ahora `TeamStatsView` solo pone el espaciado vertical. Se usa únicamente dentro del shell (cuenta de equipo y `persona-team-stats`).

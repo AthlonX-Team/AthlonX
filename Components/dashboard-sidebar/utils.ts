@@ -9,7 +9,6 @@ export const teamNavigation: NavigationItem[] = [
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   { label: 'Mi equipo', icon: Shield, href: '/equipo' },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
-  { label: 'Torneos', icon: Trophy, href: '/eventos' },
   { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },
   { label: 'Finanzas', icon: Wallet, href: '/finanzas' },
 ]
@@ -19,7 +18,6 @@ export const trainerNavigation: NavigationItem[] = [
   { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: ['/mi-equipo'] },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
   { label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' },
-  { label: 'Torneos', icon: Trophy, href: '/eventos' },
   { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },
   { label: 'Carga y salud', icon: Activity, href: '/carga-salud' },
   { label: 'Formaciones', icon: MapIcon, href: '/formaciones' },
@@ -41,7 +39,6 @@ export const athleteNavigation: NavigationItem[] = [
   { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: ['/mi-equipo'] },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
   { label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' },
-  { label: 'Torneos', icon: Trophy, href: '/eventos' },
   { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },
   { label: 'Carga y salud', icon: Activity, href: '/carga-salud' },
 ]
@@ -70,7 +67,7 @@ export function personaNavigation(accountRoles: string[]): NavigationItem[] {
     // Mi equipo lista todos los equipos con sus cargos; sigue activo dentro de la vista de cada equipo.
     { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: teamRolePaths },
     { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
-    { label: 'Torneos', icon: Trophy, href: '/eventos' },
+    // Torneos: solo cuentas de organización (2026-11-26). Las personas buscan torneos en Búsqueda.
     { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },
   ]
   if (has('atleta') || has('entrenador')) items.push({ label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' })
