@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-28 · claude/great-ritchie-2n8uq9 → main · nube — Mi equipo sin la tarjeta "Límites del plan"
+
+**Qué se hizo**: a pedido de Edwin se quitó `TeamPlanLimitsCard` de `app/(panel)/equipo/page.tsx` (divisiones, jugadores por división, cuerpo técnico). Los límites se siguen viendo en los detalles del plan del perfil del equipo (Mi perfil). El componente queda en el repo sin uso. Siguen otros medidores puntuales: tesoreros en Finanzas, jugadores con cuota, directivos y staff de la organización, torneos y el contador "X de Y" de Invitar equipo.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build.
+
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Plan Pro de organización: fuera Participantes y AX Club
 
 **Qué se hizo**: en `org_pro` (inactivo, sin precio) se apagaron `participantes` y `planes_grupo` y se quitó el texto "Planes de grupo (AX Club)". Edwin no quiere AX Club por ahora; los planes Club Pro y Club Élite ya estaban inactivos, así que /planes no muestra esa sección. Migración `supabase/org-pro-cleanup-migration.sql`, aplicada y verificada.
