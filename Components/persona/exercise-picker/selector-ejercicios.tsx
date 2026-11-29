@@ -1,10 +1,15 @@
 'use client'
 
-import { Dumbbell, Info, Plus, Search, X } from 'lucide-react'
+import { Dumbbell, Plus, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { GRUPO_LABEL, GRUPOS, Ejercicio, Limites } from '../../../lib/exercises'
-import { Badge, Button, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../../mi-equipo/ui'
+import { Badge, Button, EmptyState, Segment, inputClass } from '../../mi-equipo/ui'
+import { FormularioEjercicio } from './formulario-ejercicio'
+import { Paginador } from './paginador'
 import { TarjetaEjercicio } from './tarjeta-ejercicio'
+
+// 12 por página: 4 columnas x 3 filas en pantalla ancha y 3 x 4 en pantalla media.
+const POR_PAGINA = 12
 
 export function SelectorEjercicios({
   catalogo,
@@ -25,9 +30,7 @@ export function SelectorEjercicios({
   const [busqueda, setBusqueda] = useState('')
   const [grupo, setGrupo] = useState<string>('todos')
   const [creando, setCreando] = useState(false)
-  const [nuevo, setNuevo] = useState({ nombre: '', grupo: 'pecho', equipo: '' })
-  const [error, setError] = useState('')
-  const [guardando, setGuardando] = useState(false)
+  const [pagina, setPagina] = useState(1)
 
   const lista = origen === 'catalogo' ? catalogo : propios
   const filtrados = useMemo(() => {
@@ -39,36 +42,32 @@ export function SelectorEjercicios({
     })
   }, [lista, busqueda, grupo])
 
-  async function crear() {
-    if (!nuevo.nombre.trim()) return setError('Ponle un nombre al ejercicio.')
-    setGuardando(true)
-    setError('')
-    try {
-      await onCrear(nuevo)
-      setNuevo({ nombre: '', grupo: 'pecho', equipo: '' })
-      setCreando(false)
-      setOrigen('propios')
-    } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : 'No se pudo crear el ejercicio.')
-    } finally {
-      setGuardando(false)
-    }
+  // Cualquier cambio de origen, búsqueda o grupo vuelve a la primera página.
+  function cambiarOrigen(valor: 'catalogo' | 'propios') {
+    setOrigen(valor)
+    setPagina(1)
   }
 
-  const sinCupo = Boolean(limites && !limites.pro && usados >= limites.propios)
+  function cambiarBusqueda(valor: string) {
+    setBusqueda(valor)
+    setPagina(1)
+  }
+
+  function cambiarGrupo(valor: string) {
+    setGrupo(valor)
+    setPagina(1)
+  }
+
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA))
+  const paginaActual = Math.min(pagina, totalPaginas)
+  const visibles = filtrados.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA)
 
   return (
     <div className="grid gap-4">
-      {error && (
-        <Notice tone="danger" icon={Info}>
-          {error}
-        </Notice>
-      )}
-
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-2 rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-1">
-          <Segment active={origen === 'catalogo'} label="Catálogo AthlonX" onClick={() => setOrigen('catalogo')} />
-          <Segment active={origen === 'propios'} label="Mis ejercicios" count={propios.length} onClick={() => setOrigen('propios')} />
+          <Segment active={origen === 'catalogo'} label="Catálogo AthlonX" onClick={() => cambiarOrigen('catalogo')} />
+          <Segment active={origen === 'propios'} label="Mis ejercicios" count={propios.length} onClick={() => cambiarOrigen('propios')} />
         </div>
         <span className="flex-1" />
         {limites && (
@@ -82,50 +81,26 @@ export function SelectorEjercicios({
       </div>
 
       {creando && (
-        <div className="grid gap-3 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4">
-          {sinCupo && (
-            <Notice tone="neutral" icon={Info}>
-              Llegaste al límite de {limites?.propios} ejercicios propios del plan Free. Con Atleta Pro, hasta 300.
-            </Notice>
-          )}
-          <div className="grid gap-3 sm:grid-cols-[1fr_180px_180px]">
-            <label className="block">
-              <FieldLabel>Nombre *</FieldLabel>
-              <input className={inputClass} value={nuevo.nombre} placeholder="Ej. Sentadilla búlgara" onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} />
-            </label>
-            <label className="block">
-              <FieldLabel>Grupo</FieldLabel>
-              <select className={inputClass} value={nuevo.grupo} onChange={(e) => setNuevo({ ...nuevo, grupo: e.target.value })}>
-                {GRUPOS.map((g) => (
-                  <option key={g} value={g}>
-                    {GRUPO_LABEL[g]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <FieldLabel>Equipo</FieldLabel>
-              <input className={inputClass} value={nuevo.equipo} placeholder="Barra, mancuerna…" onChange={(e) => setNuevo({ ...nuevo, equipo: e.target.value })} />
-            </label>
-          </div>
-          <p className="text-xs text-[var(--ax-muted)]">Aquí solo defines el movimiento. Las series y repeticiones van en la rutina.</p>
-          <div className="flex justify-end">
-            <Button variant="primary" disabled={guardando || sinCupo} onClick={() => void crear()}>
-              {guardando ? 'Guardando…' : 'Guardar ejercicio'}
-            </Button>
-          </div>
-        </div>
+        <FormularioEjercicio
+          limites={limites}
+          usados={usados}
+          onCrear={onCrear}
+          onCreado={() => {
+            setCreando(false)
+            cambiarOrigen('propios')
+          }}
+        />
       )}
 
       <label className="relative block">
         <span className="sr-only">Buscar ejercicio</span>
         <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ax-muted)]" />
-        <input className={`${inputClass} pl-9`} value={busqueda} placeholder="Buscar ejercicio…" onChange={(e) => setBusqueda(e.target.value)} />
+        <input className={`${inputClass} pl-9`} value={busqueda} placeholder="Buscar ejercicio…" onChange={(e) => cambiarBusqueda(e.target.value)} />
         {busqueda && (
           <button
             type="button"
             aria-label="Limpiar"
-            onClick={() => setBusqueda('')}
+            onClick={() => cambiarBusqueda('')}
             className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--ax-muted)] hover:text-[var(--ax-text)]"
           >
             <X size={14} />
@@ -134,9 +109,9 @@ export function SelectorEjercicios({
       </label>
 
       <div className="flex flex-wrap gap-2">
-        <Segment active={grupo === 'todos'} label="Todos" onClick={() => setGrupo('todos')} />
+        <Segment active={grupo === 'todos'} label="Todos" onClick={() => cambiarGrupo('todos')} />
         {GRUPOS.map((g) => (
-          <Segment key={g} active={grupo === g} label={GRUPO_LABEL[g]} onClick={() => setGrupo(g)} />
+          <Segment key={g} active={grupo === g} label={GRUPO_LABEL[g]} onClick={() => cambiarGrupo(g)} />
         ))}
       </div>
 
@@ -146,12 +121,14 @@ export function SelectorEjercicios({
         <>
           <p className="text-xs text-[var(--ax-muted)]">
             {filtrados.length} ejercicio{filtrados.length === 1 ? '' : 's'}
+            {totalPaginas > 1 ? ` · página ${paginaActual} de ${totalPaginas}` : ''}
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filtrados.map((e) => (
+            {visibles.map((e) => (
               <TarjetaEjercicio key={e.slug ?? e.id} ejercicio={e} propio={origen === 'propios'} accion={onElegir ? () => onElegir(e, origen === 'propios') : undefined} />
             ))}
           </div>
+          <Paginador pagina={paginaActual} total={totalPaginas} onCambiar={setPagina} />
         </>
       )}
     </div>

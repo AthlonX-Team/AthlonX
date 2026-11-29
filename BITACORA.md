@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Ejercicios: cuadrícula con páginas (3x4 / 4x3)
+
+**Qué se hizo**: el selector de ejercicios (pestaña Ejercicios y selector al armar una rutina, es el mismo componente) mostraba los 150 ejercicios seguidos. Ahora son 12 por página: 4 columnas x 3 filas en pantalla ancha y 3 x 4 en media. Debajo hay un paginador con anterior/siguiente y números (con "…" cuando hay muchas páginas). Buscar, cambiar de grupo o de origen (Catálogo / Mis ejercicios) vuelve a la página 1. Para no pasar de 175 líneas, el formulario "Crear ejercicio propio" se movió a su propio componente.
+
+**Archivos clave**: `Components/persona/exercise-picker/selector-ejercicios.tsx` (138 líneas), `paginador.tsx` (nuevo), `formulario-ejercicio.tsx` (nuevo). El error al crear ahora se muestra dentro del formulario, no arriba.
+
+**Permisos de sesiones (revisado, sin cambios)**: `team_training_sessions` solo permite INSERT, UPDATE y DELETE a owner, directivo y entrenador; los miembros solo ven. `save_training_session` rechaza a quien no sea entrenador u owner. En pantalla, `TrainingPanel` oculta el formulario y los iconos de editar y borrar cuando el rol en ese equipo es atleta (`isCoach`). La cuenta de Jose todavía tenía el rol de entrenador, por eso veía el formulario.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Lógica de páginas probada con 13 páginas (primera, medias y última). Sin captura de pantalla.
+
+**Pendiente**: revisar en pantalla (escritorio y 390 px) la cuadrícula y el paginador en la pestaña Ejercicios y al añadir a una rutina. Con la cuenta de Jose ya solo atleta, comprobar que no aparece el formulario ni los iconos. La pestaña se llama "Planificar sesiones" aunque sea atleta: decidir si se renombra. Siguen sin hacer: editar "Mis ejercicios" y foto personalizada (necesita migración y límites).
+
 ## 2026-11-29 · jose-web-functions · nube — Editar rol y cargo: quitar un solo rol
 
 **Qué se hizo**: el editor de rol solo podía cambiar un rol por otro. Si la persona ya tenía el rol destino (por ejemplo Entrenador → Jugador siendo ya jugador), la base de datos respondía "La persona ya tiene ese rol en el equipo" y no había forma de dejarle solo el rol de jugador desde ahí. Ahora cada rol del editor tiene "Quitar este rol", con confirmación en línea. Usa las funciones que ya existían (`remove_team_member_role` y `remove_team_member_role_from_division`); los otros roles de la persona se conservan. El mensaje de error de "ya tiene ese rol" ahora explica qué hacer. No hay cambios en la base de datos.
