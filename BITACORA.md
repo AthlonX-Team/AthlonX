@@ -3,6 +3,21 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · claude/great-ritchie-2n8uq9 → main · nube — Ocultar todos los límites del plan en las pantallas
+
+**Qué pasó antes**: el cambio del 2026-11-28 que quitaba "Límites del plan" de Mi equipo (ad6a242) **no había llegado a main**. Otra sesión empujó a main al mismo tiempo, el push se rechazó y el resumen mostró por error el hash de esa otra sesión. Ahora se hizo merge de main (conflicto solo en esta bitácora, se conservaron las entradas de las dos sesiones) y se empujó comprobando que `origin/main` quedara en el commit nuevo.
+
+**Qué se hizo** (Edwin: "oculta todos los límites que aparezcan"): los límites ya no se muestran mientras haya cupo. Solo aparece un aviso "Llegaste al límite…" cuando se alcanza el tope. Siguen visibles en los detalles del plan (Mi perfil).
+- Mi equipo: sin `TeamPlanLimitsCard`.
+- Finanzas: sin "Personas con acceso" (Resumen) ni "Jugadores con cuota" (Cuotas); el aviso "X de Y movimientos este mes" solo sale al llegar al límite.
+- Tesoreros (Mi perfil del equipo): sin medidor.
+- Organización: sin "Directivos y staff" (el aviso de límite alcanzado sigue), sin el contador "X de Y" de Invitar equipo (el bloqueo al llegar al tope sigue), y en Torneos sin medidores de rápidos y oficiales ni la tarjeta "Formato liga" (solo mostraba límites).
+- Calendario: "X de Y actividades personales" y "X de Y eventos" solo al llegar al límite; en el editor se quitaron "te quedan N de M" y "N de M evento repetido".
+- Entrenamientos: sin "N de M" en Mis rutinas ni "X de Y propios" en el selector de ejercicios.
+- No se tocaron: estadísticas (ganados, asistencia), cupos de un torneo, panel admin, mensajes de error al llegar al tope.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build.
+
 ## 2026-11-29 · jose-web-functions · nube — Mis rutinas: catálogo del editor en 4 x 2
 
 **Qué se hizo**: al editar o crear una rutina y añadirle ejercicios, el catálogo ahora muestra 8 por página (4 columnas x 2 filas) para que casi todo quepa en pantalla. La pestaña Ejercicios sigue en 12 por página (4 x 3). `SelectorEjercicios` recibe `porPagina` (por defecto 12) y el editor de rutinas pasa 8. Además, mientras el editor de rutina está abierto, la fila de Mis rutinas pasa de dos columnas (rutinas + sesiones del equipo, 420 px) a una sola, para que el catálogo tenga todo el ancho: en dos columnas el panel mide unos 420–600 px y 4 columnas dejaban tarjetas de ~100–135 px. Se hace solo con CSS (`xl:has-[[data-editor-rutina]]:grid-cols-1`); el editor lleva el atributo `data-editor-rutina`. Al cerrarlo, vuelve el diseño de dos columnas.

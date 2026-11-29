@@ -66,9 +66,10 @@ export function TeamFinanceView({ ctx, tab }: { ctx: ActiveTeam; tab: FinanceTab
   const seasonMovs = season ? movements.filter((m) => m.occurred_on >= season.starts_on && m.occurred_on <= season.ends_on) : movements
   const categories = useMemo(() => Array.from(new Set([...BASE_CATEGORIES, ...customCats.map((c) => c.name)])), [customCats])
 
-  const freeNotice = usage && usage.limits?.movimientos_mes != null && (
+  // Solo se avisa al llegar al tope de movimientos del mes; mientras haya cupo no se muestra el límite.
+  const freeNotice = usage && usage.limits?.movimientos_mes != null && (usage.usage?.movimientos_mes ?? 0) >= usage.limits.movimientos_mes && (
     <Notice
-      tone={(usage.usage?.movimientos_mes ?? 0) >= (usage.limits.movimientos_mes ?? 0) ? 'warning' : 'neutral'}
+      tone="warning"
       icon={Info}
       action={
         <ButtonLink href="/mi-perfil?seccion=cuenta&mejorar=1" variant="secondary" size="sm">
@@ -76,7 +77,7 @@ export function TeamFinanceView({ ctx, tab }: { ctx: ActiveTeam; tab: FinanceTab
         </ButtonLink>
       }
     >
-      Plan {usage.plan}: {usage.usage?.movimientos_mes ?? 0} de {usage.limits.movimientos_mes} movimientos este mes.{historyMonths ? ` Historial de los últimos ${historyMonths} meses.` : ''}
+      Llegaste al límite de movimientos de este mes en tu plan {usage.plan}.
     </Notice>
   )
 

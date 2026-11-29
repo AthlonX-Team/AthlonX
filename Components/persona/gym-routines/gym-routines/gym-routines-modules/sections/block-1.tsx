@@ -53,7 +53,6 @@ export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
                 subtitle="Las creas tú. AthlonX no las verifica."
                 actions={
                   <div className="flex flex-wrap items-center gap-2">
-                    {limites && <Badge tone="success">{rutinas.length} de {limites.rutinas}{limites.pro ? '' : ' · Free'}</Badge>}
                     <Button variant="primary" onClick={() => (armando ? cerrar() : abrirNueva())}>
                       {armando ? 'Cerrar' : <><Plus size={14} /> Nueva rutina</>}
                     </Button>

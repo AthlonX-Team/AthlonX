@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Button, FieldLabel, Notice, inputClass } from '../../mi-equipo/ui'
 import { Card } from '../../mi-perfil/ui'
-import { LimitMeter } from '../../organizacion/plan-ui/limit-meter'
 import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
 import { useTeamUsage } from './utils'
 
@@ -48,7 +47,6 @@ export function TeamTreasurersCard({ teamId, members, canEdit }: { teamId: strin
 
   return (
     <Card title="Tesoreros" description="Ven y registran las finanzas del equipo. No necesitan ser staff: basta con darles el permiso.">
-      {usage && <LimitMeter label="Personas con permiso de tesorero" used={rows.length} limit={limit} />}
       {rows.length === 0 && <p className="text-sm text-[var(--ax-muted)]">Todavía no hay tesoreros.</p>}
       {rows.map((row) => (
         <div key={row.user_id} className="flex items-center justify-between gap-3 border-t border-[var(--ax-line)] pt-3">

@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { Button, Card, CardHeader, Segment, Select } from '../../mi-equipo/ui'
 import { MonthField } from '../../mi-perfil/ui'
 import { type ReportPeriod } from './resumen-report'
-import { LimitMeter } from '../../organizacion/plan-ui/limit-meter'
 import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
 import { Usage } from './types'
 
@@ -43,7 +42,6 @@ export function ResumenInfoCards({ usage, reportsOn, onReport, years }: { usage:
     <>
       <Card className="flex flex-col gap-3">
         <CardHeader id="tesoreros" title="Tesoreros" />
-        {usage && <LimitMeter label="Personas con acceso" used={usage.usage?.tesoreros ?? 0} limit={usage.limits?.tesoreros ?? null} />}
         <p className="text-[13px] text-[var(--ax-muted)]">
           Acceden el propietario, los directivos y las personas con permiso de tesorero. Se asignan en{' '}
           <Link className="font-semibold text-[var(--ax-accent-text)]" href="/mi-perfil?seccion=roles">

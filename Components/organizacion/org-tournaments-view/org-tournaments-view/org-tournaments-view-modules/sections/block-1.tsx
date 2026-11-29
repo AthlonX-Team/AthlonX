@@ -2,7 +2,6 @@
 
 import { Info } from 'lucide-react'
 import { Button, ButtonLink, Card, CardHeader, FieldLabel, Notice, PageHeader, inputClass } from '../../../../../mi-equipo/ui'
-import { LimitMeter } from '../../../../plan-ui/limit-meter'
 import { LockedFeature } from '../../../../plan-ui/locked-feature'
 import { TeamsTabs } from '../../../../plan-ui/teams-tabs'
 import { downloadCsv, printReport } from '../../../../plan-ui/utils'
@@ -56,7 +55,6 @@ export function OrgtournamentsviewBlock1({ vm }: { vm: OrgtournamentsviewVm }) {
         <Card className="flex flex-col gap-3.5">
           <CardHeader id="rapidos" title="Torneos rápidos" />
           <p className="text-[13px] text-[var(--ax-muted)]">Con equipos temporales.</p>
-          {usage && <LimitMeter label="Torneos rápidos activos" used={used.torneos_rapidos ?? 0} limit={limits.torneos_rapidos ?? null} />}
           {quick.length === 0 && <p className="text-sm text-[var(--ax-muted)]">Todavía no hay torneos rápidos.</p>}
           {quick.map((t) => (
             <TournamentRow key={t.tournament_id} tournament={t} />
@@ -66,35 +64,14 @@ export function OrgtournamentsviewBlock1({ vm }: { vm: OrgtournamentsviewVm }) {
         <Card className="flex flex-col gap-3.5">
           <CardHeader id="oficiales" title="Torneos oficiales" />
           <p className="text-[13px] text-[var(--ax-muted)]">Solo por invitación.</p>
-          {officialOn ? (
-            usage && <LimitMeter label="Torneos oficiales activos" used={used.torneos_oficiales ?? 0} limit={limits.torneos_oficiales ?? null} />
-          ) : (
-            <LockedFeature label="Torneos oficiales por invitación" />
-          )}
+          {!officialOn && <LockedFeature label="Torneos oficiales por invitación" />}
           {official.map((t) => (
             <TournamentRow key={t.tournament_id} tournament={t} />
           ))}
           {officialOn && official.length === 0 && <p className="text-sm text-[var(--ax-muted)]">Todavía no hay torneos oficiales.</p>}
         </Card>
 
-        <Card className="flex flex-col gap-3.5">
-          <CardHeader id="formato-liga" title="Formato liga: con fases o final directa" />
-          {!officialOn && (
-            <>
-              <p className="text-[13px] text-[var(--ax-muted)]">Disponible en tu torneo rápido activo ({limits.torneos_rapidos ?? 1}).</p>
-              <LockedFeature label="Ligas en torneos oficiales" />
-            </>
-          )}
-          {officialOn && limits.torneos_rapidos === null && limits.torneos_oficiales === null && (
-            <p className="text-[13px] text-[var(--ax-muted)]">Ligas activas sin límite, en torneos rápidos y oficiales.</p>
-          )}
-          {officialOn && !(limits.torneos_rapidos === null && limits.torneos_oficiales === null) && (
-            <>
-              <LimitMeter label="Ligas activas en torneos rápidos" used={quick.filter((t) => active(t) && isLeague(t)).length} limit={limits.torneos_rapidos ?? null} />
-              <LimitMeter label="Ligas activas en torneos oficiales" used={official.filter((t) => active(t) && isLeague(t)).length} limit={limits.torneos_oficiales ?? null} />
-            </>
-          )}
-        </Card>
+        {/* Límites del plan (torneos y ligas activas): no se muestran aquí; se ven en los detalles del plan. */}
 
         {/* Patrocinios: solo si el plan los incluye; no se anuncian a quien no los tiene. */}
         {sponsorsOn && (
