@@ -21,7 +21,7 @@ export { Segment } from './ui/segment'
 export { Select } from './ui/select'
 export { SkeletonRows } from './ui/skeleton-rows'
 export type { BadgeTone, MenuItem, SelectOption } from './ui/types'
-export { buttonClass, cx, initialsOf, inputClass, useDismiss } from './ui/utils'
+export { buttonClass, cx, initialsOf, inputClass, textareaClass, useDismiss } from './ui/utils'
 
 // Piezas base del rediseño de Mi equipo. Replican los componentes de la página
 // "Claude" en Figma (Botón/*, Insignia/*, Avatar, Segmento/*, Campo/Buscar) y

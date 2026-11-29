@@ -1,7 +1,7 @@
 'use client'
 
 import { MessageSquare, Send } from 'lucide-react'
-import { Badge, Button, Segment, inputClass, FieldLabel } from '../../../mi-equipo/ui'
+import { Badge, Button, Segment, inputClass, textareaClass, FieldLabel } from '../../../mi-equipo/ui'
 import { cuando } from '../utils'
 import type { TeamSessionsVm } from './use-team-sessions'
 
@@ -57,7 +57,7 @@ export function TeamSessionLast({ vm }: { vm: TeamSessionsVm }) {
               )}
               <label className="block">
                 <FieldLabel>Comentario</FieldLabel>
-                <textarea className={inputClass} rows={3} value={vm.texto} placeholder="¿Qué hizo bien? ¿Qué puede mejorar?" onChange={(e) => vm.setTexto(e.target.value)} />
+                <textarea className={textareaClass} rows={3} value={vm.texto} placeholder="¿Qué hizo bien? ¿Qué puede mejorar?" onChange={(e) => vm.setTexto(e.target.value)} />
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xs text-[var(--ax-muted)]">{vm.destino === 'persona' ? 'Solo lo ve quien elijas.' : 'Lo ve todo el equipo.'}</p>

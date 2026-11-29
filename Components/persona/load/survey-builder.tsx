@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, FieldLabel, Segment, inputClass } from '../../mi-equipo/ui'
+import { Button, FieldLabel, Segment, inputClass, textareaClass } from '../../mi-equipo/ui'
 import { DuracionFields, EnvioFields, FrecuenciaFields } from './schedule-fields'
 import { QuestionEditor } from './question-editor'
 import type { useCoachLoad } from './use-coach-load'
@@ -19,7 +19,7 @@ export function SurveyBuilder({ vm }: { vm: Vista }) {
       </label>
       <label className="block">
         <FieldLabel>Descripción (opcional)</FieldLabel>
-        <textarea className={inputClass} rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <textarea className={textareaClass} rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
       </label>
       {editing ? (
         <p className="text-sm text-[var(--ax-text-secondary)]">

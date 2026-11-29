@@ -45,11 +45,16 @@ export function initialsOf(name: string) {
       .toUpperCase() || 'AX'
   )
 }
-export const inputClass = cx(
-  'h-10 w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 text-sm text-[var(--ax-text)] ' +
+// Estilo común de los campos, sin alto: cada tipo de campo pone el suyo.
+const fieldBase = cx(
+  'w-full rounded-[10px] border border-[var(--ax-line-strong)] bg-[var(--ax-surface-sunken)] px-3 text-sm text-[var(--ax-text)] ' +
   'transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--ax-muted)] hover:border-[var(--ax-muted)] ' +
   'focus:border-[var(--ax-accent-text)] focus:shadow-[0_0_0_3px_var(--ax-accent-soft)] focus:outline-none disabled:opacity-60'
 )
+// Campos de una línea: alto fijo de 40 px.
+export const inputClass = cx('h-10', fieldBase)
+// Campos de varias líneas: el alto lo da `rows`, con relleno arriba y abajo para que el texto no quede pegado al borde.
+export const textareaClass = cx('py-2.5 leading-5', fieldBase)
 export function useDismiss(ref: React.RefObject<HTMLElement | null>, active: boolean, onDismiss: () => void) {
   useEffect(() => {
     if (!active) return

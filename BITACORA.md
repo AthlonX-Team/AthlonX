@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Campos de texto largo: texto pegado al borde de arriba
+
+**Qué se hizo**: el estilo compartido `inputClass` fija `h-10` (40 px) y no tiene relleno vertical, pensado para inputs de una línea. Los `<textarea>` que lo reutilizaban quedaban con ese alto en lugar de las filas que pedían (`rows`) y con el texto y el placeholder pegados al borde superior (visto en "Descripción de la lesión" y "Recuperación"). Ahora `Components/mi-equipo/ui/utils.ts` separa un estilo base sin alto: `inputClass` (igual que antes, con `h-10`) y el nuevo `textareaClass` (`py-2.5 leading-5`, el alto lo da `rows`), exportado desde `mi-equipo/ui`. Se aplicó a los 5 textareas que usaban `inputClass` a secas: Descripción y Recuperación de la lesión, descripción de la encuesta (`survey-builder.tsx`), pregunta de párrafo (`survey-question-input.tsx`) y comentario del entrenador (`team-session-last.tsx`). No se tocaron los textareas que ya traían su propio ajuste (`min-h-24 py-3`, `h-20 py-2`, etc.).
+
+**Verificación**: `tsc` sin errores; build correcto (las clases `py-2.5` y `leading-5` salen en el CSS); lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla.
+
+**Pendiente**: revisar en pantalla (escritorio y 390 px, tema claro y oscuro) que los campos largos tengan su alto de 3 filas y el texto con aire arriba. Efecto visible: esos campos ahora son más altos que antes (así estaban pensados).
+
 ## 2026-11-29 · jose-web-functions · nube — Campos de archivo: un solo componente (FilePick) en todo el proyecto
 
 **Qué se hizo**: tres campos de archivo usaban el control nativo del navegador con `inputClass` ("Seleccionar archivo / Ningún archivo seleccionado"): el texto se veía pegado al borde de arriba, cambia según el navegador y no sigue el diseño. Eran Diagnóstico médico y Alta médica (Carga y salud) y el documento del plan de la sesión (Entrenamientos). Ahora usan `FilePick`, que ya existía en Finanzas, movido al kit compartido (`Components/mi-equipo/ui/file-pick.tsx`, exportado desde `mi-equipo/ui`). Ya no queda ningún campo de archivo nativo visible: `image-upload-field` y `campo-foto` ya usaban un `input` oculto con botón propio.

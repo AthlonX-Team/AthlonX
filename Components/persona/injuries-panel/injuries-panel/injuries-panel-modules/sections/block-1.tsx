@@ -1,7 +1,7 @@
 'use client'
 
 import { CheckCircle2, ChevronDown, ChevronUp, HeartPulse, Info } from 'lucide-react'
-import { Badge, Button, Card, CardHeader, EmptyState, FilePick, Notice, Segment, inputClass, FieldLabel } from '../../../../../mi-equipo/ui'
+import { Badge, Button, Card, CardHeader, EmptyState, FilePick, Notice, Segment, inputClass, textareaClass, FieldLabel } from '../../../../../mi-equipo/ui'
 import { acceptedFiles, formatDate, statusChoices, statusLabels } from '../../../utils'
 import type { InjuriespanelVm } from '../hooks/use-injuries-panel-state'
 
@@ -44,7 +44,7 @@ export function InjuriespanelBlock1({ vm }: { vm: InjuriespanelVm }) {
               </label>
               <label className="block">
                 <FieldLabel>Descripción de la lesión *</FieldLabel>
-                <textarea className={inputClass} rows={3} value={form.description} placeholder="Qué pasó, dónde y cuándo" onChange={(e) => setForm({ ...form, description: e.target.value })} />
+                <textarea className={textareaClass} rows={3} value={form.description} placeholder="Qué pasó, dónde y cuándo" onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </label>
               <label className="block">
                 <FieldLabel>Diagnóstico médico (opcional)</FieldLabel>
@@ -53,7 +53,7 @@ export function InjuriespanelBlock1({ vm }: { vm: InjuriespanelVm }) {
               </label>
               <label className="block">
                 <FieldLabel>Recuperación *</FieldLabel>
-                <textarea className={inputClass} rows={3} value={form.recovery} placeholder="Qué tratamiento sigues y cómo vas" onChange={(e) => setForm({ ...form, recovery: e.target.value })} />
+                <textarea className={textareaClass} rows={3} value={form.recovery} placeholder="Qué tratamiento sigues y cómo vas" onChange={(e) => setForm({ ...form, recovery: e.target.value })} />
               </label>
               <label className="block">
                 <FieldLabel>Alta médica (opcional)</FieldLabel>

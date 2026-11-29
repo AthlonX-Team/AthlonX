@@ -1,6 +1,6 @@
 'use client'
 
-import { Segment, inputClass } from '../mi-equipo/ui'
+import { Segment, inputClass, textareaClass } from '../mi-equipo/ui'
 import type { Answer, SurveyQuestion } from './athlete-surveys'
 
 // Campo de respuesta de una pregunta de encuesta, según su tipo.
@@ -48,7 +48,7 @@ export function SurveyQuestionInput({ q, value, onSet, onToggle }: { q: SurveyQu
       </select>
     )
   }
-  if (q.type === 'parrafo') return <textarea className={inputClass} rows={4} value={(value as string) ?? ''} onChange={(e) => onSet(e.target.value)} />
+  if (q.type === 'parrafo') return <textarea className={textareaClass} rows={4} value={(value as string) ?? ''} onChange={(e) => onSet(e.target.value)} />
   if (q.type === 'si_no')
     return (
       <div className="flex gap-2">
