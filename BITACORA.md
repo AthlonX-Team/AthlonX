@@ -7,11 +7,13 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 
 **Qué se encontró**: al quitar el rol de Entrenador a una persona, Entrenamiento seguía mostrando "Nueva sesión" y los iconos de editar y borrar. La pantalla toma los roles de `user_contexts`, y el disparador que la sincroniza (`on_team_membership_context_changed`) solo corre en INSERT y UPDATE de `team_user_memberships`, no en DELETE. El contexto quedaba activo. Pasa con cualquier rol que se quite o se cambie por otro. Había 3 contextos huérfanos (1 entrenador, 1 staff, 1 directivo). Ninguna tabla tiene FK hacia `user_contexts`. En el servidor, un atleta ya no puede crear, editar ni borrar sesiones (políticas de `team_training_sessions`).
 
-**Qué se hizo**: (1) `supabase/user-contexts-stale-cleanup-migration.sql`, **sin aplicar**: función `remove_stale_user_context_from_team` con dos disparadores (borrar membresía y cambiar `role`), y limpieza única de contextos sin membresía. El contexto solo se borra si no queda otra fila con ese rol en el equipo (varias divisiones). (2) La pestaña de Entrenamiento se llama "Sesiones" para quien no es entrenador de ningún equipo (`use-es-entrenador.ts`, `app/(panel)/entrenamientos/page.tsx`).
+**Qué se hizo**: (1) `supabase/user-contexts-stale-cleanup-migration.sql`, **aplicada** en `mlvtsgseneqzihwkiatg` (HTTP 201): función `remove_stale_user_context_from_team` con dos disparadores (borrar membresía y cambiar `role`), y limpieza única de contextos sin membresía. El contexto solo se borra si no queda otra fila con ese rol en el equipo (varias divisiones). (2) La pestaña de Entrenamiento se llama "Sesiones" para quien no es entrenador de ningún equipo (`use-es-entrenador.ts`, `app/(panel)/entrenamientos/page.tsx`).
 
 **Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla.
 
-**Pendiente**: aplicar la migración (pide confirmación: borra 3 filas de producción) y verificar los disparadores. Después, con la cuenta de Jose ya solo atleta, comprobar que no ve el formulario ni los iconos. No se ha pasado a `main`.
+**Aplicación**: Jose confirmó el borrado. Se limpiaron 3 contextos huérfanos, todos de KFC Clan: PTY VENTA (directivo, ahora es entrenador) y Jose Gutiérrez (entrenador y staff/Médico, ahora solo atleta). Contextos de equipo 13 → 10; total 31 → 28; huérfanos restantes 0. Disparadores `on_team_membership_context_removed` (delete) y `on_team_membership_role_changed` (update) verificados. Prueba revertida (bloque `DO` que termina en error a propósito): borrar la membresía de entrenador de PTY VENTA deja el contexto en 0; cambiar su rol a directivo deja entrenador 0 y directivo 1. Después de las pruebas, sin cambios (sigue entrenador, total 28).
+
+**Pendiente**: con la cuenta de Jose ya solo atleta, comprobar en pantalla que Entrenamiento muestra la pestaña "Sesiones" y solo la lista, sin "Nueva sesión" ni lápiz ni cesto.
 
 ## 2026-11-29 · jose-web-functions · nube — Ejercicios: cuadrícula con páginas (3x4 / 4x3)
 
