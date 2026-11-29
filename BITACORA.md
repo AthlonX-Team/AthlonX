@@ -3,6 +3,118 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Mis rutinas: catálogo del editor en 4 x 2
+
+**Qué se hizo**: al editar o crear una rutina y añadirle ejercicios, el catálogo ahora muestra 8 por página (4 columnas x 2 filas) para que casi todo quepa en pantalla. La pestaña Ejercicios sigue en 12 por página (4 x 3). `SelectorEjercicios` recibe `porPagina` (por defecto 12) y el editor de rutinas pasa 8. Además, mientras el editor de rutina está abierto, la fila de Mis rutinas pasa de dos columnas (rutinas + sesiones del equipo, 420 px) a una sola, para que el catálogo tenga todo el ancho: en dos columnas el panel mide unos 420–600 px y 4 columnas dejaban tarjetas de ~100–135 px. Se hace solo con CSS (`xl:has-[[data-editor-rutina]]:grid-cols-1`); el editor lleva el atributo `data-editor-rutina`. Al cerrarlo, vuelve el diseño de dos columnas.
+
+**Archivos clave**: `Components/persona/exercise-picker/selector-ejercicios.tsx` (140 líneas), `Components/persona/gym-routines/gym-routines/gym-routines-modules/sections/block-1.tsx` (162 líneas y una línea de 217 caracteres: ya superaba los límites antes de este cambio), `app/(panel)/entrenamientos/page.tsx`.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Confirmado que la regla `:has()` sale en el CSS dentro del corte `xl`. Sin captura de pantalla.
+
+**Pendiente**: revisar en pantalla (escritorio y 390 px): que con el editor abierto el catálogo se vea en 4 x 2 y que "Sesiones del equipo" baje debajo. En móvil sigue en 2 columnas (4 filas). Si se prefiere que las sesiones sigan a la derecha, hay que reducir las tarjetas en lugar de ampliar el ancho.
+
+## 2026-11-29 · jose-web-functions · nube — Roles quitados que seguían activos en pantalla (user_contexts)
+
+**Qué se encontró**: al quitar el rol de Entrenador a una persona, Entrenamiento seguía mostrando "Nueva sesión" y los iconos de editar y borrar. La pantalla toma los roles de `user_contexts`, y el disparador que la sincroniza (`on_team_membership_context_changed`) solo corre en INSERT y UPDATE de `team_user_memberships`, no en DELETE. El contexto quedaba activo. Pasa con cualquier rol que se quite o se cambie por otro. Había 3 contextos huérfanos (1 entrenador, 1 staff, 1 directivo). Ninguna tabla tiene FK hacia `user_contexts`. En el servidor, un atleta ya no puede crear, editar ni borrar sesiones (políticas de `team_training_sessions`).
+
+**Qué se hizo**: (1) `supabase/user-contexts-stale-cleanup-migration.sql`, **aplicada** en `mlvtsgseneqzihwkiatg` (HTTP 201): función `remove_stale_user_context_from_team` con dos disparadores (borrar membresía y cambiar `role`), y limpieza única de contextos sin membresía. El contexto solo se borra si no queda otra fila con ese rol en el equipo (varias divisiones). (2) La pestaña de Entrenamiento se llama "Sesiones" para quien no es entrenador de ningún equipo (`use-es-entrenador.ts`, `app/(panel)/entrenamientos/page.tsx`).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla.
+
+**Aplicación**: Jose confirmó el borrado. Se limpiaron 3 contextos huérfanos, todos de KFC Clan: PTY VENTA (directivo, ahora es entrenador) y Jose Gutiérrez (entrenador y staff/Médico, ahora solo atleta). Contextos de equipo 13 → 10; total 31 → 28; huérfanos restantes 0. Disparadores `on_team_membership_context_removed` (delete) y `on_team_membership_role_changed` (update) verificados. Prueba revertida (bloque `DO` que termina en error a propósito): borrar la membresía de entrenador de PTY VENTA deja el contexto en 0; cambiar su rol a directivo deja entrenador 0 y directivo 1. Después de las pruebas, sin cambios (sigue entrenador, total 28).
+
+**Pendiente**: con la cuenta de Jose ya solo atleta, comprobar en pantalla que Entrenamiento muestra la pestaña "Sesiones" y solo la lista, sin "Nueva sesión" ni lápiz ni cesto.
+
+## 2026-11-29 · jose-web-functions · nube — Ejercicios: cuadrícula con páginas (3x4 / 4x3)
+
+**Qué se hizo**: el selector de ejercicios (pestaña Ejercicios y selector al armar una rutina, es el mismo componente) mostraba los 150 ejercicios seguidos. Ahora son 12 por página: 4 columnas x 3 filas en pantalla ancha y 3 x 4 en media. Debajo hay un paginador con anterior/siguiente y números (con "…" cuando hay muchas páginas). Buscar, cambiar de grupo o de origen (Catálogo / Mis ejercicios) vuelve a la página 1. Para no pasar de 175 líneas, el formulario "Crear ejercicio propio" se movió a su propio componente.
+
+**Archivos clave**: `Components/persona/exercise-picker/selector-ejercicios.tsx` (138 líneas), `paginador.tsx` (nuevo), `formulario-ejercicio.tsx` (nuevo). El error al crear ahora se muestra dentro del formulario, no arriba.
+
+**Permisos de sesiones (revisado, sin cambios)**: `team_training_sessions` solo permite INSERT, UPDATE y DELETE a owner, directivo y entrenador; los miembros solo ven. `save_training_session` rechaza a quien no sea entrenador u owner. En pantalla, `TrainingPanel` oculta el formulario y los iconos de editar y borrar cuando el rol en ese equipo es atleta (`isCoach`). La cuenta de Jose todavía tenía el rol de entrenador, por eso veía el formulario.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Lógica de páginas probada con 13 páginas (primera, medias y última). Sin captura de pantalla.
+
+**Pendiente**: revisar en pantalla (escritorio y 390 px) la cuadrícula y el paginador en la pestaña Ejercicios y al añadir a una rutina. Con la cuenta de Jose ya solo atleta, comprobar que no aparece el formulario ni los iconos. La pestaña se llama "Planificar sesiones" aunque sea atleta: decidir si se renombra. Siguen sin hacer: editar "Mis ejercicios" y foto personalizada (necesita migración y límites).
+
+## 2026-11-29 · jose-web-functions · nube — Editar rol y cargo: quitar un solo rol
+
+**Qué se hizo**: el editor de rol solo podía cambiar un rol por otro. Si la persona ya tenía el rol destino (por ejemplo Entrenador → Jugador siendo ya jugador), la base de datos respondía "La persona ya tiene ese rol en el equipo" y no había forma de dejarle solo el rol de jugador desde ahí. Ahora cada rol del editor tiene "Quitar este rol", con confirmación en línea. Usa las funciones que ya existían (`remove_team_member_role` y `remove_team_member_role_from_division`); los otros roles de la persona se conservan. El mensaje de error de "ya tiene ese rol" ahora explica qué hacer. No hay cambios en la base de datos.
+
+**Archivos clave**: `Components/mi-equipo/member-role-editor.tsx` (148 líneas).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin probar en pantalla.
+
+**Pendiente**: probar con la cuenta de Jose en KFC Clan: quitar el rol de Entrenador y comprobar que queda solo como Jugador. Después, con esa cuenta ya solo atleta, verificar que no puede planificar, modificar ni borrar sesiones del entrenador.
+
+## 2026-11-29 · jose-web-functions · nube — Calendario: vista Línea de tiempo oculta para todos
+
+**Qué se hizo**: la vista Línea de tiempo ya no aparece en el selector del calendario, para todas las cuentas. Agenda sigue visible. Se conserva el código de Línea de tiempo (`render-helpers.tsx`) para volver a mostrarla. Para reactivarla, basta quitarla de `hiddenViews` en `Components/calendario/athlete-calendar/utils.ts`.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos).
+
+**Pendiente**: revisar en pantalla que el selector muestre Mes, Semana, Día y Agenda.
+
+## 2026-11-29 · jose-web-functions · nube — Calendario: desborde de palabras largas en la vista Semana
+
+**Qué se hizo**: en la vista Semana, un título sin espacios ("INDEPENDENCIADEESPAÑA") se salía de la tarjeta y empujaba la columna. Ahora el título puede cortarse (`[overflow-wrap:anywhere]`) y la columna de cada día puede encogerse (`min-w-0`). Solo cambian clases en `render-helpers.tsx`.
+
+**Límite de repetidos (sin cambios)**: la base de datos ya limita a 2 series repetidas activas en Free, pero el conteo es por usuario (personal) y por equipo, no por mes ni combinado. Pendiente decidir qué regla se quiere.
+
+**Archivos clave**: `Components/calendario/athlete-calendar/actions/render-helpers.tsx` (173 líneas; ya superaba 150 antes de este cambio).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla de la corrección.
+
+**Pendiente**: confirmar en pantalla en 390 px y escritorio. Decidir la regla de repetidos Free (2 activas en total, 2 por mes, o por personal/equipo).
+
+## 2026-11-29 · jose-web-functions · nube — Calendario: repetir en actividades personales y próximas actividades
+
+**Qué se hizo**: (1) en actividades personales, la repetición (cada semana / cada mes) se guardaba siempre como "no se repite" para el plan Free, aunque la opción aparecía. `save-editor.tsx` usaba `unlimited` (solo Pro) en lugar de `personalRepeatAllowed`. (2) Al guardar una actividad personal no se recargaban "Próximas actividades"; ahora sí. La base de datos ya valida el límite de repetidos (`calendar_save_personal_activity`).
+
+**Archivos clave**: `Components/calendario/athlete-calendar/actions/save-editor.tsx` (152 líneas; supera el límite de 150 por dos líneas que suma este cambio).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos).
+
+**Pendiente**: probar en pantalla, con cuenta Free, una actividad semanal y una mensual, y ver que aparezcan en el mes y en Próximas actividades sin recargar. El desborde de la vista Semana no está reproducido: falta el ancho de pantalla en el que se ve.
+
+## 2026-11-26 · jose-web-functions · nube — Plantilla del entrenador: jugadores y divisiones, no gestión de personas
+
+**Qué se hizo**: la pestaña Plantilla de Mi equipo para el entrenador mostraba `TeamRosterPanel` (bloque "Miembros del equipo": personas, roles y "Definir miembros"), que es gestión de personas y es de la cuenta del equipo. Ahora muestra `TeamRosterCard` (jugadores y divisiones). El entrenador la gestiona dentro del límite de su plan; si está fuera del límite, la ve en modo lectura. La gestión de personas queda en /equipo, para owner y directivo.
+
+**Archivos clave**: `Components/mi-equipo/team-view/team-view-tabs.tsx` (`RosterTab`). `TeamRosterPanel` ya no se usa, pero se conserva en `Components/team-roster-panel/`; no se borró.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores en el archivo; `node --test` 64/66 (los 2 fallos son los de torneos, previos).
+
+**Pendiente**: probar con una cuenta de entrenador que añadir y editar jugadores funciona (las RPC de `TeamRosterCard` no se revisaron contra permisos de entrenador). Decidir si `TeamRosterPanel` se borra.
+
+## 2026-11-26 · jose-web-functions · nube — Invitaciones pendientes: nombre y foto de la persona, confirmación ajustada
+
+**Qué se hizo**: la lista mostraba "Persona invitada" y "PI" porque `profiles` solo deja leer el propio perfil. Nueva función `get_team_pending_invitations(p_team_id)` (owner o directivo) que devuelve nombre, usuario y foto. `utils.ts` la usa en lugar de leer `affiliation_requests` y `profiles`. La confirmación de cancelar ahora va en columna (texto arriba, botones abajo) para que no se salga del recuadro.
+
+**Archivos clave**: `supabase/team-pending-invitations-migration.sql` (nueva, aplicada en `mlvtsgseneqzihwkiatg`, HTTP 201; función `security definer`, ejecutable por `authenticated`, no por `anon`), `Components/mi-equipo/use-team-roster/utils/utils.ts` (156 líneas; ya superaba 150 antes), `Components/mi-equipo/use-team-roster/types.ts` (tipo `PendingInvitationRow`), `Components/mi-equipo/pending-invitations-list.tsx`.
+
+**Verificación**: `tsc` sin errores; lint sin errores; `npm run build` correcto. Sin probar en pantalla.
+
+**Pendiente**: revisar la confirmación y la foto en escritorio y 390 px con una invitación real. La prueba con un usuario directivo real no se pudo hacer desde aquí.
+
+## 2026-11-26 · claude/laughing-brahmagupta-5f68q1 · nube — Cancelar invitaciones pendientes del cuerpo técnico y de jugadores
+
+**Qué se hizo**: en Mi equipo › Cuerpo técnico y directiva, cada invitación pendiente tiene una X para cancelarla. Al pulsarla aparece una confirmación en línea ("¿Cancelar la invitación a …?") con "Volver" y "Cancelar invitación". Las invitaciones de jugador (atleta) ahora también aparecen en "Invitaciones pendientes", con su nombre, foto y rol. Antes solo salían en la plantilla.
+
+**Archivos clave**:
+- `supabase/team-cancel-member-invitation-migration.sql` (nueva): función `team_cancel_member_invitation(p_request)`. Solo owner o directivo activo del equipo puede cancelar. Marca la solicitud como `revoked` y borra la notificación no leída de la persona invitada.
+- `Components/mi-equipo/pending-invitations-list.tsx` (nuevo): lista y confirmación en línea.
+- `Components/mi-equipo/team-people-card.tsx`: usa la lista nueva (139 líneas).
+- `Components/mi-equipo/use-team-roster/utils/utils.ts`: quitado el filtro que excluía atletas de las invitaciones pendientes. Este archivo ya tenía 159 líneas antes del cambio; ahora tiene 158. Hay que dividirlo, pero no lo toqué por iniciativa propia.
+
+**Verificación**: `tsc` sin errores; `npm run lint` sin errores (las advertencias son previas); `npm run build` correcto; `node --test tests/*.mjs` 64/66. Los 2 fallos (`buildFootballDivisionSchedule is not defined`, en `tests/tournament-regression.test.mjs`) son previos y no tocan estos archivos. Restaurados `.next` y `tsconfig.tsbuildinfo`.
+
+**Pendiente**:
+- Migración **aplicada** al proyecto `mlvtsgseneqzihwkiatg` (HTTP 201). Antes se verificó con consultas de solo lectura que existían las columnas de las que depende. Después: función `security definer`, ejecutable por `authenticated` y no por `anon`.
+- Probar en navegador (escritorio y 390 px) con una invitación real: cancelar, verificar que desaparece y que la persona invitada ya no ve la notificación.
+- No se ha pasado a `main`: se espera la migración y la prueba visual.
+- Revisar `affiliation_requests`: según el comentario en `utils.ts`, la lectura solo devuelve las invitaciones creadas por la persona actual. No verificado contra la política RLS. Si es así, un directivo no ve las invitaciones que creó otro directivo del mismo equipo.
+
 ## 2026-11-28 · claude/great-ritchie-2n8uq9 → main · nube — Mi equipo sin la tarjeta "Límites del plan"
 
 **Qué se hizo**: a pedido de Edwin se quitó `TeamPlanLimitsCard` de `app/(panel)/equipo/page.tsx` (divisiones, jugadores por división, cuerpo técnico). Los límites se siguen viendo en los detalles del plan del perfil del equipo (Mi perfil). El componente queda en el repo sin uso. Siguen otros medidores puntuales: tesoreros en Finanzas, jugadores con cuota, directivos y staff de la organización, torneos y el contador "X de Y" de Invitar equipo.

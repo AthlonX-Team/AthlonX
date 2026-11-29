@@ -3,13 +3,16 @@
 import { dayKey, itemKind, CalendarView, FeedItem } from '../../../lib/athlete-calendar'
 import { Editor } from './types'
 
-export const views: Array<{ id: CalendarView; label: string }> = [
+const allViews: Array<{ id: CalendarView; label: string }> = [
   { id: 'mes', label: 'Mes' },
   { id: 'semana', label: 'Semana' },
   { id: 'dia', label: 'Día' },
   { id: 'agenda', label: 'Agenda' },
   { id: 'linea', label: 'Línea de tiempo' },
 ]
+// Vistas ocultas del selector. Se conserva su código para volver a mostrarlas quitándolas de esta lista.
+const hiddenViews: CalendarView[] = ['linea']
+export const views = allViews.filter((view) => !hiddenViews.includes(view.id))
 export const responses = [
   { id: 'voy', label: 'Voy' },
   { id: 'tal_vez', label: 'Tal vez' },

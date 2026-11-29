@@ -3,7 +3,6 @@
 import { ReactNode } from 'react'
 import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
 import { TeamCallupsPanel } from '../../team-callups-panel'
-import { TeamRosterPanel } from '../../team-roster-panel/team-roster-panel/team-roster-panel'
 import { TeamCallupsCard } from '../team-callups-card'
 import { TeamRosterCard } from '../team-roster-card/team-roster-card'
 import { useTeamRoster } from '../use-team-roster/utils/utils'
@@ -42,15 +41,15 @@ function LimitNotice({ limit }: { limit: CoachLimit }) {
   return <LockedFeature label={label} />
 }
 
-// Plantilla: el entrenador dentro del límite de su plan la gestiona; los demás cargos la ven en modo lectura.
+// Plantilla (jugadores y divisiones): el entrenador dentro del límite de su plan la gestiona; los demás cargos la ven en modo lectura.
+// La gestión de personas y roles es de la cuenta del equipo (/equipo), no de la plantilla del entrenador.
 export function RosterTab({ team, manage, limit }: { team: MyTeam; manage: boolean; limit: CoachLimit }) {
   const canManage = manage && limit.status === 'permitido'
-  const roster = useTeamRoster(canManage ? undefined : team.id)
-  if (canManage) return <TeamRosterPanel teamId={team.id} />
+  const roster = useTeamRoster(team.id)
   return (
     <div className="space-y-4">
-      {manage && <LimitNotice limit={limit} />}
-      <TeamRosterCard teamId={team.id} canManage={false} discipline={team.discipline} {...roster} />
+      {manage && !canManage && <LimitNotice limit={limit} />}
+      <TeamRosterCard teamId={team.id} canManage={canManage} discipline={team.discipline} {...roster} />
     </div>
   )
 }

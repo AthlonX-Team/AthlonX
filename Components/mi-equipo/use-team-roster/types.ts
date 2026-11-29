@@ -13,6 +13,18 @@ export type TeamMember = {
   division_id: string | null
   division_name: string | null
 }
+// Fila que devuelve get_team_pending_invitations.
+export type PendingInvitationRow = {
+  id: string
+  target_user_id: string
+  full_name: string | null
+  username: string | null
+  avatar_url: string | null
+  role: MemberRole
+  role_label: string | null
+  division_id: string | null
+}
+
 export type PendingInvitation = {
   id: string
   userId: string

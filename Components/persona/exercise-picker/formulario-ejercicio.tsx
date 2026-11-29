@@ -1,0 +1,84 @@
+'use client'
+
+import { Info } from 'lucide-react'
+import { useState } from 'react'
+import { GRUPO_LABEL, GRUPOS, Limites } from '../../../lib/exercises'
+import { Button, FieldLabel, Notice, inputClass } from '../../mi-equipo/ui'
+
+type DatosEjercicio = { nombre: string; grupo: string; equipo: string }
+
+const vacio: DatosEjercicio = { nombre: '', grupo: 'pecho', equipo: '' }
+
+// Formulario para crear un ejercicio propio. Solo define el movimiento; las series van en la rutina.
+export function FormularioEjercicio({
+  limites,
+  usados,
+  onCrear,
+  onCreado,
+}: {
+  limites: Limites | null
+  usados: number
+  onCrear: (datos: DatosEjercicio) => Promise<void>
+  onCreado: () => void
+}) {
+  const [nuevo, setNuevo] = useState<DatosEjercicio>(vacio)
+  const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  const sinCupo = Boolean(limites && !limites.pro && usados >= limites.propios)
+
+  async function crear() {
+    if (!nuevo.nombre.trim()) return setError('Ponle un nombre al ejercicio.')
+    setGuardando(true)
+    setError('')
+    try {
+      await onCrear(nuevo)
+      setNuevo(vacio)
+      onCreado()
+    } catch (fallo) {
+      setError(fallo instanceof Error ? fallo.message : 'No se pudo crear el ejercicio.')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <div className="grid gap-3 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-4">
+      {error && (
+        <Notice tone="danger" icon={Info}>
+          {error}
+        </Notice>
+      )}
+      {sinCupo && (
+        <Notice tone="neutral" icon={Info}>
+          Llegaste al límite de {limites?.propios} ejercicios propios del plan Free. Con Atleta Pro, hasta 300.
+        </Notice>
+      )}
+      <div className="grid gap-3 sm:grid-cols-[1fr_180px_180px]">
+        <label className="block">
+          <FieldLabel>Nombre *</FieldLabel>
+          <input className={inputClass} value={nuevo.nombre} placeholder="Ej. Sentadilla búlgara" onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} />
+        </label>
+        <label className="block">
+          <FieldLabel>Grupo</FieldLabel>
+          <select className={inputClass} value={nuevo.grupo} onChange={(e) => setNuevo({ ...nuevo, grupo: e.target.value })}>
+            {GRUPOS.map((g) => (
+              <option key={g} value={g}>
+                {GRUPO_LABEL[g]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <FieldLabel>Equipo</FieldLabel>
+          <input className={inputClass} value={nuevo.equipo} placeholder="Barra, mancuerna…" onChange={(e) => setNuevo({ ...nuevo, equipo: e.target.value })} />
+        </label>
+      </div>
+      <p className="text-xs text-[var(--ax-muted)]">Aquí solo defines el movimiento. Las series y repeticiones van en la rutina.</p>
+      <div className="flex justify-end">
+        <Button variant="primary" disabled={guardando || sinCupo} onClick={() => void crear()}>
+          {guardando ? 'Guardando…' : 'Guardar ejercicio'}
+        </Button>
+      </div>
+    </div>
+  )
+}

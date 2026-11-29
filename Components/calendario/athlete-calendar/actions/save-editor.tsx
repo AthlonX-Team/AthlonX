@@ -23,6 +23,7 @@ export function createAthleteSaveEditor(
     message,
     orgFlag,
     orgReminderLimit,
+    personalRepeatAllowed,
     plan,
     plantillaElegida,
     plantillasSesion,
@@ -119,7 +120,7 @@ export function createAthleteSaveEditor(
       await loadUpcoming()
       return
     }
-    const repeat = unlimited ? editor.repeat : 'none'
+    const repeat = personalRepeatAllowed ? editor.repeat : 'none'
     const { error } = await supabase.rpc('calendar_save_personal_activity', {
       p_id: editor.id,
       p_title: editor.title.trim(),
@@ -140,6 +141,7 @@ export function createAthleteSaveEditor(
     setMessage({ tone: 'success', text: editor.id ? 'Actividad actualizada.' : 'Actividad creada.' })
     await loadAccount()
     await loadFeed()
+    await loadUpcoming()
   }
 
   // Exportar (organización, Pro): CSV del periodo visible y PDF por la impresión del navegador.

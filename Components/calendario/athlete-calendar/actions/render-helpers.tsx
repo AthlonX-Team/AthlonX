@@ -32,7 +32,7 @@ export function createAthleteRender(
         <span className="text-[11px] font-semibold uppercase tracking-[.12em]" style={{ color: colorOf(item) }}>
           {time}
         </span>
-        <span className="text-sm font-semibold text-[var(--ax-text)]">{item.title}</span>
+        <span className="text-sm font-semibold text-[var(--ax-text)] [overflow-wrap:anywhere]">{item.title}</span>
       </button>
     )
   }
@@ -109,7 +109,7 @@ export function createAthleteRender(
           {Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(anchor), i)).map((day) => {
             const list = byDay.get(dayKey(day)) ?? []
             return (
-              <div key={dayKey(day)} className="flex flex-col gap-2">
+              <div key={dayKey(day)} className="flex min-w-0 flex-col gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-[var(--ax-muted)]">{day.toLocaleDateString('es-PA', { weekday: 'short', day: 'numeric' })}</p>
                 {list.length === 0 ? <p className="text-xs text-[var(--ax-muted)]">Sin actividades</p> : list.map((item) => <ItemButton key={item.id + item.starts_at} item={item} />)}
               </div>

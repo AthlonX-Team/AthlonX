@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../../lib/supabase'
-import { MemberRole, PendingInvitation, PlayerRow, ProfileRow, RosterPlayer, TeamDivision, TeamMember } from '../types'
+import { MemberRole, PendingInvitation, PendingInvitationRow, PlayerRow, ProfileRow, RosterPlayer, TeamDivision, TeamMember } from '../types'
 
 import { DIVISION_OPTIONS, roleNames } from './roster-constants'
 import { announceTeamChange, sortPlayers } from './roster-helpers'
@@ -25,8 +25,8 @@ export function useTeamRoster(teamId: string | undefined) {
       supabase.from('team_division_catalog').select('id, name').eq('team_id', teamId).order('name'),
       supabase.from('team_players').select('player_id, division_id, players(id, user_id, full_name, shirt_number, position, photo_url)').eq('team_id', teamId),
       supabase.rpc('get_team_members_for_manager', { p_team_id: teamId }),
-      // Solo devuelve las invitaciones que la persona actual creó (política de affiliation_requests).
-      supabase.from('affiliation_requests').select('id, target_user_id, role, role_label, division_id').eq('source_team_id', teamId).eq('status', 'pending'),
+      // Invitaciones pendientes con nombre y foto de la persona invitada (profiles no es legible por otros usuarios).
+      supabase.rpc('get_team_pending_invitations', { p_team_id: teamId }),
     ])
 
     let playerRows = playerResult.data as PlayerRow[] | null
@@ -51,11 +51,11 @@ export function useTeamRoster(teamId: string | undefined) {
     const nextMembers = memberResult.error ? [] : ((memberResult.data ?? []) as TeamMember[])
     const pendingRows = invitationResult.error
       ? []
-      : ((invitationResult.data ?? []) as Array<{ id: string; target_user_id: string; role: MemberRole; role_label: string | null; division_id: string | null }>)
+      : ((invitationResult.data ?? []) as PendingInvitationRow[])
 
     const roster = (playerRows ?? []).map((row) => ({ divisionId: row.division_id, player: Array.isArray(row.players) ? row.players[0] : row.players })).filter((row) => Boolean(row.player))
     const rosterUserIds = new Set(roster.map((row) => row.player!.user_id).filter((id): id is string => Boolean(id)))
-    const profileIds = [...new Set([...rosterUserIds, ...pendingRows.map((row) => row.target_user_id)])]
+    const profileIds = [...rosterUserIds]
     const { data: profileRows } = profileIds.length ? await supabase.from('profiles').select('id, full_name, username, avatar_url').in('id', profileIds) : { data: [] as ProfileRow[] }
     const profiles = new Map(((profileRows ?? []) as ProfileRow[]).map((profile) => [profile.id, profile]))
     const memberByUser = new Map(nextMembers.filter((member) => member.role === 'atleta').map((member) => [member.user_id, member]))
@@ -104,7 +104,6 @@ export function useTeamRoster(teamId: string | undefined) {
       ...pendingRows
         .filter((row) => row.role === 'atleta')
         .map((row) => {
-          const profile = profiles.get(row.target_user_id)
           return {
             key: `invitation-${row.id}`,
             source: 'invitation' as const,
@@ -112,9 +111,9 @@ export function useTeamRoster(teamId: string | undefined) {
             userId: row.target_user_id,
             profileId: row.target_user_id,
             divisionId: row.division_id,
-            fullName: profile?.full_name || 'Persona invitada',
-            username: profile?.username ?? null,
-            avatarUrl: profile?.avatar_url ?? null,
+            fullName: row.full_name || 'Persona invitada',
+            username: row.username,
+            avatarUrl: row.avatar_url,
             shirtNumber: null,
             position: null,
             pending: true,
@@ -129,15 +128,13 @@ export function useTeamRoster(teamId: string | undefined) {
     setMembers(nextMembers)
     setInvitations(
       pendingRows
-        .filter((row) => row.role !== 'atleta')
         .map((row) => {
-          const profile = profiles.get(row.target_user_id)
           return {
             id: row.id,
             userId: row.target_user_id,
-            fullName: profile?.full_name || 'Persona invitada',
-            username: profile?.username ?? null,
-            avatarUrl: profile?.avatar_url ?? null,
+            fullName: row.full_name || 'Persona invitada',
+            username: row.username,
+            avatarUrl: row.avatar_url,
             role: row.role,
             roleLabel: row.role_label,
             divisionId: row.division_id,
