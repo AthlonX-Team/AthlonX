@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Calendario: repetir en actividades personales y próximas actividades
+
+**Qué se hizo**: (1) en actividades personales, la repetición (cada semana / cada mes) se guardaba siempre como "no se repite" para el plan Free, aunque la opción aparecía. `save-editor.tsx` usaba `unlimited` (solo Pro) en lugar de `personalRepeatAllowed`. (2) Al guardar una actividad personal no se recargaban "Próximas actividades"; ahora sí. La base de datos ya valida el límite de repetidos (`calendar_save_personal_activity`).
+
+**Archivos clave**: `Components/calendario/athlete-calendar/actions/save-editor.tsx` (152 líneas; supera el límite de 150 por dos líneas que suma este cambio).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos).
+
+**Pendiente**: probar en pantalla, con cuenta Free, una actividad semanal y una mensual, y ver que aparezcan en el mes y en Próximas actividades sin recargar. El desborde de la vista Semana no está reproducido: falta el ancho de pantalla en el que se ve.
+
 ## 2026-11-26 · jose-web-functions · nube — Plantilla del entrenador: jugadores y divisiones, no gestión de personas
 
 **Qué se hizo**: la pestaña Plantilla de Mi equipo para el entrenador mostraba `TeamRosterPanel` (bloque "Miembros del equipo": personas, roles y "Definir miembros"), que es gestión de personas y es de la cuenta del equipo. Ahora muestra `TeamRosterCard` (jugadores y divisiones). El entrenador la gestiona dentro del límite de su plan; si está fuera del límite, la ve en modo lectura. La gestión de personas queda en /equipo, para owner y directivo.
