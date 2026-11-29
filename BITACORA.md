@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Calendario: vista Agenda oculta para todos
+
+**Qué se hizo**: la vista Agenda ya no aparece en el selector del calendario, para todas las cuentas. Se conserva su código (`render-helpers.tsx`) para volver a mostrarla. Para reactivarla, basta quitarla de `hiddenViews` en `Components/calendario/athlete-calendar/utils.ts`.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos).
+
+**Pendiente**: revisar en pantalla que el selector muestre Mes, Semana, Día y Línea de tiempo.
+
 ## 2026-11-29 · jose-web-functions · nube — Calendario: desborde de palabras largas en la vista Semana
 
 **Qué se hizo**: en la vista Semana, un título sin espacios ("INDEPENDENCIADEESPAÑA") se salía de la tarjeta y empujaba la columna. Ahora el título puede cortarse (`[overflow-wrap:anywhere]`) y la columna de cada día puede encogerse (`min-w-0`). Solo cambian clases en `render-helpers.tsx`.
