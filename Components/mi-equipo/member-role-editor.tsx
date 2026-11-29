@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, X } from 'lucide-react'
+import { Check, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Button, FieldLabel, Notice, Select, inputClass } from './ui'
@@ -41,6 +41,7 @@ function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMemb
   const positions = useStaffPositions()
   const missingPosition = role === 'staff' && !positions.includes(label)
   const [saving, setSaving] = useState(false)
+  const [confirmingRemove, setConfirmingRemove] = useState(false)
   const [error, setError] = useState('')
   const changed = role !== member.role || label !== (member.role_label || roleNames[member.role])
 
@@ -49,6 +50,24 @@ function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMemb
     setSaving(true)
     setError('')
     const { error: rpcError } = await supabase.rpc('update_team_member_role', { p_team_id: teamId, p_user_id: member.user_id, p_current_role: member.role, p_new_role: role, p_role_label: label })
+    setSaving(false)
+    if (rpcError) {
+      const alreadyHeld = rpcError.message.includes('ya tiene ese rol')
+      setError(alreadyHeld ? `Ya tiene el rol de ${roleNames[role]} en el equipo. Para dejarle solo ese rol, usa "Quitar este rol".` : rpcError.message)
+      return
+    }
+    announceTeamChange()
+    onSaved()
+  }
+
+  // Quita solo este rol (y su división); los demás roles de la persona se conservan.
+  async function removeRole() {
+    if (!supabase) return
+    setSaving(true)
+    setError('')
+    const { error: rpcError } = member.division_id
+      ? await supabase.rpc('remove_team_member_role_from_division', { p_team_id: teamId, p_user_id: member.user_id, p_role: member.role, p_division_id: member.division_id })
+      : await supabase.rpc('remove_team_member_role', { p_team_id: teamId, p_user_id: member.user_id, p_role: member.role })
     setSaving(false)
     if (rpcError) {
       setError(rpcError.message)
@@ -83,6 +102,18 @@ function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMemb
           {saving ? 'Guardando…' : 'Guardar'}
         </Button>
       </div>
+      {confirmingRemove ? (
+        <div role="alertdialog" aria-label={`Quitar el rol de ${roleNames[member.role]}`}
+          className="ax-drop-in flex flex-col gap-3 rounded-[14px] border border-[var(--ax-danger-line)] bg-[var(--ax-danger-soft)] p-4">
+          <p className="text-sm font-semibold leading-5 text-[var(--ax-text)]">¿Quitar el rol de {roleNames[member.role]}? Sus otros roles en el equipo se conservan.</p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setConfirmingRemove(false)} disabled={saving}>Volver</Button>
+            <Button variant="danger" size="sm" onClick={() => void removeRole()} disabled={saving}>{saving ? 'Quitando…' : 'Quitar rol'}</Button>
+          </div>
+        </div>
+      ) : (
+        <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setConfirmingRemove(true)} disabled={saving}>Quitar este rol</Button>
+      )}
       {error && (
         <Notice tone="danger" icon={X}>
           {error}

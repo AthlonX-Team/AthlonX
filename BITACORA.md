@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Editar rol y cargo: quitar un solo rol
+
+**Qué se hizo**: el editor de rol solo podía cambiar un rol por otro. Si la persona ya tenía el rol destino (por ejemplo Entrenador → Jugador siendo ya jugador), la base de datos respondía "La persona ya tiene ese rol en el equipo" y no había forma de dejarle solo el rol de jugador desde ahí. Ahora cada rol del editor tiene "Quitar este rol", con confirmación en línea. Usa las funciones que ya existían (`remove_team_member_role` y `remove_team_member_role_from_division`); los otros roles de la persona se conservan. El mensaje de error de "ya tiene ese rol" ahora explica qué hacer. No hay cambios en la base de datos.
+
+**Archivos clave**: `Components/mi-equipo/member-role-editor.tsx` (148 líneas).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin probar en pantalla.
+
+**Pendiente**: probar con la cuenta de Jose en KFC Clan: quitar el rol de Entrenador y comprobar que queda solo como Jugador. Después, con esa cuenta ya solo atleta, verificar que no puede planificar, modificar ni borrar sesiones del entrenador.
+
 ## 2026-11-29 · jose-web-functions · nube — Calendario: vista Línea de tiempo oculta para todos
 
 **Qué se hizo**: la vista Línea de tiempo ya no aparece en el selector del calendario, para todas las cuentas. Agenda sigue visible. Se conserva el código de Línea de tiempo (`render-helpers.tsx`) para volver a mostrarla. Para reactivarla, basta quitarla de `hiddenViews` en `Components/calendario/athlete-calendar/utils.ts`.
