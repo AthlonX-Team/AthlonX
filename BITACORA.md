@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Roles quitados que seguían activos en pantalla (user_contexts)
+
+**Qué se encontró**: al quitar el rol de Entrenador a una persona, Entrenamiento seguía mostrando "Nueva sesión" y los iconos de editar y borrar. La pantalla toma los roles de `user_contexts`, y el disparador que la sincroniza (`on_team_membership_context_changed`) solo corre en INSERT y UPDATE de `team_user_memberships`, no en DELETE. El contexto quedaba activo. Pasa con cualquier rol que se quite o se cambie por otro. Había 3 contextos huérfanos (1 entrenador, 1 staff, 1 directivo). Ninguna tabla tiene FK hacia `user_contexts`. En el servidor, un atleta ya no puede crear, editar ni borrar sesiones (políticas de `team_training_sessions`).
+
+**Qué se hizo**: (1) `supabase/user-contexts-stale-cleanup-migration.sql`, **sin aplicar**: función `remove_stale_user_context_from_team` con dos disparadores (borrar membresía y cambiar `role`), y limpieza única de contextos sin membresía. El contexto solo se borra si no queda otra fila con ese rol en el equipo (varias divisiones). (2) La pestaña de Entrenamiento se llama "Sesiones" para quien no es entrenador de ningún equipo (`use-es-entrenador.ts`, `app/(panel)/entrenamientos/page.tsx`).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla.
+
+**Pendiente**: aplicar la migración (pide confirmación: borra 3 filas de producción) y verificar los disparadores. Después, con la cuenta de Jose ya solo atleta, comprobar que no ve el formulario ni los iconos. No se ha pasado a `main`.
+
 ## 2026-11-29 · jose-web-functions · nube — Ejercicios: cuadrícula con páginas (3x4 / 4x3)
 
 **Qué se hizo**: el selector de ejercicios (pestaña Ejercicios y selector al armar una rutina, es el mismo componente) mostraba los 150 ejercicios seguidos. Ahora son 12 por página: 4 columnas x 3 filas en pantalla ancha y 3 x 4 en media. Debajo hay un paginador con anterior/siguiente y números (con "…" cuando hay muchas páginas). Buscar, cambiar de grupo o de origen (Catálogo / Mis ejercicios) vuelve a la página 1. Para no pasar de 175 líneas, el formulario "Crear ejercicio propio" se movió a su propio componente.

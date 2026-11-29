@@ -9,6 +9,7 @@ import { supabase } from '../../../lib/supabase'
 import type { Ejercicio, Limites } from '../../../lib/exercises'
 import { PageHeader, Segment } from '../../../Components/mi-equipo/ui'
 import { PersonaShell } from '../../../Components/persona/persona-ui'
+import { useEsEntrenador } from '../../../Components/persona/training/use-es-entrenador'
 
 type Pestana = 'rutinas' | 'ejercicios' | 'sesiones'
 
@@ -18,6 +19,7 @@ export default function TrainingPage() {
   const [propios, setPropios] = useState<Ejercicio[]>([])
   const [limites, setLimites] = useState<Limites | null>(null)
   const [usados, setUsados] = useState(0)
+  const esEntrenador = useEsEntrenador()
 
   async function cargarEjercicios() {
     if (!supabase) return
@@ -52,7 +54,7 @@ export default function TrainingPage() {
       <div className="flex flex-wrap gap-2">
         <Segment active={pestana === 'rutinas'} label="Mis rutinas" onClick={() => setPestana('rutinas')} />
         <Segment active={pestana === 'ejercicios'} label="Ejercicios" onClick={() => setPestana('ejercicios')} />
-        <Segment active={pestana === 'sesiones'} label="Planificar sesiones" onClick={() => setPestana('sesiones')} />
+        <Segment active={pestana === 'sesiones'} label={esEntrenador ? 'Planificar sesiones' : 'Sesiones'} onClick={() => setPestana('sesiones')} />
       </div>
 
       {/* Rutinas a la izquierda y las sesiones del equipo a la derecha, como en el diseño. */}
