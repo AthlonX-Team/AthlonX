@@ -11,7 +11,7 @@ const allViews: Array<{ id: CalendarView; label: string }> = [
   { id: 'linea', label: 'Línea de tiempo' },
 ]
 // Vistas ocultas del selector. Se conserva su código para volver a mostrarlas quitándolas de esta lista.
-const hiddenViews: CalendarView[] = ['agenda']
+const hiddenViews: CalendarView[] = ['linea']
 export const views = allViews.filter((view) => !hiddenViews.includes(view.id))
 export const responses = [
   { id: 'voy', label: 'Voy' },
