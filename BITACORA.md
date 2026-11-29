@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Mis rutinas: catálogo del editor en 4 x 2
+
+**Qué se hizo**: al editar o crear una rutina y añadirle ejercicios, el catálogo ahora muestra 8 por página (4 columnas x 2 filas) para que casi todo quepa en pantalla. La pestaña Ejercicios sigue en 12 por página (4 x 3). `SelectorEjercicios` recibe `porPagina` (por defecto 12) y el editor de rutinas pasa 8. Además, mientras el editor de rutina está abierto, la fila de Mis rutinas pasa de dos columnas (rutinas + sesiones del equipo, 420 px) a una sola, para que el catálogo tenga todo el ancho: en dos columnas el panel mide unos 420–600 px y 4 columnas dejaban tarjetas de ~100–135 px. Se hace solo con CSS (`xl:has-[[data-editor-rutina]]:grid-cols-1`); el editor lleva el atributo `data-editor-rutina`. Al cerrarlo, vuelve el diseño de dos columnas.
+
+**Archivos clave**: `Components/persona/exercise-picker/selector-ejercicios.tsx` (140 líneas), `Components/persona/gym-routines/gym-routines/gym-routines-modules/sections/block-1.tsx` (162 líneas y una línea de 217 caracteres: ya superaba los límites antes de este cambio), `app/(panel)/entrenamientos/page.tsx`.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Confirmado que la regla `:has()` sale en el CSS dentro del corte `xl`. Sin captura de pantalla.
+
+**Pendiente**: revisar en pantalla (escritorio y 390 px): que con el editor abierto el catálogo se vea en 4 x 2 y que "Sesiones del equipo" baje debajo. En móvil sigue en 2 columnas (4 filas). Si se prefiere que las sesiones sigan a la derecha, hay que reducir las tarjetas en lugar de ampliar el ancho.
+
 ## 2026-11-29 · jose-web-functions · nube — Roles quitados que seguían activos en pantalla (user_contexts)
 
 **Qué se encontró**: al quitar el rol de Entrenador a una persona, Entrenamiento seguía mostrando "Nueva sesión" y los iconos de editar y borrar. La pantalla toma los roles de `user_contexts`, y el disparador que la sincroniza (`on_team_membership_context_changed`) solo corre en INSERT y UPDATE de `team_user_memberships`, no en DELETE. El contexto quedaba activo. Pasa con cualquier rol que se quite o se cambie por otro. Había 3 contextos huérfanos (1 entrenador, 1 staff, 1 directivo). Ninguna tabla tiene FK hacia `user_contexts`. En el servidor, un atleta ya no puede crear, editar ni borrar sesiones (políticas de `team_training_sessions`).

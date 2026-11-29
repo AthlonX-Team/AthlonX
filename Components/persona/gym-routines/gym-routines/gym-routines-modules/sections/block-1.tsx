@@ -62,7 +62,7 @@ export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
               />
       
               {armando && (
-                <div className="mt-5 grid gap-4">
+                <div data-editor-rutina className="mt-5 grid gap-4">
                   {sinCupo && (
                     <Notice tone="neutral" icon={Info}>
                       Llegaste al límite de {limites?.rutinas} rutinas del plan Free. <Link href="/planes#personas" className={[
@@ -93,6 +93,7 @@ export function GymroutinesBlock1({ vm }: { vm: GymroutinesVm }) {
                         limites={limites}
                         usados={usados}
                         onCrear={crearEjercicio}
+                        porPagina={8}
                         onElegir={(e, propio) => {
                           if (lineas.length >= topeLineas) return setError(`Una rutina admite hasta ${topeLineas} ejercicios en tu plan.`)
                           setLineas((actual) => [...actual, nuevaLinea(e, propio)])

@@ -8,7 +8,7 @@ import { FormularioEjercicio } from './formulario-ejercicio'
 import { Paginador } from './paginador'
 import { TarjetaEjercicio } from './tarjeta-ejercicio'
 
-// 12 por página: 4 columnas x 3 filas en pantalla ancha y 3 x 4 en pantalla media.
+// Por defecto 12 por página (4 x 3 en pantalla ancha, 3 x 4 en media). Quien lo usa puede pedir otra cantidad.
 const POR_PAGINA = 12
 
 export function SelectorEjercicios({
@@ -18,6 +18,7 @@ export function SelectorEjercicios({
   usados,
   onElegir,
   onCrear,
+  porPagina = POR_PAGINA,
 }: {
   catalogo: Ejercicio[]
   propios: Ejercicio[]
@@ -25,6 +26,7 @@ export function SelectorEjercicios({
   usados: number
   onElegir?: (e: Ejercicio, propio: boolean) => void
   onCrear: (datos: { nombre: string; grupo: string; equipo: string }) => Promise<void>
+  porPagina?: number
 }) {
   const [origen, setOrigen] = useState<'catalogo' | 'propios'>('catalogo')
   const [busqueda, setBusqueda] = useState('')
@@ -58,9 +60,9 @@ export function SelectorEjercicios({
     setPagina(1)
   }
 
-  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA))
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina))
   const paginaActual = Math.min(pagina, totalPaginas)
-  const visibles = filtrados.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA)
+  const visibles = filtrados.slice((paginaActual - 1) * porPagina, paginaActual * porPagina)
 
   return (
     <div className="grid gap-4">

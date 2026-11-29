@@ -57,9 +57,10 @@ export default function TrainingPage() {
         <Segment active={pestana === 'sesiones'} label={esEntrenador ? 'Planificar sesiones' : 'Sesiones'} onClick={() => setPestana('sesiones')} />
       </div>
 
-      {/* Rutinas a la izquierda y las sesiones del equipo a la derecha, como en el diseño. */}
+      {/* Rutinas a la izquierda y las sesiones del equipo a la derecha, como en el diseño.
+          Con el editor de rutina abierto, pasa a una columna para que el catálogo tenga todo el ancho (4 x 2). */}
       {pestana === 'rutinas' && (
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px] xl:has-[[data-editor-rutina]]:grid-cols-1">
           <GymRoutines />
           <TeamSessions />
         </div>
