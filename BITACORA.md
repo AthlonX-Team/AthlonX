@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Calendario: desborde de palabras largas en la vista Semana
+
+**Qué se hizo**: en la vista Semana, un título sin espacios ("INDEPENDENCIADEESPAÑA") se salía de la tarjeta y empujaba la columna. Ahora el título puede cortarse (`[overflow-wrap:anywhere]`) y la columna de cada día puede encogerse (`min-w-0`). Solo cambian clases en `render-helpers.tsx`.
+
+**Límite de repetidos (sin cambios)**: la base de datos ya limita a 2 series repetidas activas en Free, pero el conteo es por usuario (personal) y por equipo, no por mes ni combinado. Pendiente decidir qué regla se quiere.
+
+**Archivos clave**: `Components/calendario/athlete-calendar/actions/render-helpers.tsx` (173 líneas; ya superaba 150 antes de este cambio).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla de la corrección.
+
+**Pendiente**: confirmar en pantalla en 390 px y escritorio. Decidir la regla de repetidos Free (2 activas en total, 2 por mes, o por personal/equipo).
+
 ## 2026-11-29 · jose-web-functions · nube — Calendario: repetir en actividades personales y próximas actividades
 
 **Qué se hizo**: (1) en actividades personales, la repetición (cada semana / cada mes) se guardaba siempre como "no se repite" para el plan Free, aunque la opción aparecía. `save-editor.tsx` usaba `unlimited` (solo Pro) en lugar de `personalRepeatAllowed`. (2) Al guardar una actividad personal no se recargaban "Próximas actividades"; ahora sí. La base de datos ya valida el límite de repetidos (`calendar_save_personal_activity`).
