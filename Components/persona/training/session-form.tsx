@@ -1,7 +1,7 @@
 'use client'
 
 import { Plus, Trash2 } from 'lucide-react'
-import { Button, Card, CardHeader, FieldLabel, Segment, inputClass } from '../../mi-equipo/ui'
+import { Button, Card, CardHeader, FieldLabel, FilePick, Segment, inputClass } from '../../mi-equipo/ui'
 import { EventoPicker } from './evento-picker'
 import type { useTrainingPanel } from './use-training-panel'
 
@@ -62,7 +62,7 @@ export function SessionForm({ vm }: { vm: Vista }) {
 
       {modo === 'documento' && (
         <div className="mt-4 grid gap-2">
-          <input className={inputClass} type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+          <FilePick file={archivo} onChange={setArchivo} accept="application/pdf,image/jpeg,image/png" label="Subir documento" />
           {planPlantilla && !archivo && (
             <p className="text-xs text-[var(--ax-accent-text)]">Se usará el documento de la plantilla: {planPlantilla.nombre ?? 'documento'}. Elige un archivo solo si quieres reemplazarlo.</p>
           )}

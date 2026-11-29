@@ -1,12 +1,15 @@
 'use client'
 
 import { CheckCircle2, ChevronDown, ChevronUp, HeartPulse, Info } from 'lucide-react'
-import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment, inputClass, FieldLabel } from '../../../../../mi-equipo/ui'
+import { Badge, Button, Card, CardHeader, EmptyState, FilePick, Notice, Segment, inputClass, FieldLabel } from '../../../../../mi-equipo/ui'
 import { acceptedFiles, formatDate, statusChoices, statusLabels } from '../../../utils'
 import type { InjuriespanelVm } from '../hooks/use-injuries-panel-state'
 
 export function InjuriespanelBlock1({ vm }: { vm: InjuriespanelVm }) {
-  const { injuries, form, setForm, setDiagnosis, setDischarge, saving, registerOpen, setRegisterOpen, statusOpenFor, setStatusOpenFor, error, message, save, changeStatus, openDocument } = vm
+  const {
+    injuries, form, setForm, diagnosis, setDiagnosis, discharge, setDischarge, saving, registerOpen, setRegisterOpen,
+    statusOpenFor, setStatusOpenFor, error, message, save, changeStatus, openDocument,
+  } = vm
   return (
     <>
       {error && (
@@ -45,7 +48,7 @@ export function InjuriespanelBlock1({ vm }: { vm: InjuriespanelVm }) {
               </label>
               <label className="block">
                 <FieldLabel>Diagnóstico médico (opcional)</FieldLabel>
-                <input className={inputClass} type="file" accept={acceptedFiles} onChange={(e) => setDiagnosis(e.target.files?.[0] ?? null)} />
+                <FilePick file={diagnosis} onChange={setDiagnosis} accept={acceptedFiles} label="Adjuntar diagnóstico" />
                 <span className="mt-1 block text-xs text-[var(--ax-muted)]">PDF o imagen, máximo 5 MB.</span>
               </label>
               <label className="block">
@@ -54,7 +57,7 @@ export function InjuriespanelBlock1({ vm }: { vm: InjuriespanelVm }) {
               </label>
               <label className="block">
                 <FieldLabel>Alta médica (opcional)</FieldLabel>
-                <input className={inputClass} type="file" accept={acceptedFiles} onChange={(e) => setDischarge(e.target.files?.[0] ?? null)} />
+                <FilePick file={discharge} onChange={setDischarge} accept={acceptedFiles} label="Adjuntar alta médica" />
                 <span className="mt-1 block text-xs text-[var(--ax-muted)]">PDF o imagen, máximo 5 MB.</span>
               </label>
               <div className="flex justify-end">

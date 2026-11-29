@@ -1,9 +1,8 @@
 'use client'
 
 import { Info } from 'lucide-react'
-import { Button, Card, CardHeader, FieldLabel, Notice, Segment, Select, inputClass } from '../../mi-equipo/ui'
+import { Button, Card, CardHeader, FieldLabel, FilePick, Notice, Segment, Select, inputClass } from '../../mi-equipo/ui'
 import { DateField } from '../../mi-perfil/ui'
-import { FilePick } from './file-pick'
 
 // Los movimientos se pueden fechar hasta fin del año que viene (pagos programados).
 const futureLimit = `${new Date().getFullYear() + 1}-12-31`
@@ -115,7 +114,7 @@ export function MovementForm({
         <div className="md:col-span-3">
           <FieldLabel>Comprobante</FieldLabel>
           {receipts ? (
-            <FilePick file={file} onChange={setFile} accept="image/*,application/pdf" label="Adjuntar comprobante" />
+            <FilePick file={file} onChange={setFile} accept="image/*,application/pdf" label="Adjuntar comprobante" vacio="Foto o PDF" />
           ) : (
             <LockedFeature label="Adjuntar comprobante (foto o PDF)" />
           )}

@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Campos de archivo: un solo componente (FilePick) en todo el proyecto
+
+**Qué se hizo**: tres campos de archivo usaban el control nativo del navegador con `inputClass` ("Seleccionar archivo / Ningún archivo seleccionado"): el texto se veía pegado al borde de arriba, cambia según el navegador y no sigue el diseño. Eran Diagnóstico médico y Alta médica (Carga y salud) y el documento del plan de la sesión (Entrenamientos). Ahora usan `FilePick`, que ya existía en Finanzas, movido al kit compartido (`Components/mi-equipo/ui/file-pick.tsx`, exportado desde `mi-equipo/ui`). Ya no queda ningún campo de archivo nativo visible: `image-upload-field` y `campo-foto` ya usaban un `input` oculto con botón propio.
+
+**Mejoras de `FilePick`**: el texto sin archivo es "Ningún archivo seleccionado" (prop `vacio`; Finanzas conserva "Foto o PDF"); y cuando el archivo pasa a `null` (quitar o guardar el formulario) también se limpia el control nativo. Eso arregla el pendiente de Carga y salud: tras "Guardar lesión", el nombre del archivo seguía en el campo aunque el estado ya estaba vacío, y no dejaba volver a elegir el mismo archivo.
+
+**Archivos clave**: `Components/mi-equipo/ui/file-pick.tsx` (movido desde `equipo/team-finance-view/`), `Components/mi-equipo/ui.tsx`, `injuries-panel/.../sections/block-1.tsx`, `persona/training/session-form.tsx`, `equipo/team-finance-view/movement-form.tsx` y `resumen-sponsors-card.tsx` (solo importación y `vacio`). `resumen-sponsors-card.tsx` ya tenía una línea de 250 caracteres antes de este cambio; no se tocó.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla.
+
+**Pendiente**: revisar en pantalla (escritorio y 390 px, tema claro y oscuro) los tres campos y que, tras guardar una lesión, el campo quede vacío.
+
 ## 2026-11-29 · jose-web-functions · nube — Mis ejercicios: foto de portada, editar y eliminar por completo
 
 **Qué se hizo**: los ejercicios propios ahora tienen foto de portada, se pueden editar y se pueden eliminar por completo. En la pestaña Ejercicios, cada tarjeta de "Mis ejercicios" tiene "Editar": nombre, grupo, equipo, foto (subir, cambiar o quitar, con vista previa) y "Eliminar ejercicio" con confirmación en línea. El formulario de crear también lleva la foto (`CampoFoto`, compartido). Límites de la foto (Jose, 2026-11-29): WebP, JPG o PNG, **máximo 5 MB y 2000 px por lado**. Las dimensiones solo se validan en la pantalla; el servidor limita tipo y peso (`/api/archivos/subir`).

@@ -1,8 +1,7 @@
 'use client'
 
-import { Button, Card, CardHeader, FieldLabel, Select, inputClass } from '../../mi-equipo/ui'
+import { Button, Card, CardHeader, FieldLabel, FilePick, Select, inputClass } from '../../mi-equipo/ui'
 import { DateField } from '../../mi-perfil/ui'
-import { FilePick } from './file-pick'
 import { LockedFeature } from '../../organizacion/plan-ui/locked-feature'
 import { Chip } from '../../organizacion/plan-ui/chip'
 import { Row } from './row'
@@ -83,7 +82,7 @@ export function ResumenSponsorsCard({
               <DateField label="Vence" value={sponsorForm.ends} onChange={(ends) => setSponsorForm({ ...sponsorForm, ends })} min={new Date().toISOString().slice(0, 10)} max={`${new Date().getFullYear() + 10}-12-31`} placeholder="Sin fecha de fin" />
               <div>
                 <FieldLabel>Contrato (opcional)</FieldLabel>
-                <FilePick file={sponsorForm.file} onChange={(file) => setSponsorForm({ ...sponsorForm, file })} accept="application/pdf,image/*" label="Adjuntar contrato" />
+                <FilePick file={sponsorForm.file} onChange={(file) => setSponsorForm({ ...sponsorForm, file })} accept="application/pdf,image/*" label="Adjuntar contrato" vacio="Foto o PDF" />
               </div>
               <div className="flex gap-2">
                 <Button variant="secondary" onClick={() => setSponsorForm(null)}>
