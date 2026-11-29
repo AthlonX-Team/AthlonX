@@ -3,7 +3,7 @@
 import { Dumbbell, Plus, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { GRUPO_LABEL, GRUPOS, Ejercicio, Limites } from '../../../lib/exercises'
-import { Badge, Button, EmptyState, Segment, inputClass } from '../../mi-equipo/ui'
+import { Button, EmptyState, Segment, inputClass } from '../../mi-equipo/ui'
 import { EditarEjercicio } from './editar-ejercicio'
 import { DatosEjercicio, FormularioEjercicio } from './formulario-ejercicio'
 import { Paginador } from './paginador'
@@ -77,11 +77,6 @@ export function SelectorEjercicios({
           <Segment active={origen === 'propios'} label="Mis ejercicios" count={propios.length} onClick={() => cambiarOrigen('propios')} />
         </div>
         <span className="flex-1" />
-        {limites && (
-          <Badge tone="success">
-            {usados} de {limites.propios} propios
-          </Badge>
-        )}
         <Button variant="primary" onClick={() => setCreando((c) => !c)}>
           <Plus size={14} /> {creando ? 'Cerrar' : 'Crear ejercicio propio'}
         </Button>

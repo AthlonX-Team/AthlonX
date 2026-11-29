@@ -1,5 +1,5 @@
-import { Info, X } from 'lucide-react'
-import { Button, FieldLabel, Notice, Segment, inputClass } from '../../../mi-equipo/ui'
+import { X } from 'lucide-react'
+import { Button, FieldLabel, Segment, inputClass } from '../../../mi-equipo/ui'
 import type { AthleteVm } from '../vm'
 
 export function EditorScopeFields({ vm }: { vm: AthleteVm }) {
@@ -29,13 +29,6 @@ export function EditorScopeFields({ vm }: { vm: AthleteVm }) {
     <>
       {isOrg && organization && (
         <div className="md:col-span-2">
-          {orgEventLimit !== null && editor.scope === organization.id && !editor.id && (
-            <div className="mb-5">
-              <Notice tone="neutral" icon={Info}>
-                Plan {plan?.name}: te quedan {Math.max(0, orgEventLimit - orgEventsUsed)} de {orgEventLimit} eventos este mes.
-              </Notice>
-            </div>
-          )}
           <FieldLabel>Calendario</FieldLabel>
           <div className="flex flex-wrap gap-2">
             <Segment active={editor.scope === organization.id} label="Organización" disabled={Boolean(editor.id)} onClick={() => setEditor({ ...editor, scope: organization.id })} />
@@ -47,13 +40,6 @@ export function EditorScopeFields({ vm }: { vm: AthleteVm }) {
       )}
       {isTeam && team && (
         <div className="md:col-span-2">
-          {orgEventLimit !== null && !editor.id && (
-            <div className="mb-5">
-              <Notice tone="neutral" icon={Info}>
-                Plan {plan?.name}: te quedan {Math.max(0, orgEventLimit - orgEventsUsed)} de {orgEventLimit} eventos este mes.
-              </Notice>
-            </div>
-          )}
           <FieldLabel>Dirigido a</FieldLabel>
           <div className="flex flex-wrap gap-2">
             <Segment active={editor.audience === 'team'} label="Todo el equipo" onClick={() => setEditor({ ...editor, audience: 'team', division: '', personIds: [] })} />

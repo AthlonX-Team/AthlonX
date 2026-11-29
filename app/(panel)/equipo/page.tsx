@@ -9,7 +9,6 @@ import { InvitePanel } from '../../../Components/mi-equipo/invite-panel'
 import { TeamCallupsCard } from '../../../Components/mi-equipo/team-callups-card'
 import { TeamPeopleCard } from '../../../Components/mi-equipo/team-people-card'
 import { TeamRosterCard } from '../../../Components/mi-equipo/team-roster-card/team-roster-card'
-import { TeamPlanLimitsCard } from '../../../Components/equipo/team-plan/team-plan-limits-card'
 import { Badge, Button, ButtonLink, initialsOf } from '../../../Components/mi-equipo/ui'
 import { useTeamRoster } from '../../../Components/mi-equipo/use-team-roster/utils/utils'
 
@@ -128,7 +127,7 @@ export default function TeamDashboard() {
           />
         )}
 
-        {team?.id && <TeamPlanLimitsCard teamId={team.id} />}
+        {/* Límites del plan: no se muestran aquí (Edwin, 2026-11-28); se ven en los detalles del plan. */}
 
         {team?.id ? (
           <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">

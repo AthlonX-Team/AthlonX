@@ -18,6 +18,20 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 **Aplicación y pruebas**: Jose confirmó. Antes se comprobó (solo lectura) que existían las 5 tablas y 6 funciones de las que depende. Después: columna `foto_url`, una sola firma de `save_athlete_exercise`, las 6 funciones con `security definer`, ejecutables por `authenticated` y no por `anon`; datos intactos (1 ejercicio, 6 líneas). Prueba de punta a punta como el usuario de Jose, dentro de un bloque `DO` que termina en error a propósito (revertida; después sigue 1 ejercicio, 6 líneas, 0 rutinas de prueba): crear con foto; crear sin foto con la llamada anterior; la rutina muestra la foto y el nombre nuevo en vivo; cambiar la foto devuelve la anterior; quitar la devuelve y deja `foto_url` en null; una foto fuera de la carpeta propia se rechaza ("La foto no es válida."); eliminar devuelve la foto, borra el ejercicio y sus líneas de rutina (0 quedan). Nota para futuras pruebas: dentro de una misma sentencia SQL, las consultas no ven los cambios de una función volátil de esa misma sentencia; separar en sentencias.
 
 **Pendiente**: probar con subida real: foto válida, de más de 5 MB, de más de 2000 px y de otro formato; cambiar la foto y comprobar que el archivo viejo desaparece; eliminar un ejercicio usado en una rutina y comprobar que se quita de la rutina.
+## 2026-11-29 · claude/great-ritchie-2n8uq9 → main · nube — Ocultar todos los límites del plan en las pantallas
+
+**Qué pasó antes**: el cambio del 2026-11-28 que quitaba "Límites del plan" de Mi equipo (ad6a242) **no había llegado a main**. Otra sesión empujó a main al mismo tiempo, el push se rechazó y el resumen mostró por error el hash de esa otra sesión. Ahora se hizo merge de main (conflicto solo en esta bitácora, se conservaron las entradas de las dos sesiones) y se empujó comprobando que `origin/main` quedara en el commit nuevo.
+
+**Qué se hizo** (Edwin: "oculta todos los límites que aparezcan"): los límites ya no se muestran mientras haya cupo. Solo aparece un aviso "Llegaste al límite…" cuando se alcanza el tope. Siguen visibles en los detalles del plan (Mi perfil).
+- Mi equipo: sin `TeamPlanLimitsCard`.
+- Finanzas: sin "Personas con acceso" (Resumen) ni "Jugadores con cuota" (Cuotas); el aviso "X de Y movimientos este mes" solo sale al llegar al límite.
+- Tesoreros (Mi perfil del equipo): sin medidor.
+- Organización: sin "Directivos y staff" (el aviso de límite alcanzado sigue), sin el contador "X de Y" de Invitar equipo (el bloqueo al llegar al tope sigue), y en Torneos sin medidores de rápidos y oficiales ni la tarjeta "Formato liga" (solo mostraba límites).
+- Calendario: "X de Y actividades personales" y "X de Y eventos" solo al llegar al límite; en el editor se quitaron "te quedan N de M" y "N de M evento repetido".
+- Entrenamientos: sin "N de M" en Mis rutinas ni "X de Y propios" en el selector de ejercicios.
+- No se tocaron: estadísticas (ganados, asistencia), cupos de un torneo, panel admin, mensajes de error al llegar al tope.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build.
 
 ## 2026-11-29 · jose-web-functions · nube — Mis rutinas: catálogo del editor en 4 x 2
 
@@ -130,6 +144,12 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 - Probar en navegador (escritorio y 390 px) con una invitación real: cancelar, verificar que desaparece y que la persona invitada ya no ve la notificación.
 - No se ha pasado a `main`: se espera la migración y la prueba visual.
 - Revisar `affiliation_requests`: según el comentario en `utils.ts`, la lectura solo devuelve las invitaciones creadas por la persona actual. No verificado contra la política RLS. Si es así, un directivo no ve las invitaciones que creó otro directivo del mismo equipo.
+
+## 2026-11-28 · claude/great-ritchie-2n8uq9 → main · nube — Mi equipo sin la tarjeta "Límites del plan"
+
+**Qué se hizo**: a pedido de Edwin se quitó `TeamPlanLimitsCard` de `app/(panel)/equipo/page.tsx` (divisiones, jugadores por división, cuerpo técnico). Los límites se siguen viendo en los detalles del plan del perfil del equipo (Mi perfil). El componente queda en el repo sin uso. Siguen otros medidores puntuales: tesoreros en Finanzas, jugadores con cuota, directivos y staff de la organización, torneos y el contador "X de Y" de Invitar equipo.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build.
 
 ## 2026-11-26 · claude/great-ritchie-2n8uq9 → main · nube — Plan Pro de organización: fuera Participantes y AX Club
 

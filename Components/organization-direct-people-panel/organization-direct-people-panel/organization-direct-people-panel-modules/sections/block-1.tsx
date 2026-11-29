@@ -3,7 +3,6 @@
 import { Info, Search } from 'lucide-react'
 import { Avatar, Button, ButtonLink, CardHeader } from '../../../../mi-equipo/ui'
 import { Chip } from '../../../../organizacion/plan-ui/chip'
-import { LimitMeter } from '../../../../organizacion/plan-ui/limit-meter'
 import { upgradeHref } from '../../../../organizacion/plan-ui/utils'
 import type { OrganizationdirectpeoplepanelVm } from '../hooks/use-organization-direct-people-panel-state'
 
@@ -31,7 +30,6 @@ export function OrganizationdirectpeoplepanelBlock1({ vm }: { vm: Organizationdi
     <>
       <CardHeader id="personas" title="Personas de la organización" />
       <div className="flex flex-col gap-2.5">
-        {staffLimit !== undefined && <LimitMeter label="Directivos y staff" used={used} limit={staffLimit} />}
         {atLimit && (
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <Chip tone="accent">Llegaste al límite del plan {planName ?? 'Free'}</Chip>

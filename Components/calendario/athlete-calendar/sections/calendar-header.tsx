@@ -27,14 +27,15 @@ export function CalendarHeader({ vm }: { vm: AthleteVm }) {
           {message.text}
         </Notice>
       )}
-      {!isMgmt && plan && !unlimited && (
-        <Notice tone="neutral" icon={Info}>
-          Plan {plan.name}: {usage} de {limit} actividades personales este mes.
+      {/* Los límites del plan no se muestran mientras haya cupo; solo se avisa al llegar al tope. */}
+      {!isMgmt && plan && !unlimited && usage >= limit && (
+        <Notice tone="warning" icon={Info}>
+          Llegaste al límite de actividades personales de este mes en tu plan {plan.name}.
         </Notice>
       )}
-      {isMgmt && plan && orgUsage && orgEventLimit !== null && (
+      {isMgmt && plan && orgUsage && orgEventLimit !== null && orgEventsUsed >= orgEventLimit && (
         <Notice
-          tone={orgEventsUsed >= orgEventLimit ? 'warning' : 'neutral'}
+          tone="warning"
           icon={Info}
           action={
             <ButtonLink href="/mi-perfil?seccion=cuenta&mejorar=1" variant="secondary" size="sm">
@@ -42,7 +43,7 @@ export function CalendarHeader({ vm }: { vm: AthleteVm }) {
             </ButtonLink>
           }
         >
-          Plan {plan.name}: {orgEventsUsed} de {orgEventLimit} eventos {isTeam ? 'del equipo' : 'de la organización'} este mes.
+          Llegaste al límite de eventos {isTeam ? 'del equipo' : 'de la organización'} de este mes en tu plan {plan.name}.
           {isOrg && !orgFlag('vista_equipos') && ' Los eventos de tus equipos se ven desde el plan Pro.'}
         </Notice>
       )}

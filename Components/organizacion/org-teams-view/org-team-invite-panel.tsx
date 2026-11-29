@@ -96,7 +96,6 @@ export function OrgTeamInvitePanel({
         id="invitar-equipo"
         title="Invitar equipo"
         subtitle="El equipo acepta desde sus notificaciones y lo sigue administrando su propia cuenta."
-        actions={limit !== null ? <span className="text-[13px] font-semibold tabular-nums text-[var(--ax-text-secondary)]">{used} de {limit}</span> : undefined}
       />
 
       {full ? (

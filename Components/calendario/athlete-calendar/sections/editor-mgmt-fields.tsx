@@ -24,11 +24,6 @@ export function EditorMgmtFields({ vm }: { vm: AthleteVm }) {
                     <input className={inputClass} type="date" value={editor.repeatUntil} onChange={(e) => setEditor({ ...editor, repeatUntil: e.target.value })} />
                   </label>
                 )}
-                {isMgmt && orgUsage?.limits?.eventos_repetidos != null && (
-                  <p className="mt-2 text-xs text-[var(--ax-muted)]">
-                    Plan {plan?.name}: {orgUsage.usage?.eventos_repetidos ?? 0} de {orgUsage.limits.eventos_repetidos} evento repetido en uso.
-                  </p>
-                )}
               </>
             ) : (
               <LockedFeature label={isTeam ? `Tu plan permite ${orgUsage?.limits?.eventos_repetidos ?? 1} evento repetido` : 'Repetir eventos'} />

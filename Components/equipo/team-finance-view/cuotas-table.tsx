@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { Avatar, Card, CardHeader, Segment } from '../../mi-equipo/ui'
-import { LimitMeter } from '../../organizacion/plan-ui/limit-meter'
 import { money, monthName } from '../finance-shared'
 import { FeeRow, Usage } from './types'
 
@@ -23,9 +22,6 @@ export function CuotasTable({
   return (
     <Card className="flex flex-col gap-4">
       <CardHeader id="cuotas" title={`Cuotas de ${monthName(monthDate).toLowerCase()}`} />
-      {limit !== null && usage && (
-        <LimitMeter label="Jugadores con cuota" used={Math.min(rows.length, usage.usage?.jugadores_cuota ?? 0)} limit={limit} />
-      )}
       {rows.length === 0 ? (
         <p className="text-sm text-[var(--ax-muted)]">Los jugadores del equipo con cuenta en AthlonX aparecen aquí.</p>
       ) : (
