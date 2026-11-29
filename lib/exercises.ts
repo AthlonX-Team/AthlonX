@@ -5,6 +5,11 @@ export function imagenEjercicio(ruta: string | undefined) {
   return ruta ? `${CATALOG_URL}/${ruta}` : null
 }
 
+// Foto personalizada de un ejercicio propio.
+export const FOTO_MAX_BYTES = 5 * 1024 * 1024
+export const FOTO_MAX_LADO = 2000
+export const FOTO_TIPOS = ['image/webp', 'image/jpeg', 'image/png']
+
 export const GRUPOS = ['pecho', 'espalda', 'pierna', 'hombro', 'brazo', 'core', 'cardio'] as const
 export type Grupo = (typeof GRUPOS)[number]
 
@@ -28,6 +33,7 @@ export type Ejercicio = {
   musculos?: string[]
   imagenes?: string[]
   notas?: string | null
+  foto_url?: string | null
 }
 
 export type LineaRutina = {

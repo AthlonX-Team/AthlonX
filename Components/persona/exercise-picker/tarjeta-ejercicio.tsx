@@ -4,8 +4,9 @@ import { Dumbbell } from 'lucide-react'
 import { GRUPO_LABEL, imagenEjercicio, Ejercicio } from '../../../lib/exercises'
 import { Badge, Button } from '../../mi-equipo/ui'
 
-export function TarjetaEjercicio({ ejercicio, propio, accion }: { ejercicio: Ejercicio; propio: boolean; accion?: () => void }) {
-  const imagen = imagenEjercicio(ejercicio.imagenes?.[0])
+export function TarjetaEjercicio({ ejercicio, propio, accion, onEditar }: { ejercicio: Ejercicio; propio: boolean; accion?: () => void; onEditar?: () => void }) {
+  // Un ejercicio propio puede traer su foto personalizada; los del catálogo, la suya del catálogo.
+  const imagen = ejercicio.foto_url ?? imagenEjercicio(ejercicio.imagenes?.[0])
   return (
     <div className="grid gap-2.5 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] p-3">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)]">
@@ -27,6 +28,11 @@ export function TarjetaEjercicio({ ejercicio, propio, accion }: { ejercicio: Eje
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={propio ? 'warning' : 'neutral'}>{propio ? 'Mío' : 'AthlonX'}</Badge>
         <span className="flex-1" />
+        {onEditar && (
+          <Button variant="ghost" size="sm" onClick={onEditar}>
+            Editar
+          </Button>
+        )}
         {accion && (
           <Button variant="secondary" size="sm" onClick={accion}>
             Agregar

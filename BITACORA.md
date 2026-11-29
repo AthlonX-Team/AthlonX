@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-29 · jose-web-functions · nube — Mis ejercicios: editar y foto personalizada
+
+**Qué se hizo**: en la pestaña Ejercicios, las tarjetas de "Mis ejercicios" tienen un botón "Editar" que abre un panel para cambiar nombre, grupo, equipo y foto (subir, cambiar o quitar, con vista previa). Límites de la foto (Jose, 2026-11-29): WebP, JPG o PNG, **máximo 5 MB y 2000 px por lado**. La foto se sube por `/api/archivos/subir` (tipo `imagen`, bucket público), que ya limitaba peso y tipo en el servidor. Las dimensiones solo se validan en la pantalla (`lib/exercise-photo.ts`): el servidor no las comprueba. Cada subida usa un nombre nuevo (`ejercicio/<id de la persona>/<marca de tiempo>.<ext>`) para evitar la caché de 7 días; la foto anterior queda en R2 sin borrarse. La tarjeta muestra `foto_url` si existe. Solo se edita desde la pestaña Ejercicios; el selector del editor de rutinas no muestra "Editar".
+
+**Base de datos** (`supabase/athlete-exercise-photo-migration.sql`, **sin aplicar**): columna `athlete_exercises.foto_url`; `can_upload_profile_image` acepta la carpeta `ejercicio/<id de la persona>`; `my_exercises` devuelve `foto_url` en los propios; nueva `update_athlete_exercise(p_id, p_nombre, p_grupo, p_equipo, p_foto_url, p_quitar_foto)` solo para el dueño, con validación de que la foto esté en su carpeta.
+
+**Archivos clave**: `Components/persona/exercise-picker/editar-ejercicio.tsx` (nuevo, 111 líneas), `selector-ejercicios.tsx` (153 líneas), `tarjeta-ejercicio.tsx`, `lib/exercise-photo.ts` (nuevo), `lib/exercises.ts`, `app/(panel)/entrenamientos/page.tsx`.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla ni prueba de subida real.
+
+**Pendiente**: aplicar la migración (requiere confirmación) y no pasar a `main` antes, porque el botón "Editar" fallaría. Probar subida real: foto válida, de más de 5 MB, de más de 2000 px y de otro formato. Limitaciones conocidas: editar el nombre no cambia el nombre ya copiado en rutinas existentes; las líneas de una rutina no muestran la foto propia; las fotos reemplazadas no se borran de R2.
+
 ## 2026-11-29 · jose-web-functions · nube — Mis rutinas: catálogo del editor en 4 x 2
 
 **Qué se hizo**: al editar o crear una rutina y añadirle ejercicios, el catálogo ahora muestra 8 por página (4 columnas x 2 filas) para que casi todo quepa en pantalla. La pestaña Ejercicios sigue en 12 por página (4 x 3). `SelectorEjercicios` recibe `porPagina` (por defecto 12) y el editor de rutinas pasa 8. Además, mientras el editor de rutina está abierto, la fila de Mis rutinas pasa de dos columnas (rutinas + sesiones del equipo, 420 px) a una sola, para que el catálogo tenga todo el ancho: en dos columnas el panel mide unos 420–600 px y 4 columnas dejaban tarjetas de ~100–135 px. Se hace solo con CSS (`xl:has-[[data-editor-rutina]]:grid-cols-1`); el editor lleva el atributo `data-editor-rutina`. Al cerrarlo, vuelve el diseño de dos columnas.

@@ -4,6 +4,7 @@ import { Dumbbell, Plus, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { GRUPO_LABEL, GRUPOS, Ejercicio, Limites } from '../../../lib/exercises'
 import { Badge, Button, EmptyState, Segment, inputClass } from '../../mi-equipo/ui'
+import { EditarEjercicio } from './editar-ejercicio'
 import { FormularioEjercicio } from './formulario-ejercicio'
 import { Paginador } from './paginador'
 import { TarjetaEjercicio } from './tarjeta-ejercicio'
@@ -19,6 +20,7 @@ export function SelectorEjercicios({
   onElegir,
   onCrear,
   porPagina = POR_PAGINA,
+  onActualizado,
 }: {
   catalogo: Ejercicio[]
   propios: Ejercicio[]
@@ -27,12 +29,15 @@ export function SelectorEjercicios({
   onElegir?: (e: Ejercicio, propio: boolean) => void
   onCrear: (datos: { nombre: string; grupo: string; equipo: string }) => Promise<void>
   porPagina?: number
+  // Si se pasa, los ejercicios propios se pueden editar y se avisa al guardar para recargar la lista.
+  onActualizado?: () => Promise<void> | void
 }) {
   const [origen, setOrigen] = useState<'catalogo' | 'propios'>('catalogo')
   const [busqueda, setBusqueda] = useState('')
   const [grupo, setGrupo] = useState<string>('todos')
   const [creando, setCreando] = useState(false)
   const [pagina, setPagina] = useState(1)
+  const [editando, setEditando] = useState<Ejercicio | null>(null)
 
   const lista = origen === 'catalogo' ? catalogo : propios
   const filtrados = useMemo(() => {
@@ -94,6 +99,8 @@ export function SelectorEjercicios({
         />
       )}
 
+      {editando && onActualizado && <EditarEjercicio key={editando.id} ejercicio={editando} onCerrar={() => setEditando(null)} onGuardado={onActualizado} />}
+
       <label className="relative block">
         <span className="sr-only">Buscar ejercicio</span>
         <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ax-muted)]" />
@@ -127,7 +134,13 @@ export function SelectorEjercicios({
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visibles.map((e) => (
-              <TarjetaEjercicio key={e.slug ?? e.id} ejercicio={e} propio={origen === 'propios'} accion={onElegir ? () => onElegir(e, origen === 'propios') : undefined} />
+              <TarjetaEjercicio
+                key={e.slug ?? e.id}
+                ejercicio={e}
+                propio={origen === 'propios'}
+                accion={onElegir ? () => onElegir(e, origen === 'propios') : undefined}
+                onEditar={origen === 'propios' && onActualizado ? () => setEditando(e) : undefined}
+              />
             ))}
           </div>
           <Paginador pagina={paginaActual} total={totalPaginas} onCambiar={setPagina} />

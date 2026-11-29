@@ -66,7 +66,7 @@ export default function TrainingPage() {
         </div>
       )}
 
-      {pestana === 'ejercicios' && <CatalogoEjercicios catalogo={catalogo} propios={propios} limites={limites} usados={usados} onCrear={crearEjercicio} />}
+      {pestana === 'ejercicios' && <CatalogoEjercicios catalogo={catalogo} propios={propios} limites={limites} usados={usados} onCrear={crearEjercicio} onActualizado={cargarEjercicios} />}
 
       {pestana === 'sesiones' && <TrainingPanel incrustado />}
     </PersonaShell>
