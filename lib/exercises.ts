@@ -44,6 +44,7 @@ export type LineaRutina = {
   grupo: string
   equipo: string | null
   imagenes: string[]
+  foto_url?: string | null
   series: number | null
   repeticiones: string | null
   peso: number | null

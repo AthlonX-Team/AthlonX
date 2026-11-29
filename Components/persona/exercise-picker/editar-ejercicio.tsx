@@ -1,66 +1,70 @@
 'use client'
 
-import { Dumbbell, ImagePlus, Info, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { validarFotoEjercicio, subirFotoEjercicio } from '../../../lib/exercise-photo'
-import { Ejercicio, FOTO_MAX_LADO, GRUPO_LABEL, GRUPOS } from '../../../lib/exercises'
+import { Info, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { borrarFotoSobrante, subirFotoEjercicio } from '../../../lib/exercise-photo'
+import { Ejercicio, GRUPO_LABEL, GRUPOS } from '../../../lib/exercises'
 import { supabase } from '../../../lib/supabase'
 import { Button, FieldLabel, Notice, inputClass } from '../../mi-equipo/ui'
+import { CambioFoto, CampoFoto } from './campo-foto'
 
-// Panel para editar un ejercicio propio: nombre, grupo, equipo y foto personalizada.
+// Panel para editar o eliminar un ejercicio propio: nombre, grupo, equipo y foto de portada.
 export function EditarEjercicio({ ejercicio, onCerrar, onGuardado }: { ejercicio: Ejercicio; onCerrar: () => void; onGuardado: () => Promise<void> | void }) {
   const [nombre, setNombre] = useState(ejercicio.nombre)
   const [grupo, setGrupo] = useState(ejercicio.grupo)
   const [equipo, setEquipo] = useState(ejercicio.equipo ?? '')
-  const [archivo, setArchivo] = useState<File | null>(null)
-  const [vistaPrevia, setVistaPrevia] = useState<string | null>(null)
-  const [quitarFoto, setQuitarFoto] = useState(false)
+  const [foto, setFoto] = useState<CambioFoto>({ archivo: null, quitar: false })
+  const [confirmando, setConfirmando] = useState(false)
   const [error, setError] = useState('')
-  const [guardando, setGuardando] = useState(false)
-  const selector = useRef<HTMLInputElement>(null)
+  const [ocupado, setOcupado] = useState(false)
 
-  useEffect(() => {
-    if (!archivo) return
-    const url = URL.createObjectURL(archivo)
-    setVistaPrevia(url)
-    return () => URL.revokeObjectURL(url)
-  }, [archivo])
-
-  const fotoActual = vistaPrevia ?? (quitarFoto ? null : (ejercicio.foto_url ?? null))
-
-  async function elegirFoto(elegida: File | undefined) {
-    if (!elegida) return
-    const motivo = await validarFotoEjercicio(elegida)
-    if (selector.current) selector.current.value = ''
-    if (motivo) return setError(motivo)
-    setError('')
-    setQuitarFoto(false)
-    setArchivo(elegida)
+  // Tras guardar o eliminar: recarga la lista y borra el archivo de la foto que sobra, si la hay.
+  async function terminar(fotoSobrante: string | null, hecho: string) {
+    await onGuardado()
+    const aviso = await borrarFotoSobrante(fotoSobrante)
+    setOcupado(false)
+    if (aviso) return setError(`${hecho}. ${aviso}`)
+    onCerrar()
   }
 
   async function guardar() {
     if (!supabase || !ejercicio.id) return
     if (!nombre.trim()) return setError('Ponle un nombre al ejercicio.')
-    setGuardando(true)
+    setOcupado(true)
     setError('')
+    let fotoUrl: string | null = null
+    let fotoSobrante: string | null = null
     try {
-      const fotoUrl = archivo ? await subirFotoEjercicio(archivo) : null
-      const { error: fallo } = await supabase.rpc('update_athlete_exercise', {
+      fotoUrl = foto.archivo ? await subirFotoEjercicio(foto.archivo) : null
+      const { data, error: fallo } = await supabase.rpc('update_athlete_exercise', {
         p_id: ejercicio.id,
         p_nombre: nombre,
         p_grupo: grupo,
         p_equipo: equipo,
         p_foto_url: fotoUrl,
-        p_quitar_foto: quitarFoto && !archivo,
+        p_quitar_foto: foto.quitar && !foto.archivo,
       })
       if (fallo) throw new Error(fallo.message)
-      await onGuardado()
-      onCerrar()
+      fotoSobrante = data as string | null
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : 'No se pudo guardar el ejercicio.')
-    } finally {
-      setGuardando(false)
+      // No se guardó: la foto recién subida quedó sin usar y se borra.
+      const aviso = await borrarFotoSobrante(fotoUrl)
+      setOcupado(false)
+      return setError(`${fallo instanceof Error ? fallo.message : 'No se pudo guardar el ejercicio.'} ${aviso}`.trim())
     }
+    await terminar(fotoSobrante, 'Los cambios se guardaron')
+  }
+
+  async function eliminar() {
+    if (!supabase || !ejercicio.id) return
+    setOcupado(true)
+    setError('')
+    const { data, error: fallo } = await supabase.rpc('delete_athlete_exercise', { p_id: ejercicio.id })
+    if (fallo) {
+      setOcupado(false)
+      return setError(fallo.message)
+    }
+    await terminar(data as string | null, 'El ejercicio se eliminó')
   }
 
   return (
@@ -72,17 +76,7 @@ export function EditarEjercicio({ ejercicio, onCerrar, onGuardado }: { ejercicio
         </Notice>
       )}
       <div className="grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)]">
-        <div className="grid content-start gap-2">
-          <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface)]">
-            {fotoActual ? <img src={fotoActual} alt="" className="h-full w-full object-cover" /> : <Dumbbell size={22} aria-hidden="true" className="text-[var(--ax-muted)]" />}
-          </div>
-          <input ref={selector} type="file" accept="image/webp,image/jpeg,image/png" className="sr-only" tabIndex={-1} onChange={(e) => void elegirFoto(e.target.files?.[0])} />
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" icon={ImagePlus} onClick={() => selector.current?.click()}>{fotoActual ? 'Cambiar foto' : 'Subir foto'}</Button>
-            {fotoActual && <Button variant="ghost" size="sm" icon={Trash2} onClick={() => { setArchivo(null); setVistaPrevia(null); setQuitarFoto(true) }}>Quitar</Button>}
-          </div>
-          <p className="text-xs text-[var(--ax-muted)]">WebP, JPG o PNG. Hasta 5 MB y {FOTO_MAX_LADO} px por lado.</p>
-        </div>
+        <CampoFoto fotoActual={ejercicio.foto_url ?? null} onCambio={setFoto} />
         <div className="grid content-start gap-3">
           <label className="block">
             <FieldLabel>Nombre *</FieldLabel>
@@ -102,10 +96,29 @@ export function EditarEjercicio({ ejercicio, onCerrar, onGuardado }: { ejercicio
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" onClick={onCerrar} disabled={guardando}>Cancelar</Button>
-        <Button variant="primary" onClick={() => void guardar()} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar cambios'}</Button>
-      </div>
+      {confirmando ? (
+        <div
+          role="alertdialog"
+          aria-label={`Eliminar ${ejercicio.nombre}`}
+          className="ax-drop-in flex flex-col gap-3 rounded-[14px] border border-[var(--ax-danger-line)] bg-[var(--ax-danger-soft)] p-4"
+        >
+          <p className="text-sm font-semibold leading-5 text-[var(--ax-text)] [overflow-wrap:anywhere]">
+            ¿Eliminar «{ejercicio.nombre}»? Se borra el ejercicio y su foto, y se quita de las rutinas que lo usan.
+          </p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setConfirmando(false)} disabled={ocupado}>Volver</Button>
+            <Button variant="danger" size="sm" onClick={() => void eliminar()} disabled={ocupado}>{ocupado ? 'Eliminando…' : 'Eliminar ejercicio'}</Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setConfirmando(true)} disabled={ocupado}>Eliminar ejercicio</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={onCerrar} disabled={ocupado}>Cancelar</Button>
+            <Button variant="primary" onClick={() => void guardar()} disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar cambios'}</Button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

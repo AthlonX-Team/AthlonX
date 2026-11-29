@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { GRUPO_LABEL, GRUPOS, Ejercicio, Limites } from '../../../lib/exercises'
 import { Badge, Button, EmptyState, Segment, inputClass } from '../../mi-equipo/ui'
 import { EditarEjercicio } from './editar-ejercicio'
-import { FormularioEjercicio } from './formulario-ejercicio'
+import { DatosEjercicio, FormularioEjercicio } from './formulario-ejercicio'
 import { Paginador } from './paginador'
 import { TarjetaEjercicio } from './tarjeta-ejercicio'
 
@@ -27,7 +27,7 @@ export function SelectorEjercicios({
   limites: Limites | null
   usados: number
   onElegir?: (e: Ejercicio, propio: boolean) => void
-  onCrear: (datos: { nombre: string; grupo: string; equipo: string }) => Promise<void>
+  onCrear: (datos: DatosEjercicio) => Promise<void>
   porPagina?: number
   // Si se pasa, los ejercicios propios se pueden editar y se avisa al guardar para recargar la lista.
   onActualizado?: () => Promise<void> | void

@@ -36,12 +36,13 @@ export default function TrainingPage() {
     if (pestana === 'ejercicios') void cargarEjercicios()
   }, [pestana])
 
-  async function crearEjercicio(datos: { nombre: string; grupo: string; equipo: string }) {
+  async function crearEjercicio(datos: { nombre: string; grupo: string; equipo: string; fotoUrl?: string }) {
     if (!supabase) throw new Error('La conexión no está disponible.')
     const { error } = await supabase.rpc('save_athlete_exercise', {
       p_nombre: datos.nombre,
       p_grupo: datos.grupo,
       p_equipo: datos.equipo || null,
+      p_foto_url: datos.fotoUrl ?? null,
     })
     if (error) throw new Error(error.message)
     await cargarEjercicios()

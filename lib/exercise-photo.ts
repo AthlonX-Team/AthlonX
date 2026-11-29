@@ -1,5 +1,5 @@
 import { FOTO_MAX_BYTES, FOTO_MAX_LADO, FOTO_TIPOS } from './exercises'
-import { subirArchivo } from './file-upload'
+import { borrarFotoPublica, subirArchivo } from './file-upload'
 import { supabase } from './supabase'
 
 const EXTENSIONES: Record<string, string> = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }
@@ -31,4 +31,21 @@ export async function subirFotoEjercicio(archivo: File): Promise<string> {
   const resultado = await subirArchivo({ archivo, tipo: 'imagen', ruta: `ejercicio/${data.user.id}/${nombre}` })
   if (!resultado.url) throw new Error('No se pudo obtener la dirección de la foto.')
   return resultado.url
+}
+
+// Borra el archivo de una foto que el ejercicio ya no usa. La ruta es lo que va después del dominio.
+export async function borrarFotoEjercicio(url: string) {
+  await borrarFotoPublica(new URL(url).pathname.replace(/^\//, ''))
+}
+
+// Borra el archivo de una foto sobrante y devuelve un aviso si no se pudo.
+// No lanza: el cambio principal ya se hizo y el aviso se muestra aparte.
+export async function borrarFotoSobrante(url: string | null | undefined): Promise<string> {
+  if (!url) return ''
+  try {
+    await borrarFotoEjercicio(url)
+    return ''
+  } catch (fallo) {
+    return `No se pudo borrar el archivo de la foto${fallo instanceof Error ? `: ${fallo.message}` : ''}.`
+  }
 }

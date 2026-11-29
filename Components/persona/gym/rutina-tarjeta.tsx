@@ -56,7 +56,7 @@ export function RutinaTarjeta({
 
       <ul className="mt-3 grid gap-2">
         {rutina.ejercicios.map((e) => {
-          const imagen = imagenEjercicio(e.imagenes?.[0])
+          const imagen = e.foto_url ?? imagenEjercicio(e.imagenes?.[0])
           const detalle = [e.series && e.repeticiones ? `${e.series} × ${e.repeticiones}` : null, e.peso ? `${e.peso} ${e.unidad ?? 'kg'}` : null, e.descanso_seg ? `${e.descanso_seg} s` : null]
             .filter(Boolean)
             .join(' · ')

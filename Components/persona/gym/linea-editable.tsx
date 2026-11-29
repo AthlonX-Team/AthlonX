@@ -24,7 +24,7 @@ export function LineaEditable({
   onMover: (clave: string, paso: number) => void
   onQuitar: (clave: string) => void
 }) {
-  const imagen = imagenEjercicio(linea.imagenes?.[0])
+  const imagen = linea.foto_url ?? imagenEjercicio(linea.imagenes?.[0])
   return (
     <li className="grid gap-3 rounded-[12px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] p-3 lg:flex lg:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">

@@ -34,6 +34,22 @@ export async function subirArchivo({
   return cuerpo
 }
 
+// Borra una foto de ejercicio de R2. El servidor solo deja borrar lo que está en la carpeta de la propia persona.
+export async function borrarFotoPublica(ruta: string) {
+  if (!supabase) throw new Error('La conexión no está disponible.')
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('Inicia sesión para borrar archivos.')
+
+  const respuesta = await fetch('/api/archivos/borrar', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ruta }),
+  })
+  const cuerpo = await respuesta.json().catch(() => ({}))
+  if (!respuesta.ok) throw new Error(cuerpo?.error ?? 'No se pudo borrar el archivo.')
+}
+
 // Abre un archivo privado. La ruta del servidor comprueba el permiso antes de entregarlo.
 async function abrirArchivoPrivado(endpoint: string, ruta: string) {
   if (!supabase) throw new Error('La conexión no está disponible.')

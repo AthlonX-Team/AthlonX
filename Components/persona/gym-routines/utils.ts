@@ -12,6 +12,7 @@ export function nuevaLinea(e: Ejercicio, propio: boolean): Borrador {
     grupo: e.grupo,
     equipo: e.equipo,
     imagenes: e.imagenes ?? [],
+    foto_url: propio ? (e.foto_url ?? null) : null,
     series: 4,
     repeticiones: '10',
     peso: null,

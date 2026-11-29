@@ -2,10 +2,12 @@
 
 import { Info } from 'lucide-react'
 import { useState } from 'react'
+import { borrarFotoSobrante, subirFotoEjercicio } from '../../../lib/exercise-photo'
 import { GRUPO_LABEL, GRUPOS, Limites } from '../../../lib/exercises'
 import { Button, FieldLabel, Notice, inputClass } from '../../mi-equipo/ui'
+import { CambioFoto, CampoFoto } from './campo-foto'
 
-type DatosEjercicio = { nombre: string; grupo: string; equipo: string }
+export type DatosEjercicio = { nombre: string; grupo: string; equipo: string; fotoUrl?: string }
 
 const vacio: DatosEjercicio = { nombre: '', grupo: 'pecho', equipo: '' }
 
@@ -22,6 +24,7 @@ export function FormularioEjercicio({
   onCreado: () => void
 }) {
   const [nuevo, setNuevo] = useState<DatosEjercicio>(vacio)
+  const [foto, setFoto] = useState<CambioFoto>({ archivo: null, quitar: false })
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
   const sinCupo = Boolean(limites && !limites.pro && usados >= limites.propios)
@@ -30,15 +33,19 @@ export function FormularioEjercicio({
     if (!nuevo.nombre.trim()) return setError('Ponle un nombre al ejercicio.')
     setGuardando(true)
     setError('')
+    let fotoUrl: string | undefined
     try {
-      await onCrear(nuevo)
-      setNuevo(vacio)
-      onCreado()
+      if (foto.archivo) fotoUrl = await subirFotoEjercicio(foto.archivo)
+      await onCrear({ ...nuevo, fotoUrl })
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : 'No se pudo crear el ejercicio.')
-    } finally {
+      // No se creó: la foto recién subida quedó sin usar y se borra.
+      const aviso = await borrarFotoSobrante(fotoUrl)
       setGuardando(false)
+      return setError(`${fallo instanceof Error ? fallo.message : 'No se pudo crear el ejercicio.'} ${aviso}`.trim())
     }
+    setGuardando(false)
+    setNuevo(vacio)
+    onCreado()
   }
 
   return (
@@ -72,6 +79,9 @@ export function FormularioEjercicio({
           <FieldLabel>Equipo</FieldLabel>
           <input className={inputClass} value={nuevo.equipo} placeholder="Barra, mancuerna…" onChange={(e) => setNuevo({ ...nuevo, equipo: e.target.value })} />
         </label>
+      </div>
+      <div className="max-w-[200px]">
+        <CampoFoto fotoActual={null} onCambio={setFoto} />
       </div>
       <p className="text-xs text-[var(--ax-muted)]">Aquí solo defines el movimiento. Las series y repeticiones van en la rutina.</p>
       <div className="flex justify-end">
