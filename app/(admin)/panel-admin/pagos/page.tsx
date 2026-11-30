@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { callPanel, useAdminAccess } from '../../../../Components/admin/admin-shell'
 import { Badge, Button, Card, CardHeader, FieldLabel, Notice, PageHeader, Select, inputClass } from '../../../../Components/mi-equipo/ui'
 import { hasPermission } from '../../../../lib/admin'
+import { supabase } from '../../../../lib/supabase'
 
 type Plan = { code: string; name: string; price: number; active: boolean; ends_at: string | null }
 type Account = { account_type: 'persona' | 'equipo' | 'organizacion'; account_id: string; name: string; code: string; plans: Plan[] }
@@ -27,11 +28,50 @@ export default function PagosPage() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
   const [recent, setRecent] = useState<ManualPayment[]>([])
+  const [yappy, setYappy] = useState<{ merchant_id: string; environment: string; secret_hint: string | null } | null>(null)
+  const [merchantId, setMerchantId] = useState('')
+  const [environment, setEnvironment] = useState('pruebas')
+  const [secret, setSecret] = useState('')
+  const [savingYappy, setSavingYappy] = useState(false)
+  const [yappyMessage, setYappyMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
 
   const loadRecent = () => callPanel<ManualPayment[]>('platform_admin_manual_payments').then(setRecent).catch(() => undefined)
   useEffect(() => {
-    if (allowed) void loadRecent()
+    if (!allowed) return
+    void loadRecent()
+    callPanel<{ merchant_id?: string; environment?: string; secret_hint?: string | null }>('platform_yappy_status')
+      .then((status) => {
+        if (status.merchant_id) {
+          setYappy({ merchant_id: status.merchant_id, environment: status.environment ?? 'pruebas', secret_hint: status.secret_hint ?? null })
+          setMerchantId(status.merchant_id)
+          setEnvironment(status.environment ?? 'pruebas')
+        }
+      })
+      .catch(() => undefined)
   }, [allowed])
+
+  async function saveYappy() {
+    setSavingYappy(true)
+    setYappyMessage(null)
+    try {
+      if (!supabase) throw new Error('La conexión no está disponible.')
+      const { data } = await supabase.auth.getSession()
+      const response = await fetch('/api/panel/yappy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
+        body: JSON.stringify({ merchantId, environment, secret }),
+      })
+      const result = (await response.json()) as { ok?: boolean; error?: string }
+      if (!response.ok || !result.ok) throw new Error(result.error || 'No se pudo guardar.')
+      setSecret('')
+      setYappyMessage({ tone: 'success', text: 'Yappy de AthlonX guardado. Ya se pueden cobrar los planes.' })
+      setYappy({ merchant_id: merchantId, environment, secret_hint: yappy?.secret_hint ?? null })
+    } catch (err) {
+      setYappyMessage({ tone: 'danger', text: (err as Error).message })
+    } finally {
+      setSavingYappy(false)
+    }
+  }
 
   if (!allowed)
     return (
@@ -89,6 +129,27 @@ export default function PagosPage() {
           {message.text}
         </Notice>
       )}
+
+      <Card className="space-y-4">
+        <CardHeader id="yappy-athlonx" title="Yappy de AthlonX" subtitle={yappy ? `Configurado: comercio ${yappy.merchant_id} · ${yappy.environment === 'produccion' ? 'producción' : 'pruebas'}` : 'Sin configurar: los planes no se pueden cobrar con Yappy todavía.'} />
+        {yappyMessage && <Notice tone={yappyMessage.tone} icon={yappyMessage.tone === 'success' ? Check : Info}>{yappyMessage.text}</Notice>}
+        <div className="grid gap-4 md:grid-cols-3">
+          <label className="block">
+            <FieldLabel>ID del comercio</FieldLabel>
+            <input className={inputClass} value={merchantId} onChange={(e) => setMerchantId(e.target.value.trim())} placeholder="Como aparece en Yappy Comercial" />
+          </label>
+          <Select label="Ambiente" value={environment} onChange={setEnvironment} options={[{ value: 'pruebas', label: 'Pruebas' }, { value: 'produccion', label: 'Producción (dinero real)' }]} />
+          <label className="block">
+            <FieldLabel>Clave secreta{yappy?.secret_hint ? ` (termina en ${yappy.secret_hint})` : ''}</FieldLabel>
+            <input type="password" autoComplete="off" className={inputClass} value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={yappy ? 'Dejar vacío para no cambiarla' : 'Pégala aquí una vez'} />
+          </label>
+        </div>
+        <div className="flex justify-end">
+          <Button variant="primary" disabled={savingYappy || !merchantId || (!secret && !yappy)} onClick={() => void saveYappy()}>
+            {savingYappy ? 'Verificando…' : 'Guardar Yappy'}
+          </Button>
+        </div>
+      </Card>
 
       <Card className="space-y-4">
         <CardHeader id="buscar-cuenta" title="1. Buscar la cuenta" subtitle="Usa el código AthlonX que el cliente puso en la descripción del pago (AX-PER-…, AX-EQP-… o AX-ORG-…)." />

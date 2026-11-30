@@ -1,12 +1,15 @@
 'use client'
 
 import { Button, inputClass } from '../mi-equipo/ui'
+import { PlanYappyPay } from './plan-yappy-pay'
 import { priceLabel } from './plan-labels'
 import type { CatalogPlan } from '../../lib/account-plans'
 
 // Dos opciones separadas para comprar un plan: pagar con tarjeta, o aplicar un código promocional.
 export function PlanPurchaseOptions({
   plan,
+  accountType,
+  accountId,
   renewal = false,
   code,
   onCode,
@@ -16,6 +19,8 @@ export function PlanPurchaseOptions({
   onCancel,
 }: {
   plan: CatalogPlan
+  accountType: string
+  accountId: string
   renewal?: boolean
   code: string
   onCode: (value: string) => void
@@ -27,19 +32,9 @@ export function PlanPurchaseOptions({
   return (
     <section className="flex flex-col gap-5">
       <p className="font-display text-[30px] uppercase leading-none text-[var(--ax-accent-text)]">{renewal ? 'Renovar' : 'Comprar'} {plan.name}</p>
-      <div className="grid gap-4 md:grid-cols-2">
-        <article className="flex flex-col gap-4 rounded-[20px] border border-[var(--ax-accent)] bg-[var(--ax-surface)] p-6">
-          <p className="font-display text-[26px] uppercase leading-none">Pagar con tarjeta</p>
-          <p className="text-[22px] font-semibold text-[var(--ax-text)]">{priceLabel(plan)}</p>
-          <p className="text-sm text-[var(--ax-muted)]">
-            {renewal
-              ? 'Pago de un mes. Si tu plan sigue activo, el mes nuevo se suma desde tu vencimiento: no pierdes días.'
-              : 'Pago de un mes. No se renueva solo: te avisaremos por correo 3 días y 1 día antes de que venza.'}
-          </p>
-          <Button variant="primary" className="mt-auto w-full" disabled={saving} onClick={onPay}>
-            Pagar con tarjeta
-          </Button>
-        </article>
+      <PlanYappyPay plan={plan} accountType={accountType} accountId={accountId} renewal={renewal} />
+      <div className="grid gap-4">
+        {/* Pago con tarjeta de PagueloFacil: oculto (Edwin, 2026-11-30). El cobro de planes será con Yappy. */}
         <article className="flex flex-col gap-4 rounded-[20px] border border-[var(--ax-line)] bg-[var(--ax-surface)] p-6">
           <p className="font-display text-[26px] uppercase leading-none">Código promocional</p>
           <p className="text-sm text-[var(--ax-muted)]">Si tienes un código, aplícalo aquí. No necesitas pagar con tarjeta si el código cubre el plan.</p>

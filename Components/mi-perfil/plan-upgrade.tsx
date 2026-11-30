@@ -140,6 +140,8 @@ export function PlanUpgrade({
         <div ref={promoRef}>
           <PlanPurchaseOptions
             plan={selectedPlan}
+            accountType={accountType}
+            accountId={accountId}
             renewal={currentCodes.includes(selectedPlan.code)}
             code={code}
             onCode={setCode}

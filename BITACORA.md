@@ -3,6 +3,20 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-30 · claude/great-ritchie-2n8uq9 → main · nube — Planes con Yappy de AthlonX (sin PagueloFacil)
+
+**Decisiones de Edwin**: los planes se cobran con el Yappy Comercial de AthlonX (1 % de comisión); PagueloFacil queda oculto. Precios: Pro de atleta, entrenador y equipo, US$ 4.99 al mes.
+
+**Qué se hizo**
+- Compra: en "Mejorar plan" aparece la tarjeta **Renovar/Comprar … con Yappy**. El cliente escribe su número de Yappy y pulsa el botón; el servidor crea la orden (`/api/pagos/yappy/crear`) y Yappy continúa el pago, igual que las cuotas de equipo. Se quitó la opción de tarjeta de PagueloFacil.
+- Aviso de Yappy (`/api/pagos/yappy/ipn`): se verifica la firma con la clave del comercio de AthlonX y `platform_yappy_complete` aprueba el pago con la misma lógica que un pago automático (fechas, renovación y correo "pago aprobado"). Un aviso repetido no suma otro mes.
+- Panel admin › Pagos: tarjeta **Yappy de AthlonX** (ID del comercio, ambiente y clave secreta). La clave se cifra en el servidor y no vuelve a mostrarse; antes de guardar se comprueba el comercio con Yappy.
+- Se conserva el registro manual de pagos como respaldo.
+
+**Migraciones**: `supabase/platform-yappy-migration.sql` (aplicada). Tabla `platform_yappy_account` (una fila, solo service_role) y funciones `platform_can_manage_yappy`, `platform_yappy_status` y `platform_yappy_complete`. Probado sin guardar: el primer aviso aprueba el plan, un aviso repetido no hace nada, una orden inexistente se ignora y el correo `pago_aprobado` se genera.
+
+**Pendiente**: Edwin guarda el ID del comercio, el ambiente y la clave secreta en el panel admin. Después, probar un pago real en pruebas y luego en producción. Falta también la pantalla de compra con sesión real.
+
 ## 2026-11-30 · claude/great-ritchie-2n8uq9 → main · nube — Panel admin: registrar pagos a mano (PagueloFacil sin API)
 
 **Contexto**: PagueloFacil dijo que integrar la recurrencia con su API exige PCI DSS, y que sus "Pagos Recurrentes" usados desde su panel no lo exigen. Edwin decidió no usar la API. Sin API ni webhook, AthlonX no se entera de los cobros.
