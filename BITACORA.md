@@ -3,6 +3,20 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-30 · jose-web-functions · nube — Quitar a un jugador del equipo: un solo paso
+
+**Qué pasaba** (Jose, cuenta de equipo): había que quitar al jugador dos veces; tras la primera quedaba sin dorsal ni posición y ya no dejaba reasignarle rol, dorsal o posición (solo echarlo); y al volver a unirse tenía el mismo dorsal y posición. Causa: "Quitar del equipo" llamaba a `remove_team_player_from_division`, que solo borraba la fila de `team_players`; la membresía de atleta (`team_user_memberships`) seguía, y la persona reaparecía en la lista a partir de la membresía, sin fila de plantilla (por eso sin dorsal ni posición y sin poder editarlos: no hay `playerId`). La segunda vez sí se usaba `remove_team_member_role_from_division`. Además, el dorsal y la posición están en `players`, que es una ficha por persona (única por `user_id`), y nunca se tocaba: el disparador `sync_team_athlete_membership_to_roster` la reutilizaba al volver a unirse.
+
+**Qué se hizo**: nueva `remove_team_athlete(p_team_id, p_user_id, p_player_id)` (solo owner o directivo activo del equipo): en una sola operación borra la fila de plantilla y las membresías de atleta del equipo, y limpia el dorsal y la posición de la ficha si la persona ya no está en ninguna otra plantilla (los jugadores temporales de torneo no se tocan). Falla con mensaje claro si la persona no estaba. La usan "Quitar del equipo" (`team-roster-actions.ts`) y, en Configuración, quitar un jugador o un miembro con rol atleta (`team-division-settings .../part-2.ts`). El texto de confirmación avisa del dorsal y la posición. Las otras funciones no cambian: `remove_team_member_role_from_division` sigue para staff y directiva.
+
+**Archivos clave**: `supabase/team-remove-athlete-migration.sql` (nueva, **sin aplicar**), `Components/mi-equipo/team-roster-card/team-roster-actions.ts` y `team-roster-rows.tsx`, `Components/team-division-settings/.../actions/part-2.ts`.
+
+**Estado de los datos** (solo lectura, antes de aplicar): 1 persona a medio quitar: Jose Gutiérrez en KFC Clan (membresía de atleta activa con división, sin fila en `team_players`) y su ficha conserva dorsal 31 y posición "Ala derecho" sin equipo. No hay jugadores en varios equipos ni personas con varias fichas. Limitación conocida: como dorsal y posición son de la persona y no del equipo, si alguien jugara en dos equipos compartiría dorsal; hoy no ocurre.
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla.
+
+**Pendiente**: aplicar la migración (requiere confirmación) y no pasar a `main` antes, porque "Quitar del equipo" fallaría. Después, probar con Jose en KFC Clan: quitarlo una vez (debe desaparecer y limpiar su dorsal), volver a invitarlo (debe entrar sin dorsal ni posición) y comprobar que se puede editar su dorsal y posición.
+
 ## 2026-11-29 · jose-web-functions · nube — Campos de texto largo: texto pegado al borde de arriba
 
 **Qué se hizo**: el estilo compartido `inputClass` fija `h-10` (40 px) y no tiene relleno vertical, pensado para inputs de una línea. Los `<textarea>` que lo reutilizaban quedaban con ese alto en lugar de las filas que pedían (`rows`) y con el texto y el placeholder pegados al borde superior (visto en "Descripción de la lesión" y "Recuperación"). Ahora `Components/mi-equipo/ui/utils.ts` separa un estilo base sin alto: `inputClass` (igual que antes, con `h-10`) y el nuevo `textareaClass` (`py-2.5 leading-5`, el alto lo da `rows`), exportado desde `mi-equipo/ui`. Se aplicó a los 5 textareas que usaban `inputClass` a secas: Descripción y Recuperación de la lesión, descripción de la encuesta (`survey-builder.tsx`), pregunta de párrafo (`survey-question-input.tsx`) y comentario del entrenador (`team-session-last.tsx`). No se tocaron los textareas que ya traían su propio ajuste (`min-h-24 py-3`, `h-20 py-2`, etc.).

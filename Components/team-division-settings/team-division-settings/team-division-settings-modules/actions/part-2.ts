@@ -21,7 +21,7 @@ export function createTeamdivisionsettingsPart2(ctx: ReturnType<typeof useTeamdi
     if (!supabase || !teamId) return
     if (!window.confirm('¿Seguro que deseas quitar este jugador de la plantilla?')) return
     setActionKey(`player-${playerId}`)
-    const { error } = await supabase.rpc('remove_team_player_from_division', { p_team_id: teamId, p_player_id: playerId })
+    const { error } = await supabase.rpc('remove_team_athlete', { p_team_id: teamId, p_player_id: playerId })
     setActionKey('')
     if (error) return setMessage(error.message)
     await loadData()
@@ -31,7 +31,11 @@ export function createTeamdivisionsettingsPart2(ctx: ReturnType<typeof useTeamdi
     if (!supabase || !teamId) return
     if (!window.confirm(`¿Seguro que deseas quitar a "${member.full_name}" de este rol?`)) return
     setActionKey(`member-${member.user_id}-${member.role}-${member.division_id || 'global'}`)
-    const { error } = await supabase.rpc('remove_team_member_role_from_division', { p_team_id: teamId, p_user_id: member.user_id, p_role: member.role, p_division_id: member.division_id })
+    // Un jugador se quita completo (plantilla y membresía); los demás roles, solo ese rol de esa división.
+    const { error } =
+      member.role === 'atleta'
+        ? await supabase.rpc('remove_team_athlete', { p_team_id: teamId, p_user_id: member.user_id })
+        : await supabase.rpc('remove_team_member_role_from_division', { p_team_id: teamId, p_user_id: member.user_id, p_role: member.role, p_division_id: member.division_id })
     setActionKey('')
     if (error) return setMessage(error.message)
     await loadData()

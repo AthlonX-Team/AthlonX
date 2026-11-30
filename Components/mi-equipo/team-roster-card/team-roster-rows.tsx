@@ -94,7 +94,7 @@ export function TeamRosterRows({
               {open === 'remove' && (
                 <RemoveConfirm
                   name={player.fullName}
-                  detail="Dejará de aparecer en la plantilla y en las próximas convocatorias."
+                  detail="Dejará de aparecer en la plantilla y en las próximas convocatorias. Se borran su dorsal y posición si no está en otro equipo."
                   busy={busyKey === player.key}
                   onCancel={() => setRowPanel(null)}
                   onConfirm={() => onRemove(player)}
