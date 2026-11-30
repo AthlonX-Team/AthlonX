@@ -61,6 +61,7 @@ function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMemb
   }
 
   // Quita solo este rol (y su división); los demás roles de la persona se conservan.
+  // No se ofrece para el jugador: sacarlo es una sola baja (plantilla y membresía), con "Quitar del equipo".
   async function removeRole() {
     if (!supabase) return
     setSaving(true)
@@ -102,7 +103,7 @@ function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMemb
           {saving ? 'Guardando…' : 'Guardar'}
         </Button>
       </div>
-      {confirmingRemove ? (
+      {member.role !== 'atleta' && (confirmingRemove ? (
         <div role="alertdialog" aria-label={`Quitar el rol de ${roleNames[member.role]}`}
           className="ax-drop-in flex flex-col gap-3 rounded-[14px] border border-[var(--ax-danger-line)] bg-[var(--ax-danger-soft)] p-4">
           <p className="text-sm font-semibold leading-5 text-[var(--ax-text)]">¿Quitar el rol de {roleNames[member.role]}? Sus otros roles en el equipo se conservan.</p>
@@ -113,7 +114,7 @@ function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMemb
         </div>
       ) : (
         <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setConfirmingRemove(true)} disabled={saving}>Quitar este rol</Button>
-      )}
+      ))}
       {error && (
         <Notice tone="danger" icon={X}>
           {error}
@@ -124,7 +125,15 @@ function RoleRow({ teamId, member, onSaved }: { teamId: string; member: TeamMemb
 }
 
 // Confirmación inline para quitar a alguien (en lugar de window.confirm).
-export function RemoveConfirm({ name, detail, busy, onCancel, onConfirm }: { name: string; detail: string; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
+export function RemoveConfirm({ name, detail, busy, onCancel, onConfirm, title, confirmLabel = 'Quitar' }: {
+  name: string
+  detail: string
+  busy: boolean
+  onCancel: () => void
+  onConfirm: () => void
+  title?: string
+  confirmLabel?: string
+}) {
   return (
     <div
       role="alertdialog"
@@ -132,7 +141,7 @@ export function RemoveConfirm({ name, detail, busy, onCancel, onConfirm }: { nam
       className="ax-drop-in mt-2 flex flex-col gap-3 rounded-[14px] border border-[var(--ax-danger-line)] bg-[var(--ax-danger-soft)] p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-[var(--ax-text)]">¿Quitar a {name}?</p>
+        <p className="text-sm font-semibold text-[var(--ax-text)]">{title ?? `¿Quitar a ${name}?`}</p>
         <p className="mt-0.5 text-[13px] text-[var(--ax-text-secondary)]">{detail}</p>
       </div>
       <div className="flex shrink-0 gap-2">
@@ -140,7 +149,7 @@ export function RemoveConfirm({ name, detail, busy, onCancel, onConfirm }: { nam
           Cancelar
         </Button>
         <Button variant="danger" size="sm" onClick={onConfirm} disabled={busy}>
-          {busy ? 'Quitando…' : 'Quitar'}
+          {busy ? 'Quitando…' : confirmLabel}
         </Button>
       </div>
     </div>

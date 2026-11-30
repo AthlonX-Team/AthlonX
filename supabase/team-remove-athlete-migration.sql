@@ -2,8 +2,8 @@
 -- y la ficha de la persona (players) guarda su dorsal y su posición. Hasta ahora, quitar una de las dos dejaba la
 -- otra: la persona reaparecía sin dorsal ni posición y sin poder editarla, seguía viendo el equipo en su cuenta, y al
 -- volver a unirse recuperaba el dorsal y la posición de antes.
--- Esta migración mantiene las dos en sincronía sin importar por dónde se quite (quitar del equipo, quitar el rol en
--- "Editar rol y cargo", cambiar el rol de atleta por otro, o las funciones antiguas):
+-- Esta migración mantiene las dos en sincronía sin importar por dónde se quite (quitar del equipo, cambiar el rol de
+-- atleta por otro en "Editar rol y cargo", o las funciones antiguas):
 --   * al borrar o cambiar la membresía de atleta se borra la fila de plantilla;
 --   * al borrar la fila de plantilla se borra la membresía de atleta;
 --   * si la persona ya no está en ninguna plantilla, se limpian su dorsal y su posición.
