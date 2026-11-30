@@ -3,6 +3,19 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-11-30 · claude/great-ritchie-2n8uq9 → main · nube — Panel admin: registrar pagos a mano (PagueloFacil sin API)
+
+**Contexto**: PagueloFacil dijo que integrar la recurrencia con su API exige PCI DSS, y que sus "Pagos Recurrentes" usados desde su panel no lo exigen. Edwin decidió no usar la API. Sin API ni webhook, AthlonX no se entera de los cobros.
+
+**Qué se hizo**: nueva sección **Pagos** del panel admin (`/panel-admin/pagos`, permiso `ingresos`). Se busca la cuenta por su código AX, se elige el plan, el monto y la referencia del cobro en PagueloFacil, y se registra. Migración `supabase/billing-manual-payment-migration.sql` (aplicada):
+- `platform_admin_find_account(p_code)`: cuenta y sus planes de pago, con su vencimiento.
+- `platform_admin_register_payment(p_code, p_plan, p_amount, p_reference)`: crea un `payment_intent` y lo aprueba con `platform_process_paguelofacil_webhook` (operación RECURRENT). Así las fechas (mismo día del mes y día de gracia), la renovación y el correo "pago aprobado" son los mismos que en un pago automático. La referencia se guarda como `cod_oper = 'MANUAL-<ref>'` (única): un pago no se puede registrar dos veces.
+- `platform_admin_manual_payments()`: últimos 20 pagos registrados a mano.
+
+**Verificación**: probado sin guardar como propietario del panel. TITANES (Pro hasta el 9-dic) pasó al 9-ene; se creó el aviso `pago_aprobado`; repetir la referencia se bloquea; un usuario sin permiso queda bloqueado. Aplicado y verificado. Pantalla probada en local con datos simulados (escritorio y móvil). tsc, eslint, `node --test` 66/66, build.
+
+**Pendiente**: en "Mejorar plan", mostrar el enlace de pago recurrente de PagueloFacil de cada plan y pedir al cliente que ponga su código AX en la descripción. Falta que Edwin cree los enlaces cuando PagueloFacil apruebe la cuenta.
+
 ## 2026-11-29 · jose-web-functions · nube — Campos de texto largo: texto pegado al borde de arriba
 
 **Qué se hizo**: el estilo compartido `inputClass` fija `h-10` (40 px) y no tiene relleno vertical, pensado para inputs de una línea. Los `<textarea>` que lo reutilizaban quedaban con ese alto en lugar de las filas que pedían (`rows`) y con el texto y el placeholder pegados al borde superior (visto en "Descripción de la lesión" y "Recuperación"). Ahora `Components/mi-equipo/ui/utils.ts` separa un estilo base sin alto: `inputClass` (igual que antes, con `h-10`) y el nuevo `textareaClass` (`py-2.5 leading-5`, el alto lo da `rows`), exportado desde `mi-equipo/ui`. Se aplicó a los 5 textareas que usaban `inputClass` a secas: Descripción y Recuperación de la lesión, descripción de la encuesta (`survey-builder.tsx`), pregunta de párrafo (`survey-question-input.tsx`) y comentario del entrenador (`team-session-last.tsx`). No se tocaron los textareas que ya traían su propio ajuste (`min-h-24 py-3`, `h-20 py-2`, etc.).
