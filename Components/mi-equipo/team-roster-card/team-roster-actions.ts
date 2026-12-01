@@ -4,6 +4,7 @@ import { announceTeamChange } from '../use-team-roster/utils/utils'
 import type { RowPanel } from './team-roster-card'
 
 // Acciones de la plantilla: mover un jugador de división o quitarlo del equipo.
+// Quitarlo es un solo paso en la base de datos: borra su fila de plantilla y sus membresías de atleta.
 // Cada acción marca el jugador como ocupado, guarda el resultado en el aviso y recarga la lista.
 export function createTeamRosterActions({
   teamId,
@@ -42,15 +43,11 @@ export function createTeamRosterActions({
   async function remove(player: RosterPlayer) {
     if (!supabase) return
     setBusyKey(player.key)
-    const { error: rpcError } =
-      player.source === 'roster' && player.playerId
-        ? await supabase.rpc('remove_team_player_from_division', { p_team_id: teamId, p_player_id: player.playerId })
-        : await supabase.rpc('remove_team_member_role_from_division', {
-            p_team_id: teamId,
-            p_user_id: player.userId,
-            p_role: 'atleta',
-            p_division_id: player.divisionId,
-          })
+    const { error: rpcError } = await supabase.rpc('remove_team_athlete', {
+      p_team_id: teamId,
+      p_user_id: player.userId,
+      p_player_id: player.playerId,
+    })
     setBusyKey('')
     if (rpcError) {
       setMessage(rpcError.message)
