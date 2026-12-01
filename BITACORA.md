@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Ingresos del panel: lo que realmente se paga
+
+**Qué pasaba**: `platform_revenue_summary` sumaba el precio de lista de cada cuenta con plan, sin tomar en cuenta códigos promocionales ni descuentos. Mostraba US$ 7.03 cuando solo se había cobrado US$ 1.00.
+
+**Qué se hizo**: `supabase/revenue-paid-amounts-migration.sql` (aplicada). Cada plan activo cuenta por el último cobro pagado de esa cuenta para ese plan, ya con descuento. Un código de 100 % deja 0; los planes sin cobro pagado cuentan 0. Los planes anuales conservan la conversión a mes. Nueva función auxiliar `platform_plan_paid_amounts`.
+
+**Verificación**: comparado con los datos reales, da US$ 1.00 (el cobro de Yappy). tsc y pruebas 66/66.
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Compra con Yappy: permiso de service_role en payment_intents
 
 **Qué pasaba**: al pulsar la compra, el servidor mostraba "permission denied for table payment_intents". La tabla no tenía ningún permiso asignado, ni siquiera para la clave de servicio, así que la ruta no podía marcar la orden de Yappy. El precio de US$ 0.01 se rechazaba antes, con "El plan todavía no tiene un precio cobrable" (el mínimo es US$ 1.00).
