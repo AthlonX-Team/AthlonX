@@ -3,6 +3,17 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Cierre de pendientes: CSV, recordatorio de cuotas y precios
+
+**Qué se hizo**
+- **CSV quitado** de los reportes de organización (Equipos y Torneos); queda solo el PDF.
+- **Recordatorio de cuotas** (`supabase/fee-reminder-unpaid-migration.sql`, aplicada): ahora llega a todos los jugadores activos que no han pagado ni están exonerados en el mes, no solo a los marcados "Pendiente". Si ya pagaron, no reciben nada. Un aviso por jugador y mes, desde el día elegido por el equipo.
+- **Precios**: Atleta Pro y Entrenador Pro estaban en US$ 1.00 y 0.02 (pruebas) y se devolvieron a **US$ 4.99** (`supabase/personal-pro-price-restore-migration.sql`). Equipo Pro ya estaba en 4.99. Pro de organización en **4.99**, sigue inactivo (`supabase/org-pro-price-migration.sql`).
+
+**Pendiente**: borrar los buckets viejos de Supabase. Antes hay que migrar a R2 un avatar de persona, un escudo de equipo y 2 documentos médicos (`health-documents`), que siguen apuntando a Supabase.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build. Recordatorio probado sin guardar: 3 jugadores de TITANES sin pago del mes.
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Compra con Yappy sin dirección; barra de edición solo en secciones editables
 
 **Qué pasaba**: (1) la compra pedía completar la dirección en Información personal, requisito que era de PagueloFacil y no de Yappy. (2) La barra "Estás editando tu perfil" seguía visible en Suscripción, donde no hay nada que editar.

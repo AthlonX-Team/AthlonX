@@ -4,7 +4,7 @@ import { Info } from 'lucide-react'
 import { Button, ButtonLink, Card, CardHeader, FieldLabel, Notice, PageHeader, inputClass } from '../../../../../mi-equipo/ui'
 import { LockedFeature } from '../../../../plan-ui/locked-feature'
 import { TeamsTabs } from '../../../../plan-ui/teams-tabs'
-import { downloadCsv, printReport } from '../../../../plan-ui/utils'
+import { printReport } from '../../../../plan-ui/utils'
 import { TournamentRow } from '../../../tournament-row'
 import { isLeague } from '../../../utils'
 import type { OrgtournamentsviewVm } from '../hooks/use-org-tournaments-view-state'
@@ -135,9 +135,6 @@ export function OrgtournamentsviewBlock1({ vm }: { vm: OrgtournamentsviewVm }) {
               <div className="flex flex-wrap gap-2.5">
                 <Button variant="secondary" onClick={() => printReport(`Torneos · ${organization?.name ?? ''}`, reportHeader, reportRows(), logoOn ? logoUrl : null)}>
                   Descargar PDF
-                </Button>
-                <Button variant="secondary" onClick={() => downloadCsv('torneos.csv', reportHeader, reportRows())}>
-                  Descargar CSV
                 </Button>
               </div>
             </>

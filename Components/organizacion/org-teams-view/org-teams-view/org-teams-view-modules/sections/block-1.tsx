@@ -7,7 +7,7 @@ import { Chip } from '../../../../plan-ui/chip'
 import { LimitMeter } from '../../../../plan-ui/limit-meter'
 import { LockedFeature } from '../../../../plan-ui/locked-feature'
 import { TeamsTabs } from '../../../../plan-ui/teams-tabs'
-import { downloadCsv, printReport } from '../../../../plan-ui/utils'
+import { printReport } from '../../../../plan-ui/utils'
 import { groups } from '../../../utils'
 import type { OrgteamsviewVm } from '../hooks/use-org-teams-view-state'
 
@@ -103,9 +103,6 @@ export function OrgteamsviewBlock1({ vm }: { vm: OrgteamsviewVm }) {
               <div className="flex flex-wrap gap-2.5">
                 <Button variant="secondary" onClick={() => printReport(`Equipos · ${organization?.name ?? ''}`, reportHeader, reportRows(), logoOn ? logoUrl : null)}>
                   Descargar PDF
-                </Button>
-                <Button variant="secondary" onClick={() => downloadCsv('equipos.csv', reportHeader, reportRows())}>
-                  Descargar CSV
                 </Button>
               </div>
             </>
