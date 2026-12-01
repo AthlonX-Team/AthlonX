@@ -46,7 +46,8 @@ export function TeamTreasurersCard({ teamId, members, canEdit }: { teamId: strin
   const full = limit !== null && limit !== undefined && rows.length >= limit
 
   return (
-    <Card title="Tesoreros" description="Ven y registran las finanzas del equipo. No necesitan ser staff: basta con darles el permiso.">
+    <Card title="Tesoreros" description="Ven y registran las finanzas del equipo. Solo se le da el permiso a una persona del staff; si deja de serlo, lo pierde.">
+      {/* `members` trae solo al staff activo del equipo; la base vuelve a comprobarlo al dar el permiso. */}
       {rows.length === 0 && <p className="text-sm text-[var(--ax-muted)]">Todavía no hay tesoreros.</p>}
       {rows.map((row) => (
         <div key={row.user_id} className="flex items-center justify-between gap-3 border-t border-[var(--ax-line)] pt-3">
@@ -63,7 +64,7 @@ export function TeamTreasurersCard({ teamId, members, canEdit }: { teamId: strin
           <label className="block flex-1">
             <FieldLabel>Agregar tesorero</FieldLabel>
             <select className={inputClass} value={selected} onChange={(e) => setSelected(e.target.value)}>
-              <option value="">Elige una persona del equipo</option>
+              <option value="">Elige una persona del staff</option>
               {available.map((m) => (
                 <option key={m.userId} value={m.userId}>
                   {m.fullName}
@@ -75,6 +76,11 @@ export function TeamTreasurersCard({ teamId, members, canEdit }: { teamId: strin
             Dar permiso
           </Button>
         </div>
+      )}
+      {canEdit && !full && available.length === 0 && (
+        <p className="text-sm text-[var(--ax-muted)]">
+          {members.length === 0 ? 'Para nombrar un tesorero, primero asigna el rol de staff a una persona del equipo.' : 'Todo el staff del equipo ya es tesorero.'}
+        </p>
       )}
       {canEdit && full && <LockedFeature label={`Tu plan permite ${limit} ${limit === 1 ? 'tesorero' : 'tesoreros'}`} />}
       {error && (

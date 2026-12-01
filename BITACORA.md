@@ -3,6 +3,17 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Tesoreros: solo staff
+
+**Qué se hizo** (pedido por Edwin): solo una persona con rol staff activo en el equipo puede ser tesorera.
+- Base (`supabase/team-treasurers-staff-only-migration.sql`, **aplicada**): la política "Treasurers manage" exige `team_is_manager` (quien da el permiso) y `team_is_active_staff` (quien lo recibe). El trigger `drop_treasurer_without_staff` en `team_user_memberships` quita el permiso cuando la persona deja de ser staff (cambia de rol, se desactiva o sale del equipo).
+- Se quitó el único tesorero que había: era entrenador, no staff (equipo KFC Clan).
+- Pantalla (`Components/equipo/team-plan/team-treasurers-card.tsx`, `.../team-roles-section.tsx`): la lista muestra solo al staff; texto nuevo; si no hay staff, avisa que primero hay que asignar ese rol.
+
+**Verificación**: prueba en transacción revertida como dueño de un equipo: dar el permiso a quien no es staff se bloquea, a staff se permite, y al quitarle el rol staff el permiso desaparece. Después de aplicar: política y trigger confirmados con consulta de solo lectura. `tsc`, `eslint`, `node --test` (69) y `npm run build` correctos. No se hizo verificación visual con Playwright (cambio de texto y un aviso con las clases existentes).
+
+**Pendiente**: hoy ningún equipo tiene miembros con rol staff; para nombrar tesoreros hay que asignarlo primero.
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Auditoría de seguridad: arreglos
 
 Auditoría de los 14 fallos típicos de apps hechas con IA (OWASP API Top 10 2023 y LLM Top 10 2025). Lo que salió vulnerable, ya arreglado:
