@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Cuenta y Suscripción separadas en equipo y organización
+
+**Qué se hizo**: igual que en la cuenta personal, equipo y organización tienen ahora **Suscripción** (plan, precio, vencimiento y compra con Yappy) y **Cuenta** (correo, tipo de cuenta, código, sesión y salida). El plan salía dentro de Cuenta y no se encontraba.
+
+**Archivos**: `Components/mi-perfil/team-profile-view/utils.ts`, `organization-profile-view/utils.ts`, y los bloques `team-profile-view/.../block-2.tsx` y `organization-profile-view/.../block-1.tsx`.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build. Pendiente revisar en el sitio con una cuenta de equipo.
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Ingresos del panel: lo que realmente se paga
 
 **Qué pasaba**: `platform_revenue_summary` sumaba el precio de lista de cada cuenta con plan, sin tomar en cuenta códigos promocionales ni descuentos. Mostraba US$ 7.03 cuando solo se había cobrado US$ 1.00.
