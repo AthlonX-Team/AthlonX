@@ -140,7 +140,7 @@ export default function PagosPage() {
           </label>
           <Select label="Ambiente" value={environment} onChange={setEnvironment} options={[{ value: 'pruebas', label: 'Pruebas' }, { value: 'produccion', label: 'Producción (dinero real)' }]} />
           <label className="block">
-            <FieldLabel>Clave secreta{yappy?.secret_hint ? ` (termina en ${yappy.secret_hint})` : ''}</FieldLabel>
+            <FieldLabel>Clave secreta{yappy ? ' (guardada)' : ''}</FieldLabel>
             <input type="password" autoComplete="off" className={inputClass} value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={yappy ? 'Dejar vacío para no cambiarla' : 'Pégala aquí una vez'} />
           </label>
         </div>

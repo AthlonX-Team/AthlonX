@@ -33,7 +33,8 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'La clave secreta no tiene el formato de Yappy.' }, { status: 400 })
       }
       ciphertext = await encryptPlatformYappySecret(secret)
-      hint = secret.slice(-4)
+      // Sin pistas de la clave: ni sus últimos caracteres se guardan ni se muestran.
+      hint = undefined
     }
     if (!ciphertext) return NextResponse.json({ error: 'Pega la clave secreta de Yappy.' }, { status: 400 })
 

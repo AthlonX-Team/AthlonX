@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Yappy de AthlonX configurado (producción)
+
+**Estado**: Edwin guardó el ID del comercio y la clave secreta en Panel admin › Pagos. Comprobado en la base: comercio `11b98dc3-…`, ambiente `produccion`, clave cifrada.
+
+**Ajuste**: la tarjeta mostraba los últimos 4 caracteres de la clave. Ya no se guardan ni se muestran (la fila guardada antes conserva esa pista, sin mostrarse). Pendiente: al primer cambio de clave se borra por completo.
+
+**Pendiente**: un pago real de prueba en producción (cobra US$ 4.99 real; conviene hacerlo con una cuenta propia y, después, confirmar que el plan queda activo y llega el correo).
+
 ## 2026-11-30 · claude/great-ritchie-2n8uq9 → main · nube — Planes con Yappy de AthlonX (sin PagueloFacil)
 
 **Decisiones de Edwin**: los planes se cobran con el Yappy Comercial de AthlonX (1 % de comisión); PagueloFacil queda oculto. Precios: Pro de atleta, entrenador y equipo, US$ 4.99 al mes.
