@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Plan Free de organización: un solo torneo en total
+
+**Qué se hizo**: el plan Free de organización permite un solo torneo en toda su vida (antes era un torneo rápido *activo* a la vez, así que al terminarlo podía crear otro). Para crear más hace falta Pro. Pro no cambia: 5 rápidos y 3 oficiales activos.
+
+**Cómo se aplicó**: límite nuevo `torneos_totales` en `plans.limits` (org_free = 1; org_pro sin la clave, o sea sin límite total). El disparador `enforce_org_tournament_limit` cuenta todos los torneos de la organización, sin importar su estado, y solo al crear. El texto de org_free ahora dice "1 torneo en total, con liga o final directa. Para crear más, mejora a Pro."
+
+**Archivos clave**: `supabase/org-free-one-tournament-migration.sql` (**aplicada** el 2026-12-01 en `mlvtsgseneqzihwkiatg`, idempotente).
+
+**Verificación**: prueba en transacción con `rollback` sobre la organización de prueba `aaa` (plan org_free): el primer torneo se crea y el segundo se bloquea con "El plan Free de la organización permite 1 torneo(s) en total. Mejora a Pro para crear más." Después de aplicar: `plans` muestra `torneos_totales: 1` en org_free, ausente en org_pro, y la función contiene la regla nueva.
+
+**Pendiente**: la pantalla de torneos de la organización no muestra aún un aviso previo al intentar crear el segundo (solo aparece el error de la base de datos al enviar). Si se quiere un aviso antes, hace falta un cambio de interfaz.
+
 ## 2026-11-30 · jose-web-functions · nube — Jugador a medio quitar: plantilla y membresía siempre en sincronía
 
 **Qué pasaba** (Jose, cuenta de equipo, con capturas): había que quitar al jugador dos veces; tras la primera quedaba sin dorsal ni posición y no se le podía editar nada (solo echarlo); quitando solo el rol de jugador desde "Editar rol y cargo" la persona seguía viendo el equipo en su propia cuenta, y volviéndola a invitar aparecía duplicada (activa con dorsal 31 y una invitación pendiente); y al volver a unirse tenía el mismo dorsal y posición.
