@@ -26,6 +26,7 @@ export async function callPanel<T>(fn: string, args: Record<string, unknown> = {
 
 const NAV: Array<{ label: string; href: string; permission: Permission | 'equipo' }> = [
   { label: 'Ingresos', href: '/panel-admin', permission: 'ingresos' },
+  { label: 'Pagos', href: '/panel-admin/pagos', permission: 'ingresos' },
   { label: 'Cuentas', href: '/panel-admin/cuentas', permission: 'estadisticas' },
   { label: 'Planes', href: '/panel-admin/planes', permission: 'planes' },
   { label: 'Novedades', href: '/panel-admin/novedades', permission: 'novedades' },

@@ -71,9 +71,9 @@ export function OrganizationprofileviewBlock1({ vm }: { vm: Organizationprofilev
       {section === 'configuracion' && <OrgSettingsSection vm={vm} />}
       {section === 'conexiones' && <ConnectionsSection accountType="organizacion" accountId={organization.id} />}
       {section === 'seguridad' && <SecurityCards email={meta.email} />}
+      {section === 'suscripcion' && <PlanCard accountType="organizacion" accountId={organization.id} />}
       {section === 'cuenta' && (
         <>
-          <PlanCard accountType="organizacion" accountId={organization.id} />
           <Card title="Datos de la cuenta" description="Información de acceso. Solo el dueño de la cuenta la ve.">
             <FieldGrid>
               <ReadValue label="Correo de acceso" value={meta.email} />

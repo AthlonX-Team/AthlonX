@@ -25,7 +25,7 @@ export function createOrganizationprofileviewPart2(ctx: ReturnType<typeof useOrg
         </>
       }
       canEdit={canEdit && editableSections.includes(section)}
-      editing={editing}
+      editing={editing && editableSections.includes(section)}
       onEdit={startEdit}
     />
   )

@@ -41,7 +41,7 @@ export function createPersonaprofileviewPart2(ctx: ReturnType<typeof usePersonap
         </Chip>
       ))}
       canEdit={editableSections.includes(section)}
-      editing={editing}
+      editing={editing && editableSections.includes(section)}
       onEdit={startEdit}
     />
   )

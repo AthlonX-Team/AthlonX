@@ -18,6 +18,72 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 **Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 64/66 (los 2 fallos son de torneos, previos). Sin captura de pantalla ni prueba de la migración.
 
 **Pendiente**: aplicar la migración (requiere confirmación) y no pasar a `main` antes, porque "Quitar del equipo" fallaría. Probar con una prueba revertida en la base de datos: quitar por cada camino, cambiar el rol de atleta a otro, y reinvitar. Después, con Jose en KFC Clan: quitarlo, volver a invitarlo (debe entrar sin dorsal ni posición) y asignarle dorsal y posición.
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Compra con Yappy sin dirección; barra de edición solo en secciones editables
+
+**Qué pasaba**: (1) la compra pedía completar la dirección en Información personal, requisito que era de PagueloFacil y no de Yappy. (2) La barra "Estás editando tu perfil" seguía visible en Suscripción, donde no hay nada que editar.
+
+**Qué se hizo**: se quitó el requisito de dirección de `/api/pagos/yappy/crear`. La barra de edición solo aparece en las secciones que se pueden editar (persona, equipo y organización).
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build.
+
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Cuenta y Suscripción separadas en equipo y organización
+
+**Qué se hizo**: igual que en la cuenta personal, equipo y organización tienen ahora **Suscripción** (plan, precio, vencimiento y compra con Yappy) y **Cuenta** (correo, tipo de cuenta, código, sesión y salida). El plan salía dentro de Cuenta y no se encontraba.
+
+**Archivos**: `Components/mi-perfil/team-profile-view/utils.ts`, `organization-profile-view/utils.ts`, y los bloques `team-profile-view/.../block-2.tsx` y `organization-profile-view/.../block-1.tsx`.
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build. Pendiente revisar en el sitio con una cuenta de equipo.
+
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Ingresos del panel: lo que realmente se paga
+
+**Qué pasaba**: `platform_revenue_summary` sumaba el precio de lista de cada cuenta con plan, sin tomar en cuenta códigos promocionales ni descuentos. Mostraba US$ 7.03 cuando solo se había cobrado US$ 1.00.
+
+**Qué se hizo**: `supabase/revenue-paid-amounts-migration.sql` (aplicada). Cada plan activo cuenta por el último cobro pagado de esa cuenta para ese plan, ya con descuento. Un código de 100 % deja 0; los planes sin cobro pagado cuentan 0. Los planes anuales conservan la conversión a mes. Nueva función auxiliar `platform_plan_paid_amounts`.
+
+**Verificación**: comparado con los datos reales, da US$ 1.00 (el cobro de Yappy). tsc y pruebas 66/66.
+
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Compra con Yappy: permiso de service_role en payment_intents
+
+**Qué pasaba**: al pulsar la compra, el servidor mostraba "permission denied for table payment_intents". La tabla no tenía ningún permiso asignado, ni siquiera para la clave de servicio, así que la ruta no podía marcar la orden de Yappy. El precio de US$ 0.01 se rechazaba antes, con "El plan todavía no tiene un precio cobrable" (el mínimo es US$ 1.00).
+
+**Qué se hizo**: `supabase/payment-intents-service-grant-migration.sql` (aplicada): `grant select, insert, update to service_role`. Verificado con `has_table_privilege`. La app sigue sin acceso directo; las funciones security definer no cambian.
+
+**Pendiente**: volver a probar la compra con el precio de prueba de US$ 1.00 y después restaurar US$ 4.99.
+
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Yappy de AthlonX configurado (producción)
+
+**Estado**: Edwin guardó el ID del comercio y la clave secreta en Panel admin › Pagos. Comprobado en la base: comercio `11b98dc3-…`, ambiente `produccion`, clave cifrada.
+
+**Ajuste**: la tarjeta mostraba los últimos 4 caracteres de la clave. Ya no se guardan ni se muestran (la fila guardada antes conserva esa pista, sin mostrarse). Pendiente: al primer cambio de clave se borra por completo.
+
+**Pendiente**: un pago real de prueba en producción (cobra US$ 4.99 real; conviene hacerlo con una cuenta propia y, después, confirmar que el plan queda activo y llega el correo).
+
+## 2026-11-30 · claude/great-ritchie-2n8uq9 → main · nube — Planes con Yappy de AthlonX (sin PagueloFacil)
+
+**Decisiones de Edwin**: los planes se cobran con el Yappy Comercial de AthlonX (1 % de comisión); PagueloFacil queda oculto. Precios: Pro de atleta, entrenador y equipo, US$ 4.99 al mes.
+
+**Qué se hizo**
+- Compra: en "Mejorar plan" aparece la tarjeta **Renovar/Comprar … con Yappy**. El cliente escribe su número de Yappy y pulsa el botón; el servidor crea la orden (`/api/pagos/yappy/crear`) y Yappy continúa el pago, igual que las cuotas de equipo. Se quitó la opción de tarjeta de PagueloFacil.
+- Aviso de Yappy (`/api/pagos/yappy/ipn`): se verifica la firma con la clave del comercio de AthlonX y `platform_yappy_complete` aprueba el pago con la misma lógica que un pago automático (fechas, renovación y correo "pago aprobado"). Un aviso repetido no suma otro mes.
+- Panel admin › Pagos: tarjeta **Yappy de AthlonX** (ID del comercio, ambiente y clave secreta). La clave se cifra en el servidor y no vuelve a mostrarse; antes de guardar se comprueba el comercio con Yappy.
+- Se conserva el registro manual de pagos como respaldo.
+
+**Migraciones**: `supabase/platform-yappy-migration.sql` (aplicada). Tabla `platform_yappy_account` (una fila, solo service_role) y funciones `platform_can_manage_yappy`, `platform_yappy_status` y `platform_yappy_complete`. Probado sin guardar: el primer aviso aprueba el plan, un aviso repetido no hace nada, una orden inexistente se ignora y el correo `pago_aprobado` se genera.
+
+**Pendiente**: Edwin guarda el ID del comercio, el ambiente y la clave secreta en el panel admin. Después, probar un pago real en pruebas y luego en producción. Falta también la pantalla de compra con sesión real.
+
+## 2026-11-30 · claude/great-ritchie-2n8uq9 → main · nube — Panel admin: registrar pagos a mano (PagueloFacil sin API)
+
+**Contexto**: PagueloFacil dijo que integrar la recurrencia con su API exige PCI DSS, y que sus "Pagos Recurrentes" usados desde su panel no lo exigen. Edwin decidió no usar la API. Sin API ni webhook, AthlonX no se entera de los cobros.
+
+**Qué se hizo**: nueva sección **Pagos** del panel admin (`/panel-admin/pagos`, permiso `ingresos`). Se busca la cuenta por su código AX, se elige el plan, el monto y la referencia del cobro en PagueloFacil, y se registra. Migración `supabase/billing-manual-payment-migration.sql` (aplicada):
+- `platform_admin_find_account(p_code)`: cuenta y sus planes de pago, con su vencimiento.
+- `platform_admin_register_payment(p_code, p_plan, p_amount, p_reference)`: crea un `payment_intent` y lo aprueba con `platform_process_paguelofacil_webhook` (operación RECURRENT). Así las fechas (mismo día del mes y día de gracia), la renovación y el correo "pago aprobado" son los mismos que en un pago automático. La referencia se guarda como `cod_oper = 'MANUAL-<ref>'` (única): un pago no se puede registrar dos veces.
+- `platform_admin_manual_payments()`: últimos 20 pagos registrados a mano.
+
+**Verificación**: probado sin guardar como propietario del panel. TITANES (Pro hasta el 9-dic) pasó al 9-ene; se creó el aviso `pago_aprobado`; repetir la referencia se bloquea; un usuario sin permiso queda bloqueado. Aplicado y verificado. Pantalla probada en local con datos simulados (escritorio y móvil). tsc, eslint, `node --test` 66/66, build.
+
+**Pendiente**: en "Mejorar plan", mostrar el enlace de pago recurrente de PagueloFacil de cada plan y pedir al cliente que ponga su código AX en la descripción. Falta que Edwin cree los enlaces cuando PagueloFacil apruebe la cuenta.
 
 ## 2026-11-29 · jose-web-functions · nube — Campos de texto largo: texto pegado al borde de arriba
 

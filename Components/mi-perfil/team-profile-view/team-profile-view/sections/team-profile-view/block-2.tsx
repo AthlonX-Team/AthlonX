@@ -8,9 +8,9 @@ export function TeamprofileviewBlock2({ vm }: { vm: TeamprofileviewVm }) {
   const { team, section, meta, description } = vm
   return (
     <>
+      {section === 'suscripcion' && <PlanCard accountType="equipo" accountId={team.id} />}
       {section === 'cuenta' && (
         <>
-          <PlanCard accountType="equipo" accountId={team.id} />
           <Card title="Datos de la cuenta" description="Información de acceso. Solo el dueño de la cuenta la ve.">
             <FieldGrid>
               <ReadValue label="Correo de acceso" value={meta.email} />
