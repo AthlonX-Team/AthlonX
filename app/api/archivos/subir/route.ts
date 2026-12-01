@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { caller } from '../../../../lib/server/caller'
+import { detectFileType, extensionMatches } from '../../../../lib/file-signature'
 import { getBucket, rutaSegura, R2_PUBLIC_URL } from '../../../../lib/server/r2'
 import { logRouteError } from '../../../../lib/server/route-errors'
 
@@ -82,10 +83,20 @@ export async function POST(request: Request) {
     return error('Tipo de archivo no permitido.', 400)
   }
 
+  let datos: Uint8Array
   try {
-    const datos = new Uint8Array(await archivo.arrayBuffer())
+    datos = new Uint8Array(await archivo.arrayBuffer())
+  } catch {
+    return error('No se pudo leer el archivo.', 400)
+  }
+  // El tipo lo declara el navegador: se comprueba con los primeros bytes del archivo y con la extensión del nombre.
+  const tipoReal = detectFileType(datos)
+  if (!tipoReal || tipoReal !== archivo.type) return error('El archivo no es lo que dice ser. Sube una imagen o un PDF válido.', 415)
+  if (!extensionMatches(ruta, tipoReal)) return error('La extensión del archivo no coincide con su contenido.', 400)
+
+  try {
     const destino = await getBucket(bucket)
-    await destino.put(ruta, datos, { httpMetadata: { contentType: archivo.type, cacheControl } })
+    await destino.put(ruta, datos, { httpMetadata: { contentType: tipoReal, cacheControl } })
   } catch (fallo) {
     logRouteError('archivos/subir', fallo)
     return error(fallo instanceof Error ? fallo.message : 'No se pudo guardar el archivo.', 500)

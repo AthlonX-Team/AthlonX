@@ -31,3 +31,10 @@ dist-ssr
 
 # Caché de tsc (se regenera; no se versiona)
 tsconfig.tsbuildinfo
+
+# Variables y secretos locales: nunca se suben (la plantilla .env.example sí)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*

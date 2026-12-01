@@ -3,6 +3,24 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Auditoría de seguridad: arreglos
+
+Auditoría de los 14 fallos típicos de apps hechas con IA (OWASP API Top 10 2023 y LLM Top 10 2025). Lo que salió vulnerable, ya arreglado:
+
+1. **Permisos que fallaban con NULL** (`supabase/security-null-role-checks-migration.sql`, **aplicada**). `x not in (...)` es NULL cuando x es NULL y el `raise` no saltaba. Cualquier usuario con sesión que no era del equipo podía ver la asistencia de sus eventos, darse permiso de edición sobre sus eventos, crear sesiones de entrenamiento y crear o borrar plantillas. Además, cualquier usuario podía ver el staff del panel (nombres y correos) y cambiar permisos de colaboradores. Funciones: `calendar_grant_event_edit`, `calendar_team_attendance`, `calendar_team_attendance_report`, `save_training_session`, `save_training_template`, `delete_training_template`, `platform_grant_permission`, `platform_list_staff`. Se cambió a `coalesce(x, '') not in (...)`, partiendo de la definición viva.
+2. **XSS al imprimir la llave de eliminación** (`Components/tournament-knockout-bracket/.../part-4.ts`): los nombres de equipos, fases y división iban sin escapar a una ventana del mismo origen. Helper nuevo `lib/html-escape.ts`.
+3. **Cupones** (`supabase/security-promo-redemptions-migration.sql`, **aplicada**): tabla `promo_redemptions` (un canje por código y cuenta, con clave única, sin acceso desde el navegador). El canje gratuito registra el uso; los cobros pendientes de la última hora reservan uso; el pago aprobado registra el canje. Se mantuvo la regla del último día del mes en el cobro.
+4. **Subidas** (`app/api/archivos/subir/route.ts`, `lib/file-signature.ts`): el tipo real se comprueba con los primeros bytes (PNG, JPG, WebP, PDF), debe coincidir con el que declara el navegador, y la extensión de la ruta debe corresponder al contenido. En R2 se guarda el tipo real.
+5. **Tipo de cuenta editable** (`supabase/security-lock-account-type-migration.sql`, **aplicada**): trigger `lock_user_account_type` en `auth.users`. Cuando el cambio llega por Supabase Auth (`supabase_auth_admin`, el camino de `updateUser`), se conservan `account_type` y `roles`. Las funciones de la base (postgres) sí pueden corregirlos.
+6. **Webhook de PagueloFacil** (`app/api/pagos/webhook/route.ts`): todo aviso se confirma con PagueloFacil antes de tocar un pago, también los rechazados.
+7. **`.gitignore`**: ignora `.env`, `.env.*` (menos `.env.example`) y `.dev.vars`.
+
+**Lo que estaba bien**: precios y descuentos calculados en la base; solo `service_role` marca pagos; Yappy con firma HMAC; RLS en todas las tablas; columnas sensibles de `profiles` ya protegidas en producción (el usuario solo cambia sus datos personales); sin claves en el navegador ni en los 547 commits del historial; sin SQL armado con texto del usuario; sin IA. Edwin revisó los límites de intentos de Supabase Auth.
+
+**Verificación**: cada migración se probó antes en una transacción revertida. Como usuario ficticio que no es miembro, las 8 funciones bloquean; como dueño de equipo y como propietario del panel, siguen permitiendo. Canje repetido y segundo cobro con código de un uso, rechazados. La lógica del trigger se probó en una tabla temporal (no se puede asumir el rol de Auth desde la API). Después de aplicar: consultas de solo lectura confirman las funciones, la tabla con RLS y el trigger activo. `tsc`, `eslint`, `node --test` (69 pasan, 3 nuevas en `tests/security.test.mjs`) y `npm run build` correctos.
+
+**Pendiente**: probar en producción un cambio de contraseña o de correo, para confirmar que el trigger nuevo en `auth.users` no estorba a Supabase Auth.
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Errores de las rutas de la API y limpieza de Storage
 
 **Rutas de la API (las 25 de `app/api`)**: se revisaron todas. Cambios:
@@ -847,7 +865,7 @@ Cada texto queda en su misma posición. No se tocaron los `feature_flags`.
 Lista viva (actualizada el 2026-12-01). Cerrados ese día: buckets de Supabase borrados y revisión de errores de las rutas (ver su entrada); fecha de vencimiento en último día del mes (ver su entrada); Pro de organización activado por Edwin; recordatorios por evento, historial de salud, plazo de documentos médicos (Ley 81) y lesión de prueba, foto/escudo y trámites, descartados por Edwin. Lo cerrado se anota en su entrada de bitácora.
 
 **Antes del lanzamiento (13 de diciembre)**
-- Nada pendiente.
+- [ ] Probar un cambio de contraseña o de correo en producción (trigger nuevo en `auth.users`, ver la entrada de la auditoría de seguridad).
 
 **Después del lanzamiento**
 - Nada pendiente.
