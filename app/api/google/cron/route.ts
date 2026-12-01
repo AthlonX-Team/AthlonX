@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { adminClient, isInternalCall, loadConfig } from '../../../../lib/server/google-calendar/utils'
 import { runMaintenance } from '../../../../lib/server/google-calendar/utils-3'
+import { routeError } from '../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +13,6 @@ export async function POST(request: Request) {
     if (!isInternalCall(request, config)) return NextResponse.json({ error: 'No autorizado.' }, { status: 401 })
     return NextResponse.json(await runMaintenance(admin, config))
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'error' }, { status: 500 })
+    return routeError('google/cron', error, 'error')
   }
 }

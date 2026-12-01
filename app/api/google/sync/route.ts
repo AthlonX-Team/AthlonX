@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { adminClient, isInternalCall, loadConfig } from '../../../../lib/server/google-calendar/utils'
 import { processQueue } from '../../../../lib/server/google-calendar/utils-2'
+import { routeError } from '../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,6 @@ export async function POST(request: Request) {
     const processed = await processQueue(admin, config)
     return NextResponse.json({ processed })
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'error' }, { status: 500 })
+    return routeError('google/sync', error, 'error')
   }
 }

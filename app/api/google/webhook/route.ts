@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { adminClient, loadConfig } from '../../../../lib/server/google-calendar/utils'
 import { connectionByChannel } from '../../../../lib/server/google-calendar/utils-3'
 import { syncFromGoogle } from '../../../../lib/server/google-calendar/sync-inbound'
+import { logRouteError } from '../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,8 +18,9 @@ export async function POST(request: Request) {
     const userId = await connectionByChannel(admin, channelId, channelToken)
     if (!userId) return new NextResponse(null, { status: 200 })
     await syncFromGoogle(admin, await loadConfig(admin), userId)
-  } catch {
-    /* La tarea programada recupera lo que no se pudo leer ahora. */
+  } catch (error) {
+    // La tarea programada recupera lo que no se pudo leer ahora; igual queda registrado.
+    logRouteError('google/webhook', error)
   }
   return new NextResponse(null, { status: 200 })
 }

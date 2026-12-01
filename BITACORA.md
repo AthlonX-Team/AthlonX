@@ -3,6 +3,23 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Errores de las rutas de la API y limpieza de Storage
+
+**Rutas de la API (las 25 de `app/api`)**: se revisaron todas. Cambios:
+- Todo error inesperado se registra con `console.error` (aparece en los registros de Cloudflare). Antes casi todos los `catch` respondían sin dejar rastro. Helper nuevo: `lib/server/route-errors.ts` (`logRouteError`, `routeError`, `readJson`, `invalidBody`).
+- Un cuerpo que no es JSON responde 400 "No se pudo leer la petición." en vez de 500 con el error técnico en inglés (staff, Yappy del panel, Yappy de equipos, pagos con Yappy y PagueloFacil).
+- Yappy de equipos (`equipos/yappy/pagar`): si Yappy no crea la orden, la orden se marca `cancelado` en vez de quedar pendiente para siempre, y responde 502. Los errores internos ahora son 500, no 400.
+- Pagos de planes con Yappy (`pagos/yappy/crear`): si no se puede guardar el número de orden, el intento de pago se cierra como fallido (antes quedaba pendiente).
+- Conectar Yappy (panel y equipos): si Yappy no acepta el comercio responde 400 (dato mal escrito), no 500.
+- Feriados y lugares (tareas diarias): cada país va en su propio `try`; un fallo de red con un país ya no detiene a los demás. Se revisa el error al borrar antes de volver a guardar.
+- Archivos: se registran los fallos de R2 y del registro de consumo (`storage_uploads`). Se quitaron comentarios que hablaban de archivos en Supabase.
+
+**Storage de Supabase**: se vaciaron y borraron los buckets `health-documents` (2 imágenes de la lesión de prueba) y `team-finance` (vacío), con la API de Storage y la clave de servicio (sin escribirla en ningún lado). Queda `avatars`, que todavía usan la foto de Edwin y el escudo de Titanes RC.
+
+**Verificación**: `tsc` sin errores, `eslint` de `app/api` sin errores, `node --test tests/*.mjs` (66 pasan), `npm run build` correcto. Con `next start`: sin sesión responde 401, JSON roto 400 en español, IPN sin datos 400. La lista de buckets después del borrado muestra solo `avatars`.
+
+**Pendiente**: nada de esta tarea. No se probó un fallo real de Yappy en producción.
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Renovación: vencimiento en el último día del mes
 
 **Qué se hizo**: si la compra cae en el último día de su mes, cada renovación vence el último día del mes que toca (28 feb → 31 mar → 30 abr → 31 may). Los demás días no cambian: se mantienen y el mes corto es el tope (30 ene → 28 feb → 30 mar). Antes, la renovación sumaba meses al día de la compra, así que 28 feb daba 28 mar.
@@ -827,14 +844,13 @@ Cada texto queda en su misma posición. No se tocaron los `feature_flags`.
 
 ## Pendientes
 
-Lista viva (actualizada el 2026-12-01). Cerrados ese día: fecha de vencimiento en último día del mes (ver su entrada); Pro de organización activado por Edwin; recordatorios por evento, historial de salud y lesión de prueba, foto/escudo y trámites, descartados por Edwin. Lo cerrado se anota en su entrada de bitácora.
+Lista viva (actualizada el 2026-12-01). Cerrados ese día: buckets de Supabase borrados y revisión de errores de las rutas (ver su entrada); fecha de vencimiento en último día del mes (ver su entrada); Pro de organización activado por Edwin; recordatorios por evento, historial de salud, plazo de documentos médicos (Ley 81) y lesión de prueba, foto/escudo y trámites, descartados por Edwin. Lo cerrado se anota en su entrada de bitácora.
 
 **Antes del lanzamiento (13 de diciembre)**
-- [ ] Borrar en Supabase (Storage) los buckets `health-documents` (2 archivos de la lesión de prueba, del 10 de noviembre) y `team-finance` (vacío). Se borran desde el panel de Supabase; no por SQL.
+- Nada pendiente.
 
 **Después del lanzamiento**
-- [ ] Plazo de guardado de documentos médicos (Ley 81).
-- [ ] Revisar el manejo de errores de las rutas y de Supabase, para que ningún error pase desapercibido.
+- Nada pendiente.
 
 **Lo que se queda**
 - PagueloFacil: código conservado para usarlo más adelante.

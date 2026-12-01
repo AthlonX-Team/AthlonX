@@ -3,6 +3,7 @@ import { caller } from '../../../../../lib/server/caller'
 import { adminClient } from '../../../../../lib/server/paguelofacil'
 import { newYappyOrderId, platformYappy } from '../../../../../lib/server/platform-yappy'
 import { createYappyOrder, yappyDomain, yappyHosts } from '../../../../../lib/server/yappy'
+import { invalidBody, readJson, routeError } from '../../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,7 +12,8 @@ export async function POST(request: Request) {
   try {
     const identity = await caller(request)
     if (!identity) return NextResponse.json({ error: 'Inicia sesión para comprar un plan.' }, { status: 401 })
-    const body = (await request.json()) as { accountType?: string; accountId?: string; planCode?: string; phone?: string }
+    const body = await readJson<{ accountType?: string; accountId?: string; planCode?: string; phone?: string }>(request)
+    if (!body) return invalidBody()
     if (!body.accountType || !body.accountId || !body.planCode) return NextResponse.json({ error: 'Faltan datos del plan.' }, { status: 400 })
     if (!/^6\d{7}$/.test(body.phone ?? '')) return NextResponse.json({ error: 'Escribe tu número de Yappy: 8 dígitos, empieza con 6.' }, { status: 400 })
 
@@ -32,7 +34,11 @@ export async function POST(request: Request) {
     const admin = adminClient()
     const orderId = newYappyOrderId()
     const { error: saveError } = await admin.from('payment_intents').update({ link_code: orderId, updated_at: new Date().toISOString() }).eq('id', prepared.id)
-    if (saveError) return NextResponse.json({ error: saveError.message }, { status: 500 })
+    if (saveError) {
+      // Sin número de orden guardado, el IPN no encontraría el pago: se cierra el intento para no dejarlo pendiente.
+      await admin.rpc('platform_fail_payment_intent', { p_intent_id: prepared.id, p_reason: saveError.message })
+      return routeError('pagos/yappy/crear: orden', saveError, 'No se pudo crear el cobro.')
+    }
 
     try {
       const order = await createYappyOrder({
@@ -46,9 +52,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ orderId, ...order, cdn: yappyHosts[yappy.environment].cdn, environment: yappy.environment, amount: Number(prepared.amount) })
     } catch (err) {
       await admin.rpc('platform_fail_payment_intent', { p_intent_id: prepared.id, p_reason: (err as Error).message })
-      return NextResponse.json({ error: (err as Error).message }, { status: 502 })
+      return routeError('pagos/yappy/crear: Yappy', err, 'Yappy no pudo crear el cobro.', 502)
     }
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'No se pudo crear el cobro.' }, { status: 500 })
+    return routeError('pagos/yappy/crear', error, 'No se pudo crear el cobro.')
   }
 }
