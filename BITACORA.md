@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Compra con Yappy sin dirección; barra de edición solo en secciones editables
+
+**Qué pasaba**: (1) la compra pedía completar la dirección en Información personal, requisito que era de PagueloFacil y no de Yappy. (2) La barra "Estás editando tu perfil" seguía visible en Suscripción, donde no hay nada que editar.
+
+**Qué se hizo**: se quitó el requisito de dirección de `/api/pagos/yappy/crear`. La barra de edición solo aparece en las secciones que se pueden editar (persona, equipo y organización).
+
+**Verificación**: tsc, eslint, `node --test` 66/66, build.
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Cuenta y Suscripción separadas en equipo y organización
 
 **Qué se hizo**: igual que en la cuenta personal, equipo y organización tienen ahora **Suscripción** (plan, precio, vencimiento y compra con Yappy) y **Cuenta** (correo, tipo de cuenta, código, sesión y salida). El plan salía dentro de Cuenta y no se encontraba.

@@ -77,7 +77,7 @@ export function createTeamprofileviewPart2(ctx: ReturnType<typeof useTeamprofile
         </>
       }
       canEdit={canEdit && editableSections.includes(section)}
-      editing={editing}
+      editing={editing && editableSections.includes(section)}
       onEdit={startEdit}
     />
   )
