@@ -7,7 +7,7 @@ import { Button, ButtonLink, Card, CardHeader, FieldLabel, Notice, PageHeader, i
 import { LimitMeter } from '../../plan-ui/limit-meter'
 import { LockedFeature } from '../../plan-ui/locked-feature'
 import { TeamsTabs } from '../../plan-ui/teams-tabs'
-import { downloadCsv, hasFlag, printReport } from '../../plan-ui/utils'
+import { hasFlag, printReport } from '../../plan-ui/utils'
 import { ActiveOrganization } from '../../plan-ui/types'
 import { TournamentRow } from '../tournament-row'
 import { OrgTournament, Sponsor } from '../tournament-row'
