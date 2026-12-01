@@ -153,3 +153,7 @@ $$;
 
 revoke all on function public.remove_team_athlete(uuid, uuid, uuid) from public, anon;
 grant execute on function public.remove_team_athlete(uuid, uuid, uuid) to authenticated;
+
+-- Las funciones de disparador no se llaman desde la aplicación: se quita el permiso que PostgreSQL da por defecto.
+revoke all on function public.sync_roster_after_athlete_membership_gone() from public, anon, authenticated;
+revoke all on function public.sync_membership_after_roster_row_gone() from public, anon, authenticated;
