@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { caller } from '../../../../lib/server/caller'
 import { adminClient, createPaguelofacilLink, paymentReturnUrl, type PaymentAccountType } from '../../../../lib/server/paguelofacil'
+import { invalidBody, readJson, routeError } from '../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,7 +9,8 @@ export async function POST(request: Request) {
   try {
     const identity = await caller(request)
     if (!identity) return NextResponse.json({ error: 'Inicia sesión para comprar un plan.' }, { status: 401 })
-    const body = (await request.json()) as { accountType?: PaymentAccountType; accountId?: string; planCode?: string; promoCode?: string }
+    const body = await readJson<{ accountType?: PaymentAccountType; accountId?: string; planCode?: string; promoCode?: string }>(request)
+    if (!body) return invalidBody()
     if (!body.accountType || !body.accountId || !body.planCode) return NextResponse.json({ error: 'Faltan datos del plan.' }, { status: 400 })
     // PagueloFacil necesita la dirección de la persona que paga: sin ella no se crea el cobro.
     const { data: profile } = await identity.client
@@ -54,6 +56,6 @@ export async function POST(request: Request) {
       throw error
     }
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'No se pudo crear el pago.' }, { status: 500 })
+    return routeError('pagos/crear', error, 'No se pudo crear el pago.')
   }
 }

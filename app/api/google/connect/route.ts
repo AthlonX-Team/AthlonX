@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { GOOGLE_SCOPES, adminClient, loadConfig, redirectUri, userFromRequest } from '../../../../lib/server/google-calendar/utils'
+import { routeError } from '../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,6 +30,6 @@ export async function POST(request: Request) {
     })
     return NextResponse.json({ url: `https://accounts.google.com/o/oauth2/v2/auth?${params}` })
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'No se pudo iniciar la conexión.' }, { status: 500 })
+    return routeError('google/connect', error, 'No se pudo iniciar la conexión.')
   }
 }

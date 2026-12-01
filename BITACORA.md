@@ -14,6 +14,75 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 **Migración preparada**: `supabase/profile-views-security-migration.sql`, **sin aplicar**: `alter view ... set (security_invoker = true)` en las dos vistas y `revoke all ... from public, anon, authenticated` (`service_role` y `postgres` conservan permisos). Reversible. Prueba previa, revertida, como el usuario de Jose: lectura directa de las dos vistas permitida (17 y 14 filas); `get_public_profile` 922 caracteres, `get_public_persona_profile` 1034, `search_directory('Jose')` 0, `search_directory('KFC')` 0 y `search_directory_filtered('Jose')` 1 resultado; anónimo bloqueado.
 
 **Pendiente**: el permiso del entorno bloqueó la aplicación a la base de datos real (clasificador de acciones destructivas), aunque Jose había dicho "dale"; hace falta que Jose la autorice o la aplique. Después, repetir la misma prueba (debe dar BLOQUEADO en la lectura directa y los mismos resultados en las 4 funciones) y revisar el asesor de Supabase. Aparte: la tercera alerta (`Auth RLS Initialization Plan` en `organization_relationships`) es de rendimiento y no se ha tocado.
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Tesoreros: solo staff
+
+**Qué se hizo** (pedido por Edwin): solo una persona con rol staff activo en el equipo puede ser tesorera.
+- Base (`supabase/team-treasurers-staff-only-migration.sql`, **aplicada**): la política "Treasurers manage" exige `team_is_manager` (quien da el permiso) y `team_is_active_staff` (quien lo recibe). El trigger `drop_treasurer_without_staff` en `team_user_memberships` quita el permiso cuando la persona deja de ser staff (cambia de rol, se desactiva o sale del equipo).
+- Se quitó el único tesorero que había: era entrenador, no staff (equipo KFC Clan).
+- Pantalla (`Components/equipo/team-plan/team-treasurers-card.tsx`, `.../team-roles-section.tsx`): la lista muestra solo al staff; texto nuevo; si no hay staff, avisa que primero hay que asignar ese rol.
+
+**Verificación**: prueba en transacción revertida como dueño de un equipo: dar el permiso a quien no es staff se bloquea, a staff se permite, y al quitarle el rol staff el permiso desaparece. Después de aplicar: política y trigger confirmados con consulta de solo lectura. `tsc`, `eslint`, `node --test` (69) y `npm run build` correctos. No se hizo verificación visual con Playwright (cambio de texto y un aviso con las clases existentes).
+
+**Pendiente**: hoy ningún equipo tiene miembros con rol staff; para nombrar tesoreros hay que asignarlo primero.
+
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Auditoría de seguridad: arreglos
+
+Auditoría de los 14 fallos típicos de apps hechas con IA (OWASP API Top 10 2023 y LLM Top 10 2025). Lo que salió vulnerable, ya arreglado:
+
+1. **Permisos que fallaban con NULL** (`supabase/security-null-role-checks-migration.sql`, **aplicada**). `x not in (...)` es NULL cuando x es NULL y el `raise` no saltaba. Cualquier usuario con sesión que no era del equipo podía ver la asistencia de sus eventos, darse permiso de edición sobre sus eventos, crear sesiones de entrenamiento y crear o borrar plantillas. Además, cualquier usuario podía ver el staff del panel (nombres y correos) y cambiar permisos de colaboradores. Funciones: `calendar_grant_event_edit`, `calendar_team_attendance`, `calendar_team_attendance_report`, `save_training_session`, `save_training_template`, `delete_training_template`, `platform_grant_permission`, `platform_list_staff`. Se cambió a `coalesce(x, '') not in (...)`, partiendo de la definición viva.
+2. **XSS al imprimir la llave de eliminación** (`Components/tournament-knockout-bracket/.../part-4.ts`): los nombres de equipos, fases y división iban sin escapar a una ventana del mismo origen. Helper nuevo `lib/html-escape.ts`.
+3. **Cupones** (`supabase/security-promo-redemptions-migration.sql`, **aplicada**): tabla `promo_redemptions` (un canje por código y cuenta, con clave única, sin acceso desde el navegador). El canje gratuito registra el uso; los cobros pendientes de la última hora reservan uso; el pago aprobado registra el canje. Se mantuvo la regla del último día del mes en el cobro.
+4. **Subidas** (`app/api/archivos/subir/route.ts`, `lib/file-signature.ts`): el tipo real se comprueba con los primeros bytes (PNG, JPG, WebP, PDF), debe coincidir con el que declara el navegador, y la extensión de la ruta debe corresponder al contenido. En R2 se guarda el tipo real.
+5. **Tipo de cuenta editable** (`supabase/security-lock-account-type-migration.sql`, **aplicada**): trigger `lock_user_account_type` en `auth.users`. Cuando el cambio llega por Supabase Auth (`supabase_auth_admin`, el camino de `updateUser`), se conservan `account_type` y `roles`. Las funciones de la base (postgres) sí pueden corregirlos.
+6. **Webhook de PagueloFacil** (`app/api/pagos/webhook/route.ts`): todo aviso se confirma con PagueloFacil antes de tocar un pago, también los rechazados.
+7. **`.gitignore`**: ignora `.env`, `.env.*` (menos `.env.example`) y `.dev.vars`.
+
+**Lo que estaba bien**: precios y descuentos calculados en la base; solo `service_role` marca pagos; Yappy con firma HMAC; RLS en todas las tablas; columnas sensibles de `profiles` ya protegidas en producción (el usuario solo cambia sus datos personales); sin claves en el navegador ni en los 547 commits del historial; sin SQL armado con texto del usuario; sin IA. Edwin revisó los límites de intentos de Supabase Auth.
+
+**Verificación**: cada migración se probó antes en una transacción revertida. Como usuario ficticio que no es miembro, las 8 funciones bloquean; como dueño de equipo y como propietario del panel, siguen permitiendo. Canje repetido y segundo cobro con código de un uso, rechazados. La lógica del trigger se probó en una tabla temporal (no se puede asumir el rol de Auth desde la API). Después de aplicar: consultas de solo lectura confirman las funciones, la tabla con RLS y el trigger activo. `tsc`, `eslint`, `node --test` (69 pasan, 3 nuevas en `tests/security.test.mjs`) y `npm run build` correctos.
+
+**Pendiente**: probar en producción un cambio de contraseña o de correo, para confirmar que el trigger nuevo en `auth.users` no estorba a Supabase Auth.
+
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Errores de las rutas de la API y limpieza de Storage
+
+**Rutas de la API (las 25 de `app/api`)**: se revisaron todas. Cambios:
+- Todo error inesperado se registra con `console.error` (aparece en los registros de Cloudflare). Antes casi todos los `catch` respondían sin dejar rastro. Helper nuevo: `lib/server/route-errors.ts` (`logRouteError`, `routeError`, `readJson`, `invalidBody`).
+- Un cuerpo que no es JSON responde 400 "No se pudo leer la petición." en vez de 500 con el error técnico en inglés (staff, Yappy del panel, Yappy de equipos, pagos con Yappy y PagueloFacil).
+- Yappy de equipos (`equipos/yappy/pagar`): si Yappy no crea la orden, la orden se marca `cancelado` en vez de quedar pendiente para siempre, y responde 502. Los errores internos ahora son 500, no 400.
+- Pagos de planes con Yappy (`pagos/yappy/crear`): si no se puede guardar el número de orden, el intento de pago se cierra como fallido (antes quedaba pendiente).
+- Conectar Yappy (panel y equipos): si Yappy no acepta el comercio responde 400 (dato mal escrito), no 500.
+- Feriados y lugares (tareas diarias): cada país va en su propio `try`; un fallo de red con un país ya no detiene a los demás. Se revisa el error al borrar antes de volver a guardar.
+- Archivos: se registran los fallos de R2 y del registro de consumo (`storage_uploads`). Se quitaron comentarios que hablaban de archivos en Supabase.
+
+**Storage de Supabase**: se vaciaron y borraron los buckets `health-documents` (2 imágenes de la lesión de prueba) y `team-finance` (vacío), con la API de Storage y la clave de servicio (sin escribirla en ningún lado). Queda `avatars`, que todavía usan la foto de Edwin y el escudo de Titanes RC.
+
+**Verificación**: `tsc` sin errores, `eslint` de `app/api` sin errores, `node --test tests/*.mjs` (66 pasan), `npm run build` correcto. Con `next start`: sin sesión responde 401, JSON roto 400 en español, IPN sin datos 400. La lista de buckets después del borrado muestra solo `avatars`.
+
+**Pendiente**: nada de esta tarea. No se probó un fallo real de Yappy en producción.
+
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Renovación: vencimiento en el último día del mes
+
+**Qué se hizo**: si la compra cae en el último día de su mes, cada renovación vence el último día del mes que toca (28 feb → 31 mar → 30 abr → 31 may). Los demás días no cambian: se mantienen y el mes corto es el tope (30 ene → 28 feb → 30 mar). Antes, la renovación sumaba meses al día de la compra, así que 28 feb daba 28 mar.
+
+**Archivos clave**: `supabase/billing-last-day-renewal-migration.sql` (**aplicada** el 2026-12-01 en `mlvtsgseneqzihwkiatg`). Reemplaza `platform_process_paguelofacil_webhook` con la definición vigente y solo cambia el cálculo de `v_due`. Lo usan Yappy, PagueloFacil y el registro manual.
+
+**Verificación**: la fórmula se probó con consultas dentro de una transacción revertida (28 feb, 30 ene y casos de 31 mar y 15 abr). Después de aplicar, consulta de solo lectura: la función contiene la regla nueva.
+
+**Sobre el aviso del 30 de diciembre y el plan hasta el 1 de enero**: no era un error de cálculo. El vencimiento es el 30; el día siguiente es de gracia (el plan sigue activo todo ese día), y por eso el plan termina el 1 de enero a las 00:00. El aviso sigue diciendo la fecha de vencimiento. Queda por decidir si la pantalla del plan debe mostrar también la fecha de vencimiento.
+
+**Pendiente**: no se probó un cobro real con fecha de fin de mes. El cambio solo afecta renovaciones nuevas; los planes ya activos conservan su fecha actual hasta la próxima renovación.
+
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Plan Free de organización: un solo torneo en total
+
+**Qué se hizo**: el plan Free de organización permite un solo torneo en toda su vida (antes era un torneo rápido *activo* a la vez, así que al terminarlo podía crear otro). Para crear más hace falta Pro. Pro no cambia: 5 rápidos y 3 oficiales activos.
+
+**Cómo se aplicó**: límite nuevo `torneos_totales` en `plans.limits` (org_free = 1; org_pro sin la clave, o sea sin límite total). El disparador `enforce_org_tournament_limit` cuenta todos los torneos de la organización, sin importar su estado, y solo al crear. El texto de org_free ahora dice "1 torneo en total, con liga o final directa. Para crear más, mejora a Pro."
+
+**Archivos clave**: `supabase/org-free-one-tournament-migration.sql` (**aplicada** el 2026-12-01 en `mlvtsgseneqzihwkiatg`, idempotente).
+
+**Verificación**: prueba en transacción con `rollback` sobre la organización de prueba `aaa` (plan org_free): el primer torneo se crea y el segundo se bloquea con "El plan Free de la organización permite 1 torneo(s) en total. Mejora a Pro para crear más." Después de aplicar: `plans` muestra `torneos_totales: 1` en org_free, ausente en org_pro, y la función contiene la regla nueva.
+
+**Pendiente**: la pantalla de torneos de la organización no muestra aún un aviso previo al intentar crear el segundo (solo aparece el error de la base de datos al enviar). Si se quiere un aviso antes, hace falta un cambio de interfaz.
 
 ## 2026-11-30 · jose-web-functions · nube — Jugador a medio quitar: plantilla y membresía siempre en sincronía
 
@@ -32,6 +101,17 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 **Aplicación y pruebas (2026-12-01)**: antes se comprobó (solo lectura) que existían las 3 tablas y las funciones base, y que nada de lo nuevo existía. Después: 3 disparadores (`on_athlete_membership_removed` en DELETE, `on_athlete_membership_role_changed` en UPDATE OF role, `on_team_player_removed` en DELETE de `team_players`) y 4 funciones; `remove_team_athlete` ejecutable por `authenticated` y no por `anon`. Las dos funciones de disparador y `reset_player_jersey_if_free` quedaron sin permiso de ejecución para `anon`, `authenticated` y `public` (los `revoke` se añadieron a la migración). Pruebas con el usuario de Jose y el equipo KFC Clan, cada una en un bloque `DO` que termina en error a propósito (revertidas): (1) borrar la membresía de atleta saca de la plantilla y limpia dorsal y posición; al volver a unirse entra en plantilla con dorsal y posición en null; (2) la función antigua `remove_team_player_from_division` (solo borraba la plantilla) ahora también borra la membresía y limpia el dorsal; (3) cambiar el rol de jugador a entrenador saca de la plantilla, deja la membresía de entrenador y limpia el dorsal; (4) `remove_team_athlete` quita todo en un jugador completo; quitarlo otra vez da "La persona no pertenece a la plantilla del equipo"; un jugador que la use recibe "No tienes permisos para editar este equipo"; (5) caso a medio quitar (membresía sin fila de plantilla, creado desactivando el disparador dentro de la prueba): `remove_team_athlete` solo con el id de la persona borra la membresía y limpia el dorsal. Después de las pruebas los datos quedaron igual (403 filas de plantilla, 4 membresías de atleta, 403 fichas; la ficha de Jose conserva su dorsal 31).
 
 **Pendiente**: probar en pantalla cuando se despliegue: quitar a Jose con "Quitar del equipo" y confirmar; volver a invitarlo (debe entrar sin dorsal ni posición); asignarle dorsal y posición. No se probó el caso de varias divisiones (otra membresía de atleta en el mismo equipo).
+
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Permisos de tablas revisados; buckets de Supabase
+
+**Auditoría**: de 123 tablas, el servidor leía directamente 14. Faltaban permisos en 3 que se usan de verdad:
+- `profiles` y `teams` (service_role): `panel/staff` no podía marcar la cuenta de staff como no buscable (fallo silencioso, tema de privacidad) y el aviso de cuota no leía el nombre del equipo.
+- `storage_uploads` (authenticated): cada registro de consumo de archivos fallaba en silencio, así que Almacenamiento no contaba esas subidas.
+Migración `supabase/service-role-grants-migration.sql` (aplicada y verificada). Las reglas RLS siguen limitando las filas. Anon no puede escribir en ninguna tabla.
+
+**Buckets de Supabase**: Supabase no permite borrarlos con SQL. Hay que hacerlo en su panel (Storage). `health-documents` y `team-finance` están listos para borrar: sus únicos 2 archivos son de la lesión de prueba "Esquince de tobillo", que ya no se puede abrir. `avatars` sigue en uso por una foto de perfil y el escudo de Titanes RC, hasta que se vuelvan a subir desde la app.
+
+**Pendiente de limpieza**: borrar la lesión de prueba "Esquince de tobillo".
 
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Cierre de pendientes: CSV, recordatorio de cuotas y precios
 
@@ -804,136 +884,16 @@ Cada texto queda en su misma posición. No se tocaron los `feature_flags`.
 
 ## Pendientes
 
-Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y se anota la entrada de bitácora donde se cerró.
+Lista viva (actualizada el 2026-12-01). Cerrados ese día: buckets de Supabase borrados y revisión de errores de las rutas (ver su entrada); fecha de vencimiento en último día del mes (ver su entrada); Pro de organización activado por Edwin; recordatorios por evento, historial de salud, plazo de documentos médicos (Ley 81) y lesión de prueba, foto/escudo y trámites, descartados por Edwin. Lo cerrado se anota en su entrada de bitácora.
 
-**Calidad del código (pendiente)**
-- [ ] Manejo de errores y validación: revisar los `catch` y las respuestas de Supabase y de APIs externas, para que ningún error se oculte y los datos externos se validen en el límite.
-- [ ] Comentarios innecesarios: quitar los que repiten lo que el código ya dice.
+**Antes del lanzamiento (13 de diciembre)**
+- [ ] Probar un cambio de contraseña o de correo en producción (trigger nuevo en `auth.users`, ver la entrada de la auditoría de seguridad).
 
-**Código muerto (borrado aprobado el 2026-11-13)**
-- [x] Archivos sin importar borrados: `Components/affiliation-request-panel.tsx`, `Components/equipo/team-plan/team-season-card.tsx`, `Components/logout-confirmation.tsx`, `Components/organization-relationship-panel.tsx`, `Components/organization-team-request-panel.tsx`, `app/(panel)/torneos/[torneo]/_hooks/use-matches-sync.ts`, `app/(panel)/torneos/ver/[id]/_components/court-count-settings.tsx`, `app/(panel)/torneos/ver/[id]/_components/read-only-fixture-list.tsx`.
-- [x] Componentes sin uso borrados (con su archivo): `filter-select.tsx`, `team-division-settings.tsx`, `team-profile-settings.tsx`, `legacy-team-calendar-page.tsx`.
-- [x] Exportaciones sin uso quitadas: `titles`, `searchNavigation`, `contextTitle`, `contextDetail`, `reminderLabels`, `normalizePanamaCity`, `completenessOf`, `ruleLabel`, `PersonaPendingPage`.
-- [ ] Nuevos candidatos, causados por lo anterior y pendientes de aprobación: `Components/calendario/team-calendar-view/legacy-team-calendar-page/_hooks/use-legacy-team-calendar-page-sync.ts`, `Components/filter-select/filter-select/filter-select-modules/hooks/use-filter-select-sync.ts`, `Components/team-division-settings/team-division-settings/team-division-settings-modules/hooks/use-team-division-settings-sync.ts`, `Components/team-profile-settings/team-profile-settings/team-profile-settings-modules/hooks/use-team-profile-settings-sync.ts`, `app/(panel)/torneos/[torneo]/_hooks/use-matches-detail-sync.ts`, `app/(panel)/torneos/ver/[id]/_components/read-only-fixture-card.tsx`, `app/(panel)/torneos/ver/[id]/_components/read-only-print-sheet.tsx`, `app/(panel)/torneos/ver/[id]/_hooks/use-court-count-settings.ts`. Tiene que revisarse también la carpeta `*-modules` de cada componente borrado.
-- Método: búsqueda por nombre en `app`, `Components`, `lib` y `tests`. No cubre importaciones dinámicas. `app/robots.ts` no es código muerto: es una convención de Next.
+**Después del lanzamiento**
+- Nada pendiente.
 
-**Monetización y planes**
-- [ ] Descuento por tener los cuatro perfiles (atleta, coach, staff, directivo) en vez de pagar cada plan completo. Decidido: planes individuales por ahora.
-- [ ] Plan Free completo del atleta: definición final (lo aprobado está en el calendario).
-- [ ] Prorrateo de cupos de AX Club y precio por cupo.
-- [ ] Planes de grupo (Club Pro y Club Élite): cupos, invitaciones y panel de miembros.
-- [ ] Cuenta de organización: parte económica (que la organización maneje pagos, cobros y planes de sus miembros). Se incluirá más adelante.
-- [ ] Precios de los planes Pro y Élite para organización y para equipo (hoy "Por definir").
-- [x] Reportes PDF y CSV en la cuenta de organización: desde Pro (decidido el 2026-11-03). El logotipo propio en reportes sigue siendo de Élite.
-- [x] Eliminar la cuenta de organización: disponible en Free, Pro y Élite (decidido el 2026-11-03). Los torneos y eventos compartidos con otras instituciones o equipos no se borran y quedan con el organizador "Organización eliminada" (frase propuesta, a confirmar).
-- [x] Formato liga (con fases o final directa) en la cuenta de organización: lo que cambia es cuántas ligas activas hay. Pro: 5 en torneos rápidos y 3 en oficiales; Élite: sin límite; Free: en su único torneo rápido activo (decidido el 2026-11-03).
-- [x] Implementar en código los límites y bloqueos de la cuenta de organización según el Excel aprobado: base de datos, Mi perfil y planes (entrada del 2026-11-03, "Planes de la cuenta de organización en código").
-- [x] Participantes y calendario de la organización (entrada del 2026-11-04, "Calendario y Participantes de la organización").
-- [x] Organización: asistencia resumida por equipo, reportes PDF/CSV y patrocinios (entrada del 2026-11-04).
-- [ ] Probar en navegador, con una cuenta de organización real, el calendario y Participantes en Free y en Pro.
-- [x] Pasar a código, según Figma y separado por plan: Organización, Equipos y Torneos (entrada del 2026-11-04, "Secciones de organización según Figma").
-- [ ] Patrocinios: mostrar los logotipos en la página pública del torneo y permitir subir la imagen (hoy se guarda un enlace).
-- [ ] Sincronización real con Google y Outlook: ver "Calendario y tiempo real".
-- [x] Organización: repetir eventos y recordatorios por plan (entrada del 2026-11-04).
-- [ ] Panel administrativo: editar límites y funciones (`limits`, `feature_flags`) de cada plan desde la pantalla de Planes.
-- [x] Planes de equipo (Free, Pro, Élite) y la sección Finanzas en código (entrada del 2026-11-04, "Planes de la cuenta de equipo y Finanzas en código").
-- [ ] Pasarela de pago antes de diciembre: sin ella no hay ingreso real (hoy solo códigos al 100 %). Se decide más adelante, con el proveedor.
-- [ ] Plan de pruebas con un equipo de prueba (copia, sin datos reales de jugadores) y cuentas de cada perfil, en Free, Pro y Élite.
-- [ ] Probar en navegador, con una cuenta de equipo real, Finanzas, Estadísticas, Calendario y Mi perfil en Free y en Pro (con un código al 100 %).
-- [ ] Finanzas: editar un movimiento (hoy se puede crear y eliminar; el registro de cambios ya guarda las ediciones).
-- [ ] Cuenta de organización en Figma: versión responsive (tablet y móvil).
-
-
-**Entrenamiento y calendario (lo más reciente)**
-- [ ] Desplegar a Cloudflare: el sitio sigue con la versión vieja. Falta que Edwin añada *Workers Scripts · Edit* al token de Cloudflare; con ese permiso, Claude despliega y confirma que está en vivo.
-- [ ] Asistencia en cancha: definir cómo se registra, quién la toma y en qué plan. Mientras, no se muestra. El reporte por jugador (Pro) y los choques de cancha dependen de esto.
-- [ ] Eventos: tipo «Amistoso» para partidos sin armar un torneo (pedido por Edwin el 2026-11-05).
-- [ ] Lista de preparación en el detalle del evento (diseño de Figma listo; falta el dato).
-- [ ] Torneos y convocatorias en el calendario: los filtros existen, pero no hay eventos de esos tipos.
-- [ ] Recordatorios personalizados para eventos de equipo en Pro (hoy todos reciben 4 horas antes).
-- [ ] Versión móvil y modo claro del calendario, contra Figma.
-- [ ] Verificar en el sitio, con sesión real: el calendario de coach, staff y directivo, las plantillas, las sesiones, la encuesta de asistencia y las notificaciones.
-
-**Entrenamiento del atleta (gimnasio)**
-- [ ] Catálogo de ejercicios: ampliar más allá de los 150 e incluir ejercicios en casa (sin equipo o con equipo mínimo). Decidido el 2026-11-11.
-- [ ] Guardar **todas** las imágenes de cada ejercicio (pose de inicio y de fin), no solo una. Decidido el 2026-11-11.
-- [ ] Elegir la opción A o B de Sesiones en Figma (dónde va el panel).
-
-**Calendario**
-- [ ] Exportar a ICS: postergado.
-
-**Cuenta personal y staff**
-- [x] Planes por perfil: atleta y entrenador con planes Free y Pro (y Élite después); staff y directivo quedan en Free por ahora. (Código y SQL aplicados el 2026-11-05, entrada "Cuenta personal aplicada en código".)
-- [x] Excel de planes de atleta y entrenador (Free y Pro): marcado por Edwin y guardado en `documentos/PLANES_ATLETA_ENTRENADOR_APROBADO.xlsx` (entrada del 2026-11-05, "Figma de atleta y entrenador").
-- [ ] Revisar y aprobar en Figma los 4 sets de la cuenta personal (Atleta Free y Pro, Entrenador Free y Pro); después, pasarlos a código.
-- [x] Modo claro y versión móvil de los 4 sets de la cuenta personal (entrada del 2026-11-05, "Modo claro y móvil de la cuenta personal"). Pendiente: versión de tableta y revisión de Edwin.
-- [ ] Recordatorios por correo: el recordatorio de un evento llega también al correo de la cuenta (personal, equipo u organización). Requiere un proveedor de correo.
-- [ ] Estadísticas por año en vez de temporada, en todas las cuentas: vista por semana, mes y año; Free ve el año actual y Pro los años anteriores. Quitar la tarjeta "Temporada" de Configuración del equipo y de la organización, y cambiar `team_season`, `team_set_season` y las vistas de Estadísticas y Finanzas.
-- [x] ~~Atleta Free: 1 actividad personal repetida al mes~~. Reemplazado: Free tiene 5 actividades al mes con 2 repetidas (entrada del 2026-11-07).
-- [x] Entrenador/equipo Free: 5 eventos al mes con 2 repetidos, igual para persona, equipo y organización (entrada del 2026-11-07).
-- [ ] El entrenador no crea eventos Amistoso ni torneos, y no da permisos de edición por evento: eso lo hace un directivo. Solo edita un evento si un directivo le da permiso como staff.
-- [ ] Confirmar que "Equipos que entrena" (Free 1, Pro 3) cuenta los equipos donde tiene el cargo de entrenador.
-- [ ] Pro completo: asistencia en cancha pendiente (por definir). Formaciones y anuncios ya están construidos (entrada del 2026-11-05, "Cuenta personal aplicada en código").
-- [ ] Carga de trabajo semanal del atleta: la ven el atleta y el médico por defecto; el médico da permiso al entrenador o a la cuenta de equipo.
-- [ ] Seguimiento de salud centralizado: un registro por atleta con acceso por cargo y por equipo (tabla de vistas en la entrada del 2026-11-05). Confirmar con un médico y un fisioterapeuta profesionales antes de construirlo.
-- [x] Aviso de molestias al médico: consentimiento expreso y tutores para menores de edad. Revisión legal de la Ley 81 de 2019 hecha por Edwin el 2026-11-10.
-- [ ] Historial de lesiones y carga: el cuerpo técnico (entrenador, médico, fisio, staff) ve el diagnóstico solo si el atleta lo comparte desde Mi perfil → Privacidad; se quita al salir del equipo; cada consulta queda registrada. Aprobado por Edwin el 2026-11-10. Historial en Free; gestión de carga en Pro; ver el historial del atleta no depende del plan.
-- [ ] Perfil de staff como cargo (médico, preparador físico, fisioterapeuta, analista, delegado, logística, utilero), con permisos asignables: tesorero y árbitro/juez.
-- [ ] Calificación de árbitros por las personas: mostrar solo con un mínimo de calificaciones, con moderación y sin revelar quién califica.
-
-**Cuenta de equipo**
-- [ ] Decidir si el equipo puede crear torneos rápidos o solo las organizaciones (pregunta del 2026-11-04). Hoy el equipo sí puede; en Free cuenta contra su límite de 1 torneo activo.
-- [ ] Finanzas: discutir la sección completa con Edwin (lo dejó pendiente en el Excel); el diseño de Figma sirve de base.
-- [ ] Confirmar el límite de presupuestos en Free (en el diseño: 1 presupuesto activo).
-
-**Mi perfil**
-- [ ] Modo claro de "Plan actual" y "Mejorar plan" (diseño de Figma).
-- [ ] Probar en navegador la compra con código promocional.
-
-**Panel administrativo**
-- [ ] Probar los roles con cuentas reales: propietario, administrador y colaborador, con y sin permisos.
-- [ ] Probar el flujo de contraseña temporal y el de eliminar cuenta.
-- [ ] Versión móvil del panel.
-- [ ] Revisar el contenido publicado en Novedades (hoy aparece "ñaohf", que parece texto de prueba).
-
-**Sitio público**
-- [ ] Sección de Planes en la página de inicio (hoy solo está en el menú).
-- [ ] Formulario de Sugerencias para los usuarios (la función de base de datos ya existe).
-- [ ] Posicionamiento en Google (SEO) con Search Console, una vez verificado `athlonx.world`: enviar el mapa del sitio (`sitemap.xml`, hoy no existe), pedir la indexación de las páginas públicas, revisar título y descripción de cada página y ver con qué búsquedas llegan a AthlonX. Pedido por Edwin el 2026-11-08.
-
-**Almacenamiento: Supabase solo datos, archivos en Cloudflare R2**
-
-Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivos e imágenes pasan a Cloudflare R2 (10 GB gratis y tráfico de salida gratis, contra 1 GB y 5 GB/mes de Supabase Free). Se hace ahora que solo hay 5 archivos subidos. En orden:
-
-- [x] **1. Migración a R2** (entrada del 2026-11-11). Quedan fuera las finanzas del equipo, que siguen en Supabase, y los 5 archivos viejos, que se sirven con respaldo hasta que se resuban.
-- [x] **2. Sección «Almacenamiento» en `/panel-admin`** (entrada del 2026-11-11).
-- [x] **3. Conectar las secciones con los datos reales** (entrada del 2026-11-11).
-- [ ] Historial de débito de la tarjeta: **descartado**. El endpoint de facturación de Cloudflare (`/user/billing/history`) está obsoleto y sin reemplazo; solo se ve en el panel de Cloudflare. Queda el consumo de almacenamiento y tráfico, que es lo acordado.
-- [ ] Comprimir las imágenes al subirlas (una foto de 4 MB baja a ~400 KB) y bajar el tope de 10 MB a 5 MB en el historial de lesiones.
-- [ ] Definir cuánto tiempo se guardan los documentos médicos (Ley 81) y borrarlos automáticamente al cumplirse.
-- [ ] Borrar en Supabase los buckets `health-documents`, `team-finance` y `avatars` con sus políticas. Ya ningún código los escribe; solo sirven los 5 archivos viejos. Edwin lo hará cuando confirme que R2 funciona (no ahora).
-
-
-**Otros**
-
----
-
-**Cuenta única con roles**
-- [x] Una sola cuenta de persona con varios roles y una sola vista (menú, entrada del 2026-11-07 "Menú unificado por roles"): el menú se arma con la unión de las secciones de cada rol (atleta, entrenador, staff, directivo), sin cambiar de vista. Quitar "Roles" del minimenú de perfil. En la búsqueda, los roles se ven como etiquetas. El plan se conserva por rol (persona, equipo, organización) dentro de la misma cuenta. Decidido por Edwin el 2026-11-07.
-- [x] El registro crea una sola cuenta de persona, sin rol; el rol se elige dentro de la plataforma (entrada del 2026-11-07, "Acceso con Google y cuenta sin rol").
-
-**Acceso con Google y verificación**
-- [x] Páginas públicas de Política de privacidad y Términos y condiciones: `/privacidad` y `/terminos` (entrada del 2026-11-07). Falta que Edwin revise el texto y complete razón social, RUC y dirección (`LEGAL_ENTITY` en `Components/legal/legal-page.tsx`). Las pide Google para publicar la app de inicio de sesión y para verificar el permiso de Google Calendar. El contenido legal lo revisa Edwin. Proyecto de Google Cloud: `athlonx`.
-- [x] App de Google Auth Platform publicada ("En producción") con las URL de privacidad y términos (2026-11-07).
-- [ ] Verificación del correo con código de 6 dígitos en el registro: requiere Resend como SMTP en Supabase (DNS de athlonx.world).
-- [x] Google Calendar listo para usuarios reales (entrada del 2026-11-08, «Google Calendar listo: marca publicada y permiso no sensible»). El permiso `calendar.app.created` es no sensible: no hace falta video, justificación ni verificación de permisos, y no aplica el límite de 100 usuarios. Solo se verificó la marca (nombre, logo y dominio). Si algún día se agrega un permiso sensible (por ejemplo `calendar.events`), vuelve a hacer falta la verificación completa.
-- [x] Cloudflare y GitHub pasaron a cuentas de AthlonX (entrada del 2026-11-08, "Migración a cuentas de AthlonX").
-
-**Calendario y tiempo real**
-- [x] Regla de repetición en organización: es la misma que para persona y equipo (Free: 5 eventos al mes, 2 repetidos; Pro: sin límite). Ya aplicada en `calendar-free-limits-migration.sql`. Confirmado por Edwin (2026-11-07).
-- [x] Google Calendar (sincronización en los dos sentidos, con renovación automática del canal y de feriados): hecho y probado (2026-11-08). Pendiente solo Outlook.
-- [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
-- [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
+**Lo que se queda**
+- PagueloFacil: código conservado para usarlo más adelante.
 
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Permisos de service_role para los cobros
 

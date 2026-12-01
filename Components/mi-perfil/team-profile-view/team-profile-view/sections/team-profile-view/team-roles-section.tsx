@@ -125,7 +125,8 @@ export function TeamRolesSection({ vm }: { vm: TeamprofileviewVm }) {
       <TeamTreasurersCard
         teamId={team.id}
         canEdit={canEdit}
-        members={Array.from(new Map(team.members.map((m) => [m.userId, { userId: m.userId, fullName: m.fullName }])).values())}
+        // Solo el staff puede ser tesorero.
+        members={Array.from(new Map(team.members.filter((m) => m.role === 'staff').map((m) => [m.userId, { userId: m.userId, fullName: m.fullName }])).values())}
       />
       <TeamEventPermissionsCard teamId={team.id} />
     </>

@@ -1,15 +1,13 @@
 import { NextResponse } from 'next/server'
 import { caller } from '../../../../lib/server/caller'
 import { getBucket, rutaSegura } from '../../../../lib/server/r2'
+import { logRouteError } from '../../../../lib/server/route-errors'
 
 // Entrega un documento médico. El permiso NO se decide aquí: se llama a
 // log_injury_access, que ya comprueba can_see_athlete_health y lanza excepción si
 // la persona no tiene acceso, además de dejar registrada la consulta. Si esa
-// llamada falla, no se entrega nada.
-//
-// Los archivos subidos antes de la mudanza siguen en Supabase: cuando no están en
-// R2 se pide un enlace temporal con el cliente de la propia persona, así que las
-// políticas de Supabase vuelven a validar el acceso.
+// llamada falla, no se entrega nada. Todos los documentos viven en R2 (el bucket
+// de Supabase se borró).
 
 const RUTA = /^([0-9a-f-]{36})\/([0-9a-f-]{36})\/(diagnosis|discharge)-/
 
@@ -39,6 +37,7 @@ export async function GET(request: Request) {
     const bucket = await getBucket('private')
     objeto = await bucket.get(ruta)
   } catch (fallo) {
+    logRouteError('archivos/salud', fallo)
     return error(fallo instanceof Error ? fallo.message : 'No se pudo leer el documento.', 500)
   }
   if (!objeto) return error('No se encontró el documento.', 404)

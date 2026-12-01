@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { caller } from '../../../../lib/server/caller'
 import { adminClient } from '../../../../lib/server/paguelofacil'
 import { encryptPlatformYappySecret } from '../../../../lib/server/platform-yappy'
+import { invalidBody, readJson, routeError } from '../../../../lib/server/route-errors'
 import { validateYappyMerchant, yappySigningKey, type YappyEnvironment } from '../../../../lib/server/yappy'
 
 export const dynamic = 'force-dynamic'
@@ -14,7 +15,8 @@ export async function POST(request: Request) {
     const { data: allowed } = await identity.client.rpc('platform_can_manage_yappy')
     if (!allowed) return NextResponse.json({ error: 'No tienes permiso para configurar Yappy.' }, { status: 403 })
 
-    const body = (await request.json()) as { merchantId?: string; environment?: YappyEnvironment; secret?: string }
+    const body = await readJson<{ merchantId?: string; environment?: YappyEnvironment; secret?: string }>(request)
+    if (!body) return invalidBody()
     const merchantId = (body.merchantId ?? '').trim()
     const environment = body.environment
     const secret = (body.secret ?? '').trim()
@@ -38,8 +40,12 @@ export async function POST(request: Request) {
     }
     if (!ciphertext) return NextResponse.json({ error: 'Pega la clave secreta de Yappy.' }, { status: 400 })
 
-    // Comprueba el comercio con Yappy antes de guardar.
-    await validateYappyMerchant(merchantId, environment)
+    // Comprueba el comercio con Yappy antes de guardar. Si Yappy no lo acepta, es un dato mal escrito (400).
+    try {
+      await validateYappyMerchant(merchantId, environment)
+    } catch (invalid) {
+      return routeError('panel/yappy: comercio', invalid, 'Yappy no validó el comercio.', 400)
+    }
 
     const { error } = await admin.from('platform_yappy_account').upsert({
       id: 1,
@@ -50,9 +56,9 @@ export async function POST(request: Request) {
       updated_at: new Date().toISOString(),
       updated_by: identity.user.id,
     })
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (error) return routeError('panel/yappy: guardar', error, 'No se pudo guardar.')
     return NextResponse.json({ ok: true })
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'No se pudo guardar.' }, { status: 500 })
+    return routeError('panel/yappy', error, 'No se pudo guardar.')
   }
 }

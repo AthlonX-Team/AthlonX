@@ -3,6 +3,7 @@ import { canCreateRole, type PlatformAccess, type StaffRole } from '../../../../
 import { EMAIL_MAX_LENGTH } from '../../../../lib/email'
 import { caller } from '../../../../lib/server/caller'
 import { adminClient } from '../../../../lib/server/paguelofacil'
+import { invalidBody, readJson, routeError } from '../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +13,8 @@ export async function POST(request: Request) {
   try {
     const identity = await caller(request)
     if (!identity) return NextResponse.json({ error: 'Inicia sesión.' }, { status: 401 })
-    const body = (await request.json()) as { email?: string; role?: StaffRole }
+    const body = await readJson<{ email?: string; role?: StaffRole }>(request)
+    if (!body) return invalidBody()
     const email = body.email?.trim().toLowerCase() ?? ''
     const role = body.role
     if (email.length > EMAIL_MAX_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (role !== 'administrador' && role !== 'colaborador')) {
@@ -47,6 +49,6 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ userId, created: Boolean(createdId) })
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message || 'No se pudo agregar la cuenta.' }, { status: 500 })
+    return routeError('panel/staff', error, 'No se pudo agregar la cuenta.')
   }
 }

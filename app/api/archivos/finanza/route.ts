@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
 import { caller } from '../../../../lib/server/caller'
 import { getBucket, rutaSegura } from '../../../../lib/server/r2'
+import { logRouteError } from '../../../../lib/server/route-errors'
 
 // Entrega un comprobante o contrato del equipo. El permiso lo decide la base de
 // datos con team_finance_access, la misma función que usaba la política de
-// Supabase Storage. Los archivos subidos antes de la mudanza siguen allá y se
-// piden con un enlace temporal usando el cliente de la propia persona.
+// Supabase Storage. Todos los archivos viven en R2 (el bucket de Supabase se borró).
 
 const RUTA = /^([0-9a-f-]{36})\/(comprobantes|contratos)\//i
 
@@ -33,6 +33,7 @@ export async function GET(request: Request) {
     const bucket = await getBucket('private')
     objeto = await bucket.get(ruta)
   } catch (sinAcceso) {
+    logRouteError('archivos/finanza', sinAcceso)
     return error(sinAcceso instanceof Error ? sinAcceso.message : 'No se pudo leer el archivo.', 500)
   }
   if (!objeto) return error('No se encontró el archivo.', 404)

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { caller } from '../../../../lib/server/caller'
 import { getBucket, rutaSegura } from '../../../../lib/server/r2'
+import { logRouteError } from '../../../../lib/server/route-errors'
 
 // Entrega el documento del plan de una sesión. El permiso lo decide la base de datos
 // con can_see_training_plan: lo puede abrir cualquier miembro activo del equipo dueño
@@ -29,6 +30,7 @@ export async function GET(request: Request) {
     const bucket = await getBucket('private')
     objeto = await bucket.get(ruta)
   } catch (sinAcceso) {
+    logRouteError('archivos/sesion', sinAcceso)
     return error(sinAcceso instanceof Error ? sinAcceso.message : 'No se pudo leer el plan.', 500)
   }
   if (!objeto) return error('No se encontró el plan.', 404)

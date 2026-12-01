@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../../../../lib/html-escape'
 import type { useLegacytournamentknockoutbracketState } from '../../_hooks/use-legacy-tournament-knockout-bracket-state'
 import type { createLegacytournamentknockoutbracketPart1 } from './part-1'
 import type { createLegacytournamentknockoutbracketPart2 } from './part-2'
@@ -35,10 +36,11 @@ export function createLegacytournamentknockoutbracketPart4(
             const visitorPenalty = visitorPenaltyPoints > 0 ? `<span class="detail">Penales: ${visitorPenaltyPoints}</span>` : ''
             const shootoutVisible = sourceMatch && sourceMatch.shootout_local_score != null && sourceMatch.shootout_visitor_score != null
             const shootout = shootoutVisible ? `<p class="shootout">Tanda: ${sourceMatch.shootout_local_score}` + ` - ${sourceMatch.shootout_visitor_score}</p>` : ''
-            return `<div class="match"><div><span>${local}</span>${localScore}` + `${localPenalty}</div><div><span>${visitor}</span>${visitorScore}` + `${visitorPenalty}</div>${shootout}</div>`
+            // Los nombres los escriben los equipos: se escapan para que no se ejecute nada en la ventana de impresión.
+            return `<div class="match"><div><span>${escapeHtml(local)}</span>${localScore}` + `${localPenalty}</div><div><span>${escapeHtml(visitor)}</span>${visitorScore}` + `${visitorPenalty}</div>${shootout}</div>`
           })
           .join('')
-        return `<section><h2>${stage.name}</h2>${cards}</section>`
+        return `<section><h2>${escapeHtml(stage.name)}</h2>${cards}</section>`
       })
       .join('')
     printWindow.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8" />
@@ -65,7 +67,7 @@ export function createLegacytournamentknockoutbracketPart4(
         </style></head><body><header>
          <img src="${window.location.origin}/MarcaAthlonX/MarcaNegro.svg" alt="AthlonX" /></header>
         <h1>Llave de eliminación directa</h1>
-        <p class="subtitle">División ${selectedDivision} · AthlonX</p>
+        <p class="subtitle">División ${escapeHtml(selectedDivision)} · AthlonX</p>
         <main class="bracket">${columns}</main></body></html>`)
     printWindow.document.close()
     printWindow.focus()

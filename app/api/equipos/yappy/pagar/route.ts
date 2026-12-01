@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { caller } from '../../../../../lib/server/caller'
 import { adminClient } from '../../../../../lib/server/paguelofacil'
 import { createYappyOrder, type YappyEnvironment } from '../../../../../lib/server/yappy'
+import { invalidBody, logRouteError, readJson, routeError } from '../../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,8 @@ export async function POST(request: Request) {
   try {
     const identity = await caller(request)
     if (!identity) return NextResponse.json({ error: 'Inicia sesión.' }, { status: 401 })
-    const body = (await request.json()) as { teamId?: string; phone?: string }
+    const body = await readJson<{ teamId?: string; phone?: string }>(request)
+    if (!body) return invalidBody()
     const teamId = body.teamId ?? ''
     const phone = (body.phone ?? '').replace(/\D/g, '')
     if (!UUID.test(teamId)) return NextResponse.json({ error: 'Equipo no válido.' }, { status: 400 })
@@ -52,17 +54,25 @@ export async function POST(request: Request) {
     if (insertError) throw new Error(insertError.message)
 
     const base = (process.env.APP_URL || 'https://athlonx.world').replace(/\/$/, '')
-    const payment = await createYappyOrder({
-      merchantId: account.merchant_id,
-      environment,
-      orderId,
-      amount: Number(due.amount),
-      phone,
-      ipnUrl: `${base}/api/equipos/yappy/ipn`,
-    })
-    await admin.from('team_yappy_orders').update({ transaction_id: payment.transactionId, updated_at: new Date().toISOString() }).eq('order_id', orderId)
+    let payment: Awaited<ReturnType<typeof createYappyOrder>>
+    try {
+      payment = await createYappyOrder({
+        merchantId: account.merchant_id,
+        environment,
+        orderId,
+        amount: Number(due.amount),
+        phone,
+        ipnUrl: `${base}/api/equipos/yappy/ipn`,
+      })
+    } catch (err) {
+      // Yappy no creó la orden: se cancela para que no quede pendiente para siempre.
+      await admin.from('team_yappy_orders').update({ status: 'cancelado', updated_at: new Date().toISOString() }).eq('order_id', orderId)
+      return routeError('equipos/yappy/pagar: Yappy', err, 'Yappy no pudo iniciar el pago.', 502)
+    }
+    const { error: saveError } = await admin.from('team_yappy_orders').update({ transaction_id: payment.transactionId, updated_at: new Date().toISOString() }).eq('order_id', orderId)
+    if (saveError) logRouteError('equipos/yappy/pagar: transacción', saveError)
     return NextResponse.json({ orderId, ...payment })
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message || 'No se pudo iniciar el pago.' }, { status: 400 })
+    return routeError('equipos/yappy/pagar', error, 'No se pudo iniciar el pago.')
   }
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { adminClient, exchangeCode, loadConfig, redirectUri } from '../../../../lib/server/google-calendar/utils'
 import { setupConnection } from '../../../../lib/server/google-calendar/utils-3'
+import { logRouteError } from '../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,10 @@ export async function GET(request: Request) {
   try {
     const admin = adminClient()
     const { data: stateRow, error: stateError } = await admin.from('google_oauth_states').select('user_id, created_at').eq('state', state).maybeSingle()
-    if (stateError) return back('error', stateError.message)
+    if (stateError) {
+      logRouteError('google/callback', stateError)
+      return back('error', stateError.message)
+    }
     await admin.from('google_oauth_states').delete().eq('state', state)
     const row = stateRow as { user_id: string; created_at: string } | null
     if (!row || Date.now() - new Date(row.created_at).getTime() > 15 * 60 * 1000) return back('error', 'La solicitud venció. Vuelve a intentarlo.')
@@ -30,6 +34,7 @@ export async function GET(request: Request) {
     await setupConnection(admin, config, row.user_id, tokens)
     return back('conectado')
   } catch (error) {
+    logRouteError('google/callback', error)
     return back('error', error instanceof Error ? error.message : 'No se pudo conectar.')
   }
 }

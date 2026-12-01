@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { caller } from '../../../../lib/server/caller'
 import { getBucket, rutaSegura } from '../../../../lib/server/r2'
+import { logRouteError } from '../../../../lib/server/route-errors'
 
 // Borra una foto de ejercicio propio de Cloudflare R2. Solo se puede borrar lo que está en la
 // carpeta de la propia persona: ejercicio/<su id>/<archivo>.
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
     const destino = await getBucket('public')
     await destino.delete(ruta)
   } catch (fallo) {
+    logRouteError('archivos/borrar', fallo)
     return error(fallo instanceof Error ? fallo.message : 'No se pudo borrar el archivo.', 500)
   }
 
@@ -38,6 +40,7 @@ export async function POST(request: Request) {
     .update({ deleted_at: new Date().toISOString() })
     .eq('bucket', 'public')
     .eq('path', ruta)
+  if (registro) logRouteError('archivos/borrar: registro', registro)
 
   return NextResponse.json({ ok: true, registro: !registro })
 }

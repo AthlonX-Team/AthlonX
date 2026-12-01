@@ -3,6 +3,7 @@ import { caller } from '../../../../lib/server/caller'
 import { adminClient } from '../../../../lib/server/paguelofacil'
 import { encryptSecret } from '../../../../lib/server/secret-box'
 import { validateYappyMerchant, yappySigningKey, type YappyEnvironment } from '../../../../lib/server/yappy'
+import { invalidBody, readJson, routeError } from '../../../../lib/server/route-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,8 @@ async function authorize(request: Request, teamId: string) {
 // Conecta o reemplaza las credenciales: primero las valida con Yappy y después guarda la clave cifrada.
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as { teamId?: string; merchantId?: string; secretKey?: string; environment?: YappyEnvironment }
+    const body = await readJson<{ teamId?: string; merchantId?: string; secretKey?: string; environment?: YappyEnvironment }>(request)
+    if (!body) return invalidBody()
     const teamId = body.teamId ?? ''
     const auth = await authorize(request, teamId)
     if ('error' in auth) return auth.error
@@ -41,7 +43,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'La clave secreta no tiene el formato de Yappy. Cópiala completa desde Yappy Comercial.' }, { status: 400 })
     }
 
-    await validateYappyMerchant(merchantId, environment)
+    try {
+      await validateYappyMerchant(merchantId, environment)
+    } catch (invalid) {
+      return routeError('equipos/yappy: comercio', invalid, 'Yappy no validó el comercio.', 400)
+    }
 
     const { error } = await adminClient()
       .from('team_yappy_accounts')
@@ -58,20 +64,22 @@ export async function POST(request: Request) {
     if (error) throw new Error(error.message)
     return NextResponse.json({ ok: true })
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message || 'No se pudo conectar Yappy.' }, { status: 400 })
+    return routeError('equipos/yappy', error, 'No se pudo conectar Yappy.')
   }
 }
 
 // Desconecta Yappy: borra las credenciales guardadas.
 export async function DELETE(request: Request) {
   try {
-    const { teamId = '' } = (await request.json()) as { teamId?: string }
+    const body = await readJson<{ teamId?: string }>(request)
+    if (!body) return invalidBody()
+    const teamId = body.teamId ?? ''
     const auth = await authorize(request, teamId)
     if ('error' in auth) return auth.error
     const { error } = await adminClient().from('team_yappy_accounts').delete().eq('team_id', teamId)
     if (error) throw new Error(error.message)
     return NextResponse.json({ ok: true })
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message || 'No se pudo desconectar Yappy.' }, { status: 400 })
+    return routeError('equipos/yappy: desconectar', error, 'No se pudo desconectar Yappy.')
   }
 }
