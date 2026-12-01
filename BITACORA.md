@@ -827,15 +827,12 @@ Cada texto queda en su misma posición. No se tocaron los `feature_flags`.
 
 ## Pendientes
 
-Lista viva (actualizada el 2026-12-01). Cerrados ese día: fecha de vencimiento en último día del mes (ver su entrada), y lesión de prueba, foto/escudo y trámites, descartados por Edwin. Lo cerrado se anota en su entrada de bitácora.
+Lista viva (actualizada el 2026-12-01). Cerrados ese día: fecha de vencimiento en último día del mes (ver su entrada); Pro de organización activado por Edwin; recordatorios por evento, historial de salud y lesión de prueba, foto/escudo y trámites, descartados por Edwin. Lo cerrado se anota en su entrada de bitácora.
 
 **Antes del lanzamiento (13 de diciembre)**
-- [ ] Borrar en Supabase (Storage) los buckets `health-documents` y `team-finance`. (Se borran con el panel de Supabase; no por SQL.)
-- [ ] Verificar el plan Pro de organización (`org_pro`): el 2026-12-01 aparece **inactivo** en la base de datos; Edwin indicó que ya estaba activo.
+- [ ] Borrar en Supabase (Storage) los buckets `health-documents` (2 archivos de la lesión de prueba, del 10 de noviembre) y `team-finance` (vacío). Se borran desde el panel de Supabase; no por SQL.
 
 **Después del lanzamiento**
-- [ ] Recordatorios personalizados por evento en el plan Pro, y recordatorios por correo.
-- [ ] Salud: historial de lesiones compartido con permiso, carga visible para el médico, y cargos de staff.
 - [ ] Plazo de guardado de documentos médicos (Ley 81).
 - [ ] Revisar el manejo de errores de las rutas y de Supabase, para que ningún error pase desapercibido.
 
