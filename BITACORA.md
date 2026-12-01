@@ -3,6 +3,17 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Permisos de tablas revisados; buckets de Supabase
+
+**Auditoría**: de 123 tablas, el servidor leía directamente 14. Faltaban permisos en 3 que se usan de verdad:
+- `profiles` y `teams` (service_role): `panel/staff` no podía marcar la cuenta de staff como no buscable (fallo silencioso, tema de privacidad) y el aviso de cuota no leía el nombre del equipo.
+- `storage_uploads` (authenticated): cada registro de consumo de archivos fallaba en silencio, así que Almacenamiento no contaba esas subidas.
+Migración `supabase/service-role-grants-migration.sql` (aplicada y verificada). Las reglas RLS siguen limitando las filas. Anon no puede escribir en ninguna tabla.
+
+**Buckets de Supabase**: Supabase no permite borrarlos con SQL. Hay que hacerlo en su panel (Storage). `health-documents` y `team-finance` están listos para borrar: sus únicos 2 archivos son de la lesión de prueba "Esquince de tobillo", que ya no se puede abrir. `avatars` sigue en uso por una foto de perfil y el escudo de Titanes RC, hasta que se vuelvan a subir desde la app.
+
+**Pendiente de limpieza**: borrar la lesión de prueba "Esquince de tobillo".
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Cierre de pendientes: CSV, recordatorio de cuotas y precios
 
 **Qué se hizo**
@@ -774,136 +785,24 @@ Cada texto queda en su misma posición. No se tocaron los `feature_flags`.
 
 ## Pendientes
 
-Lista viva de lo que queda por hacer. Cuando algo se termine, se marca con [x] y se anota la entrada de bitácora donde se cerró.
+Lista viva (actualizada el 2026-12-01). Lo cerrado se anota en su entrada de bitácora.
 
-**Calidad del código (pendiente)**
-- [ ] Manejo de errores y validación: revisar los `catch` y las respuestas de Supabase y de APIs externas, para que ningún error se oculte y los datos externos se validen en el límite.
-- [ ] Comentarios innecesarios: quitar los que repiten lo que el código ya dice.
+**Antes del lanzamiento (13 de diciembre)**
+- [ ] Plan Pro de organización: decidir si se activa al lanzar (precio ya en 4.99, inactivo).
+- [ ] Alinear la fecha de vencimiento: el aviso de pago dice 30 de diciembre y el plan dura hasta el 1 de enero.
+- [ ] Borrar en Supabase (Storage) los buckets `health-documents` y `team-finance`.
+- [ ] Volver a subir la foto de perfil de Edwin y el escudo de Titanes RC desde la app, y después borrar el bucket `avatars` en Supabase.
+- [ ] Borrar la lesión de prueba "Esquince de tobillo" (sus documentos ya no se pueden abrir).
+- [ ] Trámites: Aviso de Operación, declaración jurada del SFEP en e-Tax, e inscripción municipal cuando la pidan.
 
-**Código muerto (borrado aprobado el 2026-11-13)**
-- [x] Archivos sin importar borrados: `Components/affiliation-request-panel.tsx`, `Components/equipo/team-plan/team-season-card.tsx`, `Components/logout-confirmation.tsx`, `Components/organization-relationship-panel.tsx`, `Components/organization-team-request-panel.tsx`, `app/(panel)/torneos/[torneo]/_hooks/use-matches-sync.ts`, `app/(panel)/torneos/ver/[id]/_components/court-count-settings.tsx`, `app/(panel)/torneos/ver/[id]/_components/read-only-fixture-list.tsx`.
-- [x] Componentes sin uso borrados (con su archivo): `filter-select.tsx`, `team-division-settings.tsx`, `team-profile-settings.tsx`, `legacy-team-calendar-page.tsx`.
-- [x] Exportaciones sin uso quitadas: `titles`, `searchNavigation`, `contextTitle`, `contextDetail`, `reminderLabels`, `normalizePanamaCity`, `completenessOf`, `ruleLabel`, `PersonaPendingPage`.
-- [ ] Nuevos candidatos, causados por lo anterior y pendientes de aprobación: `Components/calendario/team-calendar-view/legacy-team-calendar-page/_hooks/use-legacy-team-calendar-page-sync.ts`, `Components/filter-select/filter-select/filter-select-modules/hooks/use-filter-select-sync.ts`, `Components/team-division-settings/team-division-settings/team-division-settings-modules/hooks/use-team-division-settings-sync.ts`, `Components/team-profile-settings/team-profile-settings/team-profile-settings-modules/hooks/use-team-profile-settings-sync.ts`, `app/(panel)/torneos/[torneo]/_hooks/use-matches-detail-sync.ts`, `app/(panel)/torneos/ver/[id]/_components/read-only-fixture-card.tsx`, `app/(panel)/torneos/ver/[id]/_components/read-only-print-sheet.tsx`, `app/(panel)/torneos/ver/[id]/_hooks/use-court-count-settings.ts`. Tiene que revisarse también la carpeta `*-modules` de cada componente borrado.
-- Método: búsqueda por nombre en `app`, `Components`, `lib` y `tests`. No cubre importaciones dinámicas. `app/robots.ts` no es código muerto: es una convención de Next.
+**Después del lanzamiento**
+- [ ] Recordatorios personalizados por evento en el plan Pro, y recordatorios por correo.
+- [ ] Salud: historial de lesiones compartido con permiso, carga visible para el médico, y cargos de staff.
+- [ ] Plazo de guardado de documentos médicos (Ley 81).
+- [ ] Revisar el manejo de errores de las rutas y de Supabase, para que ningún error pase desapercibido.
 
-**Monetización y planes**
-- [ ] Descuento por tener los cuatro perfiles (atleta, coach, staff, directivo) en vez de pagar cada plan completo. Decidido: planes individuales por ahora.
-- [ ] Plan Free completo del atleta: definición final (lo aprobado está en el calendario).
-- [ ] Prorrateo de cupos de AX Club y precio por cupo.
-- [ ] Planes de grupo (Club Pro y Club Élite): cupos, invitaciones y panel de miembros.
-- [ ] Cuenta de organización: parte económica (que la organización maneje pagos, cobros y planes de sus miembros). Se incluirá más adelante.
-- [ ] Precios de los planes Pro y Élite para organización y para equipo (hoy "Por definir").
-- [x] Reportes PDF y CSV en la cuenta de organización: desde Pro (decidido el 2026-11-03). El logotipo propio en reportes sigue siendo de Élite.
-- [x] Eliminar la cuenta de organización: disponible en Free, Pro y Élite (decidido el 2026-11-03). Los torneos y eventos compartidos con otras instituciones o equipos no se borran y quedan con el organizador "Organización eliminada" (frase propuesta, a confirmar).
-- [x] Formato liga (con fases o final directa) en la cuenta de organización: lo que cambia es cuántas ligas activas hay. Pro: 5 en torneos rápidos y 3 en oficiales; Élite: sin límite; Free: en su único torneo rápido activo (decidido el 2026-11-03).
-- [x] Implementar en código los límites y bloqueos de la cuenta de organización según el Excel aprobado: base de datos, Mi perfil y planes (entrada del 2026-11-03, "Planes de la cuenta de organización en código").
-- [x] Participantes y calendario de la organización (entrada del 2026-11-04, "Calendario y Participantes de la organización").
-- [x] Organización: asistencia resumida por equipo, reportes PDF/CSV y patrocinios (entrada del 2026-11-04).
-- [ ] Probar en navegador, con una cuenta de organización real, el calendario y Participantes en Free y en Pro.
-- [x] Pasar a código, según Figma y separado por plan: Organización, Equipos y Torneos (entrada del 2026-11-04, "Secciones de organización según Figma").
-- [ ] Patrocinios: mostrar los logotipos en la página pública del torneo y permitir subir la imagen (hoy se guarda un enlace).
-- [ ] Sincronización real con Google y Outlook: ver "Calendario y tiempo real".
-- [x] Organización: repetir eventos y recordatorios por plan (entrada del 2026-11-04).
-- [ ] Panel administrativo: editar límites y funciones (`limits`, `feature_flags`) de cada plan desde la pantalla de Planes.
-- [x] Planes de equipo (Free, Pro, Élite) y la sección Finanzas en código (entrada del 2026-11-04, "Planes de la cuenta de equipo y Finanzas en código").
-- [ ] Pasarela de pago antes de diciembre: sin ella no hay ingreso real (hoy solo códigos al 100 %). Se decide más adelante, con el proveedor.
-- [ ] Plan de pruebas con un equipo de prueba (copia, sin datos reales de jugadores) y cuentas de cada perfil, en Free, Pro y Élite.
-- [ ] Probar en navegador, con una cuenta de equipo real, Finanzas, Estadísticas, Calendario y Mi perfil en Free y en Pro (con un código al 100 %).
-- [ ] Finanzas: editar un movimiento (hoy se puede crear y eliminar; el registro de cambios ya guarda las ediciones).
-- [ ] Cuenta de organización en Figma: versión responsive (tablet y móvil).
-
-
-**Entrenamiento y calendario (lo más reciente)**
-- [ ] Desplegar a Cloudflare: el sitio sigue con la versión vieja. Falta que Edwin añada *Workers Scripts · Edit* al token de Cloudflare; con ese permiso, Claude despliega y confirma que está en vivo.
-- [ ] Asistencia en cancha: definir cómo se registra, quién la toma y en qué plan. Mientras, no se muestra. El reporte por jugador (Pro) y los choques de cancha dependen de esto.
-- [ ] Eventos: tipo «Amistoso» para partidos sin armar un torneo (pedido por Edwin el 2026-11-05).
-- [ ] Lista de preparación en el detalle del evento (diseño de Figma listo; falta el dato).
-- [ ] Torneos y convocatorias en el calendario: los filtros existen, pero no hay eventos de esos tipos.
-- [ ] Recordatorios personalizados para eventos de equipo en Pro (hoy todos reciben 4 horas antes).
-- [ ] Versión móvil y modo claro del calendario, contra Figma.
-- [ ] Verificar en el sitio, con sesión real: el calendario de coach, staff y directivo, las plantillas, las sesiones, la encuesta de asistencia y las notificaciones.
-
-**Entrenamiento del atleta (gimnasio)**
-- [ ] Catálogo de ejercicios: ampliar más allá de los 150 e incluir ejercicios en casa (sin equipo o con equipo mínimo). Decidido el 2026-11-11.
-- [ ] Guardar **todas** las imágenes de cada ejercicio (pose de inicio y de fin), no solo una. Decidido el 2026-11-11.
-- [ ] Elegir la opción A o B de Sesiones en Figma (dónde va el panel).
-
-**Calendario**
-- [ ] Exportar a ICS: postergado.
-
-**Cuenta personal y staff**
-- [x] Planes por perfil: atleta y entrenador con planes Free y Pro (y Élite después); staff y directivo quedan en Free por ahora. (Código y SQL aplicados el 2026-11-05, entrada "Cuenta personal aplicada en código".)
-- [x] Excel de planes de atleta y entrenador (Free y Pro): marcado por Edwin y guardado en `documentos/PLANES_ATLETA_ENTRENADOR_APROBADO.xlsx` (entrada del 2026-11-05, "Figma de atleta y entrenador").
-- [ ] Revisar y aprobar en Figma los 4 sets de la cuenta personal (Atleta Free y Pro, Entrenador Free y Pro); después, pasarlos a código.
-- [x] Modo claro y versión móvil de los 4 sets de la cuenta personal (entrada del 2026-11-05, "Modo claro y móvil de la cuenta personal"). Pendiente: versión de tableta y revisión de Edwin.
-- [ ] Recordatorios por correo: el recordatorio de un evento llega también al correo de la cuenta (personal, equipo u organización). Requiere un proveedor de correo.
-- [ ] Estadísticas por año en vez de temporada, en todas las cuentas: vista por semana, mes y año; Free ve el año actual y Pro los años anteriores. Quitar la tarjeta "Temporada" de Configuración del equipo y de la organización, y cambiar `team_season`, `team_set_season` y las vistas de Estadísticas y Finanzas.
-- [x] ~~Atleta Free: 1 actividad personal repetida al mes~~. Reemplazado: Free tiene 5 actividades al mes con 2 repetidas (entrada del 2026-11-07).
-- [x] Entrenador/equipo Free: 5 eventos al mes con 2 repetidos, igual para persona, equipo y organización (entrada del 2026-11-07).
-- [ ] El entrenador no crea eventos Amistoso ni torneos, y no da permisos de edición por evento: eso lo hace un directivo. Solo edita un evento si un directivo le da permiso como staff.
-- [ ] Confirmar que "Equipos que entrena" (Free 1, Pro 3) cuenta los equipos donde tiene el cargo de entrenador.
-- [ ] Pro completo: asistencia en cancha pendiente (por definir). Formaciones y anuncios ya están construidos (entrada del 2026-11-05, "Cuenta personal aplicada en código").
-- [ ] Carga de trabajo semanal del atleta: la ven el atleta y el médico por defecto; el médico da permiso al entrenador o a la cuenta de equipo.
-- [ ] Seguimiento de salud centralizado: un registro por atleta con acceso por cargo y por equipo (tabla de vistas en la entrada del 2026-11-05). Confirmar con un médico y un fisioterapeuta profesionales antes de construirlo.
-- [x] Aviso de molestias al médico: consentimiento expreso y tutores para menores de edad. Revisión legal de la Ley 81 de 2019 hecha por Edwin el 2026-11-10.
-- [ ] Historial de lesiones y carga: el cuerpo técnico (entrenador, médico, fisio, staff) ve el diagnóstico solo si el atleta lo comparte desde Mi perfil → Privacidad; se quita al salir del equipo; cada consulta queda registrada. Aprobado por Edwin el 2026-11-10. Historial en Free; gestión de carga en Pro; ver el historial del atleta no depende del plan.
-- [ ] Perfil de staff como cargo (médico, preparador físico, fisioterapeuta, analista, delegado, logística, utilero), con permisos asignables: tesorero y árbitro/juez.
-- [ ] Calificación de árbitros por las personas: mostrar solo con un mínimo de calificaciones, con moderación y sin revelar quién califica.
-
-**Cuenta de equipo**
-- [ ] Decidir si el equipo puede crear torneos rápidos o solo las organizaciones (pregunta del 2026-11-04). Hoy el equipo sí puede; en Free cuenta contra su límite de 1 torneo activo.
-- [ ] Finanzas: discutir la sección completa con Edwin (lo dejó pendiente en el Excel); el diseño de Figma sirve de base.
-- [ ] Confirmar el límite de presupuestos en Free (en el diseño: 1 presupuesto activo).
-
-**Mi perfil**
-- [ ] Modo claro de "Plan actual" y "Mejorar plan" (diseño de Figma).
-- [ ] Probar en navegador la compra con código promocional.
-
-**Panel administrativo**
-- [ ] Probar los roles con cuentas reales: propietario, administrador y colaborador, con y sin permisos.
-- [ ] Probar el flujo de contraseña temporal y el de eliminar cuenta.
-- [ ] Versión móvil del panel.
-- [ ] Revisar el contenido publicado en Novedades (hoy aparece "ñaohf", que parece texto de prueba).
-
-**Sitio público**
-- [ ] Sección de Planes en la página de inicio (hoy solo está en el menú).
-- [ ] Formulario de Sugerencias para los usuarios (la función de base de datos ya existe).
-- [ ] Posicionamiento en Google (SEO) con Search Console, una vez verificado `athlonx.world`: enviar el mapa del sitio (`sitemap.xml`, hoy no existe), pedir la indexación de las páginas públicas, revisar título y descripción de cada página y ver con qué búsquedas llegan a AthlonX. Pedido por Edwin el 2026-11-08.
-
-**Almacenamiento: Supabase solo datos, archivos en Cloudflare R2**
-
-Decidido el 2026-11-11: Supabase guarda solo la base de datos; todos los archivos e imágenes pasan a Cloudflare R2 (10 GB gratis y tráfico de salida gratis, contra 1 GB y 5 GB/mes de Supabase Free). Se hace ahora que solo hay 5 archivos subidos. En orden:
-
-- [x] **1. Migración a R2** (entrada del 2026-11-11). Quedan fuera las finanzas del equipo, que siguen en Supabase, y los 5 archivos viejos, que se sirven con respaldo hasta que se resuban.
-- [x] **2. Sección «Almacenamiento» en `/panel-admin`** (entrada del 2026-11-11).
-- [x] **3. Conectar las secciones con los datos reales** (entrada del 2026-11-11).
-- [ ] Historial de débito de la tarjeta: **descartado**. El endpoint de facturación de Cloudflare (`/user/billing/history`) está obsoleto y sin reemplazo; solo se ve en el panel de Cloudflare. Queda el consumo de almacenamiento y tráfico, que es lo acordado.
-- [ ] Comprimir las imágenes al subirlas (una foto de 4 MB baja a ~400 KB) y bajar el tope de 10 MB a 5 MB en el historial de lesiones.
-- [ ] Definir cuánto tiempo se guardan los documentos médicos (Ley 81) y borrarlos automáticamente al cumplirse.
-- [ ] Borrar en Supabase los buckets `health-documents`, `team-finance` y `avatars` con sus políticas. Ya ningún código los escribe; solo sirven los 5 archivos viejos. Edwin lo hará cuando confirme que R2 funciona (no ahora).
-
-
-**Otros**
-
----
-
-**Cuenta única con roles**
-- [x] Una sola cuenta de persona con varios roles y una sola vista (menú, entrada del 2026-11-07 "Menú unificado por roles"): el menú se arma con la unión de las secciones de cada rol (atleta, entrenador, staff, directivo), sin cambiar de vista. Quitar "Roles" del minimenú de perfil. En la búsqueda, los roles se ven como etiquetas. El plan se conserva por rol (persona, equipo, organización) dentro de la misma cuenta. Decidido por Edwin el 2026-11-07.
-- [x] El registro crea una sola cuenta de persona, sin rol; el rol se elige dentro de la plataforma (entrada del 2026-11-07, "Acceso con Google y cuenta sin rol").
-
-**Acceso con Google y verificación**
-- [x] Páginas públicas de Política de privacidad y Términos y condiciones: `/privacidad` y `/terminos` (entrada del 2026-11-07). Falta que Edwin revise el texto y complete razón social, RUC y dirección (`LEGAL_ENTITY` en `Components/legal/legal-page.tsx`). Las pide Google para publicar la app de inicio de sesión y para verificar el permiso de Google Calendar. El contenido legal lo revisa Edwin. Proyecto de Google Cloud: `athlonx`.
-- [x] App de Google Auth Platform publicada ("En producción") con las URL de privacidad y términos (2026-11-07).
-- [ ] Verificación del correo con código de 6 dígitos en el registro: requiere Resend como SMTP en Supabase (DNS de athlonx.world).
-- [x] Google Calendar listo para usuarios reales (entrada del 2026-11-08, «Google Calendar listo: marca publicada y permiso no sensible»). El permiso `calendar.app.created` es no sensible: no hace falta video, justificación ni verificación de permisos, y no aplica el límite de 100 usuarios. Solo se verificó la marca (nombre, logo y dominio). Si algún día se agrega un permiso sensible (por ejemplo `calendar.events`), vuelve a hacer falta la verificación completa.
-- [x] Cloudflare y GitHub pasaron a cuentas de AthlonX (entrada del 2026-11-08, "Migración a cuentas de AthlonX").
-
-**Calendario y tiempo real**
-- [x] Regla de repetición en organización: es la misma que para persona y equipo (Free: 5 eventos al mes, 2 repetidos; Pro: sin límite). Ya aplicada en `calendar-free-limits-migration.sql`. Confirmado por Edwin (2026-11-07).
-- [x] Google Calendar (sincronización en los dos sentidos, con renovación automática del canal y de feriados): hecho y probado (2026-11-08). Pendiente solo Outlook.
-- [ ] Recordatorios por correo (Resend y DNS de athlonx.world).
-- [ ] Tiempo real en el resto de la plataforma: el calendario y los marcadores ya se actualizan entre dispositivos; falta extenderlo a notificaciones, plantillas, convocatorias y cuotas.
+**Lo que se queda**
+- PagueloFacil: código conservado para usarlo más adelante.
 
 ## 2026-11-17 · `claude/great-ritchie-2n8uq9` · nube → Permisos de service_role para los cobros
 
