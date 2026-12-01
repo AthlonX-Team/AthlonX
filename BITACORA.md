@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Renovación: vencimiento en el último día del mes
+
+**Qué se hizo**: si la compra cae en el último día de su mes, cada renovación vence el último día del mes que toca (28 feb → 31 mar → 30 abr → 31 may). Los demás días no cambian: se mantienen y el mes corto es el tope (30 ene → 28 feb → 30 mar). Antes, la renovación sumaba meses al día de la compra, así que 28 feb daba 28 mar.
+
+**Archivos clave**: `supabase/billing-last-day-renewal-migration.sql` (**aplicada** el 2026-12-01 en `mlvtsgseneqzihwkiatg`). Reemplaza `platform_process_paguelofacil_webhook` con la definición vigente y solo cambia el cálculo de `v_due`. Lo usan Yappy, PagueloFacil y el registro manual.
+
+**Verificación**: la fórmula se probó con consultas dentro de una transacción revertida (28 feb, 30 ene y casos de 31 mar y 15 abr). Después de aplicar, consulta de solo lectura: la función contiene la regla nueva.
+
+**Sobre el aviso del 30 de diciembre y el plan hasta el 1 de enero**: no era un error de cálculo. El vencimiento es el 30; el día siguiente es de gracia (el plan sigue activo todo ese día), y por eso el plan termina el 1 de enero a las 00:00. El aviso sigue diciendo la fecha de vencimiento. Queda por decidir si la pantalla del plan debe mostrar también la fecha de vencimiento.
+
+**Pendiente**: no se probó un cobro real con fecha de fin de mes. El cambio solo afecta renovaciones nuevas; los planes ya activos conservan su fecha actual hasta la próxima renovación.
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 · nube — Plan Free de organización: un solo torneo en total
 
 **Qué se hizo**: el plan Free de organización permite un solo torneo en toda su vida (antes era un torneo rápido *activo* a la vez, así que al terminarlo podía crear otro). Para crear más hace falta Pro. Pro no cambia: 5 rápidos y 3 oficiales activos.
@@ -815,15 +827,11 @@ Cada texto queda en su misma posición. No se tocaron los `feature_flags`.
 
 ## Pendientes
 
-Lista viva (actualizada el 2026-12-01). Lo cerrado se anota en su entrada de bitácora.
+Lista viva (actualizada el 2026-12-01). Cerrados ese día: fecha de vencimiento en último día del mes (ver su entrada), y lesión de prueba, foto/escudo y trámites, descartados por Edwin. Lo cerrado se anota en su entrada de bitácora.
 
 **Antes del lanzamiento (13 de diciembre)**
-- [ ] Plan Pro de organización: decidir si se activa al lanzar (precio ya en 4.99, inactivo).
-- [ ] Alinear la fecha de vencimiento: el aviso de pago dice 30 de diciembre y el plan dura hasta el 1 de enero.
-- [ ] Borrar en Supabase (Storage) los buckets `health-documents` y `team-finance`.
-- [ ] Volver a subir la foto de perfil de Edwin y el escudo de Titanes RC desde la app, y después borrar el bucket `avatars` en Supabase.
-- [ ] Borrar la lesión de prueba "Esquince de tobillo" (sus documentos ya no se pueden abrir).
-- [ ] Trámites: Aviso de Operación, declaración jurada del SFEP en e-Tax, e inscripción municipal cuando la pidan.
+- [ ] Borrar en Supabase (Storage) los buckets `health-documents` y `team-finance`. (Se borran con el panel de Supabase; no por SQL.)
+- [ ] Verificar el plan Pro de organización (`org_pro`): el 2026-12-01 aparece **inactivo** en la base de datos; Edwin indicó que ya estaba activo.
 
 **Después del lanzamiento**
 - [ ] Recordatorios personalizados por evento en el plan Pro, y recordatorios por correo.
