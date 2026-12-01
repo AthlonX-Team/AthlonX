@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Compra con Yappy: permiso de service_role en payment_intents
+
+**Qué pasaba**: al pulsar la compra, el servidor mostraba "permission denied for table payment_intents". La tabla no tenía ningún permiso asignado, ni siquiera para la clave de servicio, así que la ruta no podía marcar la orden de Yappy. El precio de US$ 0.01 se rechazaba antes, con "El plan todavía no tiene un precio cobrable" (el mínimo es US$ 1.00).
+
+**Qué se hizo**: `supabase/payment-intents-service-grant-migration.sql` (aplicada): `grant select, insert, update to service_role`. Verificado con `has_table_privilege`. La app sigue sin acceso directo; las funciones security definer no cambian.
+
+**Pendiente**: volver a probar la compra con el precio de prueba de US$ 1.00 y después restaurar US$ 4.99.
+
 ## 2026-12-01 · claude/great-ritchie-2n8uq9 → main · nube — Yappy de AthlonX configurado (producción)
 
 **Estado**: Edwin guardó el ID del comercio y la clave secreta en Panel admin › Pagos. Comprobado en la base: comercio `11b98dc3-…`, ambiente `produccion`, clave cifrada.
