@@ -3,6 +3,22 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-01 · jose-web-functions · nube — Cuota exonerada y ingresos que no se quitaban (migración preparada, sin aplicar)
+
+**Qué pidió Jose** (con capturas): (1) si el mes está exento, al jugador debe salirle "Exonerada" y no "Pendiente"; (2) si el tesorero marca "Pagado" por equivocación y luego exonera, el pago se acredita igual en lugar de eliminarse.
+
+**Causa 1**: `FeeCard` (Resumen del equipo, vista del jugador) solo distinguía "Pagada" y "todo lo demás = Pendiente". `team_my_fee` sí devuelve `exento`; la pantalla lo mostraba como pendiente, con "$30.00 al mes" y hasta el botón de pagar con Yappy. Ahora: "Exonerada este mes" (neutral), `$0.00` "este mes" (igual que la pestaña Mi cuota) y sin botón de Yappy.
+
+**Causa 2**: marcar "Pagado" insertaba un ingreso en `team_finance_movements` sin ningún enlace con la cuota (`team_fee_payments`); al cambiar a Exento o Pendiente no se tocaba. Tampoco había nada contra dos ingresos de la misma cuota. Datos antes de corregir (solo lectura): Titanes, 1 ingreso de Yappy ($0.01, legítimo, cuota pagada por Yappy); KFC Clan, 3 ingresos de $30 de Jose Gutiérrez (noviembre, y diciembre **dos veces**, 26-nov y 1-dic) cuando sus cuotas de noviembre y diciembre están exentas: $90 de ingresos que no existen. Los recordatorios (`team_send_fee_reminders`), la cotización (`team_yappy_fee_quote`) y el historial ya respetaban `exento`.
+
+**Qué se hizo** (`supabase/team-fee-income-link-migration.sql`, **sin aplicar**): columnas `fee_user_id` y `fee_month` en `team_finance_movements`; índice único parcial (un ingreso por cuota); enlace de los ingresos de Yappy que ya existen, por el número de orden del concepto; disparadores `on_fee_payment_unpaid` (cuota que deja de estar `pagado`) y `on_fee_payment_deleted` que borran el ingreso enlazado; si la cuota se pagó por Yappy el cambio se rechaza con "Esta cuota se pagó con Yappy: el dinero ya entró y no se puede cambiar."; y `team_yappy_complete_order` guarda el enlace y no duplica (`on conflict do nothing`). En `cuotas.tsx` el ingreso se inserta con `fee_user_id` y `fee_month`, y al pasar de pagado a otro estado el aviso dice "Se quitó de Finanzas el ingreso de X". La migración **no borra** ningún ingreso existente.
+
+**Archivos clave**: `supabase/team-fee-income-link-migration.sql`, `Components/equipo/team-finance-view/cuotas.tsx` (134 líneas), `Components/mi-equipo/team-view/team-view-cards.tsx` (110).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 67/69 (los 2 fallos son de torneos, previos). Sin captura de pantalla ni prueba de la migración.
+
+**Pendiente**: (a) aplicar la migración (requiere confirmación) y **no pasar a `main` antes**: `cuotas.tsx` inserta columnas que todavía no existen y marcar "Pagado" fallaría; (b) limpiar los 3 ingresos sobrantes de KFC Clan ($90), con confirmación aparte: `delete` de los ingresos 'Cuotas' de Jose Gutiérrez de noviembre y diciembre; (c) pruebas revertidas: pagado→exento quita el ingreso, pagado→pendiente también, pagado de nuevo crea uno solo, un segundo ingreso de la misma cuota se rechaza, una cuota pagada por Yappy no se puede cambiar, y la orden de Yappy sigue dejando su ingreso enlazado. Aparte, del listado original de Finanzas: "ingresos repetidos" queda cubierto por el índice único; "si se modifica un mes anterior, al jugador le aparece doble" sigue sin reproducir.
+
 ## 2026-12-01 · jose-web-functions · nube — Vistas críticas del asesor de Supabase (migración preparada, sin aplicar)
 
 **Qué pidió Jose**: revisar si habían hecho inyección SQL, a partir de dos alertas "Security Definer View" críticas en `profile_directory` y `profile_affiliation_labels`.

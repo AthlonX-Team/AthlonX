@@ -58,9 +58,14 @@ export function Cuotas({ teamId, usage, divisions, onChange, setMessage }: { tea
         concept: `Cuota de ${monthName(monthDate).toLowerCase()} · ${row.player_name}`,
         division_id: row.division_id,
         occurred_on: new Date().toISOString().slice(0, 10),
+        // El ingreso queda enlazado a la cuota: si deja de estar pagada, la base de datos lo quita.
+        fee_user_id: row.user_id,
+        fee_month: monthDate,
       })
       if (movError) setMessage({ tone: 'danger', text: `Cuota marcada, pero el ingreso no se registró: ${movError.message}` })
       else setMessage({ tone: 'success', text: 'Cuota marcada como pagada y registrada como ingreso.' })
+    } else if (row.status === 'pagado') {
+      setMessage({ tone: 'success', text: `Cuota actualizada. Se quitó de Finanzas el ingreso de ${row.player_name}.` })
     }
     await load()
     await onChange()
