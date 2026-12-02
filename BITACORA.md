@@ -3,6 +3,17 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-02 · claude/great-ritchie-2n8uq9 · nube — Rúbrica de los tests cargada y Beep por nivel entero
+
+**Qué se hizo**:
+- Edwin devolvió la rúbrica revisada (versión 2, que reemplaza a `documentos/rubrica-tests-fisicos.xlsx`). Cambió valores del Beep en mujeres y mayores de 65 y dejó el Beep como "último nivel completado, número entero".
+- **Cargada en la base** (`supabase/stat-tests-rubrica-migration.sql`, **aplicada**): `stat_tests.referencia` de los 7 tests generales, 14 bandas por test (2 sexos x 7 rangos de edad), con `puntaje100` = meta y `puntaje0` = piso. También se actualizó el protocolo del Beep. La migración se generó desde el Excel.
+- **Beep sin vueltas** (`lib/stat-inputs.ts`, `Components/estadisticas/ficha/ficha-result-fields.tsx`): nuevo `entero` en `StatInput`. El Beep y las repeticiones solo aceptan números enteros: el campo quita el punto y abre el teclado numérico. Motivo: un coach no puede contar las vueltas exactas de 15 personas a la vez.
+
+**Verificación**: el Excel no tenía filas con meta y piso invertidos. Migración probada en una transacción revertida, aplicada y comprobada (14 bandas por test). No había resultados del Beep con decimales. Pruebas nuevas en `tests/stat-rubrica.test.mjs`: leen las bandas de la migración y las pasan por `scoreFromReference` (Beep nivel 9 en hombre de 25 = 57; sprint 4.8 s = 50; mujer de 70 con su rango 65–99) y por el campo entero. `tsc`, `eslint`, `node --test` (74) y `npm run build` correctos. Sin verificación visual (solo cambió el teclado del campo).
+
+**Pendiente**: la meta del Beep en hombres de 50–64 quedó en 8.5. Con niveles enteros, el 10 se alcanza con nivel 9.
+
 ## 2026-12-02 · claude/great-ritchie-2n8uq9 · nube — Rúbrica de los tests físicos (Excel)
 
 **Qué se hizo**: `documentos/rubrica-tests-fisicos.xlsx` con los 7 tests generales (`stat_tests` con `team_id` nulo): una fila por test, sexo y rango de edad (12–14, 15–17, 18–29, 30–39, 40–49, 50–64 y 65–99; los dos últimos los pidió Edwin para no penalizar a los adultos mayores), con meta (vale 10) y piso (vale 0). Los valores son una propuesta orientativa para que Edwin y un preparador físico los revisen. Incluye una columna de prueba con la misma fórmula de la app (`scoreFromReference`, escala 0–10).

@@ -11,10 +11,12 @@ export type StatInput = {
   // Límites del protocolo. Sin ellos, el valor no tiene límite (los tiempos solo deben ser mayores que 0).
   min?: number
   max?: number
+  // Solo en cantidades: se registra como número entero (repeticiones, nivel del Beep sin vueltas).
+  entero?: boolean
   hint: string
 }
 
-const repeticiones = (label: string, hint: string): StatInput => ({ label, unit: 'rep', kind: 'cantidad', conMinutos: false, hint })
+const repeticiones = (label: string, hint: string): StatInput => ({ label, unit: 'rep', kind: 'cantidad', conMinutos: false, entero: true, hint })
 
 const inputs: Record<string, StatInput> = {
   'fuerza-flexiones-1min': repeticiones('Flexiones en 1 minuto', 'Repeticiones válidas en 1 minuto. Mayor es mejor. Forma a cargo del preparador.'),
@@ -41,7 +43,9 @@ const inputs: Record<string, StatInput> = {
     conMinutos: false,
     min: 1,
     max: 21,
-    hint: 'Último nivel completado en el test de Léger de 20 m. Mayor es mejor.',
+    // Solo el nivel, sin vueltas: un coach no puede contar las vueltas exactas de todo el grupo a la vez.
+    entero: true,
+    hint: 'Último nivel completado en el test de Léger de 20 m, como número entero (sin vueltas). Mayor es mejor.',
   },
   'agilidad-t-test': {
     label: 'Tiempo total del recorrido',
@@ -59,7 +63,7 @@ export function statInputFor(test: StatTest | undefined): StatInput {
   return { label: test?.nombre ?? 'Valor', unit: test?.unidad ?? '', kind: 'cantidad', conMinutos: false, hint: test?.protocolo ?? '' }
 }
 
-// Cantidad escrita con números (con punto decimal opcional). Sin número válido devuelve null.
-export function parseAmount(text: string): number | null {
-  return /^\d+(\.\d+)?$/.test(text) ? Number(text) : null
+// Cantidad escrita con números (con punto decimal opcional, salvo si es entera). Sin número válido devuelve null.
+export function parseAmount(text: string, entero = false): number | null {
+  return (entero ? /^\d+$/ : /^\d+(\.\d+)?$/).test(text) ? Number(text) : null
 }
