@@ -57,16 +57,24 @@ export function ActivitiesCard({ items, canRespond, onRespond }: { items: FeedIt
   )
 }
 
+function feeLabel(fee: TeamFee, paid: boolean, exempt: boolean) {
+  if (paid) return 'Pagada este mes'
+  if (exempt) return 'Exonerada este mes'
+  return `Pendiente${fee.pending_months > 1 ? ` · ${fee.pending_months} meses` : ''}`
+}
+
 // Cuota del atleta en el mes actual. Si el equipo conectó Yappy y la cuota está pendiente, se puede pagar aquí.
+// Una cuota exonerada se muestra en $0.00 y sin opción de pagar.
 export function FeeCard({ fee, teamId }: { fee: TeamFee | null; teamId?: string }) {
   const paid = fee?.status === 'pagado'
+  const exempt = fee?.status === 'exento'
   return (
     <Card labelledBy="equipo-cuota" className="space-y-3">
       <CardHeader id="equipo-cuota" title="Mi cuota" actions={<Badge tone="neutral">Atleta</Badge>} />
-      <p className="font-display text-[48px] leading-none">{fee ? `$${fee.fee.toFixed(2)}` : '—'}</p>
-      <p className="text-[13px] text-[var(--ax-muted)]">al mes</p>
-      {fee && <Badge tone={paid ? 'success' : 'warning'}>{paid ? 'Pagada este mes' : `Pendiente${fee.pending_months > 1 ? ` · ${fee.pending_months} meses` : ''}`}</Badge>}
-      {teamId && fee && !paid && <YappyPay teamId={teamId} />}
+      <p className="font-display text-[48px] leading-none">{fee ? `$${(exempt ? 0 : fee.fee).toFixed(2)}` : '—'}</p>
+      <p className="text-[13px] text-[var(--ax-muted)]">{exempt ? 'este mes' : 'al mes'}</p>
+      {fee && <Badge tone={paid ? 'success' : exempt ? 'neutral' : 'warning'}>{feeLabel(fee, paid, exempt)}</Badge>}
+      {teamId && fee && !paid && !exempt && <YappyPay teamId={teamId} />}
     </Card>
   )
 }
