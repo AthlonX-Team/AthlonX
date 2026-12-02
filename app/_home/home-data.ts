@@ -22,10 +22,15 @@ export const audiences = [
 ]
 
 
-export const faqs = [
+export const faqs: Array<{ q: string; a: string; link?: { href: string; label: string } }> = [
   { q: '¿Necesito pagar para empezar?', a: 'No. Tu cuenta arranca en Free. Cuando lo necesites, pasas a Atleta Pro, Entrenador Pro o Equipo Pro, según tu rol.' },
   { q: '¿Puedo usarla con mi equipo actual?', a: 'Sí. Crea tu equipo, invita a tu plantilla y empieza a convocar desde el mismo día.' },
   { q: '¿Cómo cambio de plan?', a: 'Desde Mi perfil, en la sección Suscripción. Ahí ves tu plan actual y lo que incluye.' },
+  {
+    q: '¿Cómo se puntúan los tests físicos?',
+    a: 'Cada test tiene una meta (100 puntos) y un piso (0 puntos) según el sexo y la edad. La rúbrica la hicimos nosotros y la aprobaron coaches; no está avalada por ninguna institución gubernamental ni independiente.',
+    link: { href: '/tests-fisicos', label: 'Ver la rúbrica completa' },
+  },
 ]
 
 // Disciplinas con su estado. Voleyball y otras futuras no se muestran hasta tener fecha.

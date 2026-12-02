@@ -54,3 +54,9 @@ test('el Beep y las repeticiones solo aceptan números enteros', () => {
   assert.equal(parseAmount('8.5', true), null)
   assert.equal(parseAmount('8.5'), 8.5)
 })
+
+test('la página pública muestra exactamente la rúbrica cargada en la base', async () => {
+  const { rubricTests } = await load('../lib/stat-rubrica.ts')
+  assert.equal(rubricTests.length, Object.keys(bands).length)
+  for (const rubric of rubricTests) assert.deepEqual(rubric.bandas, bands[rubric.slug], rubric.slug)
+})

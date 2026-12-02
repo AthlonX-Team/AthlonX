@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-02 · claude/great-ritchie-2n8uq9 · nube — Página pública de los tests físicos
+
+**Qué se hizo** (pedido por Edwin): documentación pública de la rúbrica en `/tests-fisicos` (página estática con el componente `LegalPage`, igual que Términos y Privacidad).
+- Contenido: qué es la rúbrica; alcance (atributos generales, no por deporte); quién la hizo (el equipo de AthlonX, aprobada por coaches, **sin aval de ninguna institución gubernamental ni independiente**); la fórmula `puntaje = (resultado − piso) ÷ (meta − piso) × 100` con límites, redondeo y el caso de los tiempos; Fuerza como promedio de sus tres tests; edad y sexo (7 rangos, edad calculada al consultar la ficha, sin puntaje si falta sexo o fecha de nacimiento); cómo se registra cada test; tablas con los datos exactos (meta y piso por sexo y rango de edad) con la fórmula y un ejemplo resuelto por test; uso responsable; referencias consultadas; cambios.
+- Datos: `lib/stat-rubrica.ts`, generado desde el Excel de la rúbrica. La prueba nueva en `tests/stat-rubrica.test.mjs` comprueba que coincide banda por banda con `supabase/stat-tests-rubrica-migration.sql` (lo que usa la app).
+- Enlaces: pregunta nueva en Preguntas frecuentes de la portada, con enlace "Ver la rúbrica completa" (`faqs` admite `link`); enlace "Tests físicos" en el pie de página; ruta en `app/sitemap.ts`.
+- Escala: la página usa 0–100, que es lo que muestra la gráfica radial (`ficha-radar.tsx`), y aclara que 100 equivale a un 10.
+
+**Verificación**: capturas con Playwright en escritorio (1440) y móvil (390) de la página y de la pregunta frecuente, sin desborde horizontal. En móvil, cada test muestra dos tablas apiladas (hombres y mujeres) para no esconder columnas. `tsc`, `eslint`, `node --test` (75) y `npm run build` correctos. Las páginas públicas solo tienen tema oscuro.
+
+**Pendiente**: si cambia la rúbrica, regenerar `lib/stat-rubrica.ts` y la migración desde el mismo Excel (la prueba falla si no coinciden).
+
 ## 2026-12-02 · claude/great-ritchie-2n8uq9 · nube — Rúbrica de los tests cargada y Beep por nivel entero
 
 **Qué se hizo**:
