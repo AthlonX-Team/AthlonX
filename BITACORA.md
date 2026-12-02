@@ -5,11 +5,11 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 
 ## 2026-12-02 · claude/great-ritchie-2n8uq9 · nube — Rúbrica de los tests físicos (Excel)
 
-**Qué se hizo**: `documentos/rubrica-tests-fisicos.xlsx` con los 7 tests generales (`stat_tests` con `team_id` nulo): una fila por test, sexo y rango de edad (12–14, 15–17, 18–29, 30–39, 40–49, 50+), con meta (vale 10) y piso (vale 0). Los valores son una propuesta orientativa para que Edwin y un preparador físico los revisen. Incluye una columna de prueba con la misma fórmula de la app (`scoreFromReference`, escala 0–10).
+**Qué se hizo**: `documentos/rubrica-tests-fisicos.xlsx` con los 7 tests generales (`stat_tests` con `team_id` nulo): una fila por test, sexo y rango de edad (12–14, 15–17, 18–29, 30–39, 40–49, 50–64 y 65–99; los dos últimos los pidió Edwin para no penalizar a los adultos mayores), con meta (vale 10) y piso (vale 0). Los valores son una propuesta orientativa para que Edwin y un preparador físico los revisen. Incluye una columna de prueba con la misma fórmula de la app (`scoreFromReference`, escala 0–10).
 
 **Contexto**: ninguno de los 7 tests tiene `referencia` cargada, así que hoy no sale ningún puntaje en la gráfica. Cada test se registra en su unidad: Beep en nivel, sprint y T-test en segundos, fuerza en repeticiones y salto en cm.
 
-**Verificación**: recálculo del Excel sin errores (84 fórmulas); el ejemplo (Beep 8.5, meta 12, piso 5) da 5.0; los códigos coinciden con los `slug` de la base.
+**Verificación**: recálculo del Excel sin errores (98 fórmulas); el ejemplo (Beep 8.5, meta 12, piso 5) da 5.0; los códigos coinciden con los `slug` de la base.
 
 **Pendiente**: cuando Edwin devuelva el Excel revisado, cargar las bandas en `stat_tests.referencia`, pasando meta y piso a `puntaje100` y `puntaje0`.
 
