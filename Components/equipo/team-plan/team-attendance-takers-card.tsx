@@ -17,10 +17,13 @@ const day = (iso: string) => new Intl.DateTimeFormat('es-PA', { day: 'numeric', 
 export function TeamAttendanceTakersCard({
   teamId,
   members,
+  alwaysCan,
   divisions,
 }: {
   teamId: string
   members: Array<{ userId: string; fullName: string; roleLabel: string }>
+  // Directivos y entrenadores: ya pueden por su rol, así que no se ofrecen en la lista; se muestran para que se entienda.
+  alwaysCan: Array<{ userId: string; fullName: string; roleLabel: string }>
   divisions: Array<{ id: string; name: string }>
 }) {
   const [data, setData] = useState<TakersData | null>(null)
@@ -40,6 +43,8 @@ export function TeamAttendanceTakersCard({
   }, [load])
 
   if (!data) return null
+  // No se ofrece a quien ya tiene el permiso para todo el equipo.
+  const candidates = members.filter((member) => !data.takers.some((taker) => taker.user_id === member.userId && !taker.division_id))
 
   async function grant() {
     if (!supabase || !person) return
@@ -64,6 +69,16 @@ export function TeamAttendanceTakersCard({
         <LockedFeature label="Pasar lista y dar permiso a otras personas del equipo" />
       ) : (
         <>
+          {alwaysCan.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[13px] text-[var(--ax-muted)]">Ya pueden por su rol:</span>
+              {alwaysCan.map((person) => (
+                <Badge key={person.userId} dot={false}>
+                  {person.fullName} · {person.roleLabel}
+                </Badge>
+              ))}
+            </div>
+          )}
           {data.takers.length === 0 && <p className="text-sm text-[var(--ax-muted)]">Nadie más tiene el permiso todavía.</p>}
           {data.takers.map((taker) => (
             <div key={taker.id} className="flex flex-wrap items-center gap-3 border-t border-[var(--ax-line)] pt-3">
@@ -84,13 +99,14 @@ export function TeamAttendanceTakersCard({
               )}
             </div>
           ))}
-          {data.can_grant && members.length > 0 && (
+          {data.can_grant && candidates.length === 0 && <p className="text-sm text-[var(--ax-muted)]">Todas las personas del equipo ya pueden pasar lista.</p>}
+          {data.can_grant && candidates.length > 0 && (
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
               <label className="block flex-1">
                 <FieldLabel>Dar permiso a</FieldLabel>
                 <select className={inputClass} value={person} onChange={(event) => setPerson(event.target.value)}>
                   <option value="">Elige una persona del equipo</option>
-                  {members.map((member) => (
+                  {candidates.map((member) => (
                     <option key={member.userId} value={member.userId}>
                       {member.fullName} · {member.roleLabel}
                     </option>

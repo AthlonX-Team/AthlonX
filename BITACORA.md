@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Toma de asistencia: quién ya puede por su rol
+
+**Qué pasaba** (Edwin): en Titanes, "Dar permiso a" solo ofrecía una de sus dos cuentas, y él creía que las dos eran entrenadoras. En la base, "Edwin Jiménez" (con tilde) es atleta y entrenador, así que ya puede pasar lista y no se ofrece. "Edwin Jimenez" (sin tilde) es solo jugador. Además, la lista seguía ofreciendo a quien ya tenía el permiso para todo el equipo.
+
+**Qué se hizo** (`Components/equipo/team-plan/team-attendance-takers-card.tsx`, `.../team-roles-section.tsx`): la tarjeta muestra "Ya pueden por su rol: …" con los directivos y entrenadores, sin la cuenta del equipo. La lista ya no ofrece a quien tiene el permiso para todo el equipo; si no queda nadie, lo dice.
+
+**Verificación**: página temporal (borrada) con datos simulados iguales a Titanes. Opciones: solo "Edaaa gds · Jugador"; las dos cuentas entrenadoras salen en "Ya pueden por su rol". Sin desborde en escritorio ni en móvil. `tsc`, `eslint`, `node --test` (80) y `npm run build` correctos.
+
 ## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Pasar lista: un botón con menú en vez de cuatro botones
 
 **Qué pasaba** (captura de Edwin): en el detalle del evento del calendario, que es angosto, los cuatro botones de estado se partían en dos líneas y la nota quedaba cortada a la derecha.

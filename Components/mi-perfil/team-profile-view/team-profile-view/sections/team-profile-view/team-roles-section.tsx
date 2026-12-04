@@ -139,6 +139,16 @@ export function TeamRolesSection({ vm }: { vm: TeamprofileviewVm }) {
               .map((m) => [m.userId, { userId: m.userId, fullName: m.fullName, roleLabel: m.roleLabel || roleLabels[m.role] || m.role }])
           ).values()
         )}
+        // Directivos y entrenadores (sin la cuenta del equipo): se muestran como "Ya pueden por su rol". Si tiene los dos roles, se muestra directivo.
+        alwaysCan={Array.from(
+          new Map(
+            [...team.members]
+              .filter((m) => m.role === 'directivo' || m.role === 'entrenador')
+              .sort((a, b) => (a.role === 'directivo' ? 0 : 1) - (b.role === 'directivo' ? 0 : 1))
+              .reverse()
+              .map((m) => [m.userId, { userId: m.userId, fullName: m.fullName, roleLabel: roleLabels[m.role] || m.role }])
+          ).values()
+        )}
         divisions={Array.from(new Map(team.members.filter((m) => m.divisionId && m.divisionName).map((m) => [m.divisionId!, { id: m.divisionId!, name: m.divisionName! }])).values())}
       />
       <TeamEventPermissionsCard teamId={team.id} />
