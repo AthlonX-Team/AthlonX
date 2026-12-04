@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Users } from 'lucide-react'
 import { Badge, Button, buttonClass } from '../../../../../mi-equipo/ui'
+import { TeamAttendanceTakersCard } from '../../../../../equipo/team-plan/team-attendance-takers-card'
 import { TeamEventPermissionsCard } from '../../../../../equipo/team-plan/team-event-permissions-card'
 import { TeamTreasurersCard } from '../../../../../equipo/team-plan/team-treasurers-card'
 import { Card, CardRow, Chip, InlineConfirm, ListRow, Pending, RowList, SelectField, initialsOf } from '../../../../ui'
@@ -127,6 +128,18 @@ export function TeamRolesSection({ vm }: { vm: TeamprofileviewVm }) {
         canEdit={canEdit}
         // Solo el staff puede ser tesorero.
         members={Array.from(new Map(team.members.filter((m) => m.role === 'staff').map((m) => [m.userId, { userId: m.userId, fullName: m.fullName }])).values())}
+      />
+      <TeamAttendanceTakersCard
+        teamId={team.id}
+        // Candidatos: quien no puede pasar lista ya por su rol (la cuenta del equipo, directivos y entrenadores siempre pueden).
+        members={Array.from(
+          new Map(
+            team.members
+              .filter((m) => !['owner', 'directivo', 'entrenador'].includes(m.role) && !team.members.some((o) => o.userId === m.userId && ['owner', 'directivo', 'entrenador'].includes(o.role)))
+              .map((m) => [m.userId, { userId: m.userId, fullName: m.fullName, roleLabel: m.roleLabel || roleLabels[m.role] || m.role }])
+          ).values()
+        )}
+        divisions={Array.from(new Map(team.members.filter((m) => m.divisionId && m.divisionName).map((m) => [m.divisionId!, { id: m.divisionId!, name: m.divisionName! }])).values())}
       />
       <TeamEventPermissionsCard teamId={team.id} />
     </>

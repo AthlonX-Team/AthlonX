@@ -1,17 +1,26 @@
 /* Native fallbacks keep the AthlonX palette on legacy forms that have not
-   migrated to StyledSelect yet. */
-select {
+   migrated to StyledSelect yet. Las pantallas rediseñadas (.ax-v2) quedan fuera: estas reglas no
+   están en una capa de Tailwind y ganaban a sus tokens, así que en tema claro el texto salía blanco. */
+select:where(:not(.ax-v2 *)) {
   color-scheme: dark;
   color: #e8eef3;
 }
 
-select option {
+/* En el rediseño, la lista desplegable nativa sigue el tema del panel. */
+.ax-v2 select {
+  color-scheme: dark;
+}
+html[data-theme='light'] .ax-v2 select {
+  color-scheme: light;
+}
+
+select:where(:not(.ax-v2 *)) option {
   background: #0a1722;
   color: #e8eef3;
 }
 
-select option:checked,
-select option:hover {
+select:where(:not(.ax-v2 *)) option:checked,
+select:where(:not(.ax-v2 *)) option:hover {
   background: #b4ff45;
   color: #07131e;
 }

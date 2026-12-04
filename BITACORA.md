@@ -3,6 +3,25 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Pasar lista (asistencia real), solo Equipo Pro
+
+**Qué se hizo** (diseño aprobado por Edwin en Figma, página `ASISTENCIA`):
+- **Base** (`supabase/team-attendance-marks-migration.sql`, **aplicada** el 2026-12-04 en `mlvtsgseneqzihwkiatg`):
+  - Tablas `team_attendance_marks` (por evento, fecha de la repetición y jugador; estados presente, ausente, tarde y justificado; nota opcional de hasta 200 caracteres) y `team_attendance_takers` (permisos, por equipo o por división). Ninguna tiene acceso directo desde el navegador: todo pasa por funciones `security definer`.
+  - Funciones: `team_attendance_sheet`, `team_save_attendance`, `team_my_attendance`, `team_attendance_takers_list`, `team_grant_attendance`, `team_revoke_attendance` y las auxiliares `team_event_occurs_at`, `team_can_take_attendance`, `team_can_grant_attendance` y `team_event_roster`.
+  - Clave `pasar_lista` en los planes (true en `team_pro`, false en `team_free`; editable desde el panel de planes).
+  - `calendar_team_attendance_report` ahora suma la asistencia real (`listas`, `presentes`, `tardes`, `ausentes`, `justificadas`) y ya no cuenta dos veces a un atleta con varias membresías. Este reporte no se muestra todavía en ninguna pantalla.
+- **Reglas**: pasan lista la cuenta del equipo, los directivos, los entrenadores y quienes tengan el permiso. El permiso lo dan la cuenta del equipo y los entrenadores; quien lo recibe no puede darlo a otros. Plazo: desde 1 hora antes hasta 2 días después del fin; pasado el plazo solo corrige la cuenta del equipo. Las marcas son por repetición (`occurrence_start`): un entrenamiento semanal tiene una lista por semana, y la base comprueba que la fecha sea una repetición real del evento. Jugadores del evento: los atletas activos según la audiencia (equipo, división o personas), más quien respondió.
+- **Pantallas**:
+  - `Components/calendario/attendance-sheet.tsx`: panel "Pasar lista" en el detalle del evento (contadores, "Marcar todos presentes" sin pisar marcas, aviso del plazo, fila por jugador con su respuesta, los cuatro estados como grupo de radio y nota opcional). Sin Pro, muestra el aviso. Incluye también "Tu asistencia" para el jugador.
+  - `Components/equipo/team-plan/team-attendance-takers-card.tsx`: tarjeta "Toma de asistencia" en Mi perfil › Equipos y roles.
+  - Lógica en `lib/team-attendance.ts`.
+- **Arreglo de paso** (`app/styles/fallbacks-print.css`): la regla antigua de `select` (texto casi blanco, fuera de las capas de Tailwind) ganaba a los tokens del rediseño, y en tema claro los selectores `.ax-v2` salían con texto blanco. Esto afectaba también a Tesoreros. Ahora no aplica dentro de `.ax-v2`, y ahí `color-scheme` sigue el tema.
+
+**Verificación**: migración probada en una transacción revertida con 13 casos (sin Pro, dueño, atleta sin permiso que intenta ver, guardar y darse el permiso, atleta con permiso, fecha que no es del evento, lectura directa de la tabla, repetición semanal y alguien de fuera), aplicada y comprobada con consulta de solo lectura. Pruebas nuevas en `tests/team-attendance.test.mjs`. `tsc`, `eslint` (0 errores), `node --test` (80) y `npm run build` correctos. Verificación visual con una página temporal (ya borrada) y RPC simulados: escritorio oscuro y claro, y móvil a 390 px, sin desborde. Al marcar un jugador, Guardar cuenta el cambio.
+
+**Pendiente**: probar en producción con un equipo Pro real (pasar lista en un entrenamiento y verla como jugador). Mostrar el reporte de asistencia en alguna pantalla, si Edwin lo quiere.
+
 ## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Diseño en Figma: pasar lista (asistencia real, Pro)
 
 **Qué se hizo** (pedido por Edwin): diseño en Figma, antes del código, de la toma de asistencia real. Página nueva **`ASISTENCIA`** (`1500:2`) del archivo `YBGPZrYsYNb5259mmBgoF1`.
