@@ -13,7 +13,7 @@ type TakersData = { can_grant: boolean; pro: boolean; takers: Taker[] }
 const day = (iso: string) => new Intl.DateTimeFormat('es-PA', { day: 'numeric', month: 'short' }).format(new Date(iso))
 
 // Mi perfil · Equipos y roles: quién puede pasar lista además de la cuenta del equipo, los directivos y los entrenadores.
-// El permiso lo dan la cuenta del equipo y los entrenadores (Equipo Pro); la base vuelve a comprobarlo todo.
+// El permiso lo dan la cuenta del equipo, los directivos y los entrenadores (Equipo Pro); la base vuelve a comprobarlo todo.
 export function TeamAttendanceTakersCard({
   teamId,
   members,

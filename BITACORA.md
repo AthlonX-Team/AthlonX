@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Los directivos también dan el permiso de pasar lista
+
+**Qué se hizo** (pedido por Edwin): `supabase/team-attendance-directivos-grant-migration.sql` (**aplicada** en `mlvtsgseneqzihwkiatg`). `team_can_grant_attendance` ahora incluye a los directivos, y los mensajes de `team_grant_attendance` y `team_revoke_attendance` los nombran. Se partió de la definición vigente. La tarjeta "Toma de asistencia" ya muestra "Dar permiso" y "Quitar" a los directivos, porque lo pregunta a la base (`can_grant`); solo cambió un comentario.
+
+**Reglas vigentes**: pasan lista la cuenta del equipo, los directivos, los entrenadores y quien tenga el permiso. Dan y quitan el permiso la cuenta del equipo, los directivos y los entrenadores. Quien recibe el permiso no puede darlo.
+
+**Verificación**: prueba en transacción revertida: un atleta sin otro rol no puede dar el permiso; el mismo usuario, convertido en directivo, lo da y lo quita. Después de aplicar, consulta de solo lectura confirma el cambio.
+
 ## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Toma de asistencia: quién ya puede por su rol
 
 **Qué pasaba** (Edwin): en Titanes, "Dar permiso a" solo ofrecía una de sus dos cuentas, y él creía que las dos eran entrenadoras. En la base, "Edwin Jiménez" (con tilde) es atleta y entrenador, así que ya puede pasar lista y no se ofrece. "Edwin Jimenez" (sin tilde) es solo jugador. Además, la lista seguía ofreciendo a quien ya tenía el permiso para todo el equipo.
