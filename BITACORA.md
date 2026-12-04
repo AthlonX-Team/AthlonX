@@ -3,6 +3,21 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Diseño en Figma: pasar lista (asistencia real, Pro)
+
+**Qué se hizo** (pedido por Edwin): diseño en Figma, antes del código, de la toma de asistencia real. Página nueva **`ASISTENCIA`** (`1500:2`) del archivo `YBGPZrYsYNb5259mmBgoF1`.
+- Componentes: `Selector de asistencia` (`1500:48`; estados Presente, Ausente, Tarde, Justificado y Sin marcar), `Selector de asistencia · Móvil` (`1502:120`; cuatro botones de igual ancho, 44 px), `Respuesta del jugador` (`1500:57`; Voy, Tal vez, No voy, Sin respuesta) e `Insignia Pro` (`1500:58`). Colores enlazados a la colección de variables `AthlonX`.
+- Pantallas: Pasar lista en escritorio (`1501:2`) y móvil (`1502:121`); tarjeta "Toma de asistencia" en Mi perfil › Equipos y roles (`1503:121`); vista del jugador (`1503:180`); equipo sin Pro (`1503:201`).
+
+**Decisiones de Edwin**: cuatro estados (presente, ausente, tarde, justificado) y función solo de Pro.
+**Propuestas sin confirmar**: el permiso lo dan la cuenta del equipo y los entrenadores (por equipo o por división); se puede marcar desde 1 hora antes hasta 2 días después del evento y, pasado ese plazo, solo corrige la cuenta del equipo; quien tiene el permiso no puede darlo a otros.
+
+**Otros cambios**: `CLAUDE.md` decía que el espacio de trabajo era la página `Claude` (`954:56`), que ya no existe. Ahora indica que hay una página por sección.
+
+**Verificación**: una captura de cada pantalla. Se corrigió que Justificado marcado no se distinguía, y que el botón bloqueado del estado sin Pro escondía su texto (el candado ahora es el ícono Lock de lucide).
+
+**Pendiente**: que Edwin apruebe el diseño; después, implementar (tabla de marcas, permisos, RLS, pantallas y reportes con la asistencia real).
+
 ## 2026-12-02 · claude/great-ritchie-2n8uq9 · nube — Página pública de los tests físicos
 
 **Qué se hizo** (pedido por Edwin): documentación pública de la rúbrica en `/tests-fisicos` (página estática con el componente `LegalPage`, igual que Términos y Privacidad).

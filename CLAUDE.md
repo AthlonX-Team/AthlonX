@@ -60,7 +60,7 @@ Las variables van en `.env.local` (no se sube a git); toma `.env.example` como b
 - Transiciones compartidas en `Components/site-transitions.css`.
 - Usa los tokens; no metas colores sueltos.
 - **Rediseño (`.ax-v2`)**: las pantallas rediseñadas (`equipo`, `busqueda`, `notificaciones`, `eventos` y `mi-perfil` dentro de `app/(panel)`) van dentro de un contenedor `.ax-v2`, que queda fuera de los overrides globales heredados (radio forzado a 5px, fondos fijos de inputs, bordes de section/article). Usan solo tokens `var(--ax-*)` y las piezas de `Components/mi-equipo/ui.tsx`.
-- **Regla de diseño**: todo lo que se construya en código debe seguir el diseño de Figma (página `Claude`). Si un componente no tiene diseño en Figma, se hace con el mismo lenguaje: mismos tokens, radios (10 px en botones y campos, 14 px en paneles, 20 px en tarjetas), tipografía (Bebas Neue en títulos, Inter en la interfaz) y patrones (paneles inline en vez de modales, confirmación inline en vez de `window.confirm`).
+- **Regla de diseño**: todo lo que se construya en código debe seguir el diseño de Figma (página de su sección). Si un componente no tiene diseño en Figma, se hace con el mismo lenguaje: mismos tokens, radios (10 px en botones y campos, 14 px en paneles, 20 px en tarjetas), tipografía (Bebas Neue en títulos, Inter en la interfaz) y patrones (paneles inline en vez de modales, confirmación inline en vez de `window.confirm`).
 - `.next/` y `tsconfig.tsbuildinfo` están versionados por error: si un build o `tsc` los cambia, restáuralos con `git checkout -- .next tsconfig.tsbuildinfo` antes de hacer commit.
 
 ## Herramientas de diseño instaladas
@@ -75,7 +75,7 @@ Las skills viven en `.claude/skills/` (proyecto). Úsalas en cualquier trabajo d
 
 **Verificación visual:** después de cambiar UI, levanta `npm run dev`, abre la página con Playwright (MCP `playwright`), toma capturas en escritorio y móvil (390px), y revisa también el tema claro y el oscuro.
 
-**Figma:** el archivo es `https://www.figma.com/design/YBGPZrYsYNb5259mmBgoF1/AthlonX` (fileKey `YBGPZrYsYNb5259mmBgoF1`). La página `Claude` (id `954:56`) es el espacio de trabajo de Claude. No toques las páginas `instagram`, `Manual` ni `Page 11` salvo que se pida.
+**Figma:** el archivo es `https://www.figma.com/design/YBGPZrYsYNb5259mmBgoF1/AthlonX` (fileKey `YBGPZrYsYNb5259mmBgoF1`). Desde diciembre de 2026 hay una página por sección: `MI EQUIPO` (`1407:2`), `ESTADISTICAS` (`1390:42302`), `ENTRENAMIENTO` (`1372:172`) y `ASISTENCIA` (`1500:2`); la antigua página `Claude` ya no existe. Las pantallas nuevas van en la página de su sección (o en una nueva con ese mismo estilo de nombre) y usan la colección de variables local `AthlonX` (modos Oscuro y Claro). No toques las páginas `Manual` ni `Emily Publi` salvo que se pida.
 
 ### Playwright en local
 
