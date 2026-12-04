@@ -3,6 +3,17 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Pasar lista: un botón con menú en vez de cuatro botones
+
+**Qué pasaba** (captura de Edwin): en el detalle del evento del calendario, que es angosto, los cuatro botones de estado se partían en dos líneas y la nota quedaba cortada a la derecha.
+
+**Qué se hizo** (`Components/calendario/attendance-sheet.tsx`):
+- Cada jugador tiene un solo botón con el estado marcado, con su color, o "Marcar" con borde punteado. Al tocarlo se despliega un menú con Presente, Ausente, Tarde y Justificado (punto de color y ✓ en el elegido) y "Quitar marca". Es accesible: `aria-haspopup`, `menuitemradio`, y se cierra con Esc o al tocar fuera (`useDismiss`, el mismo patrón que `RowMenu`).
+- La respuesta del jugador (Voy, Tal vez, No voy) pasó debajo del nombre, junto al dorsal. A la derecha solo quedan el botón de estado y "+ Nota", con un hueco de ancho fijo para que queden alineados en columna. La nota abierta ocupa su propia línea debajo.
+- Se quitó `overflow-hidden` de la lista, porque recortaba el menú.
+
+**Verificación**: página temporal (borrada) con RPC simulados a 680 px (ancho del detalle del calendario), en tema oscuro y claro, y en móvil a 390 px: sin desborde, el menú abre sin recortarse, elegir "Tarde" cambia el botón y Guardar cuenta 1 cambio. `tsc`, `eslint`, `node --test` (80) y `npm run build` correctos.
+
 ## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Pasar lista (asistencia real), solo Equipo Pro
 
 **Qué se hizo** (diseño aprobado por Edwin en Figma, página `ASISTENCIA`):
