@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-07 · claude/great-ritchie-2n8uq9 · nube — Plan de lanzamiento (Word)
+
+**Qué se hizo** (pedido por Edwin): `documentos/plan-lanzamiento-athlonx.docx`, 6 páginas. Incluye objetivo y metas del primer mes, los cuatro públicos con su mensaje, tono, fases del 7 dic a enero, calendario de publicaciones del 10 al 28 de diciembre con texto sugerido y material, la lista de capturas y videos a producir (M1–M11), canales, oferta de lanzamiento propuesta (código LANZAMIENTO), lista de control previa al 13 de diciembre, cómo medir y privacidad del material.
+
+**Decisiones de Edwin**: equipo demo de **fútbol** en la plataforma real, con datos ficticios (aprobado); el plan, en Word.
+
+**Hallazgo**: el plan `org_pro` tiene precio US$ 1.00 en la base (los demás Pro, 4.99). Quedó en la lista de control para que Edwin confirme el precio.
+
+**Verificación**: el documento se convirtió a PDF y se revisaron todas las páginas. Se corrigieron una página casi vacía, una palabra partida en una tabla, "tres" públicos que en realidad eran cuatro y un recuadro partido entre páginas.
+
+**Pendiente**: cuando Edwin apruebe el plan, crear el equipo demo y producir el material M1–M9.
+
 ## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Los directivos también dan el permiso de pasar lista
 
 **Qué se hizo** (pedido por Edwin): `supabase/team-attendance-directivos-grant-migration.sql` (**aplicada** en `mlvtsgseneqzihwkiatg`). `team_can_grant_attendance` ahora incluye a los directivos, y los mensajes de `team_grant_attendance` y `team_revoke_attendance` los nombran. Se partió de la definición vigente. La tarjeta "Toma de asistencia" ya muestra "Dar permiso" y "Quitar" a los directivos, porque lo pregunta a la base (`can_grant`); solo cambió un comentario.
