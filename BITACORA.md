@@ -3,6 +3,19 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-08 · claude/great-ritchie-2n8uq9 · nube — Atributos sin puntaje: faltaban el sexo y la fecha de nacimiento
+
+**Qué pasaba** (captura de Edwin): la gráfica de atributos no dibujaba el pentágono del jugador y mostraba valores crudos (5 s, 7 nivel, 170 cm). La rúbrica sí estaba cargada (versión 2, del 2 dic; el Excel que Edwin reenvió era la versión 1, con 6 diferencias en el Beep, y no se cambió nada). La causa: `scoreFromReference` necesita el sexo y la fecha de nacimiento del jugador, que la ficha lee de `players`, y **ninguna pantalla los llenaba** (0 de 5 fichas tenían alguno). El perfil tenía fecha de nacimiento, pero no sexo, y nada la pasaba a la ficha.
+
+**Qué se hizo**:
+- `supabase/profile-gender-player-sync-migration.sql` (**aplicada** en `mlvtsgseneqzihwkiatg`): `profiles.gender` (masculino o femenino; cada persona edita solo la suya); trigger `sync_player_identity_from_profile`, que copia el sexo y la fecha de nacimiento del perfil a `players` al guardar; trigger `fill_player_identity_from_profile`, que completa la ficha cuando se vincula a una cuenta; y se llenaron las fichas existentes (2 recibieron su fecha de nacimiento).
+- Mi perfil › Datos personales: campo **Sexo** (Sin registrar, Masculino, Femenino), con carga, guardado y descarte de cambios como la fecha de nacimiento. La nota explica que el sexo y la edad se usan para el puntaje de los tests.
+- Ficha técnica (`Components/estadisticas/ficha/ficha-tab.tsx`): aviso en Atributos cuando falta el sexo o la fecha de nacimiento, o cuando el jugador tiene menos de 12 años, con enlace a la rúbrica pública.
+
+**Verificación**: prueba en transacción revertida: la persona guarda su sexo y su fecha desde su sesión, llegan a su ficha y un valor inválido se rechaza. Migración aplicada y comprobada (columna, permiso, 2 triggers). Radar con puntajes en una página temporal (borrada): dibuja el pentágono del jugador dentro de la cuadrícula. `tsc`, `eslint` (0 errores), `node --test` (80) y `npm run build` correctos.
+
+**Pendiente**: cada jugador debe completar su sexo y su fecha de nacimiento en Mi perfil; hasta entonces su ficha muestra el aviso. Los jugadores sin cuenta no tienen dónde completarlo todavía.
+
 ## 2026-12-07 · claude/great-ritchie-2n8uq9 · nube — Plan de lanzamiento (Word)
 
 **Qué se hizo** (pedido por Edwin): `documentos/plan-lanzamiento-athlonx.docx`, 6 páginas. Incluye objetivo y metas del primer mes, los cuatro públicos con su mensaje, tono, fases del 7 dic a enero, calendario de publicaciones del 10 al 28 de diciembre con texto sugerido y material, la lista de capturas y videos a producir (M1–M11), canales, oferta de lanzamiento propuesta (código LANZAMIENTO), lista de control previa al 13 de diciembre, cómo medir y privacidad del material.

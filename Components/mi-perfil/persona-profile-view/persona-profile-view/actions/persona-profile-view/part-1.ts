@@ -35,6 +35,8 @@ export function createPersonaprofileviewPart1(ctx: ReturnType<typeof usePersonap
     setBloodType,
     birthDate,
     setBirthDate,
+    gender,
+    setGender,
     setShareInjuries,
     privacy,
     setPrivacy,
@@ -72,6 +74,7 @@ export function createPersonaprofileviewPart1(ctx: ReturnType<typeof usePersonap
     setAddressCountry(profile.addressCountry)
     setBloodType(profile.bloodType)
     setBirthDate(profile.birthDate ?? '')
+    setGender(profile.gender ?? '')
     setTournaments(profile.tournaments)
     setRoles(profile.roles)
     setSaveError('')
@@ -99,6 +102,7 @@ export function createPersonaprofileviewPart1(ctx: ReturnType<typeof usePersonap
         address_country: addressCountry || null,
         blood_type: bloodType || null,
         birth_date: birthDate || null,
+        gender: gender || null,
       })
       .eq('id', profile.userId)
     if (profileError) return profileError.message

@@ -47,6 +47,7 @@ export function usePersonaprofileviewState({
   const [addressCountry, setAddressCountry] = useState(profile.addressCountry)
   const [bloodType, setBloodType] = useState(profile.bloodType)
   const [birthDate, setBirthDate] = useState(profile.birthDate ?? '')
+  const [gender, setGender] = useState(profile.gender ?? '')
   const [allowInvitations, setAllowInvitations] = useState(profile.allowInvitations)
   const [shareInjuries, setShareInjuries] = useState(false)
   const [privacy, setPrivacy] = useState<Record<PrivacyField, Visibility>>(profile.privacy)
@@ -57,7 +58,7 @@ export function usePersonaprofileviewState({
   const disabled = !editing
   // Cambios sin guardar: se compara con la versión que había al empezar a editar.
   const [baseline, setBaseline] = useState('')
-  const currentSnapshot = JSON.stringify([firstName, lastName, phone, address, addressCity, addressProvince, addressCountry, bloodType, birthDate, tournaments, [...roles].sort()])
+  const currentSnapshot = JSON.stringify([firstName, lastName, phone, address, addressCity, addressProvince, addressCountry, bloodType, birthDate, gender, tournaments, [...roles].sort()])
   const unsaved = editing && currentSnapshot !== baseline
   return {
     profile,
@@ -102,6 +103,8 @@ export function usePersonaprofileviewState({
     setBloodType,
     birthDate,
     setBirthDate,
+    gender,
+    setGender,
     allowInvitations,
     setAllowInvitations,
     shareInjuries,

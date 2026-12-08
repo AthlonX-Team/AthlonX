@@ -28,6 +28,8 @@ export function PersonaIdentitySection({ vm }: { vm: PersonaprofileviewVm }) {
     setBloodType,
     birthDate,
     setBirthDate,
+    gender,
+    setGender,
     age,
     displayName,
     disabled,
@@ -61,11 +63,22 @@ export function PersonaIdentitySection({ vm }: { vm: PersonaprofileviewVm }) {
             options={bloodTypes.map((type) => ({ value: type, label: type || 'Sin registrar' }))}
           />
           <DateField label="Fecha de nacimiento" value={birthDate} onChange={setBirthDate} disabled={disabled} />
+          <SelectField
+            label="Sexo"
+            value={gender}
+            onChange={setGender}
+            disabled={disabled}
+            options={[
+              { value: '', label: 'Sin registrar' },
+              { value: 'masculino', label: 'Masculino' },
+              { value: 'femenino', label: 'Femenino' },
+            ]}
+          />
           {editing ? <LockedField label="Edad" value={age === null ? '' : `${age} años`} /> : <ReadValue label="Edad" value={age === null ? '' : `${age} años`} />}
         </FieldGrid>
         <Hint icon={Lock}>
           {editing
-            ? 'La edad se calcula desde tu fecha de nacimiento, que siempre es privada.'
+            ? 'La edad se calcula desde tu fecha de nacimiento, que siempre es privada. Tu sexo y tu edad se usan para calcular el puntaje de tus tests en la ficha técnica.'
             : 'Tu fecha de nacimiento siempre es privada. Decide quién ve tu teléfono y tu edad en Configuración.'}
         </Hint>
       </Card>
