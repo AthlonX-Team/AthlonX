@@ -1,9 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { Info, Users } from 'lucide-react'
 import { Button, Card, CardHeader, EmptyState, Notice, Segment, Select } from '../../mi-equipo/ui'
-import { latestResultByTest, previousResultByTest, requiredTestSlugs, scoreFromReference, statAttributes, type StatAttribute, type StatResult, type StatTest } from '../../../lib/stat-scoring'
+import { ageOn, latestResultByTest, previousResultByTest, requiredTestSlugs, scoreFromReference, statAttributes, type StatAttribute, type StatResult, type StatTest } from '../../../lib/stat-scoring'
 import { FichaMeasureForm } from './ficha-measure-form'
 import { FichaPhysical } from './ficha-physical'
 import { FichaRadar, type RadarAxis } from './ficha-radar'
@@ -79,6 +80,14 @@ export function FichaTab({ teamId, canManage }: { teamId: string; canManage: boo
           </div>
           <Card labelledBy="ficha-atributos" className={`space-y-3 ${mobileView === 'radar' ? '' : 'hidden '}lg:block`}>
             <CardHeader id="ficha-atributos" title="Atributos" subtitle="Escala 0–100 cuando hay tabla de referencia; si no, el valor real." />
+            {scoringGap(player) && (
+              <Notice tone="warning" icon={Info}>
+                {scoringGap(player)}{' '}
+                <Link href="/tests-fisicos" className="font-semibold underline underline-offset-4">
+                  Ver la rúbrica
+                </Link>
+              </Notice>
+            )}
             <FichaRadar axes={view.axes} />
           </Card>
           <div className={`${mobileView === 'evolucion' ? '' : 'hidden '}lg:block`}>
@@ -89,6 +98,19 @@ export function FichaTab({ teamId, canManage }: { teamId: string; canManage: boo
       </div>
     </div>
   )
+}
+
+// Por qué la rúbrica no puede puntuar a este jugador (o null si puede): necesita su sexo y su edad.
+function scoringGap(player: FichaPlayer): string | null {
+  const missing = [!player.gender && 'el sexo', !player.birthDate && 'la fecha de nacimiento'].filter(Boolean).join(' y ')
+  if (missing) {
+    return player.userId
+      ? `Para calcular el puntaje con la rúbrica falta ${missing} de ${player.name}. La persona lo completa en Mi perfil › Datos personales.`
+      : `Para calcular el puntaje con la rúbrica falta ${missing} de ${player.name}. Se completa cuando el jugador vincule su cuenta.`
+  }
+  const age = ageOn(player.birthDate, new Date())
+  if (age !== null && age < 12) return `La rúbrica empieza a los 12 años; ${player.name} tiene ${age}. Se muestran sus valores reales.`
+  return null
 }
 
 function playerLabel(player: FichaPlayer) {

@@ -28,6 +28,7 @@ export const flagLabels: Record<string, string> = {
   comprobantes: 'Comprobantes',
   costo_jugador: 'Costo por jugador',
   permisos_evento: 'Permisos de edición por evento',
+  pasar_lista: 'Pasar lista (asistencia real)',
   categorias_propias: 'Categorías propias',
   cuota_por_division: 'Cuota por división',
   alertas_presupuesto: 'Alertas de presupuesto',

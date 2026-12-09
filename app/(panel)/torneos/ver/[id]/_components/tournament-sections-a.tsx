@@ -93,6 +93,7 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
         <div className={legacyPanel}>
           {tournament.is_quick ? (
             <QuickTournamentTeamsSection
+              tournamentId={tournament.id}
               teams={teams}
               rosters={rosters}
               divisions={data.divisions ?? []}

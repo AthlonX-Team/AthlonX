@@ -11,6 +11,7 @@ import { QuicktournamentteamssectionBlock1 } from './sections/quick-tournament-t
 import { QuicktournamentteamssectionBlock2 } from './sections/quick-tournament-teams-section/block-2'
 
 export function QuickTournamentTeamsSection({
+  tournamentId,
   teams,
   rosters,
   divisions,
@@ -34,6 +35,7 @@ export function QuickTournamentTeamsSection({
   onNumberRequest,
 }: Props) {
   const estado = useQuicktournamentteamssectionState({
+    tournamentId,
     teams,
     rosters,
     divisions,
@@ -62,7 +64,7 @@ export function QuickTournamentTeamsSection({
   useQuicktournamentteamssectionSync(todo)
   return (
     <div className="ax-v2 space-y-5">
-      <QuicktournamentteamssectionBlock1 vm={todo} />
+      <QuicktournamentteamssectionBlock1 vm={todo} tournamentId={tournamentId} />
       <QuicktournamentteamssectionBlock2 vm={todo} />
     </div>
   )

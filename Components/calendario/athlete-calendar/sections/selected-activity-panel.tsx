@@ -1,6 +1,7 @@
 import { EventComments } from '../../event-comments'
 import { formatDayLabel, formatTime } from '../../../../lib/athlete-calendar'
 import { Button, Card, CardHeader, FieldLabel, Segment } from '../../../mi-equipo/ui'
+import { AttendanceSheetPanel, MyAttendanceNote } from '../../attendance-sheet'
 import { TeamAttendance } from '../team-attendance'
 import { audienceLabels, responses, toEditor } from '../utils'
 import type { AthleteVm } from '../vm'
@@ -39,9 +40,11 @@ export function SelectedActivityPanel({ vm }: { vm: AthleteVm }) {
                   <Segment key={r.id} active={selected.my_response === r.id} label={r.label} onClick={() => void respond(selected, r.id)} />
                 ))}
               </div>
+              {selected.source === 'team' && <MyAttendanceNote eventId={selected.id} startsAt={selected.starts_at} />}
             </div>
           )}
           {selected.source === 'team' && <TeamAttendance eventId={selected.id} miRespuesta={selected.my_response} refresco={refrescoEncuesta} />}
+          {selected.source === 'team' && <AttendanceSheetPanel eventId={selected.id} startsAt={selected.starts_at} />}
           {selected.source === 'team' && <EventComments eventId={selected.id} inicia={selected.starts_at} />}
           {(selected.source === 'personal' || ((selected.source === 'team' || selected.source === 'organization') && selected.can_edit)) && (
             <div className="mt-5 flex flex-wrap gap-2">

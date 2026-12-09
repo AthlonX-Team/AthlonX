@@ -14,6 +14,142 @@ Formato: fecha · rama · entorno → qué se hizo · archivos · verificación 
 **Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 67/69 (los 2 fallos son de torneos, previos). Capturas con una página temporal (ya borrada), envuelta en `.athlonx-dashboard` para tener los colores del panel: escritorio 1366 px en tema oscuro y móvil 390 px en tema claro, sin desborde horizontal ni errores de consola; también se tomaron escritorio claro y móvil oscuro. La primera captura salió sin colores porque la página temporal estaba fuera del marco del panel; no era un fallo del componente. Sin la barra lateral ni la sesión reales.
 
 **Pendiente**: comprobar con una cuenta nueva real después del despliegue. Dos observaciones sin tocar: (1) la página antigua cuenta con una sesión cualquiera todos los `team_players` (404) y lista todos los torneos, así que esos datos son legibles por cualquier usuario autenticado; conviene revisarlo si no se quiere que sean públicos; (2) una cuenta de organización sin equipo activo también cae en `LegacyStatisticsPage` (tema claro antiguo, cifras globales).
+## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Nuevo administrador del panel
+
+**Qué se hizo** (pedido por Edwin): la cuenta `jose.gutierrez31.work@gmail.com`, que ya existía como cuenta de persona con el correo confirmado, quedó como **administrador** del panel administrativo. Se usó `platform_create_staff` actuando como la cuenta propietaria (las mismas validaciones que el botón del panel), sin crear cuentas nuevas ni cambiar contraseñas.
+
+**Verificación**: consulta de solo lectura: `platform_staff` muestra el rol administrador, activo, creado por la cuenta propietaria el 2026-12-09.
+
+## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Logo de los equipos no registrados: subir imagen
+
+**Qué pasaba** (captura de Edwin): en un torneo rápido, "Añadir equipo no registrado" pedía la imagen como URL escrita a mano.
+
+**Qué se hizo**:
+- `Components/quick-tournament-teams-section/.../block-1.tsx`: el campo de texto se reemplazó por `ImageUploadField` (se comprime en el navegador y se sube a R2 por `/api/archivos/subir`) en la carpeta `torneo/<id>`. Cada logo lleva un nombre de archivo propio, que se renueva al quedar vacío el campo, para que un equipo nuevo no pise el logo de otro. `tournamentId` se pasa desde `tournament-sections-a.tsx` (prop nueva en `Props`).
+- `supabase/tournament-image-upload-org-managers-migration.sql` (**aplicada**): en `can_upload_profile_image`, la carpeta `torneo/<id>` acepta también a los administradores de la organización dueña del torneo, no solo a quien lo creó. Hacía falta: 2 de los 3 torneos actuales no tienen `created_by`.
+
+**Verificación**: prueba en transacción revertida: el creador y un administrador de la organización pueden subir; alguien de fuera no. Migración aplicada y comprobada. Página temporal (borrada) con la sección: aparece el campo de archivo (no el de URL), sin desborde en escritorio ni en móvil. `tsc`, `node --test` (80) y `npm run build` correctos.
+
+**Pendiente**: probar en producción subiendo el logo de un equipo no registrado.
+
+## 2026-12-08 · claude/great-ritchie-2n8uq9 · nube — Atributos sin puntaje: faltaban el sexo y la fecha de nacimiento
+
+**Qué pasaba** (captura de Edwin): la gráfica de atributos no dibujaba el pentágono del jugador y mostraba valores crudos (5 s, 7 nivel, 170 cm). La rúbrica sí estaba cargada (versión 2, del 2 dic; el Excel que Edwin reenvió era la versión 1, con 6 diferencias en el Beep, y no se cambió nada). La causa: `scoreFromReference` necesita el sexo y la fecha de nacimiento del jugador, que la ficha lee de `players`, y **ninguna pantalla los llenaba** (0 de 5 fichas tenían alguno). El perfil tenía fecha de nacimiento, pero no sexo, y nada la pasaba a la ficha.
+
+**Qué se hizo**:
+- `supabase/profile-gender-player-sync-migration.sql` (**aplicada** en `mlvtsgseneqzihwkiatg`): `profiles.gender` (masculino o femenino; cada persona edita solo la suya); trigger `sync_player_identity_from_profile`, que copia el sexo y la fecha de nacimiento del perfil a `players` al guardar; trigger `fill_player_identity_from_profile`, que completa la ficha cuando se vincula a una cuenta; y se llenaron las fichas existentes (2 recibieron su fecha de nacimiento).
+- Mi perfil › Datos personales: campo **Sexo** (Sin registrar, Masculino, Femenino), con carga, guardado y descarte de cambios como la fecha de nacimiento. La nota explica que el sexo y la edad se usan para el puntaje de los tests.
+- Ficha técnica (`Components/estadisticas/ficha/ficha-tab.tsx`): aviso en Atributos cuando falta el sexo o la fecha de nacimiento, o cuando el jugador tiene menos de 12 años, con enlace a la rúbrica pública.
+
+**Verificación**: prueba en transacción revertida: la persona guarda su sexo y su fecha desde su sesión, llegan a su ficha y un valor inválido se rechaza. Migración aplicada y comprobada (columna, permiso, 2 triggers). Radar con puntajes en una página temporal (borrada): dibuja el pentágono del jugador dentro de la cuadrícula. `tsc`, `eslint` (0 errores), `node --test` (80) y `npm run build` correctos.
+
+**Pendiente**: cada jugador debe completar su sexo y su fecha de nacimiento en Mi perfil; hasta entonces su ficha muestra el aviso. Los jugadores sin cuenta no tienen dónde completarlo todavía.
+
+## 2026-12-07 · claude/great-ritchie-2n8uq9 · nube — Plan de lanzamiento (Word)
+
+**Qué se hizo** (pedido por Edwin): `documentos/plan-lanzamiento-athlonx.docx`, 6 páginas. Incluye objetivo y metas del primer mes, los cuatro públicos con su mensaje, tono, fases del 7 dic a enero, calendario de publicaciones del 10 al 28 de diciembre con texto sugerido y material, la lista de capturas y videos a producir (M1–M11), canales, oferta de lanzamiento propuesta (código LANZAMIENTO), lista de control previa al 13 de diciembre, cómo medir y privacidad del material.
+
+**Decisiones de Edwin**: equipo demo de **fútbol** en la plataforma real, con datos ficticios (aprobado); el plan, en Word.
+
+**Hallazgo**: el plan `org_pro` tiene precio US$ 1.00 en la base (los demás Pro, 4.99). Quedó en la lista de control para que Edwin confirme el precio.
+
+**Verificación**: el documento se convirtió a PDF y se revisaron todas las páginas. Se corrigieron una página casi vacía, una palabra partida en una tabla, "tres" públicos que en realidad eran cuatro y un recuadro partido entre páginas.
+
+**Pendiente**: cuando Edwin apruebe el plan, crear el equipo demo y producir el material M1–M9.
+
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Los directivos también dan el permiso de pasar lista
+
+**Qué se hizo** (pedido por Edwin): `supabase/team-attendance-directivos-grant-migration.sql` (**aplicada** en `mlvtsgseneqzihwkiatg`). `team_can_grant_attendance` ahora incluye a los directivos, y los mensajes de `team_grant_attendance` y `team_revoke_attendance` los nombran. Se partió de la definición vigente. La tarjeta "Toma de asistencia" ya muestra "Dar permiso" y "Quitar" a los directivos, porque lo pregunta a la base (`can_grant`); solo cambió un comentario.
+
+**Reglas vigentes**: pasan lista la cuenta del equipo, los directivos, los entrenadores y quien tenga el permiso. Dan y quitan el permiso la cuenta del equipo, los directivos y los entrenadores. Quien recibe el permiso no puede darlo.
+
+**Verificación**: prueba en transacción revertida: un atleta sin otro rol no puede dar el permiso; el mismo usuario, convertido en directivo, lo da y lo quita. Después de aplicar, consulta de solo lectura confirma el cambio.
+
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Toma de asistencia: quién ya puede por su rol
+
+**Qué pasaba** (Edwin): en Titanes, "Dar permiso a" solo ofrecía una de sus dos cuentas, y él creía que las dos eran entrenadoras. En la base, "Edwin Jiménez" (con tilde) es atleta y entrenador, así que ya puede pasar lista y no se ofrece. "Edwin Jimenez" (sin tilde) es solo jugador. Además, la lista seguía ofreciendo a quien ya tenía el permiso para todo el equipo.
+
+**Qué se hizo** (`Components/equipo/team-plan/team-attendance-takers-card.tsx`, `.../team-roles-section.tsx`): la tarjeta muestra "Ya pueden por su rol: …" con los directivos y entrenadores, sin la cuenta del equipo. La lista ya no ofrece a quien tiene el permiso para todo el equipo; si no queda nadie, lo dice.
+
+**Verificación**: página temporal (borrada) con datos simulados iguales a Titanes. Opciones: solo "Edaaa gds · Jugador"; las dos cuentas entrenadoras salen en "Ya pueden por su rol". Sin desborde en escritorio ni en móvil. `tsc`, `eslint`, `node --test` (80) y `npm run build` correctos.
+
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Pasar lista: un botón con menú en vez de cuatro botones
+
+**Qué pasaba** (captura de Edwin): en el detalle del evento del calendario, que es angosto, los cuatro botones de estado se partían en dos líneas y la nota quedaba cortada a la derecha.
+
+**Qué se hizo** (`Components/calendario/attendance-sheet.tsx`):
+- Cada jugador tiene un solo botón con el estado marcado, con su color, o "Marcar" con borde punteado. Al tocarlo se despliega un menú con Presente, Ausente, Tarde y Justificado (punto de color y ✓ en el elegido) y "Quitar marca". Es accesible: `aria-haspopup`, `menuitemradio`, y se cierra con Esc o al tocar fuera (`useDismiss`, el mismo patrón que `RowMenu`).
+- La respuesta del jugador (Voy, Tal vez, No voy) pasó debajo del nombre, junto al dorsal. A la derecha solo quedan el botón de estado y "+ Nota", con un hueco de ancho fijo para que queden alineados en columna. La nota abierta ocupa su propia línea debajo.
+- Se quitó `overflow-hidden` de la lista, porque recortaba el menú.
+
+**Verificación**: página temporal (borrada) con RPC simulados a 680 px (ancho del detalle del calendario), en tema oscuro y claro, y en móvil a 390 px: sin desborde, el menú abre sin recortarse, elegir "Tarde" cambia el botón y Guardar cuenta 1 cambio. `tsc`, `eslint`, `node --test` (80) y `npm run build` correctos.
+
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Pasar lista (asistencia real), solo Equipo Pro
+
+**Qué se hizo** (diseño aprobado por Edwin en Figma, página `ASISTENCIA`):
+- **Base** (`supabase/team-attendance-marks-migration.sql`, **aplicada** el 2026-12-04 en `mlvtsgseneqzihwkiatg`):
+  - Tablas `team_attendance_marks` (por evento, fecha de la repetición y jugador; estados presente, ausente, tarde y justificado; nota opcional de hasta 200 caracteres) y `team_attendance_takers` (permisos, por equipo o por división). Ninguna tiene acceso directo desde el navegador: todo pasa por funciones `security definer`.
+  - Funciones: `team_attendance_sheet`, `team_save_attendance`, `team_my_attendance`, `team_attendance_takers_list`, `team_grant_attendance`, `team_revoke_attendance` y las auxiliares `team_event_occurs_at`, `team_can_take_attendance`, `team_can_grant_attendance` y `team_event_roster`.
+  - Clave `pasar_lista` en los planes (true en `team_pro`, false en `team_free`; editable desde el panel de planes).
+  - `calendar_team_attendance_report` ahora suma la asistencia real (`listas`, `presentes`, `tardes`, `ausentes`, `justificadas`) y ya no cuenta dos veces a un atleta con varias membresías. Este reporte no se muestra todavía en ninguna pantalla.
+- **Reglas**: pasan lista la cuenta del equipo, los directivos, los entrenadores y quienes tengan el permiso. El permiso lo dan la cuenta del equipo y los entrenadores; quien lo recibe no puede darlo a otros. Plazo: desde 1 hora antes hasta 2 días después del fin; pasado el plazo solo corrige la cuenta del equipo. Las marcas son por repetición (`occurrence_start`): un entrenamiento semanal tiene una lista por semana, y la base comprueba que la fecha sea una repetición real del evento. Jugadores del evento: los atletas activos según la audiencia (equipo, división o personas), más quien respondió.
+- **Pantallas**:
+  - `Components/calendario/attendance-sheet.tsx`: panel "Pasar lista" en el detalle del evento (contadores, "Marcar todos presentes" sin pisar marcas, aviso del plazo, fila por jugador con su respuesta, los cuatro estados como grupo de radio y nota opcional). Sin Pro, muestra el aviso. Incluye también "Tu asistencia" para el jugador.
+  - `Components/equipo/team-plan/team-attendance-takers-card.tsx`: tarjeta "Toma de asistencia" en Mi perfil › Equipos y roles.
+  - Lógica en `lib/team-attendance.ts`.
+- **Arreglo de paso** (`app/styles/fallbacks-print.css`): la regla antigua de `select` (texto casi blanco, fuera de las capas de Tailwind) ganaba a los tokens del rediseño, y en tema claro los selectores `.ax-v2` salían con texto blanco. Esto afectaba también a Tesoreros. Ahora no aplica dentro de `.ax-v2`, y ahí `color-scheme` sigue el tema.
+
+**Verificación**: migración probada en una transacción revertida con 13 casos (sin Pro, dueño, atleta sin permiso que intenta ver, guardar y darse el permiso, atleta con permiso, fecha que no es del evento, lectura directa de la tabla, repetición semanal y alguien de fuera), aplicada y comprobada con consulta de solo lectura. Pruebas nuevas en `tests/team-attendance.test.mjs`. `tsc`, `eslint` (0 errores), `node --test` (80) y `npm run build` correctos. Verificación visual con una página temporal (ya borrada) y RPC simulados: escritorio oscuro y claro, y móvil a 390 px, sin desborde. Al marcar un jugador, Guardar cuenta el cambio.
+
+**Pendiente**: probar en producción con un equipo Pro real (pasar lista en un entrenamiento y verla como jugador). Mostrar el reporte de asistencia en alguna pantalla, si Edwin lo quiere.
+
+## 2026-12-04 · claude/great-ritchie-2n8uq9 · nube — Diseño en Figma: pasar lista (asistencia real, Pro)
+
+**Qué se hizo** (pedido por Edwin): diseño en Figma, antes del código, de la toma de asistencia real. Página nueva **`ASISTENCIA`** (`1500:2`) del archivo `YBGPZrYsYNb5259mmBgoF1`.
+- Componentes: `Selector de asistencia` (`1500:48`; estados Presente, Ausente, Tarde, Justificado y Sin marcar), `Selector de asistencia · Móvil` (`1502:120`; cuatro botones de igual ancho, 44 px), `Respuesta del jugador` (`1500:57`; Voy, Tal vez, No voy, Sin respuesta) e `Insignia Pro` (`1500:58`). Colores enlazados a la colección de variables `AthlonX`.
+- Pantallas: Pasar lista en escritorio (`1501:2`) y móvil (`1502:121`); tarjeta "Toma de asistencia" en Mi perfil › Equipos y roles (`1503:121`); vista del jugador (`1503:180`); equipo sin Pro (`1503:201`).
+
+**Decisiones de Edwin**: cuatro estados (presente, ausente, tarde, justificado) y función solo de Pro.
+**Propuestas sin confirmar**: el permiso lo dan la cuenta del equipo y los entrenadores (por equipo o por división); se puede marcar desde 1 hora antes hasta 2 días después del evento y, pasado ese plazo, solo corrige la cuenta del equipo; quien tiene el permiso no puede darlo a otros.
+
+**Otros cambios**: `CLAUDE.md` decía que el espacio de trabajo era la página `Claude` (`954:56`), que ya no existe. Ahora indica que hay una página por sección.
+
+**Verificación**: una captura de cada pantalla. Se corrigió que Justificado marcado no se distinguía, y que el botón bloqueado del estado sin Pro escondía su texto (el candado ahora es el ícono Lock de lucide).
+
+**Pendiente**: que Edwin apruebe el diseño; después, implementar (tabla de marcas, permisos, RLS, pantallas y reportes con la asistencia real).
+
+## 2026-12-02 · claude/great-ritchie-2n8uq9 · nube — Página pública de los tests físicos
+
+**Qué se hizo** (pedido por Edwin): documentación pública de la rúbrica en `/tests-fisicos` (página estática con el componente `LegalPage`, igual que Términos y Privacidad).
+- Contenido: qué es la rúbrica; alcance (atributos generales, no por deporte); quién la hizo (el equipo de AthlonX, aprobada por coaches, **sin aval de ninguna institución gubernamental ni independiente**); la fórmula `puntaje = (resultado − piso) ÷ (meta − piso) × 100` con límites, redondeo y el caso de los tiempos; Fuerza como promedio de sus tres tests; edad y sexo (7 rangos, edad calculada al consultar la ficha, sin puntaje si falta sexo o fecha de nacimiento); cómo se registra cada test; tablas con los datos exactos (meta y piso por sexo y rango de edad) con la fórmula y un ejemplo resuelto por test; uso responsable; referencias consultadas; cambios.
+- Datos: `lib/stat-rubrica.ts`, generado desde el Excel de la rúbrica. La prueba nueva en `tests/stat-rubrica.test.mjs` comprueba que coincide banda por banda con `supabase/stat-tests-rubrica-migration.sql` (lo que usa la app).
+- Enlaces: pregunta nueva en Preguntas frecuentes de la portada, con enlace "Ver la rúbrica completa" (`faqs` admite `link`); enlace "Tests físicos" en el pie de página; ruta en `app/sitemap.ts`.
+- Escala: la página usa 0–100, que es lo que muestra la gráfica radial (`ficha-radar.tsx`), y aclara que 100 equivale a un 10.
+
+**Verificación**: capturas con Playwright en escritorio (1440) y móvil (390) de la página y de la pregunta frecuente, sin desborde horizontal. En móvil, cada test muestra dos tablas apiladas (hombres y mujeres) para no esconder columnas. `tsc`, `eslint`, `node --test` (75) y `npm run build` correctos. Las páginas públicas solo tienen tema oscuro.
+
+**Pendiente**: si cambia la rúbrica, regenerar `lib/stat-rubrica.ts` y la migración desde el mismo Excel (la prueba falla si no coinciden).
+
+## 2026-12-02 · claude/great-ritchie-2n8uq9 · nube — Rúbrica de los tests cargada y Beep por nivel entero
+
+**Qué se hizo**:
+- Edwin devolvió la rúbrica revisada (versión 2, que reemplaza a `documentos/rubrica-tests-fisicos.xlsx`). Cambió valores del Beep en mujeres y mayores de 65 y dejó el Beep como "último nivel completado, número entero".
+- **Cargada en la base** (`supabase/stat-tests-rubrica-migration.sql`, **aplicada**): `stat_tests.referencia` de los 7 tests generales, 14 bandas por test (2 sexos x 7 rangos de edad), con `puntaje100` = meta y `puntaje0` = piso. También se actualizó el protocolo del Beep. La migración se generó desde el Excel.
+- **Beep sin vueltas** (`lib/stat-inputs.ts`, `Components/estadisticas/ficha/ficha-result-fields.tsx`): nuevo `entero` en `StatInput`. El Beep y las repeticiones solo aceptan números enteros: el campo quita el punto y abre el teclado numérico. Motivo: un coach no puede contar las vueltas exactas de 15 personas a la vez.
+
+**Verificación**: el Excel no tenía filas con meta y piso invertidos. Migración probada en una transacción revertida, aplicada y comprobada (14 bandas por test). No había resultados del Beep con decimales. Pruebas nuevas en `tests/stat-rubrica.test.mjs`: leen las bandas de la migración y las pasan por `scoreFromReference` (Beep nivel 9 en hombre de 25 = 57; sprint 4.8 s = 50; mujer de 70 con su rango 65–99) y por el campo entero. `tsc`, `eslint`, `node --test` (74) y `npm run build` correctos. Sin verificación visual (solo cambió el teclado del campo).
+
+**Pendiente**: la meta del Beep en hombres de 50–64 quedó en 8.5. Con niveles enteros, el 10 se alcanza con nivel 9.
+
+## 2026-12-02 · claude/great-ritchie-2n8uq9 · nube — Rúbrica de los tests físicos (Excel)
+
+**Qué se hizo**: `documentos/rubrica-tests-fisicos.xlsx` con los 7 tests generales (`stat_tests` con `team_id` nulo): una fila por test, sexo y rango de edad (12–14, 15–17, 18–29, 30–39, 40–49, 50–64 y 65–99; los dos últimos los pidió Edwin para no penalizar a los adultos mayores), con meta (vale 10) y piso (vale 0). Los valores son una propuesta orientativa para que Edwin y un preparador físico los revisen. Incluye una columna de prueba con la misma fórmula de la app (`scoreFromReference`, escala 0–10).
+
+**Contexto**: ninguno de los 7 tests tiene `referencia` cargada, así que hoy no sale ningún puntaje en la gráfica. Cada test se registra en su unidad: Beep en nivel, sprint y T-test en segundos, fuerza en repeticiones y salto en cm.
+
+**Verificación**: recálculo del Excel sin errores (98 fórmulas); el ejemplo (Beep 8.5, meta 12, piso 5) da 5.0; los códigos coinciden con los `slug` de la base.
+
+**Pendiente**: cuando Edwin devuelva el Excel revisado, cargar las bandas en `stat_tests.referencia`, pasando meta y piso a `puntaje100` y `puntaje0`.
 
 ## 2026-12-01 · jose-web-functions · nube — Cuota exonerada y ingresos que no se quitaban
 

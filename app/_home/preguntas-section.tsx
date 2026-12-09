@@ -1,3 +1,5 @@
+import { ArrowRight } from 'lucide-react'
+import Link from 'next/link'
 import { faqs } from './home-data'
 
 // Preguntas frecuentes: título fijo a la izquierda y respuestas numeradas a la derecha.
@@ -22,6 +24,12 @@ export function Preguntas() {
                   </span>
                 </summary>
                 <p className="mt-4 pl-12 leading-7 text-slate-300">{faq.a}</p>
+                {faq.link && (
+                  <Link href={faq.link.href} className="mt-3 ml-12 inline-flex items-center gap-1.5 font-semibold text-[#B4FF45] underline-offset-4 hover:underline">
+                    {faq.link.label}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                )}
               </details>
             </li>
           ))}

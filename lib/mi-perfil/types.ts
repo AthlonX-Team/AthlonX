@@ -15,6 +15,8 @@ export type PersonaProfile = {
   addressCountry: string
   bloodType: string
   birthDate: string | null
+  // Sexo para la rúbrica de los tests (masculino o femenino); se copia a la ficha del jugador.
+  gender: string | null
   athlonxCode: string
   allowInvitations: boolean
   avatarUrl: string | null

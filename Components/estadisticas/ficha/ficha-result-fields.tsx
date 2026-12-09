@@ -9,21 +9,22 @@ import { FichaTimeInput } from './ficha-time-input'
 export type ResultValues = Record<string, number | null>
 
 // Campo de cantidad: solo se escriben números. Guarda el texto mientras se escribe (p. ej. "5.").
-function CountField({ label, unit, onValue }: { label: string; unit: string; onValue: (value: number | null) => void }) {
+// Si es entero (repeticiones, nivel del Beep), no deja escribir el punto.
+function CountField({ label, unit, entero, onValue }: { label: string; unit: string; entero?: boolean; onValue: (value: number | null) => void }) {
   const [text, setText] = useState('')
   return (
     <div className="flex items-center gap-2">
       <input
         type="text"
-        inputMode="decimal"
+        inputMode={entero ? 'numeric' : 'decimal'}
         autoComplete="off"
         aria-label={label}
         className={`${inputClass} w-40`}
         value={text}
         onChange={(event) => {
-          const next = event.target.value.replace(/[^\d.]/g, '')
+          const next = event.target.value.replace(entero ? /\D/g : /[^\d.]/g, '')
           setText(next)
-          onValue(parseAmount(next))
+          onValue(parseAmount(next, entero))
         }}
         placeholder="0"
       />
@@ -44,7 +45,7 @@ export function FichaResultFields({ tests, onValue }: { tests: StatTest[]; onVal
             {input.kind === 'tiempo' ? (
               <FichaTimeInput conMinutos={input.conMinutos} unit={input.unit} onValue={(value) => onValue(test.id, value)} />
             ) : (
-              <CountField label={input.label} unit={input.unit} onValue={(value) => onValue(test.id, value)} />
+              <CountField label={input.label} unit={input.unit} entero={input.entero} onValue={(value) => onValue(test.id, value)} />
             )}
             <p className="text-[13px] text-[var(--ax-muted)]">{input.hint}</p>
           </div>
