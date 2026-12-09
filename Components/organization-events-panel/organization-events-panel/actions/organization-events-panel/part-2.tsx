@@ -84,7 +84,7 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
       })
     }
     const rulesIssue = footballRulesIssue({
-      isFootball, isFootballKnockout, parsedMaxTeams, competitionFormat, selectedRule, parsedCourts,
+      isFootball, isFootballKnockout, parsedMaxTeams, competitionFormat, parsedLegs: Number(legs), parsedPlayoffTeams: Number(playoffTeams), selectedRule, parsedCourts,
       parsedMaxRosterSize, parsedHalfDuration, parsedHalftimeDuration, parsedIntervalDuration,
       tiebreakMode, parsedExtraHalfDuration, parsedExtraHalftimeDuration, rulesError,
     })
@@ -151,7 +151,7 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
       const settingsError = await insertFootballSettings(supabase, tournament.id, {
         competitionFormat, courtsCount: parsedCourts, ruleId: selectedRule?.id || null, maxTeams: parsedMaxTeams,
         maxRosterSize: parsedMaxRosterSize, halfDuration: parsedHalfDuration, halftimeDuration: parsedHalftimeDuration,
-        intervalDuration: parsedIntervalDuration, tiebreakMode, extraHalfDuration: parsedExtraHalfDuration,
+        intervalDuration: parsedIntervalDuration, legs: Number(legs), playoffTeams: Number(playoffTeams), tiebreakMode, extraHalfDuration: parsedExtraHalfDuration,
         extraHalftimeDuration: parsedExtraHalftimeDuration,
       })
       if (settingsError !== null) {

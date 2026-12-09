@@ -37,6 +37,8 @@ export function useMatchHighlightState({
     tiebreak?: FootballTiebreakMode
     extraHalf?: number | null
     extraHalftime?: number | null
+    // Fútbol por llave: falso en la fase de liga, donde el partido puede terminar empatado.
+    decisive?: boolean
   }>({})
   const [matchPhase, setMatchPhase] = useState('regular')
   const [shootoutScore, setShootoutScore] = useState<string | null>(null)
@@ -80,7 +82,12 @@ export function useMatchHighlightState({
 
   const secondsRef = useRef(0)
   // Fútbol por llave y rugby comparten barra de fases y descanso con reloj. El fútbol con penales directos no tiene tiempo extra.
-  const footballClock = competitionTimes.tiebreak === 'penalties' ? sportClocks.footballPenalties : sportClocks.football
+  const footballClock =
+    competitionTimes.decisive === false
+      ? sportClocks.footballLeague
+      : competitionTimes.tiebreak === 'penalties'
+        ? sportClocks.footballPenalties
+        : sportClocks.football
   const clockPhases = isFootballKnockout ? footballClock : isRugbyDiscipline ? sportClocks.rugby : isBasketball ? sportClocks.basketball : null
   const clockState = { status: match.status, period: match.period, isPaused: match.is_paused }
   // Descanso entre los dos tiempos extra del fútbol, si el torneo lo configuró.

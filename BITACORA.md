@@ -3,6 +3,32 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Fútbol 5 vs 5 y 8 vs 8 por liga (fase de grupos) con fase final
+
+**Qué se pidió** (Edwin, con el calendario de la "Liga Interna": 6 equipos todos contra todos en 5 jornadas, luego semifinales 1.º vs 4.º y 2.º vs 3.º y gran final): que el fútbol admita fase de grupos y que se elija si después hay cuartos, semifinales o final directa.
+
+**Base de datos** (`supabase/football-league-playoffs-migration.sql`, **aplicada** el 2026-12-09):
+- `validate_football_competition_settings` admite en futbol-5/futbol-8 los formatos `knockout` (2 a 64 en potencia de 2), `round_robin` y `league_playoffs` (2 a 64 equipos, 1 a 4 vueltas, fase final de 2, 4 u 8 sin superar el máximo).
+- `validate_football_eight_match` distingue partidos decisivos (llave directa o fechas con `stage` quarterfinal/semifinal/final). En la fase de liga el partido puede terminar empatado y no admite tiempo extra ni penales; en la fase final se usa el desempate del torneo.
+
+**Front-end**:
+- Formulario: el fútbol tiene "Formato de juego" (Eliminación directa, Liga + fase final, Liga todos contra todos). En liga se ven "Máximo de equipos" (número), "Vueltas" y "Fase final" (2, 4 u 8). El desempate aparece como "Si hay empate en la fase final". Se guardan `round_robin_legs` y `qualifying_teams_per_group`.
+- El fixture usa el generador de liga que ya existía (el de rugby): jornadas todos contra todos y luego cuartos (1–8, 2–7, 3–6, 4–5), semifinales (1–4, 2–3) y final.
+- El ganador de un cruce empatado sale de la tanda de penales (`league-playoffs.ts`).
+- La tabla marca la zona de clasificación y lee los cuartos.
+- `playoffTeams` ahora lee 8 desde la configuración.
+- Partido: en la fase de liga el reloj solo tiene 1.º y 2.º tiempo (`sportClocks.footballLeague`) y el empate cierra el partido.
+- `lib/football-knockout.ts` suma `footballFormats`, `footballPlayoffOptions`, `footballPlayoffSummary` e `isFootballDecisiveMatch`.
+
+**Verificación**:
+- Simulación con rollback sobre CopaATTX (5 vs 5, liga + fase final, 6 equipos, fase final de 4): rechaza fase final de 8 con 6 equipos y 70 equipos. En la liga rechaza penales y cierra 0-0. En la semifinal rechaza cerrar empatada y la cierra con penales 4-2.
+- Tras aplicar, lectura de las dos funciones nuevas.
+- `tsc`, lint (0 errores), `node --test` 88/88 y build.
+- Captura del formulario en liga + fase final con 6 equipos (página temporal ya borrada).
+- No se generó un fixture real ni se jugó un partido en vivo.
+
+**Pendiente**: crear en producción una liga de fútbol 5 vs 5 con 6 equipos y fase final de 4, generar el fixture, jugar un partido empatado de liga y una semifinal empatada, y revisar que la final tome a los ganadores. La liga es de un solo grupo por división; varios grupos paralelos (A, B…) con cruces entre grupos no existen todavía.
+
 ## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Fútbol 5 vs 5 y 8 vs 8: modalidad cambiable, llave de cualquier tamaño y desempate configurable
 
 **Qué se pidió** (Edwin): que al crear un torneo de fútbol se pueda elegir 5 vs 5 u 8 vs 8 y que las reglas cambien solas según la modalidad; la llave debe adaptarse a cualquier tamaño (final directa, semis, cuartos, octavos, dieciseisavos y más); el formulario define tiempos, descanso, intervalo y plantilla; el empate se elige: tiempo extra (con minutos por tiempo y descanso) o penales.

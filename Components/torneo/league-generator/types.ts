@@ -18,6 +18,9 @@ export type LeagueMatch = {
   match_phase?: string
   overtime_minutes?: number
   overtime_started_at?: string | null
+  // Fútbol: tanda de penales que decide un cruce de fase final empatado.
+  shootout_local_score?: number | null
+  shootout_visitor_score?: number | null
 }
 export type LeagueSettings = {
   format: LeagueFormat

@@ -64,7 +64,9 @@ export function createMatchFootballPeriod(
       match.local_team_id,
       match.visitor_team_id
     )
-    const nextPhase = footballNextPhase(period, Boolean(match.is_paused), currentScore.local === currentScore.visitor, competitionTimes.tiebreak)
+    // En la fase de liga el empate no se desempata: el partido termina al cerrar el 2.º tiempo.
+    const tied = currentScore.local === currentScore.visitor && competitionTimes.decisive !== false
+    const nextPhase = footballNextPhase(period, Boolean(match.is_paused), tied, competitionTimes.tiebreak)
     const scoreUpdate = {
       local_score: currentScore.local,
       visitor_score: currentScore.visitor,

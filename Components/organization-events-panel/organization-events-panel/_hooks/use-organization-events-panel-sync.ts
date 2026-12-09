@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { supabase } from '../../../../lib/supabase'
-import { footballDefaults, isFootballBracketSize } from '../../../../lib/football-knockout'
+import { footballDefaults, isFootballBracketSize, isFootballFormat } from '../../../../lib/football-knockout'
 import { isLeagueFormat } from '../../../../lib/league'
 import { Modality, ModalityRule } from '../../types'
 import type { OrganizationeventspanelVm } from './organization-events-panel-vm'
@@ -19,6 +19,7 @@ export function useOrganizationeventspanelSync(vm: OrganizationeventspanelVm) {
     modalityId,
     setModalityId,
     setModalityRules,
+    competitionFormat,
     setCompetitionFormat,
     setMaxTeams,
     setMaxRosterSize,
@@ -86,8 +87,8 @@ export function useOrganizationeventspanelSync(vm: OrganizationeventspanelVm) {
     if (!isFootball) return
     if (selectedRule) setMaxRosterSize(String(selectedRule.max_roster_size || 12))
     if (isFootballKnockout) {
-      setMaxTeams((current) => (isFootballBracketSize(Number(current)) ? current : String(footballDefaults.maxTeams)))
-      setCompetitionFormat(footballDefaults.format)
+      // Conserva el formato elegido (llave o liga); por defecto, eliminación directa.
+      setCompetitionFormat((current) => (isFootballFormat(current) ? current : footballDefaults.format))
       setHalfDuration(String(selectedRule?.half_duration_minutes || 20))
       setHalftimeDuration(String(selectedRule?.halftime_duration_minutes ?? 5))
       setIntervalDuration(String(footballDefaults.intervalMinutes))
@@ -102,6 +103,13 @@ export function useOrganizationeventspanelSync(vm: OrganizationeventspanelVm) {
     setHalftimeDuration('')
     setIntervalDuration('')
   }, [modalityId, selectedModality, selectedRule, isFootball, isFootballKnockout])
+
+  // La llave directa solo admite 2, 4, 8, 16, 32 o 64 equipos; la liga, cualquier cantidad de 2 a 64.
+  useEffect(() => {
+    if (isFootballKnockout && competitionFormat === 'knockout') {
+      setMaxTeams((current) => (isFootballBracketSize(Number(current)) ? current : String(footballDefaults.maxTeams)))
+    }
+  }, [isFootballKnockout, competitionFormat])
 
   useEffect(() => {
     setModalityId((current) => (selectableModalities.some((modality) => modality.id === current) ? current : selectableModalities[0]?.id || ''))

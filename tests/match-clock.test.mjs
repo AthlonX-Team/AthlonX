@@ -106,3 +106,9 @@ test('el descanso del tiempo extra solo existe si el torneo lo configuró', () =
   assert.equal(periodActionLabel('extra_second_half', true), 'Iniciar 2.º tiempo extra')
   assert.equal(periodActionLabel('extra_first_half', false), 'Terminar tiempo extra')
 })
+
+test('en la fase de liga el fútbol solo muestra los dos tiempos', () => {
+  const steps = phaseSteps(sportClocks.footballLeague, { status: 'finished', period: 'second_half', matchPhase: 'regular' })
+  assert.deepEqual(labels(steps), ['1.º tiempo', '2.º tiempo'])
+  assert.deepEqual(done(steps), ['1.º tiempo', '2.º tiempo'])
+})

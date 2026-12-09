@@ -7,6 +7,9 @@ const source = readFileSync(new URL('../lib/football-knockout.ts', import.meta.u
 const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } })
 const {
   footballBracketPath,
+  footballPlayoffSummary,
+  isFootballDecisiveMatch,
+  isFootballFormat,
   footballBracketSizeLabel,
   footballRoundName,
   footballTiebreakSummary,
@@ -82,4 +85,15 @@ test('el ganador de penales requiere marcadores válidos y diferentes', () => {
   }
   assert.equal(shootoutWinner(5, 4), 'local')
   assert.equal(shootoutWinner(0, 1), 'visitor')
+})
+
+test('la liga de fútbol admite fase final de 2, 4 u 8 y solo desempata en esa fase', () => {
+  assert.equal(isFootballFormat('league_playoffs'), true)
+  assert.equal(isFootballFormat('round_robin'), true)
+  assert.equal(isFootballFormat('group_stage'), false)
+  assert.equal(footballPlayoffSummary(4), 'semifinales (1.º vs 4.º y 2.º vs 3.º) y final')
+  assert.equal(isFootballDecisiveMatch('knockout', null), true)
+  assert.equal(isFootballDecisiveMatch('league_playoffs', 'league'), false)
+  assert.equal(isFootballDecisiveMatch('round_robin', 'league'), false)
+  for (const stage of ['quarterfinal', 'semifinal', 'final']) assert.equal(isFootballDecisiveMatch('league_playoffs', stage), true)
 })

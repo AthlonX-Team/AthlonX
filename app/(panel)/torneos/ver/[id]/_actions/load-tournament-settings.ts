@@ -28,7 +28,7 @@ export function applyCompetitionSettings(
   setLeagueSettings({
     format: isLeagueFormat(competitionSettings?.competition_format) ? competitionSettings.competition_format : 'round_robin',
     legs: Number(competitionSettings?.round_robin_legs) || 1,
-    playoffTeams: Number(competitionSettings?.qualifying_teams_per_group) === 2 ? 2 : 4,
+    playoffTeams: [2, 8].includes(Number(competitionSettings?.qualifying_teams_per_group)) ? Number(competitionSettings.qualifying_teams_per_group) : 4,
     courts: Number(competitionSettings?.courts_count) || 1,
     halfMinutes: Number(competitionSettings?.half_duration_minutes) || (sevens ? 7 : 40),
     halftimeMinutes: competitionSettings?.halftime_duration_minutes ?? (sevens ? 2 : 10),

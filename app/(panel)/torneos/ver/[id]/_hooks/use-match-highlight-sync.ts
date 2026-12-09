@@ -1,7 +1,7 @@
 import type { useMatchHighlightState } from './use-match-highlight-state'
 import { useEffect } from 'react'
 import { isHalftime } from '../../../../../../lib/match-clock'
-import { isFootballBracketModality, isFootballTiebreakMode } from '../../../../../../lib/football-knockout'
+import { isFootballBracketModality, isFootballDecisiveMatch, isFootballTiebreakMode } from '../../../../../../lib/football-knockout'
 import { supabase } from '../../../../../../lib/supabase'
 import { MatchRules, ShootoutKick } from '../_lib/types'
 
@@ -73,7 +73,7 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
         }
       }
       if (!tournament?.modality_id) return
-      const [{ data: modalityRules }, { data: modality }, { data: settings }] = await Promise.all([
+      const [{ data: modalityRules }, { data: modality }, { data: settings }, { data: fixture }] = await Promise.all([
         supabase
           .from('sport_modality_rules')
           .select('half_duration_minutes, extra_time_allowed, extra_time_half_minutes, penalty_shootout_allowed, draws_allowed')
@@ -82,13 +82,16 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
         supabase.from('sport_modalities').select('code').eq('id', tournament.modality_id).maybeSingle(),
         supabase
           .from('tournament_competition_settings')
-          .select('half_duration_minutes, halftime_duration_minutes, tiebreak_mode, extra_half_minutes, extra_halftime_minutes')
+          .select('half_duration_minutes, halftime_duration_minutes, competition_format, tiebreak_mode, extra_half_minutes, extra_halftime_minutes')
           .eq('tournament_id', tournamentId)
           .maybeSingle(),
+        // La etapa de la fecha dice si el partido es de liga (se puede empatar) o de fase final.
+        supabase.from('fixtures').select('stage').eq('id', match.fixture_id).maybeSingle(),
       ])
       if (active) {
         // Fútbol 5 y 8 por llave: no hay empates y el desempate (tiempo extra o penales) lo define el torneo.
         const footballKnockout = isFootballBracketModality(modality?.code)
+        const decisive = isFootballDecisiveMatch(settings?.competition_format, fixture?.stage)
         setIsFootballKnockout(footballKnockout)
         setModalityCode(modality?.code || '')
         setCompetitionTimes({
@@ -97,6 +100,7 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
           tiebreak: isFootballTiebreakMode(settings?.tiebreak_mode) ? settings.tiebreak_mode : 'extra_time',
           extraHalf: settings?.extra_half_minutes,
           extraHalftime: settings?.extra_halftime_minutes,
+          decisive,
         })
         setLoadedRules(
           modalityRules
@@ -104,7 +108,7 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
                 ...modalityRules,
                 half_duration_minutes: settings?.half_duration_minutes ?? modalityRules.half_duration_minutes,
                 halftime_duration_minutes: settings?.halftime_duration_minutes ?? 5,
-                draws_allowed: footballKnockout ? false : modalityRules.draws_allowed,
+                draws_allowed: footballKnockout && decisive ? false : modalityRules.draws_allowed,
               } as MatchRules)
             : null
         )

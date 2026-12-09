@@ -15,6 +15,7 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
     availablePlayers,
     availableTeams,
     canManage,
+    competitionFormat,
     currentUserId,
     data,
     dates,
@@ -71,8 +72,15 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
           tournament={tournament}
           teams={teams}
           matches={matches.filter((match) => (stageByFixture[match.fixture_id] || 'league') === 'league')}
-          playoffMatches={matches.filter((match) => ['semifinal', 'final'].includes(stageByFixture[match.fixture_id] || '')).map((match) => ({ ...match, stage: stageByFixture[match.fixture_id] }))}
-          zoneSize={sport === 'rugby' ? (leagueSettings?.format === 'league_playoffs' ? leagueSettings.playoffTeams : 0) : undefined}
+          playoffMatches={matches.filter((match) => ['quarterfinal', 'semifinal', 'final'].includes(stageByFixture[match.fixture_id] || '')).map((match) => ({ ...match, stage: stageByFixture[match.fixture_id] }))}
+          // Rugby y la liga de fútbol marcan la zona de clasificación según los equipos que pasan a la fase final.
+          zoneSize={
+            sport === 'rugby' || (sport === 'futbol' && ['round_robin', 'league_playoffs'].includes(competitionFormat))
+              ? leagueSettings?.format === 'league_playoffs'
+                ? leagueSettings.playoffTeams
+                : 0
+              : undefined
+          }
         />
       )}
 

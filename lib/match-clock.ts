@@ -4,7 +4,7 @@
 
 export type ClockPhaseKey = 'first_half' | 'second_half' | 'extra_time' | 'shootout' | 'overtime'
 export type ClockPhase = { key: ClockPhaseKey; label?: string }
-export type SportClockKey = 'football' | 'footballPenalties' | 'rugby' | 'basketball'
+export type SportClockKey = 'football' | 'footballPenalties' | 'footballLeague' | 'rugby' | 'basketball'
 
 export type ClockState = {
   status: string
@@ -28,6 +28,8 @@ const defaultLabels: Record<ClockPhaseKey, string> = {
 export const sportClocks: Record<SportClockKey, ClockPhase[]> = {
   football: [{ key: 'first_half' }, { key: 'second_half' }, { key: 'extra_time' }, { key: 'shootout' }],
   footballPenalties: [{ key: 'first_half' }, { key: 'second_half' }, { key: 'shootout' }],
+  // Fase de liga del fútbol: el partido puede terminar empatado al cerrar el 2.º tiempo.
+  footballLeague: [{ key: 'first_half' }, { key: 'second_half' }],
   rugby: [{ key: 'first_half' }, { key: 'second_half' }, { key: 'overtime' }],
   basketball: [
     { key: 'first_half', label: 'Periodo' },

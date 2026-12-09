@@ -39,6 +39,8 @@ export async function insertFootballSettings(
     halfDuration: number
     halftimeDuration: number
     intervalDuration: number
+    legs: number
+    playoffTeams: number
     tiebreakMode: string
     extraHalfDuration: number
     extraHalftimeDuration: number
@@ -54,6 +56,9 @@ export async function insertFootballSettings(
     half_duration_minutes: values.halfDuration,
     halftime_duration_minutes: values.halftimeDuration,
     interval_between_matches_minutes: values.intervalDuration,
+    // Liga: vueltas y equipos que pasan a la fase final (sin efecto en la llave directa).
+    round_robin_legs: values.legs,
+    qualifying_teams_per_group: values.playoffTeams,
     tiebreak_mode: values.tiebreakMode,
     // Con penales directos se guardan los valores por defecto: no se usan.
     extra_half_minutes: values.tiebreakMode === 'extra_time' ? values.extraHalfDuration : 5,

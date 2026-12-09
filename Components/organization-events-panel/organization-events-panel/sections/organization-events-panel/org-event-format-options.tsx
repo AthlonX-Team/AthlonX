@@ -3,6 +3,9 @@ import {
   footballBracketPath,
   footballBracketSizeLabel,
   footballBracketSizes,
+  footballFormats,
+  footballPlayoffOptions,
+  footballPlayoffSummary,
   footballTiebreakOptions,
   footballTiebreakSummary,
 } from '../../../../../lib/football-knockout'
@@ -50,6 +53,7 @@ export function OrgEventFormatOptions({ vm }: { vm: OrganizationeventspanelVm })
     field,
     numberInput,
   } = vm
+  const footballKnockoutFormat = competitionFormat === 'knockout'
   return (
     <>
         {isBasketball3 && (
@@ -73,8 +77,18 @@ export function OrgEventFormatOptions({ vm }: { vm: OrganizationeventspanelVm })
 
         {isFootballKnockout && (
           <div className="space-y-4">
-            {/* El formato es siempre eliminación directa: se indica en el aviso, sin un selector de una sola opción. */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Select label="Formato de juego" value={competitionFormat} onChange={setCompetitionFormat} options={[...footballFormats]} />
+              {footballKnockoutFormat ? (
+                <Select
+                  label="Equipos"
+                  value={maxTeams}
+                  onChange={setMaxTeams}
+                  options={footballBracketSizes.map((size) => ({ value: String(size), label: footballBracketSizeLabel(size) }))}
+                />
+              ) : (
+                field('Máximo de equipos', numberInput(maxTeams, setMaxTeams, '2', '64'))
+              )}
               <Select
                 label="Número de canchas"
                 value={courtsCount}
@@ -84,33 +98,53 @@ export function OrgEventFormatOptions({ vm }: { vm: OrganizationeventspanelVm })
                   { value: '2', label: '2 canchas' },
                 ]}
               />
-              <Select
-                label="Equipos"
-                value={maxTeams}
-                onChange={setMaxTeams}
-                options={footballBracketSizes.map((size) => ({ value: String(size), label: footballBracketSizeLabel(size) }))}
-              />
               {field('Plantilla máxima', numberInput(maxRosterSize, setMaxRosterSize, String(selectedRule?.players_on_field || 1)))}
               {field('Minutos por tiempo', numberInput(halfDuration, setHalfDuration, '1', '120'))}
               {field('Descanso entre tiempos', numberInput(halftimeDuration, setHalftimeDuration, '0', '60'))}
               {field('Intervalo entre partidos', numberInput(intervalDuration, setIntervalDuration, '0', '120'))}
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Select
-                label="Si hay empate"
-                value={tiebreakMode}
-                onChange={(value) => setTiebreakMode(value === 'penalties' ? 'penalties' : 'extra_time')}
-                options={footballTiebreakOptions}
-              />
-              {tiebreakMode === 'extra_time' && (
-                <>
-                  {field('Minutos por tiempo extra', numberInput(extraHalfDuration, setExtraHalfDuration, '1', '60'))}
-                  {field('Descanso del tiempo extra', numberInput(extraHalftimeDuration, setExtraHalftimeDuration, '0', '30'))}
-                </>
+              {!footballKnockoutFormat && (
+                <Select
+                  label="Vueltas"
+                  value={legs}
+                  onChange={setLegs}
+                  options={[
+                    { value: '1', label: '1 vuelta' },
+                    { value: '2', label: 'Ida y vuelta' },
+                    { value: '3', label: '3 vueltas' },
+                    { value: '4', label: '4 vueltas' },
+                  ]}
+                />
               )}
+              {competitionFormat === 'league_playoffs' && <Select label="Fase final" value={playoffTeams} onChange={setPlayoffTeams} options={footballPlayoffOptions} />}
             </div>
+            {/* El desempate aplica a la llave directa y a la fase final; en la fase de liga se puede empatar. */}
+            {competitionFormat !== 'round_robin' && (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Select
+                  label={footballKnockoutFormat ? 'Si hay empate' : 'Si hay empate en la fase final'}
+                  value={tiebreakMode}
+                  onChange={(value) => setTiebreakMode(value === 'penalties' ? 'penalties' : 'extra_time')}
+                  options={footballTiebreakOptions}
+                />
+                {tiebreakMode === 'extra_time' && (
+                  <>
+                    {field('Minutos por tiempo extra', numberInput(extraHalfDuration, setExtraHalfDuration, '1', '60'))}
+                    {field('Descanso del tiempo extra', numberInput(extraHalftimeDuration, setExtraHalftimeDuration, '0', '30'))}
+                  </>
+                )}
+              </div>
+            )}
             <Notice tone="success" icon={Info}>
-              Eliminación directa: {footballBracketPath(Number(maxTeams)).toLowerCase()}. {footballTiebreakSummary(tiebreakMode, Number(extraHalfDuration) || 0, Number(extraHalftimeDuration) || 0)}
+              {footballKnockoutFormat
+                ? `Eliminación directa: ${footballBracketPath(Number(maxTeams)).toLowerCase()}.`
+                : `Liga: todos contra todos${legs === '2' ? ' ida y vuelta' : legs === '1' ? '' : ` a ${legs} vueltas`}; el empate da 1 punto.${
+                    competitionFormat === 'league_playoffs' ? ` Luego ${footballPlayoffSummary(Number(playoffTeams))}.` : ' Gana el primero de la tabla.'
+                  }`}{' '}
+              {competitionFormat !== 'round_robin' &&
+                footballTiebreakSummary(tiebreakMode, Number(extraHalfDuration) || 0, Number(extraHalftimeDuration) || 0).replace(
+                  'Si hay empate',
+                  footballKnockoutFormat ? 'Si hay empate' : 'En la fase final, si hay empate'
+                )}
               {selectedRule && (
                 <>
                   {' '}

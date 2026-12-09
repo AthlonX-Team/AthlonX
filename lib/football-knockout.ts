@@ -42,6 +42,38 @@ export function footballBracketSizeLabel(size: number) {
   return size === 2 ? '2 equipos · final directa' : `${size} equipos · ${footballRoundName(size).replace(' de final', '').toLowerCase()}`
 }
 
+// Formatos del fútbol 5 vs 5 y 8 vs 8: llave directa, o liga de un grupo (fase de grupos) con o sin fase final.
+export const footballFormats = [
+  { value: 'knockout', label: 'Eliminación directa' },
+  { value: 'league_playoffs', label: 'Liga + fase final' },
+  { value: 'round_robin', label: 'Liga, todos contra todos' },
+] as const
+
+export type FootballFormat = (typeof footballFormats)[number]['value']
+
+export function isFootballFormat(value?: string | null): value is FootballFormat {
+  return footballFormats.some((format) => format.value === value)
+}
+
+// Equipos que pasan de la liga a la fase final, con sus cruces según la tabla.
+export const footballPlayoffOptions = [
+  { value: '2', label: 'Final directa (2)' },
+  { value: '4', label: 'Semifinales y final (4)' },
+  { value: '8', label: 'Cuartos, semis y final (8)' },
+]
+
+export function footballPlayoffSummary(teams: number) {
+  if (teams === 8) return 'cuartos (1.º vs 8.º, 2.º vs 7.º, 3.º vs 6.º, 4.º vs 5.º), semifinales y final'
+  if (teams === 4) return 'semifinales (1.º vs 4.º y 2.º vs 3.º) y final'
+  return 'final entre el 1.º y el 2.º'
+}
+
+// Un partido decisivo no puede terminar empatado: los de la llave directa y los de la fase final de una liga.
+// En la fase de liga el empate cuenta como tal (sin tiempo extra ni penales).
+export function isFootballDecisiveMatch(format?: string | null, stage?: string | null) {
+  return (format || 'knockout') === 'knockout' || ['quarterfinal', 'semifinal', 'final'].includes(stage || '')
+}
+
 // Cómo se define un empate al terminar el tiempo reglamentario.
 export type FootballTiebreakMode = 'extra_time' | 'penalties'
 

@@ -105,8 +105,21 @@ export function buildPlayoffState({
       adjustments
     ),
   }))
+  // Un cruce empatado se decide por penales (fútbol) o por el ganador elegido tras la prórroga (rugby).
+  const shootoutWinnerOf = (match: LeagueMatch) =>
+    match.shootout_local_score == null || match.shootout_visitor_score == null || match.shootout_local_score === match.shootout_visitor_score
+      ? ''
+      : match.shootout_local_score > match.shootout_visitor_score
+        ? match.local_team_id
+        : match.visitor_team_id
   const winnerOf = (match: LeagueMatch) =>
-    match.status !== 'finished' ? '' : match.local_score > match.visitor_score ? match.local_team_id : match.visitor_score > match.local_score ? match.visitor_team_id : finalWinners[match.id] || ''
+    match.status !== 'finished'
+      ? ''
+      : match.local_score > match.visitor_score
+        ? match.local_team_id
+        : match.visitor_score > match.local_score
+          ? match.visitor_team_id
+          : shootoutWinnerOf(match) || finalWinners[match.id] || ''
   return {
     quarters,
     semis,
@@ -116,6 +129,6 @@ export function buildPlayoffState({
     quarterPairings: quarterPairingsOf(standingsByDivision, playoffTeams),
     semiPairings: semiPairingsOf(standingsByDivision, playoffTeams, quarters, winnerOf),
     finalPairings: finalPairingsOf(standingsByDivision, playoffTeams, semis, winnerOf),
-    tiedSemis: semis.filter((match) => match.status === 'finished' && match.local_score === match.visitor_score),
+    tiedSemis: semis.filter((match) => match.status === 'finished' && match.local_score === match.visitor_score && !shootoutWinnerOf(match)),
   }
 }
