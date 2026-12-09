@@ -72,9 +72,11 @@ export type Match = {
   elapsed_seconds?: number | null
   first_half_seconds?: number | null
   second_half_seconds?: number | null
+  // Tiempo extra acumulado (fútbol por llave: los dos tiempos extra).
+  extra_time_seconds?: number | null
   started_at?: string | null
   is_paused?: boolean
-  period?: 'first_half' | 'second_half'
+  period?: 'first_half' | 'second_half' | 'extra_first_half' | 'extra_second_half'
   match_phase?: string
   basketball_version?: number
   overtime_minutes?: number | null

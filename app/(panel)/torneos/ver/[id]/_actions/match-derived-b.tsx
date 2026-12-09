@@ -12,7 +12,7 @@ export function createMatchStatsDerived(ctx: ReturnType<typeof useMatchHighlight
     events,
     isBasketball,
     isFootball,
-    isFootball8,
+    isFootballKnockout,
     isHalftime,
     isScoringEvent,
     localScore,
@@ -34,7 +34,7 @@ export function createMatchStatsDerived(ctx: ReturnType<typeof useMatchHighlight
   const isRugby = !isFootball && !isBasketball
   const sinBinSeconds = rugbySinBinSeconds(modalityCode)
   const live = match.status === 'live'
-  const inShootout = isFootball8 && matchPhase === 'penalty_shootout'
+  const inShootout = isFootballKnockout && matchPhase === 'penalty_shootout'
   const canRecord = canManage && live && !inShootout && !(isBasketball && match.is_paused)
   const sides = [
     { id: match.local_team_id, name: match.local_team_name, logo: match.local_logo_url, score: localScore, role: 'Local' },

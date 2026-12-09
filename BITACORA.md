@@ -3,6 +3,33 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Fútbol 5 vs 5 y 8 vs 8: modalidad cambiable, llave de cualquier tamaño y desempate configurable
+
+**Qué se pidió** (Edwin): que al crear un torneo de fútbol se pueda elegir 5 vs 5 u 8 vs 8 y que las reglas cambien solas según la modalidad; la llave debe adaptarse a cualquier tamaño (final directa, semis, cuartos, octavos, dieciseisavos y más); el formulario define tiempos, descanso, intervalo y plantilla; el empate se elige: tiempo extra (con minutos por tiempo y descanso) o penales.
+
+**Base de datos** (`supabase/football-modalities-bracket-migration.sql`, **aplicada** el 2026-12-09 en `mlvtsgseneqzihwkiatg`):
+- `tournament_competition_settings`: columnas nuevas `tiebreak_mode` ('extra_time' | 'penalties', por defecto 'extra_time'), `extra_half_minutes` (1–60, por defecto 5) y `extra_halftime_minutes` (0–30, por defecto 0).
+- Funciones nuevas `football_bracket_modality(code)` (futbol-5 y futbol-8) y `football_round_name(size)` (Final, Semifinales, Cuartos, Octavos, Dieciseisavos, Treintaidosavos).
+- Reescritas desde su definición en vivo: `validate_football_competition_settings` (2/4/8/16/32/64 equipos y eliminación directa; plantilla ≥ jugadores en cancha; sale la regla vieja "5 vs 5 = 10 equipos"), `limit_football_eight_teams` (usa `max_teams`), `generate_football_eight_bracket` y `generate_football_eight_manual_bracket` (rondas = log2(N), N/2 cruces), `advance_football_eight_winner` (orden de canchas y horas con la fórmula N − tamaño/2 en lugar de `[0,8,12,14]`), `validate_football_eight_match` (dos tiempos extra con descanso, o penales directos desde el 2.º tiempo), `register_football_shootout_kick` y `delete_football_eight_bracket`.
+- Generar y eliminar la llave ahora también lo pueden hacer los administradores de la organización dueña del torneo (antes solo `created_by`).
+- Los nombres de las funciones conservan "football_eight" para no romper llamadas; ya sirven para ambas modalidades.
+
+**Front-end**:
+- `lib/football-eight.ts` → `lib/football-knockout.ts` (modalidades, tamaños, nombres de ronda, desempate, `footballNextPhase` con modo). `lib/football.ts` (tarjetas) no cambia.
+- Formulario de crear torneo: modalidad 5 vs 5 u 8 vs 8; al elegirla carga plantilla, tiempos y descanso de `sport_modality_rules`; campos de equipos (2 a 64), "Si hay empate", minutos por tiempo extra y descanso del tiempo extra. Se quitó el selector de formato de una sola opción.
+- Partido: reloj con dos tiempos extra y descanso entre ellos (`isExtraHalftime` en `lib/match-clock.ts`), fases sin "Tiempo extra" en modo penales (`sportClocks.footballPenalties`; `football8` pasó a `football`), duración del tiempo extra desde la configuración del torneo.
+- Llave: cruces manuales y textos según el tamaño configurado. Información general: muestra llave y desempate en vez de vueltas y playoffs.
+- Renombres internos: `isFootball8`/`isFootballEightKnockout` → `isFootballKnockout`, prop `footballEight` → `footballKnockout`, `match-football8-period.tsx` → `match-football-period.tsx`. Inicio: "Fútbol 5 vs 5 y 8 vs 8". `CLAUDE.md` actualizado.
+
+**Verificación**:
+- Simulación en una transacción con rollback sobre CopaATTX, pasada a 5 vs 5 y 4 equipos: rechaza 6 equipos, una plantilla de 3 y un 5.º equipo. Genera Semifinales + Final. En modo penales rechaza el tiempo extra y la tanda termina bien. En modo tiempo extra rechaza penales antes del 2.º tiempo extra y pasa por el descanso. La final se crea en cancha 1 a las 09:50.
+- Tras aplicar, consulta de lectura: 3 columnas nuevas y 8 funciones usando `football_bracket_modality`. CopaATTX quedó con `extra_time/5/0`.
+- `tsc`, lint (0 errores), `node --test` 86/86 y build en verde.
+- Capturas del formulario con una página temporal (ya borrada) y datos simulados: escritorio oscuro y claro, y móvil 390 px. Al cambiar a 8 vs 8 la plantilla pasa a 15 y el descanso a 5.
+- No se probó un partido en vivo de punta a punta en la interfaz.
+
+**Pendiente**: crear un torneo real de 5 vs 5 (p. ej. 4 u 8 equipos), jugar un partido empatado en cada modo de desempate y revisar reloj, descanso del tiempo extra y avance de la llave. Los torneos ya creados quedan con tiempo extra 2 × 5 sin descanso; antes era un solo tiempo extra de 10 minutos.
+
 ## 2026-12-09 · jose-web-functions · nube — Plan Pro de organización: US$ 10 al mes
 
 **Qué se hizo** (pedido de Jose en el chat): el precio mensual del plan Pro de las asociaciones (`org_pro`) pasa de US$ 1 a **US$ 10**. Archivo `supabase/org-pro-price-10-migration.sql`, **aplicado** el 2026-12-09 en `mlvtsgseneqzihwkiatg` (HTTP 201): `update public.plans set monthly_price = 10, price_pending = false where code = 'org_pro'`. El repositorio tenía antes 4.99 (`org-pro-price-migration.sql`, 2026-12-01, decisión de Edwin); en la base de datos estaba en 1, es decir, alguien lo bajó a 1 desde el panel de administración. Esta migración deja 10 como valor vigente.

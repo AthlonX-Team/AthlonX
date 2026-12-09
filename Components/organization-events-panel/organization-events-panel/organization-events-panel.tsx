@@ -5,7 +5,6 @@ import { Badge, Button, Card, CardHeader, FieldLabel, IconButton, Notice, Select
 import { DateField } from '../../mi-perfil/ui'
 import { PANAMA_CITIES, PANAMA_COUNTRY } from '../../../lib/location-options'
 import { supabase } from '../../../lib/supabase'
-import { footballEight } from '../../../lib/football-eight'
 import { validateBasketballSettings } from '../../../lib/basketball'
 import { isLeagueFormat, leagueFormats } from '../../../lib/league'
 import { Discipline, Modality, ModalityRule } from '../types'

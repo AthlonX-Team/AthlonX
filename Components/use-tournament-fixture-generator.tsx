@@ -33,7 +33,7 @@ export type TournamentFixtureGeneratorProps = {
   tournamentName: string
   tournamentStatus: string
   competitionFormat: string
-  footballEight?: boolean
+  footballKnockout?: boolean
   discipline?: string
   divisions: Division[]
   teams: Team[]
@@ -57,8 +57,8 @@ function modeCopy(knockout: boolean, basketball: boolean) {
     }
   if (knockout)
     return {
-      automatic: 'AthlonX ordena los cruces de octavos y asigna cancha y hora a cada ronda.',
-      manual: 'Defines los 8 cruces de octavos con su hora y cancha.',
+      automatic: 'AthlonX sortea los cruces de la primera ronda y asigna cancha y hora a cada ronda.',
+      manual: 'Defines los cruces de la primera ronda con su hora y cancha.',
     }
   return {
     automatic: 'Indicas cuántos partidos se juegan por fecha y AthlonX crea las fechas hasta completar la liga.',
@@ -67,10 +67,10 @@ function modeCopy(knockout: boolean, basketball: boolean) {
 }
 
 // Estado y datos derivados de TournamentFixtureGenerator: modo de generación y formato de la disciplina.
-export function useTournamentFixtureGenerator({ footballEight = false, events = [], discipline, competitionFormat, divisions, teams }: TournamentFixtureGeneratorProps) {
+export function useTournamentFixtureGenerator({ footballKnockout = false, events = [], discipline, competitionFormat, divisions, teams }: TournamentFixtureGeneratorProps) {
   const [mode, setMode] = useState<Mode>('automatic')
   const basketball = discipline === 'baloncesto'
-  const knockout = basketball || (footballEight && competitionFormat === 'knockout')
+  const knockout = basketball || (footballKnockout && competitionFormat === 'knockout')
   const copy = modeCopy(knockout, basketball)
   const divisionRows = useMemo(() => {
     const known = new Map(divisions.map((division) => [division.id, division]))

@@ -1,6 +1,7 @@
 import type { useMatchHighlightState } from './use-match-highlight-state'
 import { useEffect } from 'react'
 import { isHalftime } from '../../../../../../lib/match-clock'
+import { isFootballBracketModality, isFootballTiebreakMode } from '../../../../../../lib/football-knockout'
 import { supabase } from '../../../../../../lib/supabase'
 import { MatchRules, ShootoutKick } from '../_lib/types'
 
@@ -14,7 +15,7 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
     setSeconds,
     setLoadedRules,
     setIsFootball,
-    setIsFootball8,
+    setIsFootballKnockout,
     setDisciplineCode,
     setBasketballTimes,
     setCompetitionTimes,
@@ -38,7 +39,7 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
       }
     void (async () => {
       setLoadedRules(null)
-      setIsFootball8(false)
+      setIsFootballKnockout(false)
       setDisciplineCode('')
       setCompetitionTimes({})
       setMatchPhase('regular')
@@ -79,20 +80,31 @@ export function useMatchHighlightSync(estado: ReturnType<typeof useMatchHighligh
           .eq('modality_id', tournament.modality_id)
           .maybeSingle(),
         supabase.from('sport_modalities').select('code').eq('id', tournament.modality_id).maybeSingle(),
-        supabase.from('tournament_competition_settings').select('half_duration_minutes, halftime_duration_minutes').eq('tournament_id', tournamentId).maybeSingle(),
+        supabase
+          .from('tournament_competition_settings')
+          .select('half_duration_minutes, halftime_duration_minutes, tiebreak_mode, extra_half_minutes, extra_halftime_minutes')
+          .eq('tournament_id', tournamentId)
+          .maybeSingle(),
       ])
       if (active) {
-        const football8 = modality?.code === 'futbol-8'
-        setIsFootball8(football8)
+        // Fútbol 5 y 8 por llave: no hay empates y el desempate (tiempo extra o penales) lo define el torneo.
+        const footballKnockout = isFootballBracketModality(modality?.code)
+        setIsFootballKnockout(footballKnockout)
         setModalityCode(modality?.code || '')
-        setCompetitionTimes({ half: settings?.half_duration_minutes, halftime: settings?.halftime_duration_minutes })
+        setCompetitionTimes({
+          half: settings?.half_duration_minutes,
+          halftime: settings?.halftime_duration_minutes,
+          tiebreak: isFootballTiebreakMode(settings?.tiebreak_mode) ? settings.tiebreak_mode : 'extra_time',
+          extraHalf: settings?.extra_half_minutes,
+          extraHalftime: settings?.extra_halftime_minutes,
+        })
         setLoadedRules(
           modalityRules
             ? ({
                 ...modalityRules,
                 half_duration_minutes: settings?.half_duration_minutes ?? modalityRules.half_duration_minutes,
                 halftime_duration_minutes: settings?.halftime_duration_minutes ?? 5,
-                draws_allowed: football8 ? false : modalityRules.draws_allowed,
+                draws_allowed: footballKnockout ? false : modalityRules.draws_allowed,
               } as MatchRules)
             : null
         )

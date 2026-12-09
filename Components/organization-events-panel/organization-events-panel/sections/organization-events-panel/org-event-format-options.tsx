@@ -1,10 +1,16 @@
 import { Info } from 'lucide-react'
-import { footballEight } from '../../../../../lib/football-eight'
+import {
+  footballBracketPath,
+  footballBracketSizeLabel,
+  footballBracketSizes,
+  footballTiebreakOptions,
+  footballTiebreakSummary,
+} from '../../../../../lib/football-knockout'
 import { isLeagueFormat, leagueFormats } from '../../../../../lib/league'
 import { Notice, Select, inputClass } from '../../../../mi-equipo/ui'
 import type { OrganizationeventspanelVm } from '../../_hooks/organization-events-panel-vm'
 
-// Opciones de cada formato de torneo: baloncesto 3x3, fútbol 8 y rugby.
+// Opciones de cada formato de torneo: baloncesto 3x3, fútbol por llave (5 vs 5 y 8 vs 8) y rugby.
 export function OrgEventFormatOptions({ vm }: { vm: OrganizationeventspanelVm }) {
   const {
     competitionFormat,
@@ -32,7 +38,13 @@ export function OrgEventFormatOptions({ vm }: { vm: OrganizationeventspanelVm })
     closesAt,
     setClosesAt,
     selectedRule,
-    isFootball8,
+    isFootballKnockout,
+    tiebreakMode,
+    setTiebreakMode,
+    extraHalfDuration,
+    setExtraHalfDuration,
+    extraHalftimeDuration,
+    setExtraHalftimeDuration,
     isBasketball3,
     isRugby,
     field,
@@ -59,10 +71,10 @@ export function OrgEventFormatOptions({ vm }: { vm: OrganizationeventspanelVm })
           </div>
         )}
 
-        {isFootball8 && (
+        {isFootballKnockout && (
           <div className="space-y-4">
+            {/* El formato es siempre eliminación directa: se indica en el aviso, sin un selector de una sola opción. */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Select label="Formato de juego" value={competitionFormat} onChange={setCompetitionFormat} options={[{ value: 'knockout', label: 'Eliminación directa' }]} />
               <Select
                 label="Número de canchas"
                 value={courtsCount}
@@ -72,15 +84,40 @@ export function OrgEventFormatOptions({ vm }: { vm: OrganizationeventspanelVm })
                   { value: '2', label: '2 canchas' },
                 ]}
               />
-              <Select label="Máximo de equipos" value={maxTeams} onChange={setMaxTeams} options={[{ value: String(footballEight.maxTeams), label: '16 equipos' }]} />
-              {field('Plantilla máxima', numberInput(maxRosterSize, setMaxRosterSize, '1'))}
+              <Select
+                label="Equipos"
+                value={maxTeams}
+                onChange={setMaxTeams}
+                options={footballBracketSizes.map((size) => ({ value: String(size), label: footballBracketSizeLabel(size) }))}
+              />
+              {field('Plantilla máxima', numberInput(maxRosterSize, setMaxRosterSize, String(selectedRule?.players_on_field || 1)))}
               {field('Minutos por tiempo', numberInput(halfDuration, setHalfDuration, '1', '120'))}
               {field('Descanso entre tiempos', numberInput(halftimeDuration, setHalftimeDuration, '0', '60'))}
               {field('Intervalo entre partidos', numberInput(intervalDuration, setIntervalDuration, '0', '120'))}
             </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Select
+                label="Si hay empate"
+                value={tiebreakMode}
+                onChange={(value) => setTiebreakMode(value === 'penalties' ? 'penalties' : 'extra_time')}
+                options={footballTiebreakOptions}
+              />
+              {tiebreakMode === 'extra_time' && (
+                <>
+                  {field('Minutos por tiempo extra', numberInput(extraHalfDuration, setExtraHalfDuration, '1', '60'))}
+                  {field('Descanso del tiempo extra', numberInput(extraHalftimeDuration, setExtraHalftimeDuration, '0', '30'))}
+                </>
+              )}
+            </div>
             <Notice tone="success" icon={Info}>
-              Octavos → cuartos → semifinales → final. Si hay empate: 10 minutos extra y, si persiste, penales directos.
-              {selectedRule && <> {footballEight.playersOnField} jugadores en cancha · cambios ilimitados.</>}
+              Eliminación directa: {footballBracketPath(Number(maxTeams)).toLowerCase()}. {footballTiebreakSummary(tiebreakMode, Number(extraHalfDuration) || 0, Number(extraHalftimeDuration) || 0)}
+              {selectedRule && (
+                <>
+                  {' '}
+                  {selectedRule.players_on_field} jugadores en cancha ·{' '}
+                  {selectedRule.substitutions_unlimited ? 'cambios ilimitados' : `${selectedRule.substitutions_allowed ?? 0} cambios`}.
+                </>
+              )}
             </Notice>
           </div>
         )}

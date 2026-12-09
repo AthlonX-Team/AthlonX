@@ -19,7 +19,17 @@ export type LeagueMatch = {
   overtime_minutes?: number
   overtime_started_at?: string | null
 }
-export type LeagueSettings = { format: LeagueFormat; legs: number; playoffTeams: number; courts: number; halfMinutes: number; halftimeMinutes: number; intervalMinutes: number }
+export type LeagueSettings = {
+  format: LeagueFormat
+  legs: number
+  playoffTeams: number
+  courts: number
+  halfMinutes: number
+  halftimeMinutes: number
+  intervalMinutes: number
+  // Fútbol por llave: cómo se define un empate (texto listo para mostrar).
+  tiebreak?: string
+}
 export type ScheduleDate = {
   calendarDate: string | null
   stage: 'league' | 'quarterfinal' | 'semifinal' | 'final'

@@ -17,7 +17,7 @@ export function MatchControls({ vm, match, canManage }: { vm: MatchHighlightVm; 
     inShootout,
     saving,
     isBasketball,
-    isFootball8,
+    isFootballKnockout,
     localScore,
     visitorScore,
     changeStatus,

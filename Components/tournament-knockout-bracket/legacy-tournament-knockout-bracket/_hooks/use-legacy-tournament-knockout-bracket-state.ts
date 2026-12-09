@@ -11,7 +11,7 @@ export function useLegacytournamentknockoutbracketState({
   matches,
   events,
   canManage,
-  footballEight = false,
+  footballKnockout = false,
   discipline,
   generationMode: forcedMode,
 }: {
@@ -20,7 +20,7 @@ export function useLegacytournamentknockoutbracketState({
   matches: Match[]
   events: MatchEvent[]
   canManage: boolean
-  footballEight?: boolean
+  footballKnockout?: boolean
   discipline?: string
   // Lo fija el Generador; sin este valor la llave muestra su propio selector.
   generationMode?: 'automatic' | 'manual'
@@ -33,7 +33,9 @@ export function useLegacytournamentknockoutbracketState({
   const [internalMode, setGenerationMode] = useState<'automatic' | 'manual'>('automatic')
   const generationMode = forcedMode ?? internalMode
   const isBasketball = discipline === 'baloncesto'
-  const [manualPairings, setManualPairings] = useState<ManualPairing[]>(createManualPairings)
+  const [manualPairings, setManualPairings] = useState<ManualPairing[]>(() => createManualPairings())
+  // Equipos de la llave: baloncesto 3x3 siempre 16; el fútbol lo toma de la configuración del torneo.
+  const [bracketSize, setBracketSize] = useState(16)
   const [courtsCount, setCourtsCount] = useState(1)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -45,7 +47,7 @@ export function useLegacytournamentknockoutbracketState({
     matches,
     events,
     canManage,
-    footballEight,
+    footballKnockout,
     discipline,
     forcedMode,
     stages,
@@ -66,6 +68,8 @@ export function useLegacytournamentknockoutbracketState({
     setManualPairings,
     courtsCount,
     setCourtsCount,
+    bracketSize,
+    setBracketSize,
     confirmDelete,
     setConfirmDelete,
     deleting,

@@ -2,7 +2,7 @@ import { BasketballTournamentPanels } from '../../../../../../Components/basketb
 import type { useTournamentData } from '../_hooks/use-tournament-data'
 
 export function createTournamentBase(ctx: ReturnType<typeof useTournamentData>) {
-  const { availableDisciplines, availableModalities, competitionFormat, currentUserId, data, editMode, isFootballEightKnockout, ownerId, runsMatches, section, storedFixtureDates } = ctx
+  const { availableDisciplines, availableModalities, competitionFormat, currentUserId, data, editMode, isFootballKnockout, ownerId, runsMatches, section, storedFixtureDates } = ctx
 
   const tournament = { ...data.tournament, fixtureMatches: data.matches ?? [] }
   const teams = data.teams ?? []
@@ -13,7 +13,7 @@ export function createTournamentBase(ctx: ReturnType<typeof useTournamentData>) 
     (left, right) => left.dateNumber - right.dateNumber
   )
   const showKnockout = competitionFormat !== 'quick_league'
-  const showFixtureSections = !isFootballEightKnockout
+  const showFixtureSections = !isFootballKnockout
   // canManage: el creador, que edita todo el torneo. canRunMatches: además el staff con permiso de árbitro vigente,
   // que solo dirige los partidos (la base de datos aplica la misma regla con tournament_runs_matches).
   const canManage = Boolean(currentUserId && currentUserId === ownerId)

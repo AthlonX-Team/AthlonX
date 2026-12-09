@@ -1,8 +1,8 @@
 import { earlyFinishRemaining } from '../../../../../../lib/match-clock'
 import { supabase } from '../../../../../../lib/supabase'
-import { footballEightNextPhase, footballEightScoreFromEvents } from '../../../../../../lib/football-eight'
+import { footballNextPhase, footballScoreFromEvents } from '../../../../../../lib/football-knockout'
 import { formatSeconds } from '../_components/match-row'
-import { createMatchFootball8Period } from './match-football8-period'
+import { createMatchFootballPeriod } from './match-football-period'
 import type { useMatchHighlightState } from '../_hooks/use-match-highlight-state'
 import type { createMatchStatusDerived } from './match-derived-a'
 import type { createMatchStatsDerived } from './match-derived-b'
@@ -15,7 +15,7 @@ export function createMatchPeriodActions(
     basketballPeriodAction,
     events,
     isBasketball,
-    isFootball8,
+    isFootballKnockout,
     isRugbyDiscipline,
     live,
     loadedRules,
@@ -31,12 +31,12 @@ export function createMatchPeriodActions(
     match,
     canManage,
   } = ctx
-  const { transitionFootball8Period } = createMatchFootball8Period(ctx)
+  const { transitionFootballPeriod } = createMatchFootballPeriod(ctx)
 
   async function transitionPeriod(earlyFinishApproved = false) {
     if (!supabase || !canManage || match.status !== 'live') return
     if (isBasketball) return basketballPeriodAction()
-    if (isFootball8) return transitionFootball8Period(earlyFinishApproved)
+    if (isFootballKnockout) return transitionFootballPeriod(earlyFinishApproved)
     const currentPeriod = String(match.period || 'first_half')
     const isSecondHalf = currentPeriod === 'second_half'
     const isExtraFirstHalf = currentPeriod === 'extra_first_half'
@@ -54,7 +54,7 @@ export function createMatchPeriodActions(
         { local: 0, visitor: 0 }
       )
     const isTied = scoredEvents.local === scoredEvents.visitor
-    // Rugby avisa antes de cortar un tiempo que aún no termina, igual que fútbol 8.
+    // Rugby avisa antes de cortar un tiempo que aún no termina, igual que el fútbol por llave.
     const rugbyRemaining = isRugbyDiscipline ? earlyFinishRemaining(currentPeriod, match.is_paused, secondsRef.current, periodLimit) : null
     if (rugbyRemaining !== null && !earlyFinishApproved) {
       setConfirmEarlyFinish(formatSeconds(rugbyRemaining))

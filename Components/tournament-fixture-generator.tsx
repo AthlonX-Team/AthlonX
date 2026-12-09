@@ -13,7 +13,7 @@ export function TournamentFixtureGenerator(props: TournamentFixtureGeneratorProp
   const vm = useTournamentFixtureGenerator(props)
   const modePicker = <TournamentModePicker mode={vm.mode} setMode={vm.setMode} knockout={vm.knockout} copy={vm.copy} />
 
-  // Fútbol 8 y baloncesto 3x3: la llave tiene su propio flujo de generación.
+  // Fútbol por llave (5 vs 5 y 8 vs 8) y baloncesto 3x3: la llave tiene su propio flujo de generación.
   if (vm.knockout)
     return (
       <div className="space-y-5">
@@ -38,7 +38,7 @@ export function TournamentFixtureGenerator(props: TournamentFixtureGeneratorProp
             matches={matches}
             events={vm.events}
             canManage={canManage}
-            footballEight
+            footballKnockout
             discipline={discipline}
             tournamentName={tournamentName}
             generationMode={vm.mode}

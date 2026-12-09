@@ -2,6 +2,7 @@
 
 import { Cog } from 'lucide-react'
 import { leagueFormats } from '../../../../../../lib/league'
+import { footballBracketPath } from '../../../../../../lib/football-knockout'
 import { EditTournamentForm } from './edit-tournament-form'
 import { InfoCard, InfoTile } from './info-cards'
 import { TournamentImagesPanel } from './tournament-images-panel'
@@ -28,7 +29,17 @@ export function GeneralInfoSection({
   divisions: Division[]
   disciplines: Discipline[]
   modalities: Modality[]
-  competition: { courts: number; intervalMinutes: number; format: string; legs: number; playoffTeams: number; maxTeams: number | null; maxRoster: number | null }
+  competition: {
+    courts: number
+    intervalMinutes: number
+    format: string
+    legs: number
+    playoffTeams: number
+    maxTeams: number | null
+    maxRoster: number | null
+    // Solo en fútbol por llave: la llave reemplaza a vueltas y playoffs.
+    knockoutTiebreak?: string | null
+  }
   playersOnField: number | null
   pointRules: PointRules | null
   canManage: boolean
@@ -88,9 +99,19 @@ export function GeneralInfoSection({
           <InfoCard title="Canchas y competencia" description="Se configuran en el generador de fixtures.">
             <InfoTile label="Canchas" value={`${competition.courts} ${competition.courts === 1 ? 'cancha' : 'canchas'}`} />
             <InfoTile label="Intervalo entre partidos" value={`${competition.intervalMinutes} min`} />
-            <InfoTile label="Formato" value={formatLabel} />
-            <InfoTile label="Vueltas" value={legsLabel} />
-            <InfoTile label="Clasificados a playoffs" value={competition.playoffTeams ? `${competition.playoffTeams} equipos` : 'Sin playoffs'} />
+            {competition.knockoutTiebreak ? (
+              <>
+                <InfoTile label="Formato" value="Eliminación directa" />
+                <InfoTile label="Llave" value={footballBracketPath(competition.maxTeams || 0) || 'Pendiente'} />
+                <InfoTile label="Si hay empate" value={competition.knockoutTiebreak} />
+              </>
+            ) : (
+              <>
+                <InfoTile label="Formato" value={formatLabel} />
+                <InfoTile label="Vueltas" value={legsLabel} />
+                <InfoTile label="Clasificados a playoffs" value={competition.playoffTeams ? `${competition.playoffTeams} equipos` : 'Sin playoffs'} />
+              </>
+            )}
           </InfoCard>
           <InfoCard title="Cupos" description="Máximos definidos antes de abrir inscripciones.">
             <InfoTile label="Equipos máximos" value={competition.maxTeams ? `${competition.maxTeams} equipos` : 'Sin límite'} />

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { supabase } from '../../../../lib/supabase'
-import { footballEight } from '../../../../lib/football-eight'
+import { footballDefaults, isFootballBracketSize } from '../../../../lib/football-knockout'
 import { isLeagueFormat } from '../../../../lib/league'
 import { Modality, ModalityRule } from '../../types'
 import type { OrganizationeventspanelVm } from './organization-events-panel-vm'
@@ -26,12 +26,15 @@ export function useOrganizationeventspanelSync(vm: OrganizationeventspanelVm) {
     setHalftimeDuration,
     setIntervalDuration,
     setOvertimeDuration,
+    setTiebreakMode,
+    setExtraHalfDuration,
+    setExtraHalftimeDuration,
     setLocation,
     selectableModalities,
     selectedModality,
     selectedRule,
     isFootball,
-    isFootball8,
+    isFootballKnockout,
     isBasketball3,
     isRugby,
   } = vm
@@ -47,7 +50,7 @@ export function useOrganizationeventspanelSync(vm: OrganizationeventspanelVm) {
         supabase
           .from('sport_modality_rules')
           .select(
-            'id, modality_id, players_on_field, max_roster_size, substitutions_allowed, substitutions_unlimited, half_duration_minutes, halftime_duration_minutes, extra_time_allowed, draws_allowed'
+            'id, modality_id, players_on_field, max_roster_size, substitutions_allowed, substitutions_unlimited, half_duration_minutes, halftime_duration_minutes, extra_time_allowed, extra_time_half_minutes, draws_allowed'
           ),
       ])
       setModalities((data ?? []) as Modality[])
@@ -77,28 +80,28 @@ export function useOrganizationeventspanelSync(vm: OrganizationeventspanelVm) {
     setLocation('Universidad Tecnológica de Panamá (UTP)')
   }, [isBasketball3])
 
-  // Aplica los valores iniciales de la modalidad seleccionada.
+  // Al elegir fútbol 5 vs 5 u 8 vs 8, el formulario toma las reglas de esa modalidad (plantilla, tiempos y
+  // desempate). El organizador puede ajustarlas antes de crear el torneo.
   useEffect(() => {
     if (!isFootball) return
-    if (isFootball8) {
-      setMaxRosterSize(String(footballEight.maxRosterSize))
-    } else if (selectedRule) {
-      setMaxRosterSize(String(selectedRule.max_roster_size || 12))
-    }
-    if (isFootball8) {
-      setMaxTeams(String(footballEight.maxTeams))
-      setCompetitionFormat(footballEight.format)
-      setHalfDuration(String(footballEight.halfMinutes))
-      setHalftimeDuration(String(footballEight.halftimeMinutes))
-      setIntervalDuration('10')
+    if (selectedRule) setMaxRosterSize(String(selectedRule.max_roster_size || 12))
+    if (isFootballKnockout) {
+      setMaxTeams((current) => (isFootballBracketSize(Number(current)) ? current : String(footballDefaults.maxTeams)))
+      setCompetitionFormat(footballDefaults.format)
+      setHalfDuration(String(selectedRule?.half_duration_minutes || 20))
+      setHalftimeDuration(String(selectedRule?.halftime_duration_minutes ?? 5))
+      setIntervalDuration(String(footballDefaults.intervalMinutes))
+      setTiebreakMode(selectedRule && !selectedRule.extra_time_allowed ? 'penalties' : footballDefaults.tiebreakMode)
+      setExtraHalfDuration(String(selectedRule?.extra_time_half_minutes || footballDefaults.extraHalfMinutes))
+      setExtraHalftimeDuration(String(footballDefaults.extraHalftimeMinutes))
       return
     }
-    setMaxTeams(String(footballEight.maxTeams))
+    setMaxTeams(String(footballDefaults.maxTeams))
     setCompetitionFormat('quick_league')
     setHalfDuration('')
     setHalftimeDuration('')
     setIntervalDuration('')
-  }, [modalityId, selectedModality, selectedRule, isFootball, isFootball8])
+  }, [modalityId, selectedModality, selectedRule, isFootball, isFootballKnockout])
 
   useEffect(() => {
     setModalityId((current) => (selectableModalities.some((modality) => modality.id === current) ? current : selectableModalities[0]?.id || ''))

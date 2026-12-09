@@ -10,8 +10,9 @@ export function stageName(bracketSize: number) {
   const index = Math.log2(bracketSize)
   return roundNames[index - 1] || `Ronda de ${bracketSize}`
 }
-export function createManualPairings(): ManualPairing[] {
-  return Array.from({ length: 8 }, () => ({
+// Cruces vacíos de la primera ronda: la mitad del tamaño de la llave (16 equipos → 8 cruces).
+export function createManualPairings(count = 8): ManualPairing[] {
+  return Array.from({ length: count }, () => ({
     localTeamId: '',
     visitorTeamId: '',
     scheduledTime: '',

@@ -26,11 +26,13 @@ export function createMatchStatusDerived(ctx: ReturnType<typeof useMatchHighligh
     ? String(match.period).startsWith('extra_')
       ? 'prórroga'
       : 'periodo'
-    : String(match.period).startsWith('extra_')
-      ? 'tiempo extra'
-      : match.period === 'second_half'
-        ? 'segundo tiempo'
-        : 'primer tiempo'
+    : match.period === 'extra_second_half'
+      ? 'segundo tiempo extra'
+      : String(match.period).startsWith('extra_')
+        ? 'tiempo extra'
+        : match.period === 'second_half'
+          ? 'segundo tiempo'
+          : 'primer tiempo'
   const firstHalfSummary = match.period === 'first_half' ? seconds : (match.first_half_seconds ?? 0)
   const firstHalfTimer = `${String(Math.floor(Math.min(firstHalfSummary, regularPeriodLimit) / 60)).padStart(2, '0')}:${String(Math.min(firstHalfSummary, regularPeriodLimit) % 60).padStart(2, '0')}`
   const firstHalfStoppage = `+${String(Math.floor(Math.max(0, firstHalfSummary - regularPeriodLimit) / 60)).padStart(2, '0')}:${String(Math.max(0,
@@ -52,7 +54,7 @@ export function createMatchStatusDerived(ctx: ReturnType<typeof useMatchHighligh
   const breakRemainingSeconds = Math.max(0, halftimeSeconds - breakElapsedSeconds)
   const breakTimer = `${String(Math.floor(breakRemainingSeconds / 60)).padStart(2, '0')}:${String(breakRemainingSeconds % 60).padStart(2, '0')}`
   const periodActionClass =
-    match.is_paused && match.period === 'second_half'
+    match.is_paused && (match.period === 'second_half' || String(match.period).startsWith('extra_'))
       ? 'rounded-[5px] bg-[#b4ff45] px-4 py-3 text-sm font-bold text-[#07131e]'
       : 'rounded-[5px] border border-[#ff7d88] px-4 py-3 text-sm font-bold text-[#ffb0b7]'
 

@@ -10,7 +10,7 @@ Archivo: `https://www.figma.com/design/YBGPZrYsYNb5259mmBgoF1/AthlonX`, página 
 
 El gestor trabaja con las disciplinas que existen en la base de datos.
 - **Rugby:** Sevens y 15.
-- **Fútbol:** fútbol 8, con las reglas de `lib/football-eight.ts`.
+- **Fútbol:** fútbol 5 vs 5 y 8 vs 8 por llave, con las reglas de `lib/football-knockout.ts`.
 - **Baloncesto 3x3:** las reglas de `lib/basketball.ts`.
 
 No hay vóleibol en el proyecto. Se tomó "voleyball" como baloncesto.

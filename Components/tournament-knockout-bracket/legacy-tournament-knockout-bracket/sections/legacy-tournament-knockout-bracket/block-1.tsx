@@ -1,9 +1,12 @@
+import { footballBracketPath } from '../../../../../lib/football-knockout'
 import type { LegacytournamentknockoutbracketVm } from '../../_hooks/legacy-tournament-knockout-bracket-vm'
 
 export function LegacytournamentknockoutbracketBlock1({ vm }: { vm: LegacytournamentknockoutbracketVm }) {
   const {
     canManage,
-    footballEight,
+    footballKnockout,
+    isBasketball,
+    bracketSize,
     stages,
     selectedDivision,
     setSelectedDivision,
@@ -22,7 +25,11 @@ export function LegacytournamentknockoutbracketBlock1({ vm }: { vm: Legacytourna
         <div>
           <p className="text-xs font-bold uppercase tracking-[.2em] text-[#b4ff45]">Eliminación directa</p>
           <h2 className="mt-2 text-2xl font-black text-white">Llaves por división</h2>
-          {footballEight && <p className="mt-2 text-sm text-slate-300">16 equipos · Octavos → cuartos → semifinales → final. Los partidos se crean y los ganadores avanzan automáticamente.</p>}
+          {footballKnockout && (
+            <p className="mt-2 text-sm text-slate-300">
+              {bracketSize} equipos · {isBasketball ? 'Octavos → cuartos → semifinales → final' : footballBracketPath(bracketSize)}. Los partidos se crean y los ganadores avanzan automáticamente.
+            </p>
+          )}
         </div>
         {canManage && (
           <div className="flex flex-wrap gap-2">
@@ -35,7 +42,7 @@ export function LegacytournamentknockoutbracketBlock1({ vm }: { vm: Legacytourna
             >
               PDF de la llave
             </button>
-            {footballEight && stages.length > 0 && (
+            {footballKnockout && stages.length > 0 && (
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
@@ -45,7 +52,7 @@ export function LegacytournamentknockoutbracketBlock1({ vm }: { vm: Legacytourna
                 Eliminar llave
               </button>
             )}
-            {(!footballEight || generationMode === 'automatic') && !stages.length && (
+            {(!footballKnockout || generationMode === 'automatic') && !stages.length && (
               <button type="button" onClick={() => void generateBracket()} className="rounded-lg bg-[#b4ff45] px-4 py-2 font-bold text-[#07131e]">
                 Generar llave automática
               </button>
@@ -53,7 +60,7 @@ export function LegacytournamentknockoutbracketBlock1({ vm }: { vm: Legacytourna
           </div>
         )}
       </div>
-      {canManage && footballEight && confirmDelete && (
+      {canManage && footballKnockout && confirmDelete && (
         <div role="group" aria-label="Confirmar eliminación de la llave" className="mt-5 flex flex-wrap items-center gap-3 rounded-lg border border-[#ff7d88]/40 bg-[#ff7d88]/10 p-4">
           <p className="min-w-0 flex-1 text-sm text-slate-200">Se eliminarán todos los cruces y partidos de la llave. Después podrás generar una nueva con cruces sorteados al azar.</p>
           <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting} className="rounded-lg border border-[#31556b] px-4 py-2 font-bold text-white disabled:opacity-50">

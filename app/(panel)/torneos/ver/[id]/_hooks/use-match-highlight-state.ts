@@ -1,6 +1,7 @@
 import { getEventTypeLabel } from '../_lib/match-event-labels'
 import { useEffect, useRef, useState } from 'react'
-import { isHalftime, isHalftime as isHalftimeState, sportClocks } from '../../../../../../lib/match-clock'
+import { isExtraHalftime, isHalftime as isHalftimeState, sportClocks } from '../../../../../../lib/match-clock'
+import type { FootballTiebreakMode } from '../../../../../../lib/football-knockout'
 import { basketball } from '../../../../../../lib/basketball'
 import { supabase } from '../../../../../../lib/supabase'
 import { Match, MatchEvent, MatchEventCorrection, MatchRules, RosterEntry, ShootoutKick } from '../_lib/types'
@@ -24,12 +25,19 @@ export function useMatchHighlightState({
   const [seconds, setSeconds] = useState(match.elapsed_seconds || 0)
   const [loadedRules, setLoadedRules] = useState<MatchRules | null>(rules)
   const [isFootball, setIsFootball] = useState(false)
-  const [isFootball8, setIsFootball8] = useState(false)
+  const [isFootballKnockout, setIsFootballKnockout] = useState(false)
   const [disciplineCode, setDisciplineCode] = useState('')
   const [basketballTimes, setBasketballTimes] = useState({ period: 10, overtime: 10 })
   const isBasketball = disciplineCode === 'baloncesto'
   // Duraciones de la configuración del torneo, por si la modalidad no trae reglas propias.
-  const [competitionTimes, setCompetitionTimes] = useState<{ half?: number | null; halftime?: number | null }>({})
+  // En fútbol por llave también trae el desempate: tiempo extra (minutos y descanso) o penales directos.
+  const [competitionTimes, setCompetitionTimes] = useState<{
+    half?: number | null
+    halftime?: number | null
+    tiebreak?: FootballTiebreakMode
+    extraHalf?: number | null
+    extraHalftime?: number | null
+  }>({})
   const [matchPhase, setMatchPhase] = useState('regular')
   const [shootoutScore, setShootoutScore] = useState<string | null>(null)
   // Controla la tanda visual y sus tiros registrados en Supabase.
@@ -37,7 +45,7 @@ export function useMatchHighlightState({
   const [showShootout, setShowShootout] = useState(false)
   const isRugbyDiscipline = disciplineCode === 'rugby'
   const regularPeriodLimit = (isBasketball ? basketballTimes.period : loadedRules?.half_duration_minutes || competitionTimes.half || 7) * 60
-  const extraPeriodLimit = isBasketball ? basketballTimes.overtime * 60 : isFootball8 ? 600 : (loadedRules?.extra_time_half_minutes || 5) * 60
+  const extraPeriodLimit = isBasketball ? basketballTimes.overtime * 60 : isFootballKnockout ? (competitionTimes.extraHalf || 5) * 60 : (loadedRules?.extra_time_half_minutes || 5) * 60
   const periodLimit = String(match.period).startsWith('extra_') ? extraPeriodLimit : regularPeriodLimit
   const [saving, setSaving] = useState(false)
   // Controla el tiempo transcurrido durante el descanso.
@@ -71,10 +79,14 @@ export function useMatchHighlightState({
   }
 
   const secondsRef = useRef(0)
-  const halftimeSeconds = (loadedRules?.halftime_duration_minutes || competitionTimes.halftime || 5) * 60
-  // Fútbol 8 y rugby comparten barra de fases y descanso con reloj.
-  const clockPhases = isFootball8 ? sportClocks.football8 : isRugbyDiscipline ? sportClocks.rugby : isBasketball ? sportClocks.basketball : null
-  const isHalftime = Boolean(clockPhases) && isHalftimeState({ status: match.status, period: match.period, isPaused: match.is_paused })
+  // Fútbol por llave y rugby comparten barra de fases y descanso con reloj. El fútbol con penales directos no tiene tiempo extra.
+  const footballClock = competitionTimes.tiebreak === 'penalties' ? sportClocks.footballPenalties : sportClocks.football
+  const clockPhases = isFootballKnockout ? footballClock : isRugbyDiscipline ? sportClocks.rugby : isBasketball ? sportClocks.basketball : null
+  const clockState = { status: match.status, period: match.period, isPaused: match.is_paused }
+  // Descanso entre los dos tiempos extra del fútbol, si el torneo lo configuró.
+  const isExtraBreak = isFootballKnockout && isExtraHalftime(clockState, competitionTimes.extraHalftime || 0)
+  const isHalftime = (Boolean(clockPhases) && isHalftimeState(clockState)) || isExtraBreak
+  const halftimeSeconds = (isExtraBreak ? competitionTimes.extraHalftime || 0 : loadedRules?.halftime_duration_minutes || competitionTimes.halftime || 5) * 60
   // Actualiza el reloj del descanso usando la hora en que terminó el primer tiempo.
   // Básquet valida reloj, periodo y ganador en el servidor; cada acción lleva la versión del partido.
   return {
@@ -90,8 +102,8 @@ export function useMatchHighlightState({
     setLoadedRules,
     isFootball,
     setIsFootball,
-    isFootball8,
-    setIsFootball8,
+    isFootballKnockout,
+    setIsFootballKnockout,
     disciplineCode,
     setDisciplineCode,
     basketballTimes,

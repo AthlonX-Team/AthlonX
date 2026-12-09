@@ -1,4 +1,5 @@
 import { supabase } from '../../../../../lib/supabase'
+import { footballRoundName } from '../../../../../lib/football-knockout'
 import { createManualPairings } from '../../../utils'
 import type { useLegacytournamentknockoutbracketState } from '../../_hooks/use-legacy-tournament-knockout-bracket-state'
 import type { createLegacytournamentknockoutbracketPart1 } from './part-1'
@@ -7,9 +8,9 @@ import type { createLegacytournamentknockoutbracketPart2 } from './part-2'
 export function createLegacytournamentknockoutbracketPart3(
   ctx: ReturnType<typeof useLegacytournamentknockoutbracketState> & ReturnType<typeof createLegacytournamentknockoutbracketPart1> & ReturnType<typeof createLegacytournamentknockoutbracketPart2>
 ) {
-  const { tournamentId, teams, canManage, selectedDivision, setMessage, isBasketball, manualPairings, setManualPairings, courtsCount, loadBracket } = ctx
+  const { tournamentId, teams, canManage, selectedDivision, setMessage, isBasketball, manualPairings, setManualPairings, courtsCount, loadBracket, bracketSize } = ctx
 
-  // Genera la llave de fútbol 8 con los cruces definidos por el organizador.
+  // Genera la llave de fútbol (o de baloncesto 3x3) con los cruces definidos por el organizador.
   async function generateManualBracket() {
     if (!supabase || !canManage || !selectedDivision) return
     // Con una sola cancha, todos los cruces van a la cancha 1.
@@ -18,8 +19,8 @@ export function createLegacytournamentknockoutbracketPart3(
     const selectedTeamIds = pairings.flatMap((pairing) => [pairing.localTeamId, pairing.visitorTeamId])
     const uniqueTeamIds = new Set(selectedTeamIds)
 
-    if (divisionTeams.length !== 16) {
-      setMessage('La división debe tener exactamente 16 equipos para crear la llave.')
+    if (divisionTeams.length !== bracketSize) {
+      setMessage(`La división debe tener exactamente ${bracketSize} equipos para crear la llave.`)
       return
     }
     if (pairings.some((pairing) => !pairing.localTeamId || !pairing.visitorTeamId || !pairing.scheduledTime || !pairing.courtNumber)) {
@@ -30,8 +31,8 @@ export function createLegacytournamentknockoutbracketPart3(
       setMessage('Todos los equipos deben pertenecer a la división seleccionada.')
       return
     }
-    if (uniqueTeamIds.size !== 16) {
-      setMessage('Cada equipo debe aparecer exactamente una vez en los octavos.')
+    if (uniqueTeamIds.size !== bracketSize) {
+      setMessage(`Cada equipo debe aparecer exactamente una vez en ${bracketSize === 2 ? 'la final' : `los ${footballRoundName(bracketSize).toLowerCase()}`}.`)
       return
     }
     if (pairings.some((pairing) => pairing.localTeamId === pairing.visitorTeamId)) {
@@ -73,7 +74,7 @@ export function createLegacytournamentknockoutbracketPart3(
       return
     }
     setMessage('Llave manual generada correctamente.')
-    setManualPairings(createManualPairings())
+    setManualPairings(createManualPairings(bracketSize / 2))
     await loadBracket()
   }
 

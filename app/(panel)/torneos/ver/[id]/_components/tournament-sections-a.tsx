@@ -23,7 +23,7 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
     fixtureCallups,
     fixtureDates,
     isBasketball,
-    isFootballEightKnockout,
+    isFootballKnockout,
     leagueSettings,
     legacyPanel,
     matchEventCorrections,
@@ -60,8 +60,8 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
           events={matchEvents}
           corrections={matchEventCorrections}
           rosters={rosters}
-          onOpenFixtures={() => requestSection(canManage ? 'generador' : isFootballEightKnockout ? 'llaves' : 'fixtures')}
-          directKnockout={isFootballEightKnockout}
+          onOpenFixtures={() => requestSection(canManage ? 'generador' : isFootballKnockout ? 'llaves' : 'fixtures')}
+          directKnockout={isFootballKnockout}
           canManage={canManage && editMode}
         />
       )}
@@ -83,7 +83,7 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
           matches={matches}
           events={matchEvents}
           canManage={canManage && editMode}
-          footballEight={isFootballEightKnockout}
+          footballKnockout={isFootballKnockout}
           discipline={tournament.discipline?.code}
           tournamentName={tournament.name}
         />

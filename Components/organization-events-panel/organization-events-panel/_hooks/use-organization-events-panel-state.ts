@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { footballEight } from '../../../../lib/football-eight'
+import { footballDefaults, type FootballTiebreakMode } from '../../../../lib/football-knockout'
 import { Discipline, Modality, ModalityRule } from '../../types'
 
 // Estado y valores derivados de organization-events-panel.
@@ -32,12 +32,16 @@ export function useOrganizationeventspanelState({
   const [courtsCount, setCourtsCount] = useState('1')
   const [legs, setLegs] = useState('1')
   const [playoffTeams, setPlayoffTeams] = useState('4')
-  const [maxTeams, setMaxTeams] = useState(String(footballEight.maxTeams))
+  const [maxTeams, setMaxTeams] = useState(String(footballDefaults.maxTeams))
   const [maxRosterSize, setMaxRosterSize] = useState('12')
   const [halfDuration, setHalfDuration] = useState('')
   const [halftimeDuration, setHalftimeDuration] = useState('')
   const [intervalDuration, setIntervalDuration] = useState('')
   const [overtimeDuration, setOvertimeDuration] = useState('')
+  // Desempate del fútbol por llave: tiempo extra (dos tiempos con descanso) o penales directos.
+  const [tiebreakMode, setTiebreakMode] = useState<FootballTiebreakMode>(footballDefaults.tiebreakMode)
+  const [extraHalfDuration, setExtraHalfDuration] = useState(String(footballDefaults.extraHalfMinutes))
+  const [extraHalftimeDuration, setExtraHalftimeDuration] = useState(String(footballDefaults.extraHalftimeMinutes))
   const [opensAt, setOpensAt] = useState('08:00')
   const [closesAt, setClosesAt] = useState('17:00')
   const [location, setLocation] = useState('')
@@ -87,6 +91,12 @@ export function useOrganizationeventspanelState({
     intervalDuration,
     setIntervalDuration,
     overtimeDuration,
+    tiebreakMode,
+    setTiebreakMode,
+    extraHalfDuration,
+    setExtraHalfDuration,
+    extraHalftimeDuration,
+    setExtraHalftimeDuration,
     setOvertimeDuration,
     opensAt,
     setOpensAt,

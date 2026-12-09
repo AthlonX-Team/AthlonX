@@ -4,19 +4,19 @@ import { FieldLabel, inputClass, Button } from '../../../../../../Components/mi-
 import type { MatchHighlightVm } from '../_hooks/match-highlight-vm'
 import type { Match } from '../_lib/types'
 
-// Tanda de penales: el botón de fútbol 8 y el formulario de baloncesto y el resto de disciplinas.
+// Tanda de penales: el botón del fútbol por llave y el formulario de baloncesto y el resto de disciplinas.
 export function MatchShootoutControls({ vm, match, canManage }: { vm: MatchHighlightVm; match: Match; canManage: boolean }) {
-  const { loadedRules, isFootball8, inShootout, live, showShootout, setShowShootout, shootoutDraft, setShootoutDraft, registerShootout, saving } = vm
+  const { loadedRules, isFootballKnockout, inShootout, live, showShootout, setShowShootout, shootoutDraft, setShootoutDraft, registerShootout, saving } = vm
   return (
     <>
-    {canManage && loadedRules?.penalty_shootout_allowed && match.is_paused && isFootball8 && inShootout && live && (
+    {canManage && loadedRules?.penalty_shootout_allowed && match.is_paused && isFootballKnockout && inShootout && live && (
       <div className="mt-4 flex justify-center">
         <Button variant="accent" onClick={() => setShowShootout((current) => !current)}>
           {showShootout ? 'Ocultar tanda de penales' : 'Registrar tanda de penales'}
         </Button>
       </div>
     )}
-    {canManage && loadedRules?.penalty_shootout_allowed && match.is_paused && !isFootball8 && (String(match.period) === 'second_half' || String(match.period) === 'extra_second_half') && (
+    {canManage && loadedRules?.penalty_shootout_allowed && match.is_paused && !isFootballKnockout && (String(match.period) === 'second_half' || String(match.period) === 'extra_second_half') && (
       <div className="mx-auto mt-4 max-w-lg">
         {shootoutDraft ? (
           <form

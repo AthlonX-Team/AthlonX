@@ -39,6 +39,9 @@ export async function insertFootballSettings(
     halfDuration: number
     halftimeDuration: number
     intervalDuration: number
+    tiebreakMode: string
+    extraHalfDuration: number
+    extraHalftimeDuration: number
   }
 ): Promise<string | null> {
   const { error } = await db.from('tournament_competition_settings').insert({
@@ -51,6 +54,10 @@ export async function insertFootballSettings(
     half_duration_minutes: values.halfDuration,
     halftime_duration_minutes: values.halftimeDuration,
     interval_between_matches_minutes: values.intervalDuration,
+    tiebreak_mode: values.tiebreakMode,
+    // Con penales directos se guardan los valores por defecto: no se usan.
+    extra_half_minutes: values.tiebreakMode === 'extra_time' ? values.extraHalfDuration : 5,
+    extra_halftime_minutes: values.tiebreakMode === 'extra_time' ? values.extraHalftimeDuration : 0,
   })
   return error ? error.message : null
 }

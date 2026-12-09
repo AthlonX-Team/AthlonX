@@ -14,6 +14,7 @@ export type ModalityRule = {
   half_duration_minutes: number
   halftime_duration_minutes: number
   extra_time_allowed: boolean
+  extra_time_half_minutes: number | null
   draws_allowed: boolean
 }
 export type EventOption = { id: string; title: string; description: string; icon: LucideIcon; enabled: boolean }

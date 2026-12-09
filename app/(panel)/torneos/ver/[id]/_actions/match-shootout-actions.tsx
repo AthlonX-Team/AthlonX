@@ -13,7 +13,7 @@ export function createMatchShootoutActions(
     ReturnType<typeof createMatchBasketballActions> &
     ReturnType<typeof createMatchPeriodActions>
 ) {
-  const { isFootball8, live, loadedRules, matchPhase, secondsRef, setActionError, setSaving, setShootoutKicks, shootoutDraft, status, match, canManage } = ctx
+  const { isFootballKnockout, live, loadedRules, matchPhase, secondsRef, setActionError, setSaving, setShootoutKicks, shootoutDraft, status, match, canManage } = ctx
 
   async function togglePause() {
     if (!supabase || !canManage || match.status !== 'live') return
@@ -29,7 +29,7 @@ export function createMatchShootoutActions(
 
   async function registerShootout() {
     if (!supabase || !canManage || !loadedRules?.penalty_shootout_allowed) return
-    if (isFootball8 && (matchPhase !== 'penalty_shootout' || match.status !== 'live')) return
+    if (isFootballKnockout && (matchPhase !== 'penalty_shootout' || match.status !== 'live')) return
     if (!shootoutDraft) return
     const local = Number(shootoutDraft.local)
     const visitor = Number(shootoutDraft.visitor)
@@ -55,7 +55,7 @@ export function createMatchShootoutActions(
 
   // Registra un tiro y deja que Supabase determine si ya existe un ganador.
   async function recordShootoutKick(teamId: string, result: 'goal' | 'miss') {
-    if (!supabase || !canManage || !isFootball8) return
+    if (!supabase || !canManage || !isFootballKnockout) return
     if (matchPhase !== 'penalty_shootout' || match.status !== 'live') return
 
     setSaving(true)

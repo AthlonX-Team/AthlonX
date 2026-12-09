@@ -25,7 +25,7 @@ export function buildTournamentVm(estado: ReturnType<typeof useTournamentData>) 
     dirtySection,
     editMode,
     isBasketball,
-    isFootballEightKnockout,
+    isFootballKnockout,
     matchEvents,
     matches,
     maxTeamsLimit,
@@ -42,7 +42,7 @@ export function buildTournamentVm(estado: ReturnType<typeof useTournamentData>) 
     uniqueTeams,
   } = todo
   const sport = sportOf(tournament.discipline?.code)
-  const isKnockoutFormat = isFootballEightKnockout || isBasketball
+  const isKnockoutFormat = isFootballKnockout || isBasketball
   const finishedMatches = matches.filter((match) => match.status === 'finished').length
   const liveMatches = matches.filter((match) => match.status === 'live').length
   const activeMatchEvents = matchEvents.filter((event) => !event.is_corrected)
@@ -82,7 +82,7 @@ export function buildTournamentVm(estado: ReturnType<typeof useTournamentData>) 
     .filter(
       ([value]) =>
         (value !== 'generador' || (canManage && editMode)) &&
-        (value !== 'tablas' || (!isBasketball && !isFootballEightKnockout)) &&
+        (value !== 'tablas' || (!isBasketball && !isFootballKnockout)) &&
         (value !== 'llaves' || showBracketTab) &&
         (value !== 'convocatorias' || !tournament.is_quick) &&
         (value !== 'fixtures' || (!isBasketball && showFixtureSections))

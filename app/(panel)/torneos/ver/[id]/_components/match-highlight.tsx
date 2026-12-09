@@ -43,7 +43,7 @@ export function MatchHighlight({
   const r5 = createMatchEventActions({ ...estado, ...r0, ...r1, ...r2, ...r3, ...r4 })
   const r6 = createMatchCardPanels({ ...estado, ...r0, ...r1, ...r2, ...r3, ...r4, ...r5 })
   const todo = { ...estado, ...r0, ...r1, ...r2, ...r3, ...r4, ...r5, ...r6 }
-  const { actionCard, canRecord, live, sides, inShootout, isFootball8, showShootout, shootoutKicks, recordShootoutKick, saving, mobileTeam, setMobileTeam, events, setOvertimeFinished } = todo
+  const { actionCard, canRecord, live, sides, inShootout, isFootballKnockout, showShootout, shootoutKicks, recordShootoutKick, saving, mobileTeam, setMobileTeam, events, setOvertimeFinished } = todo
 
   const { timelineCard, statsCard } = createMatchCards({ ...todo, match, rosters, canManage, rules, initialEvents })
   const shouldShowOvertimePanel =
@@ -60,7 +60,7 @@ export function MatchHighlight({
         <MatchControls vm={todo} match={match} canManage={canManage} />
       </section>
 
-      {isFootball8 && showShootout && inShootout && (
+      {isFootballKnockout && showShootout && inShootout && (
         <ShootoutPanel
           localTeamId={match.local_team_id}
           localTeamName={match.local_team_name}

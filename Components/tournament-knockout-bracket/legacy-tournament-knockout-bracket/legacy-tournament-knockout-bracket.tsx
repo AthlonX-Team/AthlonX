@@ -19,7 +19,7 @@ export function LegacyTournamentKnockoutBracket({
   matches,
   events,
   canManage,
-  footballEight = false,
+  footballKnockout = false,
   discipline,
   generationMode: forcedMode,
 }: {
@@ -28,12 +28,12 @@ export function LegacyTournamentKnockoutBracket({
   matches: Match[]
   events: MatchEvent[]
   canManage: boolean
-  footballEight?: boolean
+  footballKnockout?: boolean
   discipline?: string
   // Lo fija el Generador; sin este valor la llave muestra su propio selector.
   generationMode?: 'automatic' | 'manual'
 }) {
-  const estado = useLegacytournamentknockoutbracketState({ tournamentId, teams, matches, events, canManage, footballEight, discipline, generationMode: forcedMode })
+  const estado = useLegacytournamentknockoutbracketState({ tournamentId, teams, matches, events, canManage, footballKnockout, discipline, generationMode: forcedMode })
   const r0 = createLegacytournamentknockoutbracketPart1({ ...estado })
   const r1 = createLegacytournamentknockoutbracketPart2({ ...estado, ...r0 })
   const r2 = createLegacytournamentknockoutbracketPart3({ ...estado, ...r0, ...r1 })

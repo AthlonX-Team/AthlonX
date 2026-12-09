@@ -15,7 +15,7 @@ export function TournamentSectionsB({ vm }: { vm: TournamentVm }) {
     editMode,
     history,
     isBasketball,
-    isFootballEightKnockout,
+    isFootballKnockout,
     isKnockoutFormat,
     leagueSettings,
     legacyPanel,
@@ -48,7 +48,7 @@ export function TournamentSectionsB({ vm }: { vm: TournamentVm }) {
           tournamentName={tournament.name}
           tournamentStatus={tournament.status}
           competitionFormat={competitionFormat}
-          footballEight={isFootballEightKnockout}
+          footballKnockout={isFootballKnockout}
           discipline={tournament.discipline?.code}
           divisions={data.divisions ?? []}
           teams={teams}
@@ -92,6 +92,7 @@ export function TournamentSectionsB({ vm }: { vm: TournamentVm }) {
               playoffTeams: leagueSettings?.playoffTeams ?? 0,
               maxTeams: maxTeamsLimit,
               maxRoster: maxRosterLimit,
+              knockoutTiebreak: isFootballKnockout ? leagueSettings?.tiebreak || 'Tiempo extra y penales.' : null,
             }}
             playersOnField={modalityRule?.players_on_field ?? null}
             canManage={canManage}

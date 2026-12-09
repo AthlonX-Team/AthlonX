@@ -36,6 +36,6 @@ export const faqs: Array<{ q: string; a: string; link?: { href: string; label: s
 // Disciplinas con su estado. Voleyball y otras futuras no se muestran hasta tener fecha.
 export const disciplines = [
   { name: 'Rugby', detail: 'Rugby Sevens', status: 'Disponible', Icon: RugbyBallIcon },
-  { name: 'Fútbol', detail: 'Fútbol 8 vs 8', status: 'Disponible', Icon: SoccerBallIcon },
+  { name: 'Fútbol', detail: 'Fútbol 5 vs 5 y 8 vs 8', status: 'Disponible', Icon: SoccerBallIcon },
   { name: 'Baloncesto', detail: '3x3', status: 'En camino', Icon: BasketballIcon },
 ]

@@ -4,7 +4,7 @@
 
 export type ClockPhaseKey = 'first_half' | 'second_half' | 'extra_time' | 'shootout' | 'overtime'
 export type ClockPhase = { key: ClockPhaseKey; label?: string }
-export type SportClockKey = 'football8' | 'rugby' | 'basketball'
+export type SportClockKey = 'football' | 'footballPenalties' | 'rugby' | 'basketball'
 
 export type ClockState = {
   status: string
@@ -24,8 +24,10 @@ const defaultLabels: Record<ClockPhaseKey, string> = {
 }
 
 // Baloncesto 3x3 mapea su periodo único y sus bloques de prórroga a first_half y extra_time.
+// El fútbol por llave usa `football` con tiempo extra, o `footballPenalties` si el empate va directo a penales.
 export const sportClocks: Record<SportClockKey, ClockPhase[]> = {
-  football8: [{ key: 'first_half' }, { key: 'second_half' }, { key: 'extra_time' }, { key: 'shootout' }],
+  football: [{ key: 'first_half' }, { key: 'second_half' }, { key: 'extra_time' }, { key: 'shootout' }],
+  footballPenalties: [{ key: 'first_half' }, { key: 'second_half' }, { key: 'shootout' }],
   rugby: [{ key: 'first_half' }, { key: 'second_half' }, { key: 'overtime' }],
   basketball: [
     { key: 'first_half', label: 'Periodo' },
@@ -54,8 +56,14 @@ export function isHalftime(state: ClockState) {
   return state.status === 'live' && Boolean(state.isPaused) && String(state.period ?? '') === 'second_half'
 }
 
+// Descanso entre los dos tiempos extra del fútbol: el 2.º tiempo extra en pausa, solo si el torneo lo configuró.
+export function isExtraHalftime(state: ClockState, extraHalftimeMinutes: number) {
+  return extraHalftimeMinutes > 0 && state.status === 'live' && Boolean(state.isPaused) && String(state.period ?? '') === 'extra_second_half'
+}
+
 export function periodActionLabel(period?: string | null, isPaused?: boolean | null) {
   const value = String(period ?? 'first_half')
+  if (value === 'extra_second_half') return isPaused ? 'Iniciar 2.º tiempo extra' : 'Terminar 2.º tiempo extra'
   if (value.startsWith('extra_')) return isPaused ? 'Iniciar tiempo extra' : 'Terminar tiempo extra'
   if (value === 'second_half') return isPaused ? 'Iniciar 2.º tiempo' : 'Terminar 2.º tiempo'
   return 'Terminar 1.er tiempo'

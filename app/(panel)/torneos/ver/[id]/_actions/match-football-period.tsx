@@ -1,20 +1,21 @@
 import { supabase } from '../../../../../../lib/supabase'
-import { footballEightNextPhase, footballEightScoreFromEvents } from '../../../../../../lib/football-eight'
+import { footballNextPhase, footballScoreFromEvents } from '../../../../../../lib/football-knockout'
 import { formatSeconds } from '../_components/match-row'
 import type { useMatchHighlightState } from '../_hooks/use-match-highlight-state'
 import type { createMatchStatusDerived } from './match-derived-a'
 import type { createMatchStatsDerived } from './match-derived-b'
 import type { createMatchBasketballActions } from './match-basketball-actions'
 
-// Cambio de periodo del fútbol 8: fases, marcador y guardado propios de esta modalidad.
-export function createMatchFootball8Period(
+// Cambio de periodo del fútbol por llave (5 vs 5 y 8 vs 8): fases, marcador y guardado propios.
+// El desempate lo define el torneo: dos tiempos extra y penales, o penales directos.
+export function createMatchFootballPeriod(
   ctx: ReturnType<typeof useMatchHighlightState> & ReturnType<typeof createMatchStatusDerived> & ReturnType<typeof createMatchStatsDerived> & ReturnType<typeof createMatchBasketballActions>
 ) {
   const {
     basketballPeriodAction,
     events,
     isBasketball,
-    isFootball8,
+    isFootballKnockout,
     isRugbyDiscipline,
     live,
     loadedRules,
@@ -29,9 +30,10 @@ export function createMatchFootball8Period(
     status,
     match,
     canManage,
+    competitionTimes,
   } = ctx
 
-  async function transitionFootball8Period(earlyFinishApproved = false) {
+  async function transitionFootballPeriod(earlyFinishApproved = false) {
     if (!loadedRules || matchPhase === 'penalty_shootout') return
     const period = String(match.period || 'first_half')
     const elapsedSeconds = secondsRef.current
@@ -52,7 +54,7 @@ export function createMatchFootball8Period(
     if (scoreError) {
       return setActionError(scoreError.message || 'No se pudo consultar el marcador.')
     }
-    const currentScore = footballEightScoreFromEvents(
+    const currentScore = footballScoreFromEvents(
       (scoringEvents || []).map((event) => ({
         teamId: event.team_id,
         eventType: event.event_type,
@@ -62,7 +64,7 @@ export function createMatchFootball8Period(
       match.local_team_id,
       match.visitor_team_id
     )
-    const nextPhase = footballEightNextPhase(period, Boolean(match.is_paused), currentScore.local === currentScore.visitor)
+    const nextPhase = footballNextPhase(period, Boolean(match.is_paused), currentScore.local === currentScore.visitor, competitionTimes.tiebreak)
     const scoreUpdate = {
       local_score: currentScore.local,
       visitor_score: currentScore.visitor,
@@ -97,7 +99,18 @@ export function createMatchFootball8Period(
                 elapsed_seconds: 0,
                 second_half_seconds: secondsRef.current,
               }
-            : nextPhase === 'extra_time'
+            : nextPhase === 'extra_halftime'
+              ? // Termina el 1.er tiempo extra: el 2.º queda en pausa (descanso, si el torneo lo configuró).
+                {
+                  ...scoreUpdate,
+                  early_finish_confirmed: false,
+                  period: 'extra_second_half',
+                  is_paused: true,
+                  started_at: now,
+                  elapsed_seconds: 0,
+                  extra_time_seconds: secondsRef.current,
+                }
+            : nextPhase === 'extra_time' || nextPhase === 'extra_second_half'
               ? {
                   ...scoreUpdate,
                   early_finish_confirmed: earlyFinishConfirmed,
@@ -111,8 +124,11 @@ export function createMatchFootball8Period(
                     early_finish_confirmed: earlyFinishConfirmed,
                     match_phase: 'penalty_shootout',
                     is_paused: true,
-                    extra_time_seconds: secondsRef.current,
                     elapsed_seconds: secondsRef.current,
+                    // Con penales directos llega desde el 2.º tiempo; si no, después del 2.º tiempo extra.
+                    ...(period === 'second_half'
+                      ? { second_half_seconds: secondsRef.current }
+                      : { extra_time_seconds: (match.extra_time_seconds || 0) + secondsRef.current }),
                   }
                 : {
                     ...scoreUpdate,
@@ -121,7 +137,9 @@ export function createMatchFootball8Period(
                     is_paused: true,
                     finished_at: now,
                     elapsed_seconds: secondsRef.current,
-                    ...(period === 'second_half' ? { second_half_seconds: secondsRef.current } : { extra_time_seconds: secondsRef.current }),
+                    ...(period === 'second_half'
+                      ? { second_half_seconds: secondsRef.current }
+                      : { extra_time_seconds: (match.extra_time_seconds || 0) + secondsRef.current }),
                   }
     setSaving(true)
     const { error } = await supabase.from('matches').update(next).eq('id', match.id)
@@ -131,5 +149,5 @@ export function createMatchFootball8Period(
     return
   }
 
-  return { transitionFootball8Period }
+  return { transitionFootballPeriod }
 }

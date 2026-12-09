@@ -1,6 +1,7 @@
 import type { useTournamentState } from '../_hooks/use-tournament-state'
 import type { TournamentPayload } from '../_lib/types'
 import { basketball } from '../../../../../../lib/basketball'
+import { footballTiebreakSummary, isFootballBracketModality, isFootballTiebreakMode } from '../../../../../../lib/football-knockout'
 import { isLeagueFormat } from '../../../../../../lib/league'
 
 // Ajustes de competencia del torneo: límites, puntos, formato de liga y fechas guardadas.
@@ -32,6 +33,14 @@ export function applyCompetitionSettings(
     halfMinutes: Number(competitionSettings?.half_duration_minutes) || (sevens ? 7 : 40),
     halftimeMinutes: competitionSettings?.halftime_duration_minutes ?? (sevens ? 2 : 10),
     intervalMinutes: competitionSettings?.interval_between_matches_minutes ?? 10,
+    tiebreak:
+      footballRules && isFootballBracketModality(normalizedPayload.tournament?.modality?.code)
+        ? footballTiebreakSummary(
+            isFootballTiebreakMode(competitionSettings?.tiebreak_mode) ? competitionSettings.tiebreak_mode : 'extra_time',
+            Number(competitionSettings?.extra_half_minutes) || 5,
+            Number(competitionSettings?.extra_halftime_minutes) || 0
+          ).replace('Si hay empate: ', '')
+        : undefined,
   })
   setStoredFixtureDates(
     Array.from(new Set((fixtureRows ?? []).map((fixture) => Number(fixture.date_number))))

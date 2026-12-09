@@ -52,7 +52,13 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
     selectedModality,
     selectedRule,
     isFootball,
-    isFootball8,
+    isFootballKnockout,
+    tiebreakMode,
+    setTiebreakMode,
+    extraHalfDuration,
+    setExtraHalfDuration,
+    extraHalftimeDuration,
+    setExtraHalftimeDuration,
     isBasketball3,
     isRugby,
   } = ctx
@@ -69,6 +75,8 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
     const parsedHalfDuration = Number(halfDuration)
     const parsedHalftimeDuration = Number(halftimeDuration)
     const parsedIntervalDuration = Number(intervalDuration)
+    const parsedExtraHalfDuration = Number(extraHalfDuration)
+    const parsedExtraHalftimeDuration = Number(extraHalftimeDuration)
     if (isBasketball3) {
       return createBasketballEvent({
         name, startDate, organizationId, sourceTeamId, isQuick: selectedEvent === 'torneo-rapido', halfDuration, intervalDuration, overtimeDuration,
@@ -76,8 +84,9 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
       })
     }
     const rulesIssue = footballRulesIssue({
-      isFootball, isFootball8, parsedMaxTeams, competitionFormat, selectedRule, parsedCourts,
-      parsedMaxRosterSize, parsedHalfDuration, parsedHalftimeDuration, parsedIntervalDuration, rulesError,
+      isFootball, isFootballKnockout, parsedMaxTeams, competitionFormat, selectedRule, parsedCourts,
+      parsedMaxRosterSize, parsedHalfDuration, parsedHalftimeDuration, parsedIntervalDuration,
+      tiebreakMode, parsedExtraHalfDuration, parsedExtraHalftimeDuration, rulesError,
     })
     if (rulesIssue) return setMessage(rulesIssue)
 
@@ -142,7 +151,8 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
       const settingsError = await insertFootballSettings(supabase, tournament.id, {
         competitionFormat, courtsCount: parsedCourts, ruleId: selectedRule?.id || null, maxTeams: parsedMaxTeams,
         maxRosterSize: parsedMaxRosterSize, halfDuration: parsedHalfDuration, halftimeDuration: parsedHalftimeDuration,
-        intervalDuration: parsedIntervalDuration,
+        intervalDuration: parsedIntervalDuration, tiebreakMode, extraHalfDuration: parsedExtraHalfDuration,
+        extraHalftimeDuration: parsedExtraHalftimeDuration,
       })
       if (settingsError !== null) {
         setLoading(false)
@@ -166,6 +176,9 @@ export function createOrganizationeventspanelPart2(ctx: ReturnType<typeof useOrg
     setHalfDuration('')
     setHalftimeDuration('')
     setIntervalDuration('')
+    setTiebreakMode('extra_time')
+    setExtraHalfDuration('5')
+    setExtraHalftimeDuration('0')
     setLocation('')
     setStartDate('')
   }

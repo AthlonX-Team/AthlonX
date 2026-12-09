@@ -1,4 +1,6 @@
+import { isFootballBracketSize } from '../../../../../lib/football-knockout'
 import { supabase } from '../../../../../lib/supabase'
+import { createManualPairings } from '../../../utils'
 import { BracketMatch, Stage } from '../../../types'
 import type { useLegacytournamentknockoutbracketState } from '../../_hooks/use-legacy-tournament-knockout-bracket-state'
 
@@ -8,7 +10,7 @@ export function createLegacytournamentknockoutbracketPart1(ctx: ReturnType<typeo
     teams,
     matches,
     canManage,
-    footballEight,
+    footballKnockout,
     setStages,
     setBracketMatches,
     selectedDivision,
@@ -16,6 +18,8 @@ export function createLegacytournamentknockoutbracketPart1(ctx: ReturnType<typeo
     setMessage,
     isBasketball,
     setCourtsCount,
+    setBracketSize,
+    setManualPairings,
     setConfirmDelete,
     setDeleting,
   } = ctx
@@ -33,9 +37,14 @@ export function createLegacytournamentknockoutbracketPart1(ctx: ReturnType<typeo
         .eq('tournament_id', tournamentId)
         .eq('division_id', selectedDivision)
         .order('round_number'),
-      supabase.from('tournament_competition_settings').select('courts_count').eq('tournament_id', tournamentId).maybeSingle(),
+      supabase.from('tournament_competition_settings').select('courts_count, max_teams').eq('tournament_id', tournamentId).maybeSingle(),
     ])
     setCourtsCount(Math.max(1, Number(settings?.courts_count || 1)))
+    const maxTeams = Number(settings?.max_teams)
+    if (footballKnockout && !isBasketball && isFootballBracketSize(maxTeams)) {
+      setBracketSize(maxTeams)
+      setManualPairings((current) => (current.length === maxTeams / 2 ? current : createManualPairings(maxTeams / 2)))
+    }
     const loadedStages = (stageData || []) as Stage[]
     const stageIds = loadedStages.map((stage) => stage.id)
     const { data: matchData } = stageIds.length
@@ -99,9 +108,9 @@ export function createLegacytournamentknockoutbracketPart1(ctx: ReturnType<typeo
       .sort((a, b) => b.points - a.points || b.difference - a.difference || b.scored - a.scored)
       .map((row) => row.team)
   }
-  // Elimina la llave de fútbol 8 para poder generar una nueva con cruces sorteados.
+  // Elimina la llave de fútbol (o de baloncesto 3x3) para poder generar una nueva con cruces sorteados.
   async function deleteBracket() {
-    if (!supabase || !canManage || !footballEight) return
+    if (!supabase || !canManage || !footballKnockout) return
     setDeleting(true)
     setMessage('')
     const { error } = await supabase.rpc(isBasketball ? 'delete_basketball_bracket' : 'delete_football_eight_bracket', { p_tournament_id: tournamentId })

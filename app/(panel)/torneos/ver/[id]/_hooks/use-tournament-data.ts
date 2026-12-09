@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { isFootballBracketModality } from '../../../../../../lib/football-knockout'
 import { useLiveRefresh } from '../../../../../../lib/live-refresh'
 import { useTournamentState } from './use-tournament-state'
 import { createLoadTournament } from '../_actions/load-tournament'
@@ -94,7 +95,7 @@ export function useTournamentData() {
     numberRequest,
     setNumberRequest,
   } = estado
-  const isFootballEightKnockout = competitionFormat === 'knockout' && data?.tournament?.discipline?.code === 'futbol' && data?.tournament?.modality?.code === 'futbol-8'
+  const isFootballKnockout = competitionFormat === 'knockout' && data?.tournament?.discipline?.code === 'futbol' && isFootballBracketModality(data?.tournament?.modality?.code)
   const isBasketball = data?.tournament?.discipline?.code === 'baloncesto' && data?.tournament?.modality?.code === '3x3'
 
   const { loadTournament } = createLoadTournament(estado)
@@ -149,13 +150,13 @@ export function useTournamentData() {
     if ((competitionFormat === 'quick_league' || data?.tournament?.discipline?.code === 'rugby') && section === 'llaves') {
       setSection('tablas')
     }
-    if (isFootballEightKnockout && section === 'fixtures') {
+    if (isFootballKnockout && section === 'fixtures') {
       setSection('llaves')
     }
     if (data?.tournament?.is_quick && section === 'convocatorias') {
       setSection('resumen')
     }
-  }, [competitionFormat, data?.tournament?.discipline?.code, data?.tournament?.is_quick, isFootballEightKnockout, section])
+  }, [competitionFormat, data?.tournament?.discipline?.code, data?.tournament?.is_quick, isFootballKnockout, section])
 
   // El modo edición es del creador; el staff de partidos también lo usa, pero solo para dirigir partidos.
   useEffect(() => {
@@ -164,7 +165,7 @@ export function useTournamentData() {
 
   return {
     ...estado,
-    isFootballEightKnockout,
+    isFootballKnockout,
     isBasketball,
     loadTournament,
   }

@@ -1,9 +1,11 @@
+import { footballRoundName } from '../../../../../lib/football-knockout'
 import type { LegacytournamentknockoutbracketVm } from '../../_hooks/legacy-tournament-knockout-bracket-vm'
 
 export function LegacytournamentknockoutbracketBlock2({ vm }: { vm: LegacytournamentknockoutbracketVm }) {
   const {
     canManage,
-    footballEight,
+    footballKnockout,
+    bracketSize,
     forcedMode,
     stages,
     message,
@@ -18,7 +20,7 @@ export function LegacytournamentknockoutbracketBlock2({ vm }: { vm: Legacytourna
   } = vm
   return (
     <>
-      {footballEight && canManage && !stages.length && (
+      {footballKnockout && canManage && !stages.length && (
         <section className="mt-6 rounded-lg border border-[#31556b] bg-[#07131e] p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -52,7 +54,7 @@ export function LegacytournamentknockoutbracketBlock2({ vm }: { vm: Legacytourna
           </div>
           {generationMode === 'manual' && (
             <div className="mt-5 space-y-3">
-              <p className="text-sm font-bold text-[#dfffba]">Octavos de final · 8 cruces{courtsCount > 1 ? ` · ${courtsCount} canchas` : ''}</p>
+              <p className="text-sm font-bold text-[#dfffba]">{footballRoundName(bracketSize)} · {bracketSize / 2 === 1 ? '1 cruce' : `${bracketSize / 2} cruces`}{courtsCount > 1 ? ` · ${courtsCount} canchas` : ''}</p>
               {manualPairings.map((pairing, index) => (
                 <div
                   key={`manual-pairing-${index}`}

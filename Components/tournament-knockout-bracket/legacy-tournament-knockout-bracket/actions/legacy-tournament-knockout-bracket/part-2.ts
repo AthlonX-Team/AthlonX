@@ -1,18 +1,20 @@
 import { supabase } from '../../../../../lib/supabase'
 import { Stage } from '../../../types'
+import { footballRoundName } from '../../../../../lib/football-knockout'
 import { nextPowerOfTwo, stageName } from '../../../utils'
 import type { useLegacytournamentknockoutbracketState } from '../../_hooks/use-legacy-tournament-knockout-bracket-state'
 import type { createLegacytournamentknockoutbracketPart1 } from './part-1'
 
 export function createLegacytournamentknockoutbracketPart2(ctx: ReturnType<typeof useLegacytournamentknockoutbracketState> & ReturnType<typeof createLegacytournamentknockoutbracketPart1>) {
-  const { tournamentId, canManage, footballEight, stages, selectedDivision, setMessage, isBasketball, loadBracket, rankedTeams } = ctx
+  const { tournamentId, canManage, footballKnockout, stages, selectedDivision, setMessage, isBasketball, loadBracket, rankedTeams, bracketSize: knockoutSize } = ctx
 
   async function generateBracket() {
     if (!supabase || !canManage || !selectedDivision) return
     setMessage('')
     const ranked = rankedTeams()
-    if (footballEight) {
-      if (ranked.length !== 16) return setMessage('Se necesitan exactamente 16 equipos en la división para generar los octavos de final.')
+    if (footballKnockout) {
+      if (ranked.length !== knockoutSize)
+        return setMessage(`Se necesitan exactamente ${knockoutSize} equipos en la división para generar ${knockoutSize === 2 ? 'la final' : `los ${footballRoundName(knockoutSize).toLowerCase()}`}.`)
       if (stages.length) return setMessage('La llave ya está generada. Los ganadores avanzan al finalizar cada partido.')
       const { error } = await supabase.rpc(isBasketball ? 'generate_basketball_bracket' : 'generate_football_eight_bracket', { p_tournament_id: tournamentId, p_division_id: selectedDivision })
       if (error) return setMessage(error.message)

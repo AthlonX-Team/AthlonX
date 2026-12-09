@@ -9,6 +9,7 @@ const {
   sportClocks,
   phaseSteps,
   isHalftime,
+  isExtraHalftime,
   periodActionLabel,
   earlyFinishRemaining,
   clockText,
@@ -19,19 +20,19 @@ const labels = (steps) => steps.map((step) => step.label)
 const current = (steps) => steps.filter((step) => step.current).map((step) => step.label)
 const done = (steps) => steps.filter((step) => step.done).map((step) => step.label)
 
-test('fútbol 8 conserva sus cuatro fases', () => {
-  const steps = phaseSteps(sportClocks.football8, { status: 'live', period: 'first_half', matchPhase: 'regular' })
+test('el fútbol por llave conserva sus cuatro fases', () => {
+  const steps = phaseSteps(sportClocks.football, { status: 'live', period: 'first_half', matchPhase: 'regular' })
   assert.deepEqual(labels(steps), ['1.º tiempo', '2.º tiempo', 'Tiempo extra', 'Penales'])
   assert.deepEqual(current(steps), ['1.º tiempo'])
 })
 
-test('fútbol 8 marca tiempo extra y penales', () => {
-  const extra = phaseSteps(sportClocks.football8, { status: 'live', period: 'extra_first_half', matchPhase: 'extra_time' })
+test('el fútbol por llave marca tiempo extra y penales', () => {
+  const extra = phaseSteps(sportClocks.football, { status: 'live', period: 'extra_first_half', matchPhase: 'extra_time' })
   assert.deepEqual(current(extra), ['Tiempo extra'])
   assert.deepEqual(done(extra), ['1.º tiempo', '2.º tiempo'])
-  const penalties = phaseSteps(sportClocks.football8, { status: 'live', period: 'extra_first_half', matchPhase: 'penalty_shootout' })
+  const penalties = phaseSteps(sportClocks.football, { status: 'live', period: 'extra_first_half', matchPhase: 'penalty_shootout' })
   assert.deepEqual(current(penalties), ['Penales'])
-  const finished = phaseSteps(sportClocks.football8, { status: 'finished', period: 'extra_first_half', matchPhase: 'penalty_shootout', hasShootoutScore: true })
+  const finished = phaseSteps(sportClocks.football, { status: 'finished', period: 'extra_first_half', matchPhase: 'penalty_shootout', hasShootoutScore: true })
   assert.deepEqual(done(finished), ['1.º tiempo', '2.º tiempo', 'Tiempo extra', 'Penales'])
 })
 
@@ -87,4 +88,21 @@ test('formato de reloj y etiqueta del marcador', () => {
   assert.equal(matchClockLabel({ ...base, matchPhase: 'overtime' }), 'Prórroga · 03:10')
   assert.equal(matchClockLabel({ ...base, status: 'finished' }), 'Final')
   assert.equal(matchClockLabel({ ...base, status: 'scheduled', scheduledTime: '12:00:00' }), 'Programado · 12:00')
+})
+
+test('con penales directos, el fútbol pasa del 2.º tiempo a la tanda', () => {
+  const steps = phaseSteps(sportClocks.footballPenalties, { status: 'live', period: 'second_half', matchPhase: 'penalty_shootout' })
+  assert.deepEqual(labels(steps), ['1.º tiempo', '2.º tiempo', 'Penales'])
+  assert.deepEqual(current(steps), ['Penales'])
+  assert.deepEqual(done(steps), ['1.º tiempo', '2.º tiempo'])
+})
+
+test('el descanso del tiempo extra solo existe si el torneo lo configuró', () => {
+  const paused = { status: 'live', period: 'extra_second_half', isPaused: true }
+  assert.equal(isExtraHalftime(paused, 2), true)
+  assert.equal(isExtraHalftime(paused, 0), false)
+  assert.equal(isExtraHalftime({ ...paused, isPaused: false }, 2), false)
+  assert.equal(isHalftime(paused), false)
+  assert.equal(periodActionLabel('extra_second_half', true), 'Iniciar 2.º tiempo extra')
+  assert.equal(periodActionLabel('extra_first_half', false), 'Terminar tiempo extra')
 })
