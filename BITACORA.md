@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · jose-web-functions · nube — Estadísticas de una cuenta nueva: pentágono vacío en vez de cifras globales
+
+**Qué pasaba** (Jose, con captura de una cuenta nueva): una persona (atleta o entrenador) que todavía no está en ningún equipo veía en Estadísticas la página antigua con las cifras de **toda la plataforma** ("Puntos anotados 117", "Atletas registrados 404", todos los torneos) en lugar de su ficha con el pentágono. Causa: en `app/(panel)/estadisticas/page.tsx`, `PersonaTeamStats` recibe un `fallback` para cuando la persona no tiene equipos, y para quien no tiene contexto de equipo (`personal` falso) ese `fallback` era `LegacyStatisticsPage`, que cuenta todos los jugadores, partidos y torneos sin filtrar por persona.
+
+**Por qué no hay datos**: la ficha es de equipo. `FichaTab` y `useFichaData` leen `team_players`, `player_measurements` y `stat_test_results` filtrados por `team_id`, y las medidas y los tests los registra el cuerpo técnico sobre los jugadores del equipo (nadie registra los de su propio perfil). Sin equipo no hay ficha que mostrar.
+
+**Qué se hizo**: nuevo `Components/estadisticas/persona-sin-equipo.tsx` (31 líneas): el pentágono vacío (`FichaRadar` con los cinco atributos en "Sin dato"), "Tu ficha técnica · Todavía no estás en ningún equipo", una explicación (se llena con las medidas y los tests que registra el cuerpo técnico: tu ficha si eres jugador, la de tus jugadores si eres entrenador) y el botón "Buscar un equipo" (`/busqueda`). La página lo usa como alternativa para las personas sin equipo. `LegacyStatisticsPage` sigue para cuentas de equipo u organización sin equipo activo (no se tocó). `page.tsx` queda en 151 líneas (dentro de la tolerancia de 175).
+
+**Verificación**: `tsc` sin errores; build correcto; lint sin errores; `node --test` 67/69 (los 2 fallos son de torneos, previos). Capturas con una página temporal (ya borrada), envuelta en `.athlonx-dashboard` para tener los colores del panel: escritorio 1366 px en tema oscuro y móvil 390 px en tema claro, sin desborde horizontal ni errores de consola; también se tomaron escritorio claro y móvil oscuro. La primera captura salió sin colores porque la página temporal estaba fuera del marco del panel; no era un fallo del componente. Sin la barra lateral ni la sesión reales.
+
+**Pendiente**: comprobar con una cuenta nueva real después del despliegue. Dos observaciones sin tocar: (1) la página antigua cuenta con una sesión cualquiera todos los `team_players` (404) y lista todos los torneos, así que esos datos son legibles por cualquier usuario autenticado; conviene revisarlo si no se quiere que sean públicos; (2) una cuenta de organización sin equipo activo también cae en `LegacyStatisticsPage` (tema claro antiguo, cifras globales).
+
 ## 2026-12-01 · jose-web-functions · nube — Cuota exonerada y ingresos que no se quitaban
 
 **Qué pidió Jose** (con capturas): (1) si el mes está exento, al jugador debe salirle "Exonerada" y no "Pendiente"; (2) si el tesorero marca "Pagado" por equivocación y luego exonera, el pago se acredita igual en lugar de eliminarse.

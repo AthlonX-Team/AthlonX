@@ -8,6 +8,7 @@ import { PersonaStatsView } from '../../../Components/persona/persona-stats-view
 import { useActiveTeam } from '../../../Components/equipo/team-plan/utils'
 import { TeamStatsView } from '../../../Components/equipo/team-stats-view'
 import { EstadisticasShell } from '../../../Components/estadisticas/estadisticas-shell'
+import { PersonaSinEquipo } from '../../../Components/estadisticas/persona-sin-equipo'
 import { PersonaTeamStats } from '../../../Components/estadisticas/persona-team-stats'
 
 type Summary = { points: number; tries: number; matches: number; athletes: number }
@@ -40,7 +41,8 @@ export default function StatisticsPage() {
 
   if (ctx.status === 'cargando' || personal === null) return <main className="ax-v2 min-h-screen lg:ml-64" />
   const isPersona = accountType !== 'equipo' && accountType !== 'organizacion'
-  if (isPersona) return <PersonaTeamStats fallback={personal ? <PersonaStatsView /> : <LegacyStatisticsPage />} />
+  // Una persona sin equipo ve su pentágono vacío, no las cifras globales de la plataforma.
+  if (isPersona) return <PersonaTeamStats fallback={personal ? <PersonaStatsView /> : <PersonaSinEquipo />} />
   if (ctx.status === 'listo' && ctx.team) return <EstadisticasShell teamId={ctx.team.id} partidos={<TeamStatsView ctx={ctx} />} />
   if (personal) return <PersonaStatsView />
   return <LegacyStatisticsPage />
