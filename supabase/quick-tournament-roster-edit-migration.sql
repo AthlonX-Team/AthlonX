@@ -95,4 +95,7 @@ revoke all on function public.update_quick_tournament_player(uuid, uuid, uuid, t
 grant execute on function public.update_quick_tournament_team(uuid, uuid, text, text, text) to authenticated;
 grant execute on function public.update_quick_tournament_player(uuid, uuid, uuid, text, integer, text) to authenticated;
 
+-- PostgREST debe cargar las dos RPC tras confirmar sus firmas y permisos.
+notify pgrst, 'reload schema';
+
 commit;

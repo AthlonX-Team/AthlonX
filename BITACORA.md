@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · Jose-Tweaks · nube — Supabase no encuentra las funciones de edición de plantillas
+
+El sitio devolvía `PGRST202` al guardar jugadores o equipos temporales. Una consulta GET a cada función en el proyecto de AthlonX confirmó que la API todavía no conoce sus firmas. `supabase/quick-tournament-roster-edit-migration.sql` solicita ahora la recarga del esquema de PostgREST al confirmar la transacción. El formulario conserva lo escrito y muestra un aviso en español ante ese error.
+
+La migración se verificó en PostgreSQL local. Queda pendiente ejecutarla en el proyecto real y comprobar las dos funciones con una sesión organizadora. Este entorno no tiene acceso administrativo al proyecto de Supabase.
+
 ## 2026-12-09 · Jose-Tweaks · nube — Edición de equipos y jugadores temporales
 
 En «Equipos y plantillas», el organizador de un torneo rápido puede corregir nombre, dorsal y posición de los jugadores temporales y nombre, teléfono y escudo de los equipos temporales. El alta y la edición conservan el modo edición. Los formularios reutilizan los campos de alta y conservan el borrador si falla el guardado.

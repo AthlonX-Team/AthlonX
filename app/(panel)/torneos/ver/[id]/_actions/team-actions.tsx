@@ -9,6 +9,8 @@ import type { createFixtureQueueActions } from './fixture-queue-actions'
 import type { createGenerateFixtureActions } from './generate-fixture-actions'
 import type { createOperationActions } from './operation-actions'
 
+const rosterSchemaPending = 'El guardado de la plantilla requiere una actualización del servidor. Tus cambios siguen en el formulario.'
+
 export function createTeamActions(
   ctx: ReturnType<typeof useTournamentData> &
     ReturnType<typeof createTournamentBase> &
@@ -139,7 +141,7 @@ export function createTeamActions(
       p_logo_url: values.logoUrl || null,
       p_phone: values.phone || null,
     })
-    if (error) return error.message
+    if (error) return error.code === 'PGRST202' ? rosterSchemaPending : error.message
     await loadTournament({ preserveEditMode: true })
     return null
   }
@@ -154,7 +156,7 @@ export function createTeamActions(
       p_shirt_number: values.shirtNumber.trim() ? Number(values.shirtNumber) : null,
       p_position: values.position || null,
     })
-    if (error) return error.message
+    if (error) return error.code === 'PGRST202' ? rosterSchemaPending : error.message
     await loadTournament({ preserveEditMode: true })
     return null
   }
