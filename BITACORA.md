@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · jose-web-functions · nube — Plan Pro de organización: US$ 10 al mes
+
+**Qué se hizo** (pedido de Jose en el chat): el precio mensual del plan Pro de las asociaciones (`org_pro`) pasa de US$ 1 a **US$ 10**. Archivo `supabase/org-pro-price-10-migration.sql`, **aplicado** el 2026-12-09 en `mlvtsgseneqzihwkiatg` (HTTP 201): `update public.plans set monthly_price = 10, price_pending = false where code = 'org_pro'`. El repositorio tenía antes 4.99 (`org-pro-price-migration.sql`, 2026-12-01, decisión de Edwin); en la base de datos estaba en 1, es decir, alguien lo bajó a 1 desde el panel de administración. Esta migración deja 10 como valor vigente.
+
+**Estado después** (solo lectura): `org_pro` = 10, activo; `org_free` = 0 y `org_elite` = 0 (inactivo, precio pendiente), sin cambios; los demás planes de pago no cambian (atleta Pro, entrenador Pro, Pro y equipo Pro en 4.99, Élite en 9.99, club Pro en 14.99 y club Élite en 29.99). No hay ningún precio escrito en las pantallas ni en el texto de beneficios del plan: todo sale de la tabla `plans`. Hay 2 cuentas con `org_pro` (la primera vence el 2027-01-03) y 1 cobro registrado de US$ 1 (PAID, 2026-12-01): ninguno cambia. El precio nuevo se cobra desde la próxima compra o renovación.
+
+**Verificación**: consultas de solo lectura antes y después. No se probó una compra real de US$ 10 ni se revisó el flujo de cobro con Yappy.
+
+**Pendiente**: confirmar con Edwin que US$ 10 es el precio definitivo (la decisión anterior era 4.99 y el panel lo había bajado a 1); probar una compra del plan Pro de organización y ver que el monto salga en US$ 10.00.
+
 ## 2026-12-09 · jose-web-functions · nube — Estadísticas de una cuenta nueva: pentágono vacío en vez de cifras globales
 
 **Qué pasaba** (Jose, con captura de una cuenta nueva): una persona (atleta o entrenador) que todavía no está en ningún equipo veía en Estadísticas la página antigua con las cifras de **toda la plataforma** ("Puntos anotados 117", "Atletas registrados 404", todos los torneos) en lugar de su ficha con el pentágono. Causa: en `app/(panel)/estadisticas/page.tsx`, `PersonaTeamStats` recibe un `fallback` para cuando la persona no tiene equipos, y para quien no tiene contexto de equipo (`personal` falso) ese `fallback` era `LegacyStatisticsPage`, que cuenta todos los jugadores, partidos y torneos sin filtrar por persona.
