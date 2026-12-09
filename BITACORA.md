@@ -3,6 +3,12 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Nuevo administrador del panel
+
+**Qué se hizo** (pedido por Edwin): la cuenta `jose.gutierrez31.work@gmail.com`, que ya existía como cuenta de persona con el correo confirmado, quedó como **administrador** del panel administrativo. Se usó `platform_create_staff` actuando como la cuenta propietaria (las mismas validaciones que el botón del panel), sin crear cuentas nuevas ni cambiar contraseñas.
+
+**Verificación**: consulta de solo lectura: `platform_staff` muestra el rol administrador, activo, creado por la cuenta propietaria el 2026-12-09.
+
 ## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Logo de los equipos no registrados: subir imagen
 
 **Qué pasaba** (captura de Edwin): en un torneo rápido, "Añadir equipo no registrado" pedía la imagen como URL escrita a mano.
