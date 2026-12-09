@@ -30,6 +30,8 @@ export type RosterEntry = {
 }
 export type PendingInvitation = { team_id: string; team_name: string; division_id: string; division_name: string; sent_at: string; status: string }
 export type Props = {
+  // Para guardar el logo de los equipos no registrados en la carpeta del torneo (R2).
+  tournamentId: string
   teams: TournamentTeam[]
   rosters: RosterEntry[]
   divisions: Division[]

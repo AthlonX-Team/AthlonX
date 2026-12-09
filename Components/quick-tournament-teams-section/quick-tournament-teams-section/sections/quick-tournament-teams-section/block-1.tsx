@@ -1,11 +1,32 @@
 import { Users } from 'lucide-react'
+import { useState } from 'react'
+import { imageFolders } from '../../../../../lib/image-upload'
+import { ImageUploadField } from '../../../../image-upload-field/image-upload-field/image-upload-field'
 import { cx } from '../../../../mi-equipo/ui'
 import { QuickExistingTeamForm } from './quick-existing-team-form'
 import { QuickPendingInvitations } from './quick-pending-invitations'
 import { StyledSelect } from '../../../../styled-select'
 import type { QuicktournamentteamssectionVm } from '../../_hooks/use-quick-tournament-teams-section-state'
 
-export function QuicktournamentteamssectionBlock1({ vm }: { vm: QuicktournamentteamssectionVm }) {
+// Logo del equipo no registrado: se sube como imagen (se comprime en el navegador) a la carpeta del torneo.
+// Cada logo lleva un nombre de archivo propio: al quedar vacío el campo (equipo añadido o logo quitado) se genera otro,
+// así el logo de un equipo nuevo nunca pisa el de otro equipo ya añadido.
+function QuickTeamLogoField({ tournamentId, value, onChange }: { tournamentId: string; value: string; onChange: (url: string) => void }) {
+  const [slot] = useState(() => `equipo-${crypto.randomUUID().slice(0, 8)}`)
+  return (
+    <ImageUploadField
+      label="Imagen del equipo"
+      value={value || null}
+      kind="avatar"
+      folder={imageFolders.torneo(tournamentId)}
+      slot={slot}
+      hint="Opcional. JPG, PNG o WebP; se recorta en cuadrado."
+      onChange={(url) => onChange(url ?? '')}
+    />
+  )
+}
+
+export function QuicktournamentteamssectionBlock1({ vm, tournamentId }: { vm: QuicktournamentteamssectionVm; tournamentId: string }) {
   const {
     divisions,
     pendingInvitations,
@@ -93,10 +114,7 @@ export function QuicktournamentteamssectionBlock1({ vm }: { vm: Quicktournamentt
             <p className="text-[13px] font-bold text-[var(--ax-text)]">Teléfono</p>
             <input value={teamPhone} onChange={(event) => setTeamPhone(event.target.value)} placeholder="Opcional" className={`mt-2 ${inputClass}`} />
           </label>
-          <label className="block">
-            <p className="text-[13px] font-bold text-[var(--ax-text)]">Imagen del equipo</p>
-            <input type="url" value={teamLogo} onChange={(event) => setTeamLogo(event.target.value)} placeholder="URL de imagen opcional" className={`mt-2 ${inputClass}`} />
-          </label>
+          <QuickTeamLogoField key={teamLogo ? 'con-logo' : 'sin-logo'} tournamentId={tournamentId} value={teamLogo} onChange={setTeamLogo} />
           <StyledSelect
             label="División"
             value={divisionId}

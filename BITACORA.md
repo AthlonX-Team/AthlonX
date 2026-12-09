@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Logo de los equipos no registrados: subir imagen
+
+**Qué pasaba** (captura de Edwin): en un torneo rápido, "Añadir equipo no registrado" pedía la imagen como URL escrita a mano.
+
+**Qué se hizo**:
+- `Components/quick-tournament-teams-section/.../block-1.tsx`: el campo de texto se reemplazó por `ImageUploadField` (se comprime en el navegador y se sube a R2 por `/api/archivos/subir`) en la carpeta `torneo/<id>`. Cada logo lleva un nombre de archivo propio, que se renueva al quedar vacío el campo, para que un equipo nuevo no pise el logo de otro. `tournamentId` se pasa desde `tournament-sections-a.tsx` (prop nueva en `Props`).
+- `supabase/tournament-image-upload-org-managers-migration.sql` (**aplicada**): en `can_upload_profile_image`, la carpeta `torneo/<id>` acepta también a los administradores de la organización dueña del torneo, no solo a quien lo creó. Hacía falta: 2 de los 3 torneos actuales no tienen `created_by`.
+
+**Verificación**: prueba en transacción revertida: el creador y un administrador de la organización pueden subir; alguien de fuera no. Migración aplicada y comprobada. Página temporal (borrada) con la sección: aparece el campo de archivo (no el de URL), sin desborde en escritorio ni en móvil. `tsc`, `node --test` (80) y `npm run build` correctos.
+
+**Pendiente**: probar en producción subiendo el logo de un equipo no registrado.
+
 ## 2026-12-08 · claude/great-ritchie-2n8uq9 · nube — Atributos sin puntaje: faltaban el sexo y la fecha de nacimiento
 
 **Qué pasaba** (captura de Edwin): la gráfica de atributos no dibujaba el pentágono del jugador y mostraba valores crudos (5 s, 7 nivel, 170 cm). La rúbrica sí estaba cargada (versión 2, del 2 dic; el Excel que Edwin reenvió era la versión 1, con 6 diferencias en el Beep, y no se cambió nada). La causa: `scoreFromReference` necesita el sexo y la fecha de nacimiento del jugador, que la ficha lee de `players`, y **ninguna pantalla los llenaba** (0 de 5 fichas tenían alguno). El perfil tenía fecha de nacimiento, pero no sexo, y nada la pasaba a la ficha.
