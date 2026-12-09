@@ -129,7 +129,7 @@ export function useTournamentData() {
   }, [params.id])
 
   useEffect(() => {
-    const refreshTournament = () => void loadTournament()
+    const refreshTournament = () => void loadTournament({ preserveEditMode: true })
     window.addEventListener('athlonx-tournament-updated', refreshTournament)
     return () => window.removeEventListener('athlonx-tournament-updated', refreshTournament)
   }, [params.id])

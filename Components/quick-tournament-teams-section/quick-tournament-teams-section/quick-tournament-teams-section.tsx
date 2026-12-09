@@ -1,9 +1,4 @@
-import { ChevronDown, Search, UserPlus, Users } from 'lucide-react'
-import { FormEvent, useEffect, useRef, useState } from 'react'
-import { StyledSelect } from '../../styled-select'
-import { PlayerRoleIcon } from '../../player-role-icon'
-import { Props, TeamSummary, TournamentTeam } from '../types'
-import { getPositionOptions, normalize } from '../utils'
+import type { Props } from '../types'
 import { createQuicktournamentteamssectionPart1 } from './actions/quick-tournament-teams-section/part-1'
 import { useQuicktournamentteamssectionState } from './_hooks/use-quick-tournament-teams-section-state'
 import { useQuicktournamentteamssectionSync } from './_hooks/use-quick-tournament-teams-section-sync'
@@ -31,6 +26,8 @@ export function QuickTournamentTeamsSection({
   onRemoveTeam,
   onAddQuickPlayer,
   onAddExistingPlayer,
+  onEditTeam,
+  onEditPlayer,
   onClaimGuestPlayer,
   onNumberRequest,
 }: Props) {
@@ -55,6 +52,8 @@ export function QuickTournamentTeamsSection({
     onRemoveTeam,
     onAddQuickPlayer,
     onAddExistingPlayer,
+    onEditTeam,
+    onEditPlayer,
     onClaimGuestPlayer,
     onNumberRequest,
   })
@@ -65,7 +64,7 @@ export function QuickTournamentTeamsSection({
   return (
     <div className="ax-v2 space-y-5">
       <QuicktournamentteamssectionBlock1 vm={todo} tournamentId={tournamentId} />
-      <QuicktournamentteamssectionBlock2 vm={todo} />
+      <QuicktournamentteamssectionBlock2 vm={todo} tournamentId={tournamentId} />
     </div>
   )
 }

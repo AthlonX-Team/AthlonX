@@ -19,6 +19,8 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
     data,
     dates,
     editMode,
+    editQuickPlayer,
+    editQuickTeam,
     fixtureCallupPlayers,
     fixtureCallups,
     fixtureDates,
@@ -121,6 +123,8 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
               onRemoveTeam={requestRemoveTeam}
               onAddQuickPlayer={requestAddQuickPlayer}
               onAddExistingPlayer={requestAddExistingPlayer}
+              onEditTeam={editQuickTeam}
+              onEditPlayer={editQuickPlayer}
               onClaimGuestPlayer={requestClaimGuestPlayer}
               onNumberRequest={(request) => setNumberRequest(request)}
             />

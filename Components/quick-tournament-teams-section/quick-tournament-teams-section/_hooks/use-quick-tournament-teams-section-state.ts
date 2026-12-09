@@ -26,6 +26,8 @@ export function useQuicktournamentteamssectionState({
   onRemoveTeam,
   onAddQuickPlayer,
   onAddExistingPlayer,
+  onEditTeam,
+  onEditPlayer,
   onClaimGuestPlayer,
   onNumberRequest,
 }: Props) {
@@ -100,6 +102,8 @@ export function useQuicktournamentteamssectionState({
     onRemoveTeam,
     onAddQuickPlayer,
     onAddExistingPlayer,
+    onEditTeam,
+    onEditPlayer,
     onClaimGuestPlayer,
     onNumberRequest,
     expanded,

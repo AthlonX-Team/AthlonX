@@ -46,6 +46,7 @@ export type TournamentTeam = {
   handle: string | null
   is_official: boolean
   contact_phone: string | null
+  temporary_tournament_id?: string | null
 }
 export type ManualPairing = { divisionId: string; localTeamId: string; visitorTeamId: string }
 export type AutomaticDivisionConfig = { divisionId: string; matchesPerDate: number; matchesPerTeam?: number; restTeamsPerDate?: number }
@@ -136,6 +137,7 @@ export type RosterEntry = {
   is_substitute: boolean
   is_official: boolean
   claimed_player_id: string | null
+  temporary_tournament_id?: string | null
 }
 export type TournamentInvitation = {
   id: string
