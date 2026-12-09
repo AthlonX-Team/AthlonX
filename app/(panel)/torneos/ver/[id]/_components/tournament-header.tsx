@@ -2,6 +2,7 @@ import { ArrowLeft, Check, CircleAlert, Pencil, X } from 'lucide-react'
 import { Badge, Button, Notice } from '../../../../../../Components/mi-equipo/ui'
 import { StatTile, StatusBadge, TournamentHero, TournamentTabs, defaultMeta } from '../../../../../../Components/torneo/ui'
 import { formatDateRange } from '../_lib/tournament-utils'
+import { TournamentImagesPanel } from './tournament-images-panel'
 import type { TournamentVm } from '../_actions/tournament-vm'
 
 export function TournamentHeader({ vm }: { vm: TournamentVm }) {
@@ -87,6 +88,7 @@ export function TournamentHeader({ vm }: { vm: TournamentVm }) {
             ))
           }
         />
+        {canManage && editMode && <TournamentImagesPanel tournamentId={tournament.id} logoUrl={tournament.logo_url} coverUrl={tournament.cover_url} />}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           {stats.map((stat) => (
             <StatTile key={stat.label} {...stat} />

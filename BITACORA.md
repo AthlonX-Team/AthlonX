@@ -3,6 +3,20 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Logo y banner del torneo en la cabecera
+
+**Qué pasaba** (Edwin): en modo edición la cabecera del torneo mostraba las iniciales del nombre y no dejaba subir logo ni banner. El panel de imágenes (`TournamentImagesPanel`) ya existía, pero solo se mostraba dentro de la pestaña "Información general", así que desde el resumen no se veía.
+
+**Qué se hizo**: el panel se muestra debajo de la cabecera cuando el usuario puede administrar el torneo y está en modo edición. Se quitó de "Información general" para no duplicarlo, y se eliminó un evento `athlonx-tournament-updated` que se disparaba dos veces al guardar.
+
+**Archivos**: `app/(panel)/torneos/ver/[id]/_components/tournament-header.tsx`, `general-info-section.tsx`, `tournament-images-panel.tsx`.
+
+**Permisos**: no hubo que cambiar la base de datos. `can_upload_profile_image` ya incluye a los administradores de la organización dueña (migración `tournament-image-upload-org-managers-migration.sql`, confirmada en lectura). Las columnas `logo_url` y `cover_url` existen.
+
+**Verificación**: `tsc` sin errores; `node --test` pasa; build correcto. No se revisó en el navegador con sesión real ni se probó una subida.
+
+**Pendiente**: subir logo y banner en el torneo "Liga Interna Fermi" y revisar que se vean en la cabecera, en tema claro y oscuro, y en móvil.
+
 ## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Fútbol 5 vs 5 y 8 vs 8 por liga (fase de grupos) con fase final
 
 **Qué se pidió** (Edwin, con el calendario de la "Liga Interna": 6 equipos todos contra todos en 5 jornadas, luego semifinales 1.º vs 4.º y 2.º vs 3.º y gran final): que el fútbol admita fase de grupos y que se elija si después hay cuartos, semifinales o final directa.

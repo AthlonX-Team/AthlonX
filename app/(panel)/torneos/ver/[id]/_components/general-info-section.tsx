@@ -5,7 +5,6 @@ import { leagueFormats } from '../../../../../../lib/league'
 import { footballBracketPath } from '../../../../../../lib/football-knockout'
 import { EditTournamentForm } from './edit-tournament-form'
 import { InfoCard, InfoTile } from './info-cards'
-import { TournamentImagesPanel } from './tournament-images-panel'
 import { statusNames } from '../_lib/fixture-helpers/schedule-builders'
 import { formatDateRange } from '../_lib/tournament-utils'
 import { Discipline, Division, EditValues, Modality, PointRules, Tournament } from '../_lib/types'
@@ -70,7 +69,6 @@ export function GeneralInfoSection({
           </button>
         )}
       </div>
-      {canManage && editMode && <TournamentImagesPanel tournamentId={tournament.id} logoUrl={tournament.logo_url} coverUrl={tournament.cover_url} />}
       {editMode && canManage ? (
         <EditTournamentForm
           tournament={tournament}

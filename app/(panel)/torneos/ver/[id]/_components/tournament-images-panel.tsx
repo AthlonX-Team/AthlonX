@@ -15,7 +15,6 @@ export function TournamentImagesPanel({ tournamentId, logoUrl, coverUrl }: { tou
       .eq('id', tournamentId)
     if (updateError) return setError(updateError.message)
     window.dispatchEvent(new CustomEvent('athlonx-tournament-updated'))
-    window.dispatchEvent(new CustomEvent('athlonx-tournament-updated'))
   }
   return (
     <div className="mt-5 grid gap-6 rounded-[14px] border border-[var(--ax-line)] bg-[var(--ax-surface-sunken)] p-5 md:grid-cols-2">
