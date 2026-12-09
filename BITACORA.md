@@ -3,6 +3,24 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · Jose-Tweaks · nube — Edición de equipos y jugadores temporales
+
+En «Equipos y plantillas», el organizador de un torneo rápido puede corregir nombre, dorsal y posición de los jugadores temporales y nombre, teléfono y escudo de los equipos temporales. El alta y la edición conservan el modo edición. Los formularios reutilizan los campos de alta y conservan el borrador si falla el guardado.
+
+`supabase/quick-tournament-roster-edit-migration.sql` guarda los cambios en los registros temporales inscritos en el torneo y comprueba la titularidad del organizador. Los perfiles oficiales y los jugadores reclamados quedan protegidos. La interfaz está en `Components/quick-tournament-teams-section` y el guardado en `app/(panel)/torneos/ver/[id]/_actions/team-actions.tsx`.
+
+Verificación en PostgreSQL local con PGlite para el guardado, los campos opcionales, los permisos, los nombres duplicados y la reaplicación. Playwright con datos simulados en escritorio oscuro y móvil claro. Pasaron los tipos, lint, las 88 pruebas y el build.
+
+Pendiente aplicar la migración antes del despliegue y comprobar el flujo con un torneo real.
+
+## 2026-12-09 · Jose-Tweaks · nube — Plantilla máxima de torneos de fútbol
+
+El formulario de creación guardaba la plantilla máxima, pero la pestaña «Equipos y plantillas» de los torneos rápidos de fútbol usaba el valor de respaldo de la modalidad. `app/(panel)/torneos/ver/[id]/_components/tournament-sections-a.tsx` pasa ahora el límite guardado al contador y a la validación de altas. Los torneos de fútbol sin configuración siguen usando el valor de respaldo de su modalidad.
+
+En Playwright con Supabase simulado, fútbol 5 vs 5 mostró 4 de 15, permitió añadir un jugador registrado y uno temporal hasta llegar a 15, y ocultó el botón al llenar la plantilla. También se comprobaron límites de 10 en fútbol 5 vs 5 y 19 en fútbol 8 vs 8, un torneo sin configuración, baloncesto 3x3 y rugby. Tipos, lint, 88 pruebas y build correctos.
+
+Pendiente verificar el torneo real tras el despliegue.
+
 ## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Logo y banner del torneo en la cabecera
 
 **Qué pasaba** (Edwin): en modo edición la cabecera del torneo mostraba las iniciales del nombre y no dejaba subir logo ni banner. El panel de imágenes (`TournamentImagesPanel`) ya existía, pero solo se mostraba dentro de la pestaña "Información general", así que desde el resumen no se veía.

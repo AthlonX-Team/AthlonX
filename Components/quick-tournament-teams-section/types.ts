@@ -15,6 +15,7 @@ export type TournamentTeam = {
   handle: string | null
   is_official: boolean
   contact_phone: string | null
+  temporary_tournament_id?: string | null
 }
 export type PlayerSummary = { id: string; full_name: string; shirt_number: number | null; position: string | null; user_id: string | null }
 export type RosterEntry = {
@@ -27,8 +28,11 @@ export type RosterEntry = {
   is_substitute: boolean
   is_official: boolean
   claimed_player_id: string | null
+  temporary_tournament_id?: string | null
 }
 export type PendingInvitation = { team_id: string; team_name: string; division_id: string; division_name: string; sent_at: string; status: string }
+export type QuickTeamValues = { name: string; phone: string; logoUrl: string }
+export type QuickPlayerValues = { name: string; shirtNumber: string; position: string }
 export type Props = {
   // Para guardar el logo de los equipos no registrados en la carpeta del torneo (R2).
   tournamentId: string
@@ -47,10 +51,12 @@ export type Props = {
   editMode: boolean
   currentUserId: string
   onAddTeam: (teamId: string, divisionId: string) => void
-  onAddQuickTeam: (values: { name: string; logoUrl: string; phone: string; divisionId: string }) => void
+  onAddQuickTeam: (values: QuickTeamValues & { divisionId: string }) => void
   onRemoveTeam: (team: TournamentTeam) => void
-  onAddQuickPlayer: (teamId: string, values: { name: string; shirtNumber: string; position: string }) => void
+  onAddQuickPlayer: (teamId: string, values: QuickPlayerValues) => void
   onAddExistingPlayer: (teamId: string, playerId: string) => void
+  onEditTeam: (teamId: string, values: QuickTeamValues) => Promise<string | null>
+  onEditPlayer: (teamId: string, playerId: string, values: QuickPlayerValues) => Promise<string | null>
   onClaimGuestPlayer: (guestPlayerId: string, guestPlayerName: string) => void
   onNumberRequest: (request: { teamId: string; playerId: string; playerName: string; currentNumber: number | null }) => void
 }

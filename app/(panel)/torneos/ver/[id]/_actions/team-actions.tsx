@@ -1,3 +1,5 @@
+import type { QuickPlayerValues, QuickTeamValues } from '../../../../../../Components/quick-tournament-teams-section/types'
+import { supabase } from '../../../../../../lib/supabase'
 import { normalizeDivisionName } from '../_lib/tournament-utils'
 import { PendingOperation, TournamentTeam } from '../_lib/types'
 import type { useTournamentData } from '../_hooks/use-tournament-data'
@@ -19,9 +21,11 @@ export function createTeamActions(
     applyOperation,
     availablePlayers,
     availableTeams,
+    canManage,
     currentUserId,
     data,
     error,
+    loadTournament,
     maxTeamsLimit,
     officialPlayerId,
     pendingOperations,
@@ -69,7 +73,7 @@ export function createTeamActions(
     })
   }
 
-  function requestAddQuickTeam(values: { name: string; logoUrl: string; phone: string; divisionId: string }) {
+  function requestAddQuickTeam(values: QuickTeamValues & { divisionId: string }) {
     const division = data.divisions.find((item) => item.id === values.divisionId)
     if (!tournament.is_quick) return setMessage('Los equipos temporales solo están disponibles en torneos rápidos.')
     if (!division || !values.name.trim()) return setMessage('Completa el nombre y la división del equipo.')
@@ -93,7 +97,7 @@ export function createTeamActions(
     })
   }
 
-  async function requestAddQuickPlayer(teamId: string, values: { name: string; shirtNumber: string; position: string }) {
+  async function requestAddQuickPlayer(teamId: string, values: QuickPlayerValues) {
     if (!tournament.is_quick) return setMessage('Los jugadores temporales solo están disponibles en torneos rápidos.')
     if (!values.name.trim()) return setMessage('Escribe el nombre del jugador.')
     const team = teams.find((item) => item.id === teamId)
@@ -107,7 +111,7 @@ export function createTeamActions(
     }
     const error = await applyOperation(operation, currentUserId)
     if (error) return setMessage(error)
-    window.dispatchEvent(new CustomEvent('athlonx-tournament-updated'))
+    await loadTournament({ preserveEditMode: true })
   }
 
   async function requestAddExistingPlayer(teamId: string, playerId: string) {
@@ -123,7 +127,36 @@ export function createTeamActions(
     }
     const error = await applyOperation(operation, currentUserId)
     if (error) return setMessage(error)
-    window.dispatchEvent(new CustomEvent('athlonx-tournament-updated'))
+    await loadTournament({ preserveEditMode: true })
+  }
+
+  async function editQuickTeam(teamId: string, values: QuickTeamValues) {
+    if (!supabase || !canManage || !tournament.is_quick) return 'No puedes editar los equipos de este torneo.'
+    const { error } = await supabase.rpc('update_quick_tournament_team', {
+      p_tournament_id: tournament.id,
+      p_team_id: teamId,
+      p_name: values.name,
+      p_logo_url: values.logoUrl || null,
+      p_phone: values.phone || null,
+    })
+    if (error) return error.message
+    await loadTournament({ preserveEditMode: true })
+    return null
+  }
+
+  async function editQuickPlayer(teamId: string, playerId: string, values: QuickPlayerValues) {
+    if (!supabase || !canManage || !tournament.is_quick) return 'No puedes editar los jugadores de este torneo.'
+    const { error } = await supabase.rpc('update_quick_tournament_player', {
+      p_tournament_id: tournament.id,
+      p_team_id: teamId,
+      p_player_id: playerId,
+      p_name: values.name,
+      p_shirt_number: values.shirtNumber.trim() ? Number(values.shirtNumber) : null,
+      p_position: values.position || null,
+    })
+    if (error) return error.message
+    await loadTournament({ preserveEditMode: true })
+    return null
   }
 
   function requestClaimGuestPlayer(guestPlayerId: string, guestPlayerName: string) {
@@ -143,6 +176,8 @@ export function createTeamActions(
     requestAddQuickTeam,
     requestAddQuickPlayer,
     requestAddExistingPlayer,
+    editQuickTeam,
+    editQuickPlayer,
     requestClaimGuestPlayer,
   }
 }
