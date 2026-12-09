@@ -3,6 +3,14 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-09 · Jose-Tweaks · nube — Plantilla máxima de torneos de fútbol
+
+El formulario de creación guardaba la plantilla máxima, pero la pestaña «Equipos y plantillas» de los torneos rápidos de fútbol usaba el valor de respaldo de la modalidad. `app/(panel)/torneos/ver/[id]/_components/tournament-sections-a.tsx` pasa ahora el límite guardado al contador y a la validación de altas. Los torneos de fútbol sin configuración siguen usando el valor de respaldo de su modalidad.
+
+En Playwright con Supabase simulado, fútbol 5 vs 5 mostró 4 de 15, permitió añadir un jugador registrado y uno temporal hasta llegar a 15, y ocultó el botón al llenar la plantilla. También se comprobaron límites de 10 en fútbol 5 vs 5 y 19 en fútbol 8 vs 8, un torneo sin configuración, baloncesto 3x3 y rugby. Tipos, lint, 88 pruebas y build correctos.
+
+Pendiente verificar el torneo real tras el despliegue.
+
 ## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Logo y banner del torneo en la cabecera
 
 **Qué pasaba** (Edwin): en modo edición la cabecera del torneo mostraba las iniciales del nombre y no dejaba subir logo ni banner. El panel de imágenes (`TournamentImagesPanel`) ya existía, pero solo se mostraba dentro de la pestaña "Información general", así que desde el resumen no se veía.
