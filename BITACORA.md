@@ -3,6 +3,24 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-11 · claude/great-ritchie-2n8uq9 · nube — Exportar resultados de encuestas a Excel y PDF
+
+**Qué pidió Edwin**: el CSV no bastaba. Quiere exportar los resultados en Excel o en PDF, con buen diseño y el logo de AthlonX. Sustituye al CSV de la entrega anterior.
+
+**Qué se hizo**: en el encabezado de «Resultados» hay dos botones, Excel y PDF. Exportan el mismo periodo que se ve en pantalla.
+- **Excel** (`.xlsx`): hoja «Resumen» con logo, título, equipo, periodo, número de respuestas y, por pregunta, la media, mínimo y máximo (escala), o conteo y porcentaje por opción (casillas, sí/no, opción única, desplegable). Hoja «Respuestas» con una fila por envío, encabezado oscuro, filas alternas, filtro automático y encabezado fijo.
+- **PDF** (A4 horizontal): logo y acento lima en cada página, resumen por pregunta, tabla de respuestas y pie con número de página.
+- Se usa `Horizontal-oscuro.png` (letras oscuras, legible en papel blanco). Los colores vienen de la marca: tinta `#1B1F1A`, acento `#B4FF45`.
+- Se generan en el navegador; los datos no salen del servidor.
+
+**Dependencias nuevas** (versiones fijas, con más de dos semanas): `exceljs@4.4.0`, `jspdf@4.2.1`, `jspdf-autotable@5.0.9`. Se cargan solo al pulsar el botón. El `package-lock.json` cambió más de lo esperado (`npm` reajustó algunas dependencias transitivas de desarrollo).
+
+**Archivos**: `Components/persona/survey-results/export-data.ts` (nuevo: resumen y filas), `export-excel.ts` (nuevo), `export-pdf.ts` (nuevo), `export-logo.ts` (nuevo), `survey-results.tsx`, `coach-load.tsx` (pasa el nombre del equipo), `package.json`, `package-lock.json`. Se eliminó `export-csv.ts`.
+
+**Verificación**: `tsc` sin errores; eslint sin errores en `survey-results/`; `node --test tests/*.mjs` 88/88; `npm run build` correcto. Se generó un Excel y un PDF con datos de ejemplo (escala, casillas, sí/no, texto largo, respuesta vacía, acentos) y se revisó visualmente el PDF y el Excel renderizado en LibreOffice.
+
+**Pendiente**: probar la descarga desde el navegador con una encuesta real. El PDF pesa unos 1 MB; conviene revisarlo si pesa mucho con muchas respuestas.
+
 ## 2026-12-11 · claude/great-ritchie-2n8uq9 · nube — Exportar resultados de encuestas a CSV
 
 **Qué se pidió** (Edwin): un botón para exportar los resultados de las encuestas del equipo, para entregarlos a una IA y hacer análisis.

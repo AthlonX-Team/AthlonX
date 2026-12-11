@@ -67,7 +67,7 @@ export function CoachLoad({ teams }: { teams: AccountContext[] }) {
 
       {vm.load && <TeamSummary load={vm.load} />}
 
-      {vm.openSurvey && !vm.creating && <SurveyResults surveyId={vm.openSurvey} />}
+      {vm.openSurvey && !vm.creating && <SurveyResults surveyId={vm.openSurvey} teamName={teams.find((t) => t.teamId === vm.teamId)?.name ?? ''} />}
     </div>
   )
 }

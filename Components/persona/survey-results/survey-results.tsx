@@ -4,17 +4,21 @@ import { BarChart3, Download, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment } from '../../mi-equipo/ui'
-import { downloadSurveyCsv } from './export-csv'
+import { buildExportData, exportFileName, saveBlob } from './export-data'
+import { buildSurveyExcel } from './export-excel'
+import { buildSurveyPdf } from './export-pdf'
 import { QuestionSummary } from './question-summary'
 import { Results } from './types'
 import { answerText, formatDateTime, formatDay } from './utils'
 
-export function SurveyResults({ surveyId }: { surveyId: string }) {
+export function SurveyResults({ surveyId, teamName = '' }: { surveyId: string; teamName?: string }) {
   const [results, setResults] = useState<Results | null>(null)
   const [occurrenceId, setOccurrenceId] = useState<string>('todos')
   const [view, setView] = useState<'equipo' | 'individual'>('equipo')
   const [person, setPerson] = useState(0)
   const [error, setError] = useState('')
+  const [exporting, setExporting] = useState<'excel' | 'pdf' | null>(null)
+  const [exportError, setExportError] = useState('')
 
   useEffect(() => {
     void (async () => {
@@ -29,6 +33,27 @@ export function SurveyResults({ surveyId }: { surveyId: string }) {
       setResults(data as Results)
     })()
   }, [surveyId])
+
+  // Excel y PDF se generan en el navegador, con el mismo periodo que ve la persona.
+  async function exportReport(kind: 'excel' | 'pdf') {
+    if (!results) return
+    setExporting(kind)
+    setExportError('')
+    try {
+      const period = occurrenceId === 'todos' ? 'Todos los periodos' : formatDay(results.occurrences.find((o) => o.id === occurrenceId)?.opens_at ?? '')
+      const data = buildExportData(results, shown, teamName, period)
+      if (kind === 'excel') {
+        const buffer = await buildSurveyExcel(data)
+        saveBlob(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), exportFileName(results.survey.title, 'xlsx'))
+      } else {
+        saveBlob(await buildSurveyPdf(data), exportFileName(results.survey.title, 'pdf'))
+      }
+    } catch (exportError) {
+      setExportError(exportError instanceof Error ? `No se pudo generar el reporte: ${exportError.message}` : 'No se pudo generar el reporte.')
+    } finally {
+      setExporting(null)
+    }
+  }
 
   if (error)
     return (
@@ -53,11 +78,24 @@ export function SurveyResults({ surveyId }: { surveyId: string }) {
         title={survey.title}
         subtitle={`${shown.length} respuesta${shown.length === 1 ? '' : 's'}${expected ? ` de ${expected} atleta${expected === 1 ? '' : 's'}` : ''}`}
         actions={
-          <Button variant="secondary" icon={Download} disabled={shown.length === 0} onClick={() => downloadSurveyCsv(results, shown)}>
-            Exportar CSV
-          </Button>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="secondary" icon={Download} disabled={shown.length === 0 || exporting !== null} onClick={() => void exportReport('excel')}>
+              {exporting === 'excel' ? 'Generando…' : 'Excel'}
+            </Button>
+            <Button variant="secondary" icon={Download} disabled={shown.length === 0 || exporting !== null} onClick={() => void exportReport('pdf')}>
+              {exporting === 'pdf' ? 'Generando…' : 'PDF'}
+            </Button>
+          </div>
         }
       />
+
+      {exportError && (
+        <div className="mt-4">
+          <Notice tone="danger" icon={Info}>
+            {exportError}
+          </Notice>
+        </div>
+      )}
 
       {survey.anonymous && (
         <div className="mt-4">
