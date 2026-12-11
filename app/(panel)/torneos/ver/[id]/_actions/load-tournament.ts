@@ -41,7 +41,7 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     setStageByFixture,
     setLeagueSettings,
   } = estado
-  async function loadTournament() {
+  async function loadTournament({ preserveEditMode = false }: { preserveEditMode?: boolean } = {}) {
     if (!supabase || !params.id) {
       setError('No se pudo identificar el torneo.')
       setLoading(false)
@@ -80,7 +80,9 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
     }
     const payload = response as TournamentPayload
     const tournamentTeamIds = (payload.teams ?? []).map((team) => team.id)
-    const { data: tournamentTeamMetadata } = tournamentTeamIds.length ? await supabase.from('teams').select('id, is_official, contact_phone').in('id', tournamentTeamIds) : { data: [] }
+    const { data: tournamentTeamMetadata } = tournamentTeamIds.length
+      ? await supabase.from('teams').select('id, is_official, contact_phone, temporary_tournament_id').in('id', tournamentTeamIds)
+      : { data: [] }
     const normalizedPayload = normalizeTournamentPayload(payload, tournamentTeamMetadata ?? [], ownerRow?.is_quick)
     const selectedModalityId = normalizedPayload.tournament?.modality?.id || ''
     const { data: competitionSettings } = await supabase
@@ -142,9 +144,9 @@ export function createLoadTournament(estado: ReturnType<typeof useTournamentStat
 
     await loadAvailableTeams(estado, teamRows, teamDivisionRows)
     const wantsEdit = new URLSearchParams(window.location.search).get('editar') === '1'
-    if (ownerRow?.created_by === userData.user?.id) setEditMode(wantsEdit)
+    if (!preserveEditMode && ownerRow?.created_by === userData.user?.id) setEditMode(wantsEdit)
     // Staff de partidos (no creador): ?editar=1 abre directo la sección Partidos en modo edición.
-    else if (runs && wantsEdit) {
+    else if (!preserveEditMode && runs && wantsEdit) {
       setEditMode(true)
       setSection('partidos')
     }

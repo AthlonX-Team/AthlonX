@@ -2,7 +2,6 @@ import { QuickTournamentTeamsSection } from '../../../../../../Components/quick-
 import { TournamentTeamsSection } from '../../../../../../Components/torneo/teams-section/tournament-teams-section/tournament-teams-section'
 import { TournamentCallupsPanel } from '../../../../../../Components/tournament-callups-panel/tournament-callups-panel/tournament-callups-panel'
 import { TournamentKnockoutBracket } from '../../../../../../Components/tournament-knockout-bracket/tournament-knockout-bracket'
-import { basketball } from '../../../../../../lib/basketball'
 import { StandingsSection } from '../../../../../../Components/torneo/standings'
 import { FixtureListSection } from './fixture-list'
 import { SummarySection } from './summary-section'
@@ -20,6 +19,8 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
     data,
     dates,
     editMode,
+    editQuickPlayer,
+    editQuickTeam,
     fixtureCallupPlayers,
     fixtureCallups,
     fixtureDates,
@@ -30,6 +31,7 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
     matchEventCorrections,
     matchEvents,
     matches,
+    maxRosterLimit,
     maxTeamsLimit,
     officialPlayerId,
     requestAddExistingPlayer,
@@ -112,7 +114,7 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
               modality={tournament.modality}
               officialPlayerId={officialPlayerId}
               maxTeams={maxTeamsLimit}
-              maxRoster={isBasketball ? basketball.maxRoster : undefined}
+              maxRoster={isBasketball || sport === 'futbol' ? maxRosterLimit : undefined}
               canManage={canManage}
               editMode={editMode}
               currentUserId={currentUserId}
@@ -121,6 +123,8 @@ export function TournamentSectionsA({ vm }: { vm: TournamentVm }) {
               onRemoveTeam={requestRemoveTeam}
               onAddQuickPlayer={requestAddQuickPlayer}
               onAddExistingPlayer={requestAddExistingPlayer}
+              onEditTeam={editQuickTeam}
+              onEditPlayer={editQuickPlayer}
               onClaimGuestPlayer={requestClaimGuestPlayer}
               onNumberRequest={(request) => setNumberRequest(request)}
             />

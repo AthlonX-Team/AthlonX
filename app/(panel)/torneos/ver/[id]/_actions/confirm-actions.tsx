@@ -83,7 +83,7 @@ export function createConfirmActions(
       setShowOperationSave(false)
       setDirtySection(null)
       setMessage(`${operations.length} cambio${operations.length === 1 ? '' : 's'} guardado${operations.length === 1 ? '' : 's'} correctamente.`)
-      await loadTournament()
+      await loadTournament({ preserveEditMode: operations.some((operation) => operation.kind === 'add-quick-team') })
     } finally {
       setSavingOperations(false)
     }

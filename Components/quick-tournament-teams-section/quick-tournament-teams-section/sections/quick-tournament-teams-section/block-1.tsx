@@ -1,30 +1,10 @@
 import { Users } from 'lucide-react'
-import { useState } from 'react'
-import { imageFolders } from '../../../../../lib/image-upload'
-import { ImageUploadField } from '../../../../image-upload-field/image-upload-field/image-upload-field'
 import { cx } from '../../../../mi-equipo/ui'
 import { QuickExistingTeamForm } from './quick-existing-team-form'
 import { QuickPendingInvitations } from './quick-pending-invitations'
+import { QuickTeamFields } from './quick-roster-fields'
 import { StyledSelect } from '../../../../styled-select'
 import type { QuicktournamentteamssectionVm } from '../../_hooks/use-quick-tournament-teams-section-state'
-
-// Logo del equipo no registrado: se sube como imagen (se comprime en el navegador) a la carpeta del torneo.
-// Cada logo lleva un nombre de archivo propio: al quedar vacío el campo (equipo añadido o logo quitado) se genera otro,
-// así el logo de un equipo nuevo nunca pisa el de otro equipo ya añadido.
-function QuickTeamLogoField({ tournamentId, value, onChange }: { tournamentId: string; value: string; onChange: (url: string) => void }) {
-  const [slot] = useState(() => `equipo-${crypto.randomUUID().slice(0, 8)}`)
-  return (
-    <ImageUploadField
-      label="Imagen del equipo"
-      value={value || null}
-      kind="avatar"
-      folder={imageFolders.torneo(tournamentId)}
-      slot={slot}
-      hint="Opcional. JPG, PNG o WebP; se recorta en cuadrado."
-      onChange={(url) => onChange(url ?? '')}
-    />
-  )
-}
 
 export function QuicktournamentteamssectionBlock1({ vm, tournamentId }: { vm: QuicktournamentteamssectionVm; tournamentId: string }) {
   const {
@@ -50,7 +30,6 @@ export function QuicktournamentteamssectionBlock1({ vm, tournamentId }: { vm: Qu
     hasTeamCapacity,
     submitNewTeam,
   } = vm
-  const inputClass = 'w-full rounded-[10px] border border-[var(--ax-line)] bg-[var(--ax-surface-raised)] px-3.5 py-2.5 text-[var(--ax-text)] outline-none focus:border-[var(--ax-accent-text)]'
   return (
     <>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -106,15 +85,11 @@ export function QuicktournamentteamssectionBlock1({ vm, tournamentId }: { vm: Qu
       {canManage && editMode && showAddExisting && <QuickExistingTeamForm vm={vm} />}
       {canManage && editMode && showAddNew && (
         <form onSubmit={submitNewTeam} className="space-y-4 rounded-[14px] border border-[var(--ax-accent-line)] bg-[var(--ax-surface)] p-4 sm:p-5">
-          <label className="block">
-            <p className="text-[13px] font-bold text-[var(--ax-text)]">Nombre del equipo</p>
-            <input required value={teamName} onChange={(event) => setTeamName(event.target.value)} placeholder="Equipo invitado" className={`mt-2 ${inputClass}`} />
-          </label>
-          <label className="block">
-            <p className="text-[13px] font-bold text-[var(--ax-text)]">Teléfono</p>
-            <input value={teamPhone} onChange={(event) => setTeamPhone(event.target.value)} placeholder="Opcional" className={`mt-2 ${inputClass}`} />
-          </label>
-          <QuickTeamLogoField key={teamLogo ? 'con-logo' : 'sin-logo'} tournamentId={tournamentId} value={teamLogo} onChange={setTeamLogo} />
+          <QuickTeamFields
+            tournamentId={tournamentId}
+            values={{ name: teamName, phone: teamPhone, logoUrl: teamLogo }}
+            onChange={(field, value) => ({ name: setTeamName, phone: setTeamPhone, logoUrl: setTeamLogo })[field](value)}
+          />
           <StyledSelect
             label="División"
             value={divisionId}

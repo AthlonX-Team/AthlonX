@@ -35,11 +35,11 @@ export async function loadTournamentDetails(
     const { data: links } = await supabase.from('team_players').select('team_id, division_id, player_id, is_substitute').in('team_id', teamIds)
     const playerIds = (links ?? []).map((link) => link.player_id)
     const { data: players } = playerIds.length
-      ? await supabase.from('players').select('id, user_id, full_name, shirt_number, position, is_official, claimed_player_id').in('id', playerIds)
+      ? await supabase.from('players').select('id, user_id, full_name, shirt_number, position, is_official, claimed_player_id, temporary_tournament_id').in('id', playerIds)
       : { data: [] }
     const claimedIds = (players ?? []).map((player) => player.claimed_player_id).filter(Boolean) as string[]
     const { data: claimedPlayers } = claimedIds.length
-      ? await supabase.from('players').select('id, user_id, full_name, shirt_number, position, is_official, claimed_player_id').in('id', claimedIds)
+      ? await supabase.from('players').select('id, user_id, full_name, shirt_number, position, is_official, claimed_player_id, temporary_tournament_id').in('id', claimedIds)
       : { data: [] }
     const playerMap = new Map([...(players ?? []), ...(claimedPlayers ?? [])].map((player) => [player.id, player]))
     const teamDivisionNameById = new Map((teamDivisionRows ?? []).map((division) => [`${division.team_id}:${division.id}`, division.name]))
@@ -61,6 +61,7 @@ export async function loadTournamentDetails(
                 is_substitute: link.is_substitute,
                 is_official: player.is_official,
                 claimed_player_id: player.claimed_player_id || null,
+                temporary_tournament_id: player.temporary_tournament_id,
               },
             ]
           : []
