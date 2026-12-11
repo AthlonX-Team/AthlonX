@@ -38,7 +38,7 @@ export default function CambiarContrasenaPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (password.length < 12) return setMessage('La contraseña debe tener al menos 12 caracteres.')
+    if (password.length < 6) return setMessage('La contraseña debe tener al menos 6 caracteres.')
     if (password !== confirm) return setMessage('Las contraseñas no coinciden.')
     if (!supabase) return setMessage('La conexión no está disponible.')
 

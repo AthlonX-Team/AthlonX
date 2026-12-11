@@ -22,7 +22,7 @@ export function StrengthMeter({ password }: { password: string }) {
           <span key={step} className={`h-1 flex-1 rounded-full ${strength >= step ? 'bg-[var(--ax-accent)]' : 'bg-[var(--ax-line-strong)]'}`} />
         ))}
       </div>
-      <p className="text-xs text-[var(--ax-muted)]">{strengthLabels[strength]} · 8 caracteres o más, con números</p>
+      <p className="text-xs text-[var(--ax-muted)]">{strengthLabels[strength]} · 6 caracteres o más</p>
     </div>
   )
 }

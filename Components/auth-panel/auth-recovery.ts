@@ -36,8 +36,8 @@ export function createAuthRecovery(s: AuthState) {
     if (!supabase) return
     const password = (form.elements.namedItem('password') as HTMLInputElement).value
     const confirmation = (form.elements.namedItem('confirmation') as HTMLInputElement).value
-    if (password.length < 8) {
-      s.setMessage('La contraseña debe tener al menos 8 caracteres.')
+    if (password.length < 6) {
+      s.setMessage('La contraseña debe tener al menos 6 caracteres.')
       return
     }
     if (password !== confirmation) {

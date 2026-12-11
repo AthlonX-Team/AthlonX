@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-11 · claude/great-ritchie-2n8uq9 · nube — Contraseña: mínimo de 6 caracteres
+
+**Qué pasaba**: la app pedía 8 caracteres en el registro y en "Mi perfil", y 12 en la pantalla de cambio de contraseña obligatorio. Supabase Auth pide 6 como mínimo y no exige mayúsculas, números ni símbolos, así que la app era más estricta que el backend.
+
+**Qué se hizo**: todas las validaciones de la app bajaron a 6 caracteres, el mínimo de Supabase. Se quitó la leyenda "con números" del medidor de fuerza, que solo informa y no bloquea. No se agregó ninguna regla de complejidad.
+
+**Archivos**: `Components/auth-panel/auth-recovery.ts`, `Components/mi-perfil/password-card.tsx`, `Components/mi-perfil/create-password-card.tsx`, `Components/mi-perfil/password-strength.tsx`, `app/cambiar-contrasena/page.tsx`.
+
+**Verificación**: `tsc` sin errores; eslint sin errores en los archivos tocados; `node --test tests/*.mjs` 88/88; `npm run build` correcto. Lectura de la configuración de Auth de Supabase (solo lectura): `password_min_length = 6`, sin caracteres requeridos, HIBP desactivado.
+
+**Pendiente**: la contraseña de 6 caracteres es más débil. Si más adelante se quiere subir el mínimo, hay que cambiarlo en Supabase Auth y en estos mismos archivos. El script `scripts/set-owner-credentials.mjs` sigue pidiendo 12 caracteres; es solo para el dueño, no para usuarios.
+
 ## 2026-12-11 · claude/great-ritchie-2n8uq9 · nube — «Búsqueda» pasa a llamarse «Explorar»
 
 **Qué se hizo**: la etiqueta visible «Búsqueda» cambió a «Explorar» en la barra lateral y en el título de la página, con una descripción de apoyo. La ruta `/busqueda` no cambió para no romper enlaces ni redirecciones.

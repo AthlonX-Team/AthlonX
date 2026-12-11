@@ -20,7 +20,7 @@ export function CreatePasswordCard({ recentSignIn, onCreated }: { recentSignIn: 
 
   async function create() {
     if (!supabase) return
-    if (password.length < 8) return setError({ field: 'password', text: 'La contraseña debe tener al menos 8 caracteres.' })
+    if (password.length < 6) return setError({ field: 'password', text: 'La contraseña debe tener al menos 6 caracteres.' })
     if (password !== repeat) return setError({ field: 'repeat', text: 'Las contraseñas no coinciden.' })
     setSaving(true)
     const { error: updateError } = await supabase.auth.updateUser({ password })

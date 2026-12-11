@@ -36,7 +36,7 @@ function PasswordCard({ email }: { email: string }) {
     if (!supabase) return
     setMessage('')
     if (!current) return setError({ field: 'current', text: 'Escribe tu contraseña actual.' })
-    if (password.length < 8) return setError({ field: 'password', text: 'La contraseña debe tener al menos 8 caracteres.' })
+    if (password.length < 6) return setError({ field: 'password', text: 'La contraseña debe tener al menos 6 caracteres.' })
     if (password !== repeat) return setError({ field: 'repeat', text: 'Las contraseñas no coinciden.' })
     if (!email) return setError({ field: 'form', text: 'No pudimos confirmar tu correo. Vuelve a iniciar sesión.' })
     setSaving(true)
@@ -59,7 +59,7 @@ function PasswordCard({ email }: { email: string }) {
   const errorFor = (field: 'current' | 'password' | 'repeat') => (error?.field === field ? error.text : undefined)
 
   return (
-    <Card title="Cambiar contraseña" description="Usa al menos 8 caracteres. Tu contraseña nunca se muestra completa.">
+    <Card title="Cambiar contraseña" description="Usa al menos 6 caracteres. Tu contraseña nunca se muestra completa.">
       <form
         onSubmit={(event) => {
           event.preventDefault()
