@@ -3,6 +3,18 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-11 · claude/great-ritchie-2n8uq9 · nube — Exportar resultados de encuestas a CSV
+
+**Qué se pidió** (Edwin): un botón para exportar los resultados de las encuestas del equipo, para entregarlos a una IA y hacer análisis.
+
+**Qué se hizo**: botón «Exportar CSV» en el encabezado de «Resultados» de cada encuesta. Exporta una fila por respuesta con columnas fijas: encuesta, periodo, fecha de envío, atleta (vacío si la encuesta es anónima) y una columna por pregunta. Las casillas van separadas por «; ». Respeta el periodo seleccionado (exporta solo ese periodo si se filtró). El archivo lleva BOM para que Excel abra los acentos bien. Se eligió CSV en lugar de PDF o XLSX: lo abre Excel y es el formato más fácil de pasar a una IA sin dependencias nuevas.
+
+**Archivos**: `Components/persona/survey-results/export-csv.ts` (nuevo), `Components/persona/survey-results/survey-results.tsx`.
+
+**Verificación**: `tsc` sin errores; eslint sin errores en `survey-results/`; `node --test tests/*.mjs` 88/88; `npm run build` correcto. Se probó la función de CSV con respuestas de ejemplo (comas, comillas, saltos de línea y respuestas vacías). No se probó la descarga en el navegador con datos reales.
+
+**Pendiente**: confirmar con Edwin si quiere también PDF o Excel (.xlsx). El PDF requeriría una vista de impresión aparte. Revisar el archivo descargado con una encuesta real.
+
 ## 2026-12-09 · claude/great-ritchie-2n8uq9 · nube — Logo y banner del torneo en la cabecera
 
 **Qué pasaba** (Edwin): en modo edición la cabecera del torneo mostraba las iniciales del nombre y no dejaba subir logo ni banner. El panel de imágenes (`TournamentImagesPanel`) ya existía, pero solo se mostraba dentro de la pestaña "Información general", así que desde el resumen no se veía.

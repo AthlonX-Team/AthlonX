@@ -1,9 +1,10 @@
 'use client'
 
-import { BarChart3, Info } from 'lucide-react'
+import { BarChart3, Download, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
-import { Badge, Card, CardHeader, EmptyState, Notice, Segment } from '../../mi-equipo/ui'
+import { Badge, Button, Card, CardHeader, EmptyState, Notice, Segment } from '../../mi-equipo/ui'
+import { downloadSurveyCsv } from './export-csv'
 import { QuestionSummary } from './question-summary'
 import { Results } from './types'
 import { answerText, formatDateTime, formatDay } from './utils'
@@ -47,7 +48,16 @@ export function SurveyResults({ surveyId }: { surveyId: string }) {
 
   return (
     <Card>
-      <CardHeader id="resultados" title={survey.title} subtitle={`${shown.length} respuesta${shown.length === 1 ? '' : 's'}${expected ? ` de ${expected} atleta${expected === 1 ? '' : 's'}` : ''}`} />
+      <CardHeader
+        id="resultados"
+        title={survey.title}
+        subtitle={`${shown.length} respuesta${shown.length === 1 ? '' : 's'}${expected ? ` de ${expected} atleta${expected === 1 ? '' : 's'}` : ''}`}
+        actions={
+          <Button variant="secondary" icon={Download} disabled={shown.length === 0} onClick={() => downloadSurveyCsv(results, shown)}>
+            Exportar CSV
+          </Button>
+        }
+      />
 
       {survey.anonymous && (
         <div className="mt-4">
