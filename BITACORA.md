@@ -3,6 +3,16 @@
 Registro de trabajo, en nube y en local. La entrada más reciente va arriba.
 Formato: fecha · rama · entorno → qué se hizo · archivos · verificación · pendiente.
 
+## 2026-12-11 · claude/great-ritchie-2n8uq9 · nube — «Búsqueda» pasa a llamarse «Explorar»
+
+**Qué se hizo**: la etiqueta visible «Búsqueda» cambió a «Explorar» en la barra lateral y en el título de la página, con una descripción de apoyo. La ruta `/busqueda` no cambió para no romper enlaces ni redirecciones.
+
+**Archivos**: `Components/dashboard-sidebar/utils.ts`, `app/(panel)/busqueda/sections/page/block-1.tsx`.
+
+**Verificación**: `tsc` sin errores; eslint sin errores en los archivos tocados; `node --test tests/*.mjs` 88/88; `npm run build` correcto.
+
+**Pendiente**: renombrar la ruta a `/explorar` cuando se rediseñe la pantalla para el espectador.
+
 ## 2026-12-11 · claude/great-ritchie-2n8uq9 · nube — Exportar resultados de encuestas a Excel y PDF
 
 **Qué pidió Edwin**: el CSV no bastaba. Quiere exportar los resultados en Excel o en PDF, con buen diseño y el logo de AthlonX. Sustituye al CSV de la entrega anterior.

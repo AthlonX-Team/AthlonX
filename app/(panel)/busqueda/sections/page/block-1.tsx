@@ -36,7 +36,7 @@ export function PageBlock1({ vm }: { vm: PageVm }) {
   return (
     <>
       <div className="mx-auto max-w-[1184px] space-y-5 px-4 pb-16 pt-5 sm:space-y-6 sm:px-8 sm:pt-8 lg:px-10">
-        <PageHeader title="Búsqueda" description="Encuentra personas, equipos, organizaciones y torneos por nombre, @usuario o código AthlonX." />
+        <PageHeader title="Explorar" description="Encuentra personas, equipos, organizaciones y torneos por nombre, @usuario o código AthlonX." />
 
         <form onSubmit={submitSearch} className="flex gap-2.5 sm:gap-3" role="search">
           <label className="relative min-w-0 flex-1">

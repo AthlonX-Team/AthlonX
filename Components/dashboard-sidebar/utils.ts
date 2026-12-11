@@ -5,7 +5,7 @@ import type { LucideIcon } from 'lucide-react'
 
 export const calendarNotice = 'El calendario llegará próximamente.'
 export const teamNavigation: NavigationItem[] = [
-  { label: 'Búsqueda', icon: Search, href: '/busqueda' },
+  { label: 'Explorar', icon: Search, href: '/busqueda' },
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   { label: 'Mi equipo', icon: Shield, href: '/equipo' },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
@@ -13,7 +13,7 @@ export const teamNavigation: NavigationItem[] = [
   { label: 'Finanzas', icon: Wallet, href: '/finanzas' },
 ]
 export const trainerNavigation: NavigationItem[] = [
-  { label: 'Búsqueda', icon: Search, href: '/busqueda' },
+  { label: 'Explorar', icon: Search, href: '/busqueda' },
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: ['/mi-equipo'] },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
@@ -24,17 +24,17 @@ export const trainerNavigation: NavigationItem[] = [
   { label: 'Anuncios', icon: Megaphone, href: '/anuncios' },
 ]
 export const staffNavigation: NavigationItem[] = [
-  { label: 'Búsqueda', icon: Search, href: '/busqueda' },
+  { label: 'Explorar', icon: Search, href: '/busqueda' },
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
 ]
 export const personNavigation: NavigationItem[] = [
-  { label: 'Búsqueda', icon: Search, href: '/busqueda' },
+  { label: 'Explorar', icon: Search, href: '/busqueda' },
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
 ]
 export const athleteNavigation: NavigationItem[] = [
-  { label: 'Búsqueda', icon: Search, href: '/busqueda' },
+  { label: 'Explorar', icon: Search, href: '/busqueda' },
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: ['/mi-equipo'] },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
@@ -43,7 +43,7 @@ export const athleteNavigation: NavigationItem[] = [
   { label: 'Carga y salud', icon: Activity, href: '/carga-salud' },
 ]
 export const organizationNavigation: NavigationItem[] = [
-  { label: 'Búsqueda', icon: Search, href: '/busqueda' },
+  { label: 'Explorar', icon: Search, href: '/busqueda' },
   { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
   { label: 'Organización', icon: Building2, href: '/organizaciones' },
   { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
@@ -62,12 +62,12 @@ export function personaNavigation(accountRoles: string[]): NavigationItem[] {
   const roles = accountRoles.length ? accountRoles : allPersonaRoles
   const has = (role: string) => roles.includes(role)
   const items: NavigationItem[] = [
-    { label: 'Búsqueda', icon: Search, href: '/busqueda' },
+    { label: 'Explorar', icon: Search, href: '/busqueda' },
     { label: 'Notificaciones', icon: Bell, href: '/notificaciones' },
     // Mi equipo lista todos los equipos con sus cargos; sigue activo dentro de la vista de cada equipo.
     { label: 'Mi equipo', icon: Shield, href: '/mi-equipo', match: teamRolePaths },
     { label: 'Calendario', icon: CalendarDays, href: '/calendario' },
-    // Torneos: solo cuentas de organización (2026-11-26). Las personas buscan torneos en Búsqueda.
+    // Torneos: solo cuentas de organización (2026-11-26). Las personas buscan torneos en Explorar.
     { label: 'Estadísticas', icon: BarChart3, href: '/estadisticas' },
   ]
   if (has('atleta') || has('entrenador')) items.push({ label: 'Entrenamientos', icon: Dumbbell, href: '/entrenamientos' })
